@@ -33,12 +33,18 @@ class MaestroMcpClient:
         self.transport.notify("notifications/initialized")
         return result
 
+    def _ensure_connected(self) -> None:
+        if self.server_info is None:
+            self.connect()
+
     def list_tools(self) -> list[dict[str, Any]]:
+        self._ensure_connected()
         result = self.transport.request("tools/list", {})
         tools = result.get("tools", [])
         return tools if isinstance(tools, list) else []
 
     def list_resources(self) -> list[dict[str, Any]]:
+        self._ensure_connected()
         result = self.transport.request("resources/list", {})
         resources = result.get("resources", [])
         return resources if isinstance(resources, list) else []
