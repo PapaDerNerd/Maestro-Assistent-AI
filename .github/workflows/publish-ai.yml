@@ -1,0 +1,20 @@
+name: Publish AI 1.36.0
+on:
+  push:
+    branches: [release/ai-1.36.0]
+    paths: [.github/workflows/publish-ai.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the tested package and publish the approved release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo 'cde3157dcc27b859e365537e83a5815ed0ce74e4c166203fbfdffa2bf28bf71c  update-1.36.0.zip' | sha256sum --check
+          gh release create v1.36.0 update-1.36.0.zip --target fd359f6968d2acc6bd6d75a8a82796658ad395c1 --title 'Maestro Assistent AI 1.36.0' --notes-file RELEASE.md --latest
