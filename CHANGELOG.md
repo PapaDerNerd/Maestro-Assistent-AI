@@ -2,6 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.35.2 (17.12.2026)
+
+- Python 3.10 und 3.11 können die Steckbriefregeln laden.
+- Beim Update den Zielpfad und den Basisordner vor dem Vergleich auflösen.
+- Vor der FFmpeg-Prüfung beim Export zuerst nach dem fertigen Video suchen.
+
 ## 1.35.1 (17.12.2026) · Maestro Assistent AI
 
 - Fortsetzung des Web-Assistenten 1.35.0 unter eigenem Namen, lokalem Port 8766 und eigener Updatequelle. Automatische Updateprüfung anfangs aus.

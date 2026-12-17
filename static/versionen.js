@@ -1,4 +1,9 @@
 window.VERSIONEN = [
+  { version: "1.35.2", datum: "17.12.2026", punkte: [
+    "Windows: Start mit Python 3.10/3.11 korrigiert, Update-Pfade vereinheitlicht und Exportfehler verständlicher gemacht."
+  ], punkte_en: [
+    "Windows: fixed Python 3.10/3.11 startup, normalized update paths and clarified missing video errors."
+  ]},
   { version: "1.35.1", datum: "17.12.2026", punkte: [
     "Maestro Assistent AI basiert auf dem Web-Assistenten 1.35.0. Eigene Verknüpfung, Port 8766 und separates Update-Repository.",
     "Local MCP: Beim Einfügen des Startbefehls ins Client-ID-Feld wird nur die ID übernommen. Vor dem Verbindungstest zuerst speichern.",

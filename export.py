@@ -187,12 +187,12 @@ def _job_status(mcp, job_id: str) -> dict:
 def exportieren(cfg: dict, projekt: dict, ordner: Path, optionen: dict, mcp=None, melden=print) -> dict:
     """Fuehrt den Export aus. Rueckgabe {'video': Name, 'vorschaubild': Name|None, 'hochskaliert': Name|None}."""
     o = optionen_pruefen(optionen)
-    ffmpeg = einblendung.ffmpeg_finden(cfg)
-    if not ffmpeg:
-        raise MaestroFehler("ffmpeg nicht gefunden (Einstellungen → ffmpeg-Pfad).")
     quelle = o["quelle"] or next(iter(quellen(projekt, ordner)), "")
     if not quelle or not (ordner / quelle).is_file():
         raise MaestroFehler("Kein fertiges Video gefunden. Bitte zuerst „✂ Video … neu zusammenschneiden“.")
+    ffmpeg = einblendung.ffmpeg_finden(cfg)
+    if not ffmpeg:
+        raise MaestroFehler("ffmpeg nicht gefunden (Einstellungen → ffmpeg-Pfad).")
     basis, hochskaliert = quelle, None
     if o["hochskalieren"] != "aus":
         if mcp is None:

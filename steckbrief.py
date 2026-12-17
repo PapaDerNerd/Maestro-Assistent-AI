@@ -111,6 +111,10 @@ def orte_ohne_steckbrief(projekt: dict) -> list[tuple[str, str]]:
     return aus
 
 
+def _satzteile(text: str) -> str:
+    return re.sub(r"[.]+\s+", "; ", text)
+
+
 def szenen_satz(prompt: str, ortsliste: dict[str, str], kein_mikro: bool = False) -> str:
     """'Scene (identical in every clip): Neonhalle = …; no microphones … .' – nur passende Orte."""
     if len(ortsliste) == 1:
@@ -120,7 +124,7 @@ def szenen_satz(prompt: str, ortsliste: dict[str, str], kein_mikro: bool = False
         if not gewaehlt and ortsliste:   # v1.26.4: Prompt nennt den Ort nicht beim Namen -> Ort aus dem Bild (zuletzt)
             gewaehlt = [list(ortsliste.items())[-1]]
     gewaehlt = [(n, t) for n, t in gewaehlt if not ist_deutsch(t)]
-    teile = [f"{n} = {re.sub(r'[.]+\s+', '; ', t.rstrip('. '))}" for n, t in gewaehlt]
+    teile = [f"{n} = {_satzteile(t.rstrip('. '))}" for n, t in gewaehlt]
     licht = licht_satz(" ".join(t for _, t in gewaehlt))
     if licht:   # v1.28.0: Tageszeit fest – sonst springt das Licht bei einer neuen Totale (Einer geht noch, Clip 18)
         teile.append(licht)
@@ -363,7 +367,7 @@ def neben_satz(prompt: str, liste: dict[str, str], hauptfiguren: list[str] | Non
     gewaehlt = [(n, t) for n, t in liste.items() if _kommt_vor(n, prompt)]
     if not gewaehlt:
         return ""
-    teile = [f"{n} = {re.sub(r'[.]+\s+', '; ', t.rstrip('. '))}"
+    teile = [f"{n} = {_satzteile(t.rstrip('. '))}"
              + (f", {GRUPPE_ZUSATZ}" if ist_gruppe(n, t) and GRUPPE_ZUSATZ not in t else "")
              + (f", {GRUPPE_LOCKER}" if ist_gruppe(n, t) and not re.search(r"\bclusters?\b", t, re.I) else "")
              for n, t in gewaehlt]
@@ -415,7 +419,7 @@ def einfuegen(prompt: str, briefe: dict[str, str]) -> str:
     if not figuren:
         return ohne
     # Punkte im Steckbrief zu Semikolons, damit der Satz eindeutig am ersten ". " endet (wichtig fuers Ersetzen)
-    satz = MARKE + " " + ", ".join(f"{n} ({re.sub(r'[.]+\s+', '; ', t.rstrip('. '))})" for n, t in figuren) + ". "
+    satz = MARKE + " " + ", ".join(f"{n} ({_satzteile(t.rstrip('. '))})" for n, t in figuren) + ". "
     m = re.match(r"\s*\[Shot 1\]\s*", ohne)
     if m:
         return ohne[:m.end()] + satz + ohne[m.end():]
@@ -925,11 +929,12 @@ def dinge_satz(prompt: str, liste: list[dict]) -> str:
     for g in liste:
         if not _ding_kommt_vor(g, prompt, liste):
             continue
-        t = f"{g['name']} = {re.sub(r'[.]+\s+', '; ', g['aussehen'])}"
+        t = f"{g['name']} = {_satzteile(g['aussehen'])}"
         lage = re.sub(r"^(?:it\s+)?", "", g.get("lage") or "", flags=re.I)
         haltung = g.get("haltung") or HALTUNG_STANDARD.get(ding_hauptwort(g), "")
         if lage:
-            t += f"; it {lage if re.match(r'(?:stands?|is|sits?|hangs?|lies)\b', lage) else 'stands ' + lage}"
+            verb = re.match(r"(?:stands?|is|sits?|hangs?|lies)\b", lage)
+            t += "; it " + (lage if verb else "stands " + lage)
         if haltung:
             t += f", {haltung}"
         t += "; it never moves and exists exactly once in the whole scene"

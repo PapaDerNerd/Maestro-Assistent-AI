@@ -102,9 +102,10 @@ def sichern(alte_version: str) -> Path:
 def einspielen(roh: bytes, alte_version: str) -> dict:
     info = pruefen(roh)
     sicherung = sichern(alte_version)
+    basis = BASIS.resolve()
     for name, rel in info["dateien"]:
-        ziel = (BASIS / rel).resolve()
-        if BASIS not in ziel.parents:
+        ziel = (basis / rel).resolve()
+        if basis not in ziel.parents:
             raise UpdateFehler(f"Unzulässiger Zielpfad: {rel}")
         ziel.parent.mkdir(parents=True, exist_ok=True)
         tmp = ziel.with_name(ziel.name + ".neu")
