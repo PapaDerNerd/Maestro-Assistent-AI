@@ -44,6 +44,7 @@ nicht Teil der Projektdateien und dürfen nicht in ein Commit übernommen werden
 - MCP-Handshake (initialize / notifications/initialized)
 - Dynamische Werkzeug- und Ressourcenliste
 - Read-only Statusabfrage über das ausdrücklich freigegebene Werkzeug get_status
+- Modellübersicht, Operationskatalog und Schemaabfrage über die [Katalog-CLI](#operationskatalog)
 - JSON-RPC-Anfragekorrelation, Timeouts und kontrolliertes Beenden des Prozesses
 
 Noch nicht freigeschaltet sind execute_operation, Renderstarts, Änderungen,
@@ -56,3 +57,51 @@ Die Umgebungsvariable ist nur ein lokaler Testweg für die Entwicklungsphase.
 Die spätere Desktop-App erhält dafür eine lokale Einstellungsseite und einen
 geschützten Speicher. Den tatsächlichen Befehl immer aus Agent Access kopieren;
 keine Pfade aus Beispielen übernehmen.
+
+## Operationskatalog
+
+Im Projektordner mit der vorhandenen virtuellen Umgebung ausführen.
+Bei einer neuen Installation zuerst das Paket mit
+`& .\.venv\Scripts\python.exe -m pip install -e .` installieren.
+
+### Vorhandenen Export offline prüfen und durchsuchen
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -m maestro_assistent_ai.catalog import .\maestro_operations_all.json
+& $py -m maestro_assistent_ai.catalog search --domain director
+& $py -m maestro_assistent_ai.catalog search project --scope observe
+& $py -m maestro_assistent_ai.catalog search output
+```
+
+Der Import erwartet den Gesamtexport mit `count`, `retrieved` und `operations`.
+Jeder Eintrag braucht eine eindeutige `operation_id`. Die erste Spalte der
+Suche zeigt diese ID. Die Hinweise rechts dienen der manuellen Prüfung.
+Auch eine GET-Operation kann erhöhte Rechte erfordern. Kein Suchergebnis
+erteilt eine Ausführungsberechtigung.
+
+### Live mit Maestro verbinden
+
+Im selben PowerShell-Fenster muss `MAESTRO_MCP_COMMAND` wie oben eingerichtet sein.
+Ohne vorhandenen Export direkt mit `refresh` beginnen.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+& $py -m maestro_assistent_ai.catalog refresh
+& $py -m maestro_assistent_ai.catalog status
+& $py -m maestro_assistent_ai.catalog models
+& $py -m maestro_assistent_ai.catalog search --domain editor
+$id = Read-Host "Exakte operation_id aus der ersten Spalte"
+& $py -m maestro_assistent_ai.catalog describe $id
+```
+
+`refresh` lädt bis zu 40 Operationen pro Seite. Die Gesamtzahl stammt vom Server.
+Bei wechselnden Gesamtzahlen, fehlenden Seiten oder doppelten IDs bleibt der alte
+Katalog erhalten. Beide Importwege ersetzen nach erfolgreicher Prüfung
+`data/maestro_operations_all.json` im aktuellen Verzeichnis.
+`describe` prüft die ID lokal und fragt danach die aktuelle Beschreibung bei Maestro ab.
+Bei unbekannten IDs zuerst aktualisieren. Die Suche zeigt API-Metadaten.
+Projektinhalte und Ausgabedateien selbst werden nicht abgerufen.
+
+Der Katalog und die Terminalausgaben können lokale Informationen enthalten.
+Exporte privat halten und vor dem Teilen prüfen.

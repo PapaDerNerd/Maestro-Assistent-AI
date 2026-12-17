@@ -3,6 +3,7 @@
 This module deliberately knows nothing about Maestro operations or rendering.
 It starts only the exact owner-provided command and correlates responses by ID.
 """
+
 from __future__ import annotations
 
 import json
@@ -54,9 +55,13 @@ class StdioMcpTransport:
                 shell=False,
             )
         except (OSError, ValueError) as exc:
-            raise McpTransportError(f"Maestro Local MCP konnte nicht gestartet werden: {exc}") from exc
+            raise McpTransportError(
+                f"Maestro Local MCP konnte nicht gestartet werden: {exc}"
+            ) from exc
 
-        self._reader = threading.Thread(target=self._read_stdout, name="maestro-mcp-stdout", daemon=True)
+        self._reader = threading.Thread(
+            target=self._read_stdout, name="maestro-mcp-stdout", daemon=True
+        )
         self._stderr_reader = threading.Thread(
             target=self._drain_stderr, name="maestro-mcp-stderr", daemon=True
         )
@@ -200,7 +205,7 @@ class StdioMcpTransport:
         with self._condition:
             self._condition.notify_all()
 
-    def __enter__(self) -> "StdioMcpTransport":
+    def __enter__(self) -> StdioMcpTransport:
         self.start()
         return self
 
