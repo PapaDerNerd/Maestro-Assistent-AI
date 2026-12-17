@@ -1,0 +1,54 @@
+MAESTRO ASSISTENT AI 1.35.1 - Quick guide (English)
+================================================
+
+Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
+settings and prompts, shows everything in a table, and only renders after your explicit OK.
+It controls Maestro exclusively via Maestro's built-in Agent Access (Local MCP) - no click automation.
+
+INSTALLATION
+1. Unpack the folder "MaestroAssistentAI" anywhere (e.g. C:\MaestroAssistentAI).
+2. Double-click Desktop-Verknuepfung.bat (puts "Maestro Assistent AI" on the desktop).
+3. Start Maestro in Pinokio and open the web UI via localhost:
+   Settings -> Agent Access -> "Approve on this PC"
+   -> switch on Local MCP -> create a local client
+   -> permissions: observe, generate, manage (NO admin)
+   -> under "Advanced / manual setup" copy the string after --client.
+4. Start Maestro Assistent AI -> Settings -> paste the client ID -> Save -> "Test connection".
+   Green dot at the top right = ready.
+
+Requirements: Windows, Python 3.10+, Ollama with qwen3:8b, Pinokio with Maestro 4.1 or newer.
+No extra packages needed. Lyric timing (Whisper) uses Maestro's own Python. For Whisper on the
+graphics card run Whisper-GPU-einrichten.bat once (approx. 1 GB).
+
+LANGUAGE
+Settings -> "Assistant language": automatic (by Windows language), Deutsch or English.
+In English mode the interface is English and the AI writes concept, shot ideas, titles and summaries
+in English. Prompts for Maestro are always English; lyrics and dialogue keep their language.
+Requests copied to Claude/Gemini keep their (carefully tuned) German instructions, with an English
+note at the top asking the AI to answer in English.
+Try English without changing the setting: http://127.0.0.1:8766/?lang=en
+
+WORKFLOW
+- Easy mode (far left in the bar): 8 steps from project to result.
+- Pro view: 1 · Project -> 2 · Review & Approve -> 3 · Render & Export.
+- Nothing is rendered until you tick "I have checked everything" and click "Start rendering".
+- Test run: render one clip quickly at a small resolution before the whole film.
+- Reshoot single clips, re-edit the video, export for YouTube or Shorts (optionally upscaled with FlashVSR).
+- Settings -> Benchmark measures your PC (approx. 30-40 min) and improves the time estimates.
+
+UPDATE
+Settings -> "Update & self-test": choose the new ZIP, click "Install update". A backup of the program
+AND your projects/settings is made first (folder "sicherungen"); your data is never overwritten.
+
+PROBLEMS
+Logs: logs\mcp.log and logs\fehler.log. The project log (page 3 -> Log) can be saved as a text file.
+More help: the "Help" tab inside the assistant.
+
+The folder and file names (Stimmen, Charaktere, projekte, sicherungen ...) stay German.
+All rights reserved - see README.md.
+
+MODELS FOR STRONGER PCs (since version 1.25.0)
+----------------------------------------------
+Settings -> "Hardware & recommendation": detects graphics card and memory, suggests the matching
+tier (qwen3:8b / qwen3:14b / qwen3:30b, Whisper medium / large-v3, resolution, Self Refiner)
+and downloads the Ollama model with one click. Nothing changes until you confirm.

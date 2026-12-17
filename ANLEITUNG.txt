@@ -1,0 +1,163 @@
+MAESTRO ASSISTENT AI 1.35.1 - Kurzanleitung
+========================================
+
+1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
+2. Desktop-Verknuepfung.bat doppelklicken (legt "Maestro Assistent AI" auf den Desktop).
+3. Maestro in Pinokio starten, Web-UI ueber localhost oeffnen:
+   Settings -> Agent Access -> "Approve on this PC"
+   -> Local MCP einschalten -> lokalen Client anlegen
+   -> Rechte: observe, generate, manage (KEIN admin)
+   -> unter "Advanced / manual setup" die Zeichenfolge nach --client kopieren.
+4. Maestro Assistent AI starten -> Einstellungen -> Client-ID einfuegen -> Speichern
+   -> "Verbindung testen". Gruener Punkt = bereit.
+
+Voraussetzungen: Python 3.10+, Ollama mit qwen3:8b,
+Pinokio mit Maestro 4.1 laeuft. Keine Zusatzpakete noetig.
+
+Liedtext-Timing (Whisper) nutzt Maestros eigenes Python, keine Installation noetig.
+Fuer Whisper auf der Grafikkarte einmal Whisper-GPU-einrichten.bat ausfuehren (ca. 1 GB).
+
+Logs bei Problemen: logs\mcp.log und logs\fehler.log
+Projekte: projekte\   Presets: presets\
+
+AKTUALISIEREN (ab Version 1.9.0)
+--------------------------------
+Einstellungen -> "Aktualisieren & Selbsttest": neue MaestroAssistent-x.y.z.zip auswaehlen,
+"Update einspielen" klicken. Vorher wird automatisch eine Sicherung angelegt (Ordner "sicherungen",
+mit Programm UND deinen Projekten/Einstellungen/Darstellern). Deine Daten werden nie ueberschrieben.
+Danach startet der Assistent in einem neuen Fenster neu.
+Zurueck zu einer alten Version: Assistent beenden, Sicherungs-ZIP in diesen Ordner entpacken.
+
+SELBSTTEST
+----------
+Einstellungen -> "Selbsttest starten" oder TESTS.bat. Prueft den Assistenten mit einem simulierten
+Maestro - rendert nichts und aendert keine Projekte.
+
+PROTOKOLL
+---------
+Seite "Rendern" -> "Protokoll dieses Projekts": alles mit Uhrzeit (Meldungen, Prompts, Renderzeiten,
+Nachdrehs, Fehler). "Als Textdatei" speichert es - die Datei kannst du bei Problemen einfach schicken.
+
+FIGUREN-STECKBRIEF (ab Version 1.10.0)
+--------------------------------------
+Projekt -> Besetzung: unter jeder Figur "Steckbrief - festes Aussehen" ausfuellen (Haare, Brille,
+Oberteil, Hose, Schuhe, Accessoires). Deutsch eintippen, dann "Ins Englische uebersetzen & ordnen".
+Mit dem Stern (★) in der Darsteller-Bibliothek speichern. Der Assistent setzt den Text wortgleich
+in jeden Clip ein, in dem die Figur vorkommt. Referenzbild und Steckbrief sollten zusammenpassen.
+
+
+BILDAUSWAHL (ab 1.10.1)
+- Regler "Bildgroesse" stellt die Vorschaubilder groesser oder kleiner (wird gemerkt).
+- Die Bildliste laesst sich unten rechts in der Hoehe ziehen.
+- Maus ueber ein Bild: Lupe = grosse Vorschau (auch Doppelklick), Pfeiltasten blaettern, Esc schliesst.
+- Muelleimer = Bild loeschen. Unter Windows landet es im Papierkorb und laesst sich zurueckholen.
+
+STECKBRIEF AUS DEM BILD (ab 1.11.0)
+- Einmalig in der Eingabeaufforderung: ollama pull qwen3-vl:8b-instruct
+- Einstellungen: "Ollama-Bildmodell" = qwen3-vl:8b-instruct (ist voreingestellt).
+- Projekt > Besetzung > unter der Figur "Aus Bild beschreiben": Ollama schaut sich das Referenzbild an
+  und fuellt den Steckbrief auf Englisch. Danach kurz mit dem Bild vergleichen und mit dem Stern speichern.
+- Alternativ "Claude" oder "Gemini": Auftrag wird kopiert, Seite oeffnet sich, Bild dort anhaengen,
+  Antwort zurueck in das Feld einfuegen und "Uebernehmen".
+- Nicht gleichzeitig mit einem laufenden Maestro-Render benutzen (Grafikspeicher).
+
+ORT-STECKBRIEF UND MIKROFON (ab 1.12.0)
+- Orts-Bild in der Besetzung (Rolle Ort/Szene): Ort-Steckbrief eintragen oder "Aus Bild beschreiben".
+  Er kommt wortgleich in jeden Clip. Ohne Eintrag wird die Ortsbeschreibung aus dem Konzept uebersetzt.
+- Unter jeder Figur "Mikrofon": kein Mikro / eigenes Handmikro / Mikrostaender.
+  Bei "kein Mikro" fuer alle steht in jedem Clip: keine Mikrofone, keine Staender.
+- Aenderungen gelten sofort auch fuer den Nachdreh im geoeffneten Projekt.
+- Prompt-Check: gelbe Warnung "mikro" und "ausrichtung" (Keyboard/Synth ohne Angabe, wohin die Tasten zeigen).
+
+EXPORT FUER YOUTUBE & SHORTS (ab 1.13.0)
+- Seite "3 - Rendern" > Karte "Export". Vorher das Video neu zusammenschneiden (oder Maestros Gesamtvideo nehmen).
+- Format: Original 16:9 oder Shorts 9:16 (ganzes Bild mit unscharfem Hintergrund oder Mittenausschnitt).
+- Hochskalieren: FlashVSR 2x -> 1080p. Laeuft in Maestro auf der Grafikkarte, Maestro muss frei sein.
+  Beim ersten Mal laedt Maestro die FlashVSR-Gewichte herunter.
+- Lautheit -14 LUFS und Vorschaubild (JPG) sind voreingestellt.
+- Ergebnis: neue Datei "..._export_youtube_1080p.mp4" bzw. "..._export_shorts_1080p.mp4" in der Galerie.
+
+NACH EINER MAESTRO-NEUINSTALLATION (ab 1.13.1)
+- Alte Projekte gehoeren dem alten MCP-Client. Maestro laesst den neuen Client nicht mehr daran.
+- Der Assistent zeigt sie als "fruehere Maestro-Verbindung": Clips ansehen, fertige Nachdreh-Fassungen
+  in der Zeitleiste waehlen, neu zusammenschneiden und exportieren geht weiter. Nachdrehen nicht.
+
+PROGRAMM-ICON (ab 1.13.2)
+- Nach dem Update einmal "Desktop-Verknuepfung.bat" doppelklicken: die Verknuepfung bekommt das neue Icon.
+- Falls Windows noch das alte Bild zeigt: Desktop mit F5 aktualisieren.
+
+NEU MIT MAESTRO 4.3 (ab 1.14.0, braucht Maestro 4.3.0 oder neuer)
+- Self Refiner: Haekchen auf Seite 1 bei Modell/Aufloesung. Verfeinert jeden Clip (nur H3 Fused),
+  kostet mehr Renderzeit. Experimentell - lehnt Maestro ihn ab, kommt eine klare Meldung.
+- Rejoin: Knopf "Maestro fuegt zusammen" neben "neu zusammenschneiden". Maestro fuegt seine aktuellen
+  Clips selbst zusammen - ohne unsere Uebergaenge, Fassungswahl und Lautheit. Fuer fruehere
+  Maestro-Verbindungen gesperrt. Das Ergebnis steht danach als Quelle im Export.
+- Export: neue Hochskalier-Option "Kandinsky Video SR 2x" (experimentell). Beim ersten Mal laedt
+  Maestro eine eigene Umgebung (mehrere GB).
+- Werkstatt "Funktionen pruefen": Modelle laden (Knopf "laden") funktioniert jetzt ueber den Assistenten.
+
+NEUES LAYOUT (ab 1.15.0)
+- Reiter 1 / 2 / 3 zeigen mit Haken, wie weit das Projekt ist. Oben rechts: Name und Stand des Projekts.
+- Die wichtigste Aktion steht immer unten in der festen Leiste (Speichern, Plan erstellen, Rendern starten).
+- Strg+S speichert. "ungespeichert" = seit dem letzten Speichern geaendert.
+- Seite 3 "Rendern & Export" hat Unterreiter: Live, Clips & Schnitt, Export, Protokoll.
+- Einstellungen: Der Knopf "Einstellungen speichern" funktioniert jetzt (vorher wirkungslos).
+
+GRAFIKEN (ab 1.16.0)
+- Seite 3 > "Clips & Schnitt": Zeitleiste mit Song-Wellenform, Abschnitten und Standbild je Clip.
+  Klick auf ein Standbild spielt den Clip ab. Braucht ffmpeg (wie Schnitt und Export).
+- Seite 1: Aufloesungsleiter (gruen/gelb/rot) - Klick waehlt die Aufloesung.
+- Export: Ablaufgrafik und Format-Skizze (16:9, Shorts mit Unschaerfe, Shorts-Ausschnitt).
+- Hilfe: Ablaufgrafik von Projekt bis Export.
+
+NEBENFIGUREN, MEHRERE NACHDREHS, ZEITEN (ab 1.17.0)
+- Seite 2 > "Nebenfiguren": Gaeste, Tante, Taenzer ... ohne Referenzbild bekommen ein festes
+  englisches Aussehen (Vorschlag von Ollama, aenderbar mit Speichern-Knopf). Es kommt in jeden Clip,
+  in dem der Name vorkommt, plus "nur die Hauptfigur traegt ihr Outfit". Danach "Aenderungen pruefen
+  lassen". Gilt auch fuer jeden Nachdreh.
+- Seite 3 > "Clips & Schnitt" > "Mehrere Clips neu drehen": Clips anhaken, Problem beschreiben,
+  "Plan zeigen", Haken setzen, starten. Die Clips laufen nacheinander; danach auf Wunsch uebernehmen
+  und neu schneiden. Maestros Nachdreh rechnet ohne Self Refiner.
+- Export: Die Dauer des Hochskalierens steht vorher da. FlashVSR rechnet in Abschnitten zu gut 13 s
+  Video (RTX 4060: ca. 16 Min je Abschnitt, 4-Min-Song ca. 5 Std). Waehrend des Laufs:
+  "Abschnitt x von ~N" mit Restzeit.
+- Nachdreh- und Hochskalier-Zeiten werden in daten/zeiten.json gemerkt; die Schaetzung wird mit
+  jedem Lauf genauer.
+
+MENSCHENGRUPPEN (ab 1.17.1)
+- Kleine Gesichter im Hintergrund werden bei H3 matschig, auch nach dem Hochskalieren.
+- Regel: Gruppen in Totalen weich unscharf im Hintergrund, hoechstens zwei scharfe Nebenfiguren
+  (dann gross im Bild), Self Refiner an. Die Regie-KI und der Nebenfiguren-Satz setzen das um,
+  der Prompt-Check warnt, die Einstellungstabelle empfiehlt den Refiner.
+
+EASY-MODUS (ab 1.18.0)
+- "★ Easy" ganz links in der Leiste: 8 Schritte bis zum Rendern
+  1 Projekt  2 Song  3 Idee  4 Figuren & Ort  5 Konzept  6 Pruefen  7 Go  8 Ergebnis
+- "Weiter" geht erst, wenn der Schritt vollstaendig ist. In Schritt 4 startet "Weiter" das Konzept,
+  in Schritt 5 schreibt "Weiter" die Prompts. Gerendert wird nur in Schritt 7 mit Haken.
+- "Profi-Ansicht ->" zeigt alle Einstellungen auf einmal; die Eingaben bleiben erhalten.
+- Der Assistent startet in der zuletzt benutzten Ansicht.
+
+BENCHMARK (ab 1.19.0)
+- Einstellungen > Benchmark > "Benchmark pruefen": Maestro bereitet zwei Testclips vor (rendert noch nichts).
+- Tabelle ansehen, Haken setzen, "Benchmark starten": A Clip 10 s, B mit Self Refiner, C FlashVSR 1080p,
+  D Export. Dauer grob 30-40 Minuten.
+- Danach steht der Bericht zum Kopieren da (nur Hardware und Zeiten).
+- Ab 1.19.3: Der Benchmark-Clip zaehlt nicht mehr zur Musikvideo-Renderstatistik. Genutzt wird das
+  Verhaeltnis B/A als Self-Refiner-Aufschlag (statt fest +55 %). Der Bericht zeigt die RAM-Spitze je Test.
+
+SPRACHE (ab 1.20.0)
+- Einstellungen > Sprache des Assistenten: automatisch (Windows-Sprache), Deutsch oder English.
+- English: Die KI schreibt Konzept, Shot-Ideen, Titel und Zusammenfassungen auf Englisch, die Spalte
+  "Deutsch" wird zur englischen Kurzfassung. Prompts fuer Maestro sind immer englisch.
+- Liedtext und Dialoge behalten ihre Sprache.
+- Ab 1.21: Die Oberflaeche wird im Englisch-Modus englisch (1.21.0: Easy-Modus, Projekt, Freigabe,
+  Rendern & Export; 1.21.1: Galerie, Werkstatt, Einstellungen, Benchmark, Hilfe; 1.21.2: Meldungen vom Server).
+- Auftraege an Claude/Gemini behalten ihre deutschen Anweisungen, oben steht ein englischer Hinweis.
+- Englische Kurzanleitung: ANLEITUNG_EN.txt Ausprobieren ohne Umstellen: http://127.0.0.1:8766/?lang=en
+
+MODELLE FUER STAERKERE PCs (ab Version 1.25.0)
+----------------------------------------------
+Einstellungen -> "Hardware & Empfehlung": erkennt Grafikkarte und Speicher, schlaegt die passende
+Stufe vor (qwen3:8b / qwen3:14b / qwen3:30b, Whisper medium / large-v3, Aufloesung, Self Refiner)
+und laedt das Ollama-Modell auf Knopfdruck. Geaendert wird erst nach deiner Bestaetigung.

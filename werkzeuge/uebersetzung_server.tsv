@@ -1,0 +1,658 @@
+# Meldungen vom Server (Python): deutscher Text<TAB>englischer Text. {} = Platzhalter (der Reihe nach, {2} = zweiter),
+# '-' = nicht uebersetzen, \n = Zeilenumbruch. Beginnt/endet der Text mit Leerzeichen, ')' bzw. ': ', ist er ein Bruchstueck.
+Das ZIP enthält keine app.py – ist es wirklich ein Maestro-Assistent-Update?	The ZIP contains no app.py – is it really a Maestro Assistent AI update?
+Die Datei ist zu groß für ein Update.	The file is too large for an update.
+ ({} übersprungen)	 ({} skipped)
+Das ist keine gültige ZIP-Datei.	This is not a valid ZIP file.
+Unzulässiger Pfad im ZIP: {}	Invalid path in the ZIP: {}
+Unzulässiger Zielpfad: {}	Invalid target path: {}
+Zeitüberschreitung beim Selbsttest	Timeout during the self-test
+knapp: Clips bis ca. {} s, Maestro lagert in den RAM aus (langsamer)	tight: clips up to approx. {} s, Maestro swaps to RAM (slower)
+passt: Clips bis ca. {} s pro Durchgang	fits: clips up to approx. {} s per pass
+Maestro waehlt automatisch (meist 1280x704); fuer 8 GB eher 960x544 waehlen	Maestro chooses automatically (usually 1280x704); for 8 GB better choose 960x544
+{}: fuer {} GB VRAM / {} GB RAM nicht empfohlen, kleinere Aufloesung waehlen	{}: not recommended for {} GB VRAM / {} GB RAM, choose a smaller resolution
+ffmpeg wurde nicht gefunden – nötig zum Ausschneiden der Abschnitte. Pfad in den Einstellungen eintragen.	ffmpeg was not found – needed to cut out the sections. Enter the path in Settings.
+ffmpeg konnte die Abschnitte nicht ausschneiden: 	ffmpeg could not cut out the sections: 
+Benchmark: Maestro bereitet Clip A (ohne Self Refiner) vor …	Benchmark: Maestro is preparing clip A (without Self Refiner) …
+Benchmark: Maestro bereitet Clip B (mit Self Refiner) vor …	Benchmark: Maestro is preparing clip B (with Self Refiner) …
+Benchmark vorbereitet. Bitte Tabelle ansehen und mit OK starten.	Benchmark prepared. Please look at the table and start with OK.
+Benchmark {}: fertig nach {} ({})	Benchmark {}: done after {} ({})
+A Clip ohne Self Refiner: {}	A Clip without Self Refiner: {}
+B Clip mit Self Refiner:  {}	B Clip with Self Refiner:  {}
+C FlashVSR 2× → 1080p ({} s Video): {}	C FlashVSR 2× → 1080p ({} s video): {}
+Maestro hat keine prepared_id für den Benchmark geliefert.	Maestro did not return a prepared_id for the benchmark.
+Clip {} s, H3 Fused 4-Step, {}, ohne Self Refiner – {}	Clip {} s, H3 Fused 4-Step, {}, without Self Refiner – {}
+FlashVSR 2× → 1080p für das Video aus A – {}	FlashVSR 2× → 1080p for the video from A – {}
+ffmpeg-Export 1080p mit Lautheit −14 LUFS – unter 1 Min	ffmpeg export 1080p with loudness −14 LUFS – under 1 min
+zufällig (Maestros Director würfelt ihn selbst)	random (Maestro’s Director rolls it itself)
+grob 30–40 Minuten; Maestro ist so lange belegt	roughly 30–40 minutes; Maestro is busy during that time
+Benchmark {}: Vorbereitung ist älter als 20 Minuten, bereite mit denselben Einstellungen neu vor …	Benchmark {}: preparation is older than 20 minutes, preparing again with the same settings …
+Kein vorbereiteter Benchmark. Bitte zuerst „Benchmark prüfen“.	No prepared benchmark. Please “Check benchmark” first.
+Der Benchmark wurde inzwischen neu vorbereitet. Bitte die Tabelle ansehen und erneut bestätigen.	The benchmark has been prepared again in the meantime. Please look at the table and confirm again.
+Benchmark C: fertig nach {}	Benchmark C: done after {}
+Benchmark fertig. Der Bericht steht unter Einstellungen → Benchmark.	Benchmark done. The report is under Settings → Benchmark.
+Modell: H3 Fused 4-Step, {}, Clip {} s	Model: H3 Fused 4-Step, {}, clip {} s
+Für den Benchmark wird ein Bild einer Person gebraucht – im Medienordner ist keins.	The benchmark needs an image of a person – there is none in the media folder.
+Der Benchmark-Clip dauert ungewöhnlich lange (über 1 Stunde) – bitte in Maestro nachsehen.	The benchmark clip is taking unusually long (over 1 hour) – please check in Maestro.
+Benchmark-Clip aus der Musikvideo-Renderstatistik entfernt ({} Eintrag).	Benchmark clip removed from the music video render statistics ({} entry).
+derselbe Clip mit Self Refiner – ca. 	the same clip with Self Refiner – approx. 
+Render fertig, aber kein neues Video im Ausgabeordner gefunden.	Render done, but no new video found in the output folder.
+ (voll – Windows lagert aus)	 (full – Windows is swapping)
+wartet	waiting
+läuft	running
+abgestürzt	crashed
+In der Warteschlange	In the queue
+Das Projekt wartet, bis Maestro frei ist.	The project is waiting until Maestro is free.
+Maestro setzt ein unterbrochenes Projekt fort.	Maestro is resuming an interrupted project.
+Plant die Szenen	Planning the scenes
+Maestro legt die Shots und ihren Ablauf fest.	Maestro defines the shots and their sequence.
+Verfeinert die Prompts	Refining the prompts
+Die Beschreibungen der Shots werden für das Videomodell aufbereitet.	The shot descriptions are prepared for the video model.
+Für jeden Shot wird zuerst ein Standbild berechnet.	A still image is computed first for every shot.
+Startbilder prüfen	Check start images
+Die Startbilder sind fertig und warten auf Prüfung.	The start images are done and waiting for review.
+Erzeugt die Videoclips	Creating the video clips
+Maestro lädt das Videomodell und berechnet die Clips nacheinander. Das ist der längste Teil.	Maestro loads the video model and computes the clips one after another. This is the longest part.
+Die Clips werden nacheinander berechnet. Das ist der längste Teil.	The clips are computed one after another. This is the longest part.
+Clips fertig	Clips done
+Alle Clips sind berechnet.	All clips are computed.
+Schneidet das Video zusammen	Editing the video together
+Die Clips werden mit deinem Song zum fertigen Video zusammengefügt.	The clips are joined with your song into the finished video.
+Dein Video ist fertig. Du findest es in Maestro unter Director bzw. in der Galerie.	Your video is done. You can find it in Maestro under Director or in the gallery.
+Etwas ist schiefgegangen. Die Meldung unten nennt den Grund.	Something went wrong. The message below names the reason.
+Das Projekt wurde abgebrochen.	The project was cancelled.
+Maestro wurde beendet. Das Projekt kann in Maestro fortgesetzt werden.	Maestro was closed. The project can be continued in Maestro.
+Berechne Video für Clip {} von {}	Computing video for clip {} of {}
+Video für Clip {} fertig	Video for clip {} done
+Berechne Startbild für Clip {} von {}	Computing start image for clip {} of {}
+Startbild für Clip {} fertig	Start image for clip {} done
+Shot {}: Schlüsselbild {} von {}	Shot {}: keyframe {} of {}
+Nutzt deine Referenzbilder direkt, keine Startbilder nötig	Uses your reference images directly, no start images needed
+Wartet, bis die Grafikkarte frei ist	Waiting until the graphics card is free
+Wartet auf ein anderes laufendes Director-Projekt	Waiting for another running Director project
+Plant mit dem Sprachmodell	Planning with the language model
+Füge {} Clips zusammen	Joining {} clips
+Berechne Eröffnungsbild	Computing opening image
+Alle Startbilder fertig	All start images done
+Berechne Video	Computing video
+Director-Projekt läuft	Director project running
+Starte Director-Projekt	Starting Director project
+Berechnet die Bilder Schritt für Schritt (Entrauschen)	Computing the frames step by step (denoising)
+Lädt das Modell	Loading the model
+Wandelt das Ergebnis in Videobilder um	Converting the result into video frames
+Speichert den Clip	Saving the clip
+Fehler: {}	Error: {}
+{} Std {} Min	{} h {} min
+{} Min {} s	{} min {} s
+Bitte einen Text eingeben.	Please enter a text.
+Dieses ffmpeg ({}) kann keinen Text zeichnen (drawtext fehlt). Bitte ein anderes ffmpeg in den Einstellungen eintragen.	This ffmpeg ({}) cannot draw text (drawtext missing). Please enter a different ffmpeg in Settings.
+ffmpeg-Fehler: 	ffmpeg error: 
+Ganzes Bild, unscharfer Hintergrund	Whole picture, blurred background
+Kandinsky Video SR 2× (experimentell, Maestro 4.3)	Kandinsky Video SR 2× (experimental, Maestro 4.3)
+Maestro skaliert hoch ({}), Auftrag {} – beim ersten Mal lädt Maestro die FlashVSR-Gewichte herunter …	Maestro is upscaling ({}), job {} – the first time Maestro downloads the FlashVSR weights …
+Hochskalieren dauert länger als {} – der Assistent wartet nicht mehr. Maestro rechnet evtl. weiter: bitte in Maestro nachsehen.	Upscaling takes longer than {} – the assistant stops waiting. Maestro may still be computing: please check in Maestro.
+ffmpeg nicht gefunden (Einstellungen → ffmpeg-Pfad).	ffmpeg not found (Settings → ffmpeg path).
+Kein fertiges Video gefunden. Bitte zuerst „✂ Video … neu zusammenschneiden“.	No finished video found. Please “✂ Re-edit video” first.
+Video nicht lesbar: {}	Video not readable: {}
+Maestro hat das Hochskalieren abgelehnt: {}	Maestro rejected the upscaling: {}
+Maestro hat keinen Auftrag für das Hochskalieren angelegt: 	Maestro did not create a job for the upscaling: 
+Abschnitt {} von ~{} · 	Chunk {} of ~{} · 
+ · noch ca. {}	 · approx. {} left
+Für das Hochskalieren muss Maestro verbunden sein.	Maestro must be connected for upscaling.
+Hinweis: Vorschaubild konnte nicht erstellt werden.	Note: thumbnail could not be created.
+ – Maestro rechnet in etwa {} Abschnitten, die Prozentanzeige beginnt bei jedem neu	 – Maestro computes in about {} chunks, the percentage restarts for each
+Hochskalieren fertig, aber Maestro nennt keine Ausgabedatei.	Upscaling done, but Maestro names no output file.
+Datei nicht gefunden.	File not found.
+Bild nicht gefunden.	Image not found.
+Nur Bilder im Medienordner können gelöscht werden.	Only images in the media folder can be deleted.
+Komplettes Video	Complete video
+Kein Standbild aus {}	No still from {}
+Song nicht gefunden: {}	Song not found: {}
+ffmpeg konnte den Song nicht lesen.	ffmpeg could not read the song.
+ffmpeg nicht gefunden.	ffmpeg not found.
+Vorschaubilder nicht verfuegbar: {}	Thumbnails not available: {}
+Wellenform nicht verfuegbar: {}	Waveform not available: {}
+Python von Maestro Agent Access nicht gefunden: {}\nIst Agent Access in Pinokio eingerichtet (Menue 'Set up Agent Access')?	Python of Maestro Agent Access not found: {}\nIs Agent Access set up in Pinokio (menu 'Set up Agent Access')?
+maestro_mcp.py nicht gefunden in {}	maestro_mcp.py not found in {}
+Verbindung zu Maestro ist nicht aktiv.	Connection to Maestro is not active.
+Unbekannter Fehler von Maestro	Unknown error from Maestro
+nicht unterstuetzt	not supported
+Nachdreh Clip {} gestartet	Reshoot clip {} started
+Clip {}: Nachdreh-Fassung fürs Video gewählt ({})	Clip {}: reshoot version chosen for the video ({})
+Video neu geschnitten: {}	Video re-edited: {}
+Maestro fügt die Clips selbst zusammen (Rejoin) …	Maestro is joining the clips itself (Rejoin) …
+Fertig: Maestro hat das Video zusammengefügt{}.	Done: Maestro has joined the video{}.
+Diese Fassung gibt es nicht (mehr).	This version does not exist (any more).
+Bitte mindestens einen Clip wählen.	Please choose at least one clip.
+Für keinen der gewählten Clips ist noch ein Nachdreh frei.	No reshoot is left for any of the chosen clips.
+Nachdreh-Reihe fertig	Reshoot series done
+Das Projekt wurde noch nicht gerendert.	The project has not been rendered yet.
+Hole die aktuelle Clip-Liste von Maestro …	Fetching the current clip list from Maestro …
+{} Clips aus dem Ausgabeordner gefunden.	{} clips found in the output folder.
+Dieses Projekt stammt aus einer früheren Maestro-Verbindung – Maestro lässt den Rejoin nicht zu. Bitte „✂ Video … neu zusammenschneiden“ nehmen.	This project comes from an earlier Maestro connection – Maestro does not allow the Rejoin. Please use “✂ Re-edit video”.
+Kein Maestro-Projekt geöffnet.	No Maestro project open.
+Nachdreh Clip {} fertig nach 	Reshoot clip {} done after 
+ – wird übersprungen.	 – is skipped.
+Clip {} ({} von {}): Maestro prüft den Clip …	Clip {} ({} of {}): Maestro is checking the clip …
+Clip {} wird neu gedreht (Auftrag {}, {}) …	Clip {} is being reshot (job {}, {}) …
+Neue Fassungen übernommen – schneide das Video neu …	New versions used – re-editing the video …
+Neu gedrehte Clips im Video: 	Reshot clips in the video: 
+Nachdreh Clip {} fehlgeschlagen: 	Reshoot clip {} failed: 
+Nebenfiguren konnten nicht beschrieben werden ({}).	Supporting characters could not be described ({}).
+Nachdreh-Budget reicht nicht für Clip 	Reshoot budget is not enough for clip 
+Nachdreh-Reihe fertig: {} von {} Clips neu gedreht	Reshoot series done: {} of {} clips reshot
+Maestro liefert den Projektstand nicht ({}) – nehme die Clips aus dem Ausgabeordner.	Maestro does not return the project status ({}) – taking the clips from the output folder.
+). Hochskalieren bitte starten, wenn Maestro frei ist.	-
+Dein Maestro lässt den Rejoin für Agenten noch nicht zu – das geht erst ab Maestro 4.3.0. Bitte Maestro in Pinokio aktualisieren oder selbst schneiden.	Your Maestro does not yet allow the Rejoin for agents – that only works from Maestro 4.3.0. Please update Maestro in Pinokio or edit it yourself.
+Nebenfiguren bekommen ein festes Aussehen: 	Supporting characters get a fixed look: 
+❌ Clip {} ließ sich nicht starten: {}	❌ Clip {} could not be started: {}
+✅ Clip {} fertig ({}): {}	✅ Clip {} done ({}): {}
+❌ Clip {} fehlgeschlagen: {}	❌ Clip {} failed: {}
+❌ Clip {} dauert ungewöhnlich lange – die Reihe hört hier auf. Bitte in Maestro nachsehen.	❌ Clip {} is taking unusually long – the series stops here. Please check in Maestro.
+Nachdreh von Clip {} hängt.	Reshoot of clip {} is stuck.
+Original fehlt, nehme die Nachdreh-Fassung für Clip 	Original missing, taking the reshoot version for clip 
+ein Auftrag	a job
+Figur sieht falsch aus	Character looks wrong
+Handlung stimmt nicht	Action is wrong
+Bewegung unnatürlich	Unnatural movement
+Setzt den Prompt nicht um	Does not follow the prompt
+Bildqualität (Artefakte, Matsch)	Image quality (artefacts, mush)
+Passt nicht zum Clip davor/danach	Does not fit the clip before/after
+Maestro 4.1.1 lässt das Neu-Zusammenschneiden über die Agent-Schnittstelle nicht zu (Maestro-Fehler). Der neue Clip liegt aber fertig im Ausgabeordner. Zusammenschneiden bitte in Maestro im Director-Projekt („Rejoin“) – oder den Clip im Schnittprogramm austauschen.	Maestro 4.1.1 does not allow re-editing via the agent interface (Maestro error). The new clip is finished in the output folder though. Please join it in Maestro in the Director project (“Rejoin”) – or swap the clip in an editing program.
+Maestro ist gerade beschaeftigt (anderer Render laeuft). Bitte warten, bis Maestro frei ist.	Maestro is busy right now (another render is running). Please wait until Maestro is free.
+Maestro hat den Projektstand nicht geliefert.	Maestro did not return the project status.
+Clip {} gibt es in diesem Projekt nicht.	Clip {} does not exist in this project.
+Clip {} hat noch kein fertiges Video.	Clip {} has no finished video yet.
+Maestro rendert noch an diesem Projekt. Nachdrehen geht erst, wenn es fertig ist.	Maestro is still rendering this project. Reshooting only works once it is done.
+In der Antwort fehlt „video_prompt“ mit [Shot 1] … – bitte die KI um den kompletten JSON-Block bitten.	The answer is missing “video_prompt” with [Shot 1] … – please ask the AI for the complete JSON block.
+Bitte beschreibe kurz, was am Clip nicht stimmt (mindestens 12 Zeichen).	Please describe briefly what is wrong with the clip (at least 12 characters).
+Maestro konnte den Clip nicht pruefen: 	Maestro could not check the clip: 
+Maestro hat den Nachdreh nicht gestartet: 	Maestro did not start the reshoot: 
+Dieses Projekt wurde mit der Einstellung 'Seamless' angelegt (Maestro-Standard). Das Modell H3 Fused kann das nicht, Maestro schaltet es beim ersten Render still ab, lehnt aber das Nachdrehen ab. Bei diesem Projekt geht Nachdrehen deshalb leider nicht. Neue Projekte ab Version 0.9.1 werden ohne Seamless angelegt, dort klappt es.  (Maestro: 	This project was created with the setting 'Seamless' (Maestro default). The H3 Fused model cannot do that, Maestro silently switches it off at the first render but rejects the reshoot. That is why reshooting unfortunately does not work for this project. New projects from version 0.9.1 are created without Seamless, it works there.  (Maestro: 
+Maestro hat kein Nachdreh-Budget angelegt: 	Maestro did not create a reshoot budget: 
+Clip {} soll neu gedreht werden: {}	Clip {} is to be reshot: {}
+Ollama nicht erreichbar ({}): {}	Ollama not reachable ({}): {}
+Ollama hat kein gueltiges JSON geliefert: 	Ollama did not return valid JSON: 
+Das Bildmodell hat kein gueltiges JSON geliefert: 	The image model did not return valid JSON: 
+ca. {} Minuten ({} Frames, Basis: {} fruehere Renders{})	approx. {} minutes ({} frames, basis: {} earlier renders{})
+[A-Za-zÄÖÜäöüß]+	-
+unbekannt ({} Frames); wird nach dem ersten fertigen Render gelernt	unknown ({} frames); learned after the first finished render
+, mit Self Refiner ×{}	, with Self Refiner ×{}
+{} liegt schon bei Maestro, schließe die Übernahme ab ...	{} is already at Maestro, completing the transfer ...
+Prompt war auf Deutsch – lasse ihn ins Englische übersetzen ...	Prompt was in German – having it translated into English ...
+Maestro hat keine Zeitfenster (Shots) geliefert. Song bzw. Laenge pruefen.	Maestro returned no time windows (shots). Check song or length.
+Name und Bild werden gebraucht.	Name and image are needed.
+{} Prompt(s) gehen zur Prüfung an Maestro	{} prompt(s) go to Maestro for checking
+Maestro prueft den Plan (es wird noch nichts gerendert) ...	Maestro is checking the plan (nothing is rendered yet) ...
+Fertig. Bitte Tabelle pruefen und freigeben.	Done. Please check the table and approve.
+Prüfe, ob Maestro frei ist ...	Checking whether Maestro is free ...
+Entwickle das Regie-Konzept (Idee, Look, Orte, Motive, Idee je Shot) ...	Developing the director’s concept (idea, look, locations, motifs, idea per shot) ...
+Konzept fertig. Bitte pruefen, anpassen und uebernehmen.	Concept done. Please check, adjust and use it.
+Maestro analysiert den Song ({}) – Beat und Länge ...	Maestro is analysing the song ({}) – beat and length ...
+Maestro-Clips	Maestro clips
+Antwort von {} übernommen: {} Clips. Maestro prüft jetzt den Plan ...	Answer from {} used: {} clips. Maestro is now checking the plan ...
+Maestro plant die Shots fuer den Kurzfilm ...	Maestro is planning the shots for the short film ...
+Maestro analysiert den Song (Beat, Abschnitte, Energie) ...	Maestro is analysing the song (beat, sections, energy) ...
+Liedtext-Timing ist in den Einstellungen ausgeschaltet.	Lyric timing is switched off in Settings.
+Hinweis: faster-whisper ist nicht installiert (Whisper-installieren.bat). Die Textstellen werden nur geschaetzt.	Note: faster-whisper is not installed (Whisper-installieren.bat). The lyric positions are only estimated.
+Gebe Grafikspeicher fuer Whisper frei ...	Freeing video memory for Whisper ...
+Liedtext auf die Auswahl umgerechnet: {} Zeilen liegen in den gewählten Abschnitten.	Lyrics converted to the selection: {} lines are in the chosen sections.
+Liedtext zugeordnet: {} von {} Zeilen sicher erkannt, {} aus dem Tempo geschaetzt (≈)	Lyrics matched: {} of {} lines detected reliably, {} estimated from the tempo (≈)
+Wenige Zeilen erkannt. Haeufigste Gruende: 1) Der Liedtext ist laenger als der Song-Ausschnitt (dann nur den passenden Teil einfuegen), 2) Effekte/Schreigesang (dann unter 'Gesangsspur' die Vocals-Datei aus den Suno-Stems waehlen). Nicht erkannte Zeilen werden keinem Shot zugeordnet.	Few lines detected. Most common reasons: 1) The lyrics are longer than the song excerpt (then paste only the matching part), 2) effects/screamed vocals (then choose the vocals file from the Suno stems under 'Vocal track'). Lines that were not detected are not assigned to any shot.
+Schneide {} Song-Bereich(e) aus ({} s) ...	Cutting out {} song part(s) ({} s) ...
+Maestro bekommt nur die gewählten Abschnitte als Song.	Maestro gets only the chosen sections as the song.
+Auftrag für {} ist fertig: kopieren, bei {} einfügen und die Antwort hier wieder einfügen.	The request for {} is ready: copy it, paste it at {} and paste the answer back here.
+Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.	Ollama is not running. Please start Ollama and try again.
+Song nicht gefunden.	Song not found.
+Abschnitte aus dem Zwischenspeicher: {}.	Sections from the cache: {}.
+Song-Abschnitte erkennen	Detect song sections
+Unerwartete Antwort von get_creation_context: 	Unexpected answer from get_creation_context: 
+Steckbriefe eingefügt – 	Character sheets inserted – 
+Clip {}: falsche Zeitangabe aus dem Prompt entfernt.	Clip {}: wrong time stamp removed from the prompt.
+zufällig je Clip (Maestros Director)	random per clip (Maestro’s Director)
+⚠ Hinweis	⚠ Note
+Menschengruppen in {} Clips – Self Refiner empfohlen (Gesichter deutlich besser, {})	Crowds in {} clips – Self Refiner recommended (much better faces, {})
+Maestro hat keine prepared_id geliefert: 	Maestro did not return a prepared_id: 
+ (Rechenzeit {} s auf {})	 (computing time {} s on {})
+Drehbuch: {} Szenen, {} Dialogzeilen auf die Clips verteilt.	Script: {} scenes, {} dialogue lines spread across the clips.
+Zu wenige Liedzeilen im Gesang erkannt – nehme Maestros Clips als Abschnitte.	Too few lyric lines detected in the vocals – using Maestro’s clips as sections.
+context fehlt (Projekt wurde geladen)	context missing (project was loaded)
+Kontext abgelaufen, hole ihn neu ...	Context expired, fetching it again ...
+Stimmprobe nicht gefunden: {}	Voice sample not found: {}
+Maestro kennt die hochgeladenen Dateien nicht mehr, lade einmal neu hoch ...	Maestro no longer knows the uploaded files, uploading once more ...
+Maestro lehnt die Anfrage ab: 	Maestro rejects the request: 
+ (änderbar auf Seite 2 unter „Nebenfiguren“).	 (editable on page 2 under “Supporting characters”).
+kein Mikro	no mic
+Maestro hat den Plan abgelehnt:\n	Maestro rejected the plan:\n
+Maestro liefert jetzt eine andere Shot-Anzahl. Bitte Plan neu erstellen.	Maestro now returns a different number of shots. Please create the plan again.
+). Bitte das Häkchen „Self Refiner“ entfernen – die Funktion braucht Maestro 4.3 und ein H3-Fused-Modell.	-
+Ort „{}“ konnte nicht übersetzt werden ({}) – bitte einen Ort-Steckbrief eintragen.	Location “{}” could not be translated ({}) – please enter a location sheet.
+Fehler	Error
+Nachdreh	Reshoot
+Schnitt	Edit
+Personen nebeneinander / breite Szene im Hochformat – H3 kippt dann oft das ganze Bild. Besser: voreinander in der Tiefe oder über die Schulter.	People side by side / wide scene in portrait format – H3 then often tilts the whole picture. Better: one behind the other in depth or over the shoulder.
+Stimmen/Gemurmel außerhalb eines Dialogs – H3 erfindet dafür unverständliches Gerede oder zusätzliche Personen.	Voices/murmuring outside a dialogue – H3 invents unintelligible chatter or extra people for it.
+Lippenbewegung ohne Dialogzeile – führt oft zu Gemurmel.	Lip movement without a dialogue line – often leads to murmuring.
+Schrift im Bild – H3 erzeugt Buchstabensalat. Besser Titelkarte oder „✎ Text einblenden“.	Text in the picture – H3 makes letter salad. Better a title card or “✎ Add text overlay”.
+Unbenannte Person im Bild – H3 erzeugt eine zusätzliche Figur. Gewollt? Sonst die Figur mit Namen nennen.	Unnamed person in the picture – H3 creates an additional character. Intended? Otherwise name the character.
+„{}“ ohne festes Aussehen – H3 gibt solchen Personen gern das Outfit der Hauptfigur (Doppelgänger). Besser die Gruppe beim Namen nennen (z. B. „Party Friends“) und unter „Nebenfiguren“ ihr Aussehen festlegen.	“{}” without a fixed look – H3 likes to give such people the main character’s outfit (doubles). Better name the group (e.g. “Party Friends”) and set its look under “Supporting characters”.
+Totale mit einer Gruppe, die scharf zu sehen ist – kleine Gesichter im Hintergrund werden bei H3 meist matschig, auch nach dem Hochskalieren. Besser „the guests stay softly out of focus in the background“ ergänzen oder eine Halbtotale mit höchstens zwei scharfen Gästen.	Wide shot with a group that is in sharp focus – small faces in the background usually get mushy with H3, even after upscaling. Better add “the guests stay softly out of focus in the background” or use a medium wide shot with at most two sharp guests.
+„{}“ ohne Ausrichtung – H3 stellt es dann evtl. verkehrt herum hin. Besser z. B. „keys facing MrMcRap2, who stands behind it; the camera sees its back panel“.	“{}” without orientation – H3 may then place it the wrong way round. Better e.g. “keys facing MrMcRap2, who stands behind it; the camera sees its back panel”.
+{} hat einen Steckbrief, der Prompt beschreibt aber zusätzlich Kleidung/Haare („{}“). Widerspricht das dem Steckbrief, rendert H3 evtl. ein anderes Outfit – die Stelle besser streichen.	{} has a character sheet, but the prompt additionally describes clothes/hair (“{}”). If that contradicts the sheet, H3 may render a different outfit – better delete the passage.
+Gäste/Menschen im Hintergrund erwähnt – sie können in den Vordergrund rutschen. Gewollt?	Guests/people in the background mentioned – they can slip into the foreground. Intended?
+Lachen/Stimmen in der Geräuschkulisse – H3 erfindet dafür Gerede oder eine zusätzliche Person.	Laughter/voices in the soundscape – H3 invents chatter or an extra person for it.
+Zeitangabe im Text (z. B. „At 7.0s“) – Maestro bricht den Render damit ab. Wird beim Prüfen automatisch entfernt.	Time stamp in the text (e.g. “At 7.0s”) – Maestro aborts the render because of it. Removed automatically when checking.
+Bildbeschreibung ist (teilweise) deutsch – H3 spricht dann Regieanweisungen mit. Bitte englisch.	The picture description is (partly) German – H3 then speaks stage directions. Please use English.
+Text in Anführungszeichen außerhalb eines Dialogs – wird evtl. gesprochen oder als Schrift gezeigt.	Text in quotation marks outside a dialogue – may be spoken or shown as writing.
+{} Wörter	{} words
+Zu viel Dialog: {} Wörter brauchen ca. {} s, der Clip hat {} s.	Too much dialogue: {} words need approx. {} s, the clip has {} s.
+{} Shots in {} s – wirkt gehetzt, Handlungen gehen verloren (Faustregel: ein Shot pro 3–4 s).	{} shots in {} s – feels rushed, actions get lost (rule of thumb: one shot per 3–4 s).
+{} Sätze	{} sentences
+Sehr viele Handlungen für die Cliplänge – H3 setzt dann nur einen Teil um.	Very many actions for the clip length – H3 then only does part of them.
+hält … / liegt …	holds … / lies …
+Möglicher Widerspruch: ein Gegenstand wird gehalten und liegt gleichzeitig ab. Ein klares Endbild wählen.	Possible contradiction: an object is held and put down at the same time. Choose one clear final picture.
+Deutsche Beschreibung: zum Übersetzen wird Ollama gebraucht – oder selbst auf Englisch umschreiben.	German description: Ollama is needed to translate it – or rewrite it in English yourself.
+Laut Einstellung „kein Mikro“ – der Prompt erwähnt trotzdem ein Mikrofon. H3 baut es dann ein; die Stelle besser streichen.	According to the setting “no mic” – the prompt still mentions a microphone. H3 then adds it; better delete the passage.
+Laut Einstellung behält jede Figur ihr eigenes Mikro – hier wird es weitergegeben oder abgelegt. Das führt leicht zu doppelten Mikros.	According to the setting every character keeps their own mic – here it is passed on or put down. That easily leads to double mics.
+) – Maestro kann die Figur dann nicht ihrem Referenzbild zuordnen.	) – Maestro then cannot match the character to its reference image.
+Figurenname abgeschnitten oder falsch geschrieben (	Character name cut off or misspelled (
+Übersetzung fehlgeschlagen – bitte die Beschreibung auf Englisch umschreiben.	Translation failed – please rewrite the description in English.
+Übersetzung nicht möglich ({}). Bitte die Beschreibung auf Englisch umschreiben.	Translation not possible ({}). Please rewrite the description in English.
+ins Englische übersetzt	translated into English
+„{}“ statt „{}“	“{}” instead of “{}”
+Render gestartet. Job: {}. Preset gespeichert: {}	Render started. Job: {}. Preset saved: {}
+Testlauf: Clip {}, {} s, Auflösung {} ...	Test run: clip {}, {} s, resolution {} ...
+Testlauf geprüft. Bitte Tabelle ansehen und „OK – Testclip rendern“ klicken.	Test run checked. Please look at the table and click “OK – render test clip”.
+Testclip wird gerendert (Job {}).	Test clip is rendering (job {}).
+fertig (frühere Maestro-Verbindung)	done (earlier Maestro connection)
+Aus einer früheren Maestro-Verbindung	From an earlier Maestro connection
+Dieses Projekt wurde mit einer früheren Maestro-Installation bzw. einem alten Client gerendert. Die neue Verbindung darf den alten Auftrag nicht mehr abfragen oder nachdrehen. Alles andere geht weiter über die Dateien: Clips ansehen, fertige Nachdreh-Fassungen übernehmen, neu zusammenschneiden und exportieren.	This project was rendered with an earlier Maestro installation or an old client. The new connection may no longer query or reshoot the old job. Everything else continues via the files: view clips, use finished reshoot versions, re-edit and export.
+Kein freigegebener, gepruefter Plan vorhanden.	No approved, checked plan available.
+Die Einstellungen haben sich geändert, seit du sie bestätigt hast (anderer Stand als in der Tabelle). Bitte Seite „Prüfen & Freigeben“ neu laden, Tabelle ansehen und erneut bestätigen.	The settings have changed since you confirmed them (different state than in the table). Please reload the page “Review & Approve”, look at the table and confirm again.
+Für einen Testlauf zuerst einen Plan erstellen.	Create a plan first for a test run.
+Hinweis: Maestro teilt den Test in {} Clips – alle bekommen denselben Prompt.	Note: Maestro splits the test into {} clips – all get the same prompt.
+Maestro hat keine prepared_id für den Testlauf geliefert.	Maestro did not return a prepared_id for the test run.
+Kein geprüfter Testlauf vorhanden.	No checked test run available.
+Der Testlauf wurde inzwischen neu geprüft. Bitte die angezeigten Einstellungen ansehen und erneut bestätigen.	The test run has been checked again in the meantime. Please look at the settings shown and confirm again.
+kein Zugriff auf den alten Auftrag	no access to the old job
+kein Job	no job
+Render fertig nach {}	Render done after {}
+Antwort von Maestro unsicher – frage mit derselben Auftrags-ID nach (get_submission) ...	Answer from Maestro uncertain – asking again with the same job ID (get_submission) ...
+Clip {} von {}	Clip {} of {}
+Länge	Length
+Auflösung	Resolution
+zufällig – Maestros Director würfelt ihn bei jedem Clip neu (fest -1), steht danach im Dateinamen	random – Maestro’s Director rolls it anew for every clip (fixed -1), then shown in the file name
+Entfällt durch Kürzen	Dropped by shortening
+Testlauf fertig nach {} Min {} s: {}, Self Refiner {}	Test run done after {} min {} s: {}, Self Refiner {}
+Maestro kennt den Auftrag für die neue Verbindung nicht mehr (Neuinstallation/neuer Client). Weiter mit den Dateien im Ausgabeordner.	Maestro no longer knows the job for the new connection (reinstallation/new client). Continuing with the files in the output folder.
+Video nicht gefunden.	Video not found.
+Löschen nicht möglich (Datei evtl. noch in Benutzung): {}	Delete not possible (file may still be in use): {}
+Nachdreh Clip {} verworfen	Reshoot clip {} discarded
+Nachdreh Clip {} übernommen	Reshoot clip {} used
+Clip {}: wieder die Original-Fassung im Video	Clip {}: the original version is in the video again
+Dieses Projekt wurde noch nicht gerendert.	This project has not been rendered yet.
+Es laeuft schon ein Nachdreh.	A reshoot is already running.
+Dieses Projekt stammt aus einer früheren Maestro-Verbindung. Maestro erlaubt der neuen Verbindung keinen Nachdreh im alten Auftrag. Fertige Fassungen kannst du in der Zeitleiste übernehmen; neue Fassungen gehen nur mit einem neuen Render.	This project comes from an earlier Maestro connection. Maestro does not allow the new connection to reshoot in the old job. You can use finished versions in the timeline; new versions only with a new render.
+Clip {} wurde schon {}× nachgedreht – mehr erlaubt Maestros Nachdreh-Budget pro Clip nicht. Alternative: Clip im Projekt ändern und neu rendern lassen.	Clip {} has already been reshot {}× – Maestro’s reshoot budget per clip allows no more. Alternative: change the clip in the project and render again.
+Das Nachdreh-Budget dieses Projekts ist aufgebraucht ({} Nachdrehs).	The reshoot budget of this project is used up ({} reshoots).
+Nachdreh nur nach ausdruecklicher Freigabe.	Reshoot only after explicit approval.
+Nachdrehen geht nur bei einem Projekt dieser Maestro-Verbindung.	Reshooting only works for a project of this Maestro connection.
+Bitte kurz beschreiben, was an den Clips nicht stimmt (mindestens 12 Zeichen).	Please describe briefly what is wrong with the clips (at least 12 characters).
+Es laeuft schon eine Aufgabe.	A task is already running.
+Es gibt keinen fertigen Nachdreh zum Verwerfen.	There is no finished reshoot to discard.
+Bitte zuerst den Clip pruefen lassen.	Please have the clip checked first.
+Ollama laeuft nicht.	Ollama is not running.
+Es laeuft gerade eine Nachdreh-Reihe.	A reshoot series is running right now.
+Kein fertiger Nachdreh vorhanden.	No finished reshoot available.
+Bitte zuerst den Clip prüfen lassen.	Please have the clip checked first.
+Bitte zuerst ein Projekt öffnen.	Please open a project first.
+Bild nachträglich aufgenommen: {} ({})	Image added afterwards: {} ({})
+Steckbrief aus Bild ({}, {}): {}	Character sheet from image ({}, {}): {}
+„{}“ hat ein Referenzbild – das Aussehen steht im Figuren-Steckbrief.	“{}” has a reference image – the look is in the character sheet.
+Bitte kürzer (höchstens {} Zeichen).	Please shorter (at most {} characters).
+zurück zum automatischen Vorschlag	back to the automatic suggestion
+Bild nicht gefunden: {}	Image not found: {}
+Rolle muss scene oder character sein	Role must be scene or character
+Kein Projekt mit Plan geöffnet.	No project with a plan open.
+Briefing-Vorschlag von Ollama	Briefing suggestion from Ollama
+Bitte zuerst einen Text (Geschichte, Notizen oder Drehbuch) ins Feld schreiben.	Please write a text (story, notes or script) into the field first.
+Ollama läuft nicht. Bitte Ollama starten.	Ollama is not running. Please start Ollama.
+Es gibt keinen offenen Claude-Auftrag. Bitte zuerst „Plan erstellen“ mit Claude.	There is no open Claude request. Please “Create plan” with Claude first.
+Ollama läuft nicht	Ollama is not running
+Projekt nicht gefunden.	Project not found.
+Laenge bitte zwischen 5 und 300 Sekunden angeben.	Please enter a length between 5 and 300 seconds.
+Bitte Story oder Szenen beschreiben.	Please describe the story or scenes.
+Bitte einen Song auswaehlen.	Please choose a song.
+Plan wird erstellt	Plan is being created
+wartet auf KI-Antwort	waiting for AI answer
+Konzept prüfen	review concept
+Plan abgelehnt	Plan rejected
+wartet auf Freigabe	waiting for approval
+fertig gerendert	rendered
+Fehler beim Rendern	Render error
+Referenzbild gelöscht: {} → {}	Reference image deleted: {} → {}
+Es läuft schon eine Aufgabe.	A task is already running.
+Keine Datei empfangen.	No file received.
+Gerade läuft eine Aufgabe – Update bitte danach einspielen.	A task is running right now – please install the update afterwards.
+faster-whisper ist nicht installiert.	faster-whisper is not installed.
+Benchmark nur nach ausdrücklicher Freigabe.	Benchmark only after explicit approval.
+Löschen nicht möglich (Datei evtl. geöffnet): {}	Delete not possible (file may be open): {}
+Harter Schnitt	Hard cut
+Überblendung	Crossfade
+Kurz über Schwarz	Short dip to black
+Schneide {} Clips zusammen ({}x{}, {} fps, {}) – das dauert ein paar Minuten …	Joining {} clips ({}x{}, {} fps, {}) – this takes a few minutes …
+Das Projekt hat keine Clips.	The project has no clips.
+Keine Clips dieses Projekts im Ausgabeordner gefunden (Infodateien fehlen).	No clips of this project found in the output folder (info files missing).
+Hinweis: Übergänge brauchen die Zeitfenster aller Clips – es wird hart geschnitten.	Note: transitions need the time windows of all clips – using hard cuts.
+Für Clip {} gibt es noch kein fertiges Video.	There is no finished video for clip {} yet.
+Clip {}: Datei nicht gefunden ({}).	Clip {}: file not found ({}).
+Im Ausgabeordner fehlen Clips: 	Clips missing in the output folder: 
+Song-Datei nicht gefunden: 	Song file not found: 
+ffmpeg konnte das Video nicht zusammenschneiden:\n	ffmpeg could not join the video:\n
+ein Auftrag, der in Maestro selbst gestartet wurde	a job that was started in Maestro itself
+Maestro arbeitet gerade ({}). Solange Maestro rendert, ist die Grafikkarte belegt und Ollama müsste auf dem Prozessor rechnen (sehr langsam). Bitte warten, bis Maestro fertig ist, oder den Auftrag in Maestro abbrechen. Danach erneut „Plan erstellen lassen“.	Maestro is working right now ({}). While Maestro renders, the graphics card is busy and Ollama would have to compute on the processor (very slow). Please wait until Maestro is done, or cancel the job in Maestro. Then “Create plan” again.
+Achtung: Maestro hält noch „{}“ im Grafikspeicher ({} von {} GB belegt). Ollama hat dann zu wenig Platz. Tipp: in Maestro links unten im Bereich „System“ auf „Unload“ klicken, dann geht das Planen viel schneller.	Attention: Maestro still holds “{}” in video memory ({} of {} GB used). Ollama then has too little room. Tip: click “Unload” in Maestro at the bottom left in the “System” area, then planning is much faster.
+Ollama läuft auf der Grafikkarte ({} % im VRAM). 👍	Ollama is running on the graphics card ({} % in VRAM). 👍
+… {} läuft seit {} Min. (Ollama antwortet noch)	… {} running for {} min. (Ollama is still answering)
+⚠️ Ollama läuft zu 100 % auf dem Prozessor! Jeder Schritt kann mehrere Minuten dauern. Ursache ist meist ein Programm, das den Grafikspeicher belegt (Maestro-Modell, Spiel, Browser mit Video). In Maestro das Modell entladen und Ollama neu starten hilft.	⚠️ Ollama is running 100 % on the processor! Every step can take several minutes. The cause is usually a program occupying the video memory (Maestro model, game, browser with video). Unloading the model in Maestro and restarting Ollama helps.
+⚠️ Ollama läuft nur zu {} % auf der Grafikkarte, der Rest auf dem Prozessor – das Planen wird deutlich langsamer. Grafikspeicher freimachen (z. B. Maestro-Modell entladen) hilft.	⚠️ Ollama is running only {} % on the graphics card, the rest on the processor – planning gets much slower. Freeing video memory (e.g. unloading the Maestro model) helps.
+Auftrag {} ({})	Job {} ({})
+Mikroständer	mic stand
+Steckbrief ist lang ({} Zeichen) – besser unter {}, sonst bleibt im Prompt weniger Platz für die Handlung.	Character sheet is long ({} characters) – better under {}, otherwise less room is left in the prompt for the action.
+Der Steckbrief scheint Deutsch zu sein – bitte übersetzen lassen (H3 versteht Englisch zuverlässiger).	The character sheet seems to be German – please have it translated (H3 understands English more reliably).
+Bild nicht gefunden – bitte ein PNG-, JPG- oder WEBP-Bild aus der Besetzung nehmen.	Image not found – please take a PNG, JPG or WEBP image from the cast.
+Das Bild ist größer als 15 MB – bitte verkleinern.	The image is larger than 15 MB – please make it smaller.
+Das Bildmodell „{}“ ist in Ollama nicht installiert. Bitte in der Eingabeaufforderung: ollama pull {} – oder in den Einstellungen ein anderes Bildmodell eintragen.	The image model “{}” is not installed in Ollama. Please run in the command prompt: ollama pull {} – or enter a different image model in Settings.
+„{}“ kann keine Bilder sehen. Bitte in den Einstellungen ein Bildmodell eintragen, z. B. qwen3-vl:8b-instruct.	“{}” cannot see images. Please enter an image model in Settings, e.g. qwen3-vl:8b-instruct.
+Das Bildmodell hat keine Beschreibung geliefert – bitte noch einmal versuchen.	The image model returned no description – please try again.
+In der Antwort steht keine Beschreibung.	The answer contains no description.
+Nebenfigur „{}“ konnte nicht beschrieben werden ({}) – bitte das Aussehen selbst eintragen.	Supporting character “{}” could not be described ({}) – please enter the look yourself.
+Dein Maestro lässt Modell-Downloads über die Agent-Schnittstelle noch nicht zu – das geht erst ab Maestro 4.3.0 (Issue #240). Bitte Maestro in Pinokio aktualisieren oder direkt in Maestro laden: Zahnrad (Einstellungen) → „Enabled Models“ aufklappen → Modell suchen → Download-Symbol ⬇ klicken.	Your Maestro does not yet allow model downloads via the agent interface – that only works from Maestro 4.3.0 (issue #240). Please update Maestro in Pinokio or download directly in Maestro: gear (settings) → expand “Enabled Models” → search model → click the download icon ⬇.
+Referenzbilder ändern (Outfit, Hintergrund, Ganzkörper)	Change reference images (outfit, background, full body)
+exakter Text, auf dem Prozessor gerendert	exact text, rendered on the processor
+Bild bearbeiten	Edit image
+Ungültiger Modellname.	Invalid model name.
+Maestro hat keine prepared_id geliefert.	Maestro did not return a prepared_id.
+Bitte Stimmbeschreibung und Probesatz eingeben.	Please enter a voice description and a sample sentence.
+Bitte beschreiben, was am Bild geändert werden soll.	Please describe what should be changed in the image.
+Änderung (an Maestro)	Change (to Maestro)
+Nichts zum Starten vorhanden. Bitte zuerst prüfen lassen.	Nothing to start. Please have it checked first.
+Maestro arbeitet gerade. Bitte warten, bis der laufende Auftrag fertig ist.	Maestro is working right now. Please wait until the running job is done.
+Unerwartete Antwort von Maestro: 	Unexpected answer from Maestro: 
+Hinweis	Note
+Breites Bild (vermutlich mehrere Ansichten) – das Layout bleibt erhalten. Für ein einzelnes Ganzkörper-Referenzbild danach in einem zweiten Schritt „nur die Vorderansicht als Ganzkörperbild“ wünschen.	Wide image (probably several views) – the layout is kept. For a single full-body reference image, ask for “only the front view as a full-body image” in a second step afterwards.
+Fertig, aber die Datei wurde nicht gefunden: 	Done, but the file was not found: 
+Erkenne Gesang auf {} ...	Detecting vocals on {} ...
+Nur {} Woerter gehoert, zweiter Durchgang mit Gesangs-Erkennung ...	Only {} words heard, second pass with vocal detection ...
+Fehler auf der Grafikkarte ({}), wiederhole auf CPU ...	Error on the graphics card ({}), retrying on CPU ...
+Grafikkarte nicht nutzbar ({}), nutze CPU	Graphics card not usable ({}), using CPU
+{} Min	{} min
+aus {} eigenen Läufen	from {} of your own runs
+Erfahrungswert RTX 4060, wird bei dir dazugelernt	empirical value RTX 4060, learned on your PC
+grobe Annahme, noch nie gemessen	rough assumption, never measured
+Unerwarteter Fehler: {}	Unexpected error: {}
+{}: unerwarteter Fehler {}	{}: unexpected error {}
+# --- von Hand ergaenzt (zusammengesetzte Texte)
+ca. {} – {} ({})	approx. {} – {} ({})
+unbekannt	unknown
+fehlgeschlagen	failed
+unterbrochen	interrupted
+angehalten	paused
+Unload	Unload
+# --- Antworten von Claude/Gemini einlesen (briefing.py, claude_bruecke.py)
+Für einen Vorschlag bitte zuerst eine Story-Idee oder Szenen eintragen.	For a suggestion, please enter a story idea or scenes first.
+Für einen Vorschlag bitte zuerst den Liedtext (oder wenigstens den Suno-Style) eintragen.	For a suggestion, please enter the lyrics (or at least the Suno style) first.
+Die Antwort enthält kein brauchbares Briefing – bitte den kompletten Text bzw. JSON-Block einfügen.	The answer contains no usable briefing – please paste the complete text or JSON block.
+Im JSON fehlt die Liste „clips“.	The JSON is missing the list “clips”.
+Bitte zuerst die Antwort von Claude einfügen.	Please paste Claude’s answer first.
+In der Antwort wurde kein JSON-Block gefunden. Bitte die komplette Antwort von Claude kopieren.	No JSON block was found in the answer. Please copy Claude’s complete answer.
+Die Antwort enthält kein JSON-Objekt.	The answer contains no JSON object.
+In der Antwort fehlen die Clips {} (erwartet: {} Clips). Bitte die KI bitten: „Bitte alle Clips vollständig liefern.“	The answer is missing clips {} (expected: {} clips). Please ask the AI: “Please deliver all clips completely.”
+Clip {}: Beschreibung ist teilweise deutsch – im Prompt-Check rot markiert.	Clip {}: description is partly German – marked red in the prompt check.
+Die Antwort ist kein gültiges JSON (Zeile {}, Spalte {}). Bitte die Antwort vollständig kopieren – notfalls die KI bitten: „Bitte nur den JSON-Block erneut senden.“	The answer is not valid JSON (line {}, column {}). Please copy the answer completely – if necessary ask the AI: “Please send only the JSON block again.”
+# --- Freigabe-Tabelle (planung.py, zeiten.py)
+an ({})	on ({})
+ca. {} % mehr Renderzeit (gemessen im Benchmark)	approx. {} % more render time (measured in the benchmark)
+ca. {} % mehr Renderzeit	approx. {} % more render time
+Vorspann (Titelkarte)	Opening card (title card)
+Abspann (Titelkarte)	End card (title card)
+# --- Nachtraege aus der Live-Pruefung (umgebung.py, aufloesung.py)
+eigene Umgebung (whisper-env)	own environment (whisper-env)
+Maestros Python (keine Installation noetig)	Maestro’s Python (no installation needed)
+System-Python	system Python
+{}; Speicher-Warnung moeglich	{}; memory warning possible
+Feste Beschreibungen	Fixed descriptions
+Steckbriefe, Ort{}	Character sheets, location{}
+, Nebenfiguren: {}	, supporting characters: {}
+ – frisch eingesetzt	 – inserted fresh
+ – schon im Prompt	 – already in the prompt
+fünf	-
+zwölf	-
+# --- Nachtraege 1.21.6 (Erkennung deutscher Texte erweitert)
+Im ZIP fehlt: 	Missing in the ZIP: 
+alle bestanden	all passed
+FEHLER gefunden	ERRORS found
+ohne	none
+ (Modell war schon geladen)	 (model was already loaded)
+ (inkl. Laden des Modells)	 (including loading the model)
+Bessert nach	Refining
+Einzelne Bildbereiche werden nachgebessert.	Individual image areas are being refined.
+Unterbrochen, weil Maestro beendet wurde; kann fortgesetzt werden	Interrupted because Maestro was closed; can be continued
+Abgebrochen (Sicherheitsrichtlinie des Modells)	Cancelled (the model’s safety policy)
+Verarbeitet den Prompt	Processing the prompt
+Keine Schriftart gefunden (z. B. C:\Windows\Fonts\arialbd.ttf).	No font found (e.g. C:\Windows\Fonts\arialbd.ttf).
+Der Maestro-MCP-Prozess wurde beendet. Details in logs/mcp.log	The Maestro MCP process has ended. Details in logs/mcp.log
+Zeitueberschreitung bei '{}'.	Timeout at '{}'.
+Maestro schlaegt {} Shots vor. Modell: {}	Maestro suggests {} shots. Model: {}
+{} Abschnitte erkannt ({}).	{} sections detected ({}).
+Verdoppelte Figurennamen in den Prompts zusammengefasst ({} Stellen).	Doubled character names in the prompts merged ({} places).
+Whisper hoert den Gesang ab ({}) ...	Whisper is listening to the vocals ({}) ...
+gefunden	found
+Whisper hat verstanden: "{}{}"	Whisper understood: "{}{}"
+Whisper fehlgeschlagen ({}). Textstellen werden nur geschaetzt.	Whisper failed ({}). Lyric positions are only estimated.
+Maestro lehnt den Self Refiner ab (	-
+Maestro lehnt den Self Refiner ab ({}). Bitte das Häkchen „Self Refiner“ entfernen – die Funktion braucht Maestro 4.3 und ein H3-Fused-Modell.	Maestro rejects the Self Refiner ({}). Please untick “Self Refiner” – the feature needs Maestro 4.3 and an H3 Fused model.
+Gedrehte/gekippte Kamera – im Hochformat besonders riskant.	Rotated/tilted camera – especially risky in portrait format.
+Render gestartet	Render started
+Testlauf gestartet	Test run started
+Name fehlt.	Name is missing.
+Rendern nur nach ausdruecklicher Freigabe.	Rendering only after explicit approval.
+ Never give them a costume, uniform, signature outfit, hat or accessory of the main character(s) 	-
+Grundfunktion des Assistenten	Core function of the assistant
+System (CUDA im PATH)	System (CUDA in PATH)
+CUDA-Bibliotheken gefunden: {}	CUDA libraries found: {}
+ (gemessen im Benchmark)	 (measured in the benchmark)
+„the couple“ o. Ä. statt Namen – H3 erzeugt dafür evtl. ein zusätzliches Paar. 🔧 setzt „{} and {}“ ein.	“the couple” or similar instead of names – H3 may create an extra couple for it. 🔧 inserts “{} and {}”.
+„the couple“ o. Ä. statt Namen – H3 erzeugt dafür evtl. ein zusätzliches Paar. Bitte die Figuren mit Namen nennen.	“the couple” or similar instead of names – H3 may create an extra couple for it. Please name the characters.
+Gegenstand und fremde Hand in derselben Hand – H3 lässt den Gegenstand dann schweben oder Hände verschmelzen. Den Gegenstand in die Außenhand legen.	Prop and another character's hand in the same hand – H3 then lets the prop float or fuses the hands. Put the prop in the outer hand.
+Gegenstand in der Hand und gleichzeitig Händchenhalten, aber ohne Angabe, welche Hand die andere Figur hält – H3 nimmt oft dieselbe Hand. Besser z. B. „rose in her right hand (outer hand); her left hand holds Viktor's right hand“ und sagen, wer links im Bild steht.	Prop in the hand while holding hands, but without saying which hand holds the other character – H3 often uses the same hand. Better e.g. “rose in her right hand (outer hand); her left hand holds Viktor's right hand” and say who stands on the left of the frame.
+Maestro hatte den geprüften Plan nicht mehr (z. B. nach einem Neustart von Maestro). Lasse ihn mit denselben Einstellungen neu prüfen ...	Maestro no longer had the checked plan (e.g. after a Maestro restart). Having it checked again with the same settings ...
+Maestro hatte den geprüften Plan nicht mehr (z. B. nach einem Neustart von Maestro). Er ist jetzt mit denselben Prompts und Einstellungen neu geprüft – bitte Häkchen setzen und noch einmal „Rendern starten“.	Maestro no longer had the checked plan (e.g. after a Maestro restart). It has now been checked again with the same prompts and settings – please tick the box and click “Start rendering” once more.
+Haltungs-Übergabe: {} Clips beginnen mit dem Endzustand des vorigen Clips (gleicher Ort).	Posture handover: {} clips start with the final state of the previous clip (same location).
+Der vorige Clip endet im Sitzen/Knien/Liegen, Shot 1 zeigt die Figur aber gleich stehend oder gehend – H3 springt dann. Erst aufstehen lassen (z. B. „rise from the table“) oder sitzend beginnen.	The previous clip ends seated/kneeling/lying, but shot 1 shows the character standing or walking right away – H3 then jumps. Let them get up first (e.g. “rise from the table”) or start seated.
+Die Verbindung zu Maestro wurde gerade neu aufgebaut – bitte den Schritt noch einmal versuchen.	The connection to Maestro was just re-established – please try the step again.
+Anfang blendet erst bis ca. {} s in die Szene über	Start only fades into the scene at about {} s
+leerer Anfang: ungeplanter Schnitt bei {} s	empty start: unplanned cut at {} s
+Clip {}: {} – das erste gute Bild wird so lange gehalten.	Clip {}: {} – the first good frame is held until then.
+Kleine Spur (Lehm, Schmutz, Blut …) ohne Begrenzung – H3 malt daraus gern eine ganze Spur auf den Boden. 🔧 ergänzt „the floor itself stays clean“.	Small trace (clay, dirt, blood …) without a limit – H3 likes to paint a whole trail on the floor. 🔧 adds “the floor itself stays clean”.
+Spiegelbild mit Figuren – H3 verdoppelt dabei gern eine Figur oder lässt die andere weg. Besser: „The mirror shows only dim candlelight, no reflected figures.“	Mirror reflection with characters – H3 tends to duplicate one character or drop the other. Better: “The mirror shows only dim candlelight, no reflected figures.”
+Mehrere Figuren sitzen, aber wo genau? H3 setzt sie dann mal gegenüber, mal nebeneinander. Genauer: „next to each other on the same bench, same side of the table, Raven on the left“ oder „across the table from each other“.	Several characters sit, but where exactly? H3 then seats them opposite one moment and side by side the next. More precise: “next to each other on the same bench, same side of the table, Raven on the left” or “across the table from each other”.
+Weg zu oder an einem Möbelstück ohne „around“ – H3 lässt Figuren dann gern durch Tisch oder Bett laufen. Besser: „walk around the table end, never through it“.	Path to or past furniture without “around” – H3 tends to let characters walk through the table or bed. Better: “walk around the table end, never through it”.
+Gegenstand wird abgelegt – ohne „until it touches …“ schwebt er bei H3 gern kurz in der Luft. Besser: „her hand holds it until it touches the floor, then she lets go“.	A prop is put down – without “until it touches …” H3 tends to let it float in the air. Better: “her hand holds it until it touches the floor, then she lets go”.
+{} ist laut vorigem Clip noch da, kommt in Shot 1 aber nicht vor – H3 lässt die Figur dann weg. In Shot 1 sagen, wo sie ist (auch im Hintergrund).	{} is still there according to the previous clip but does not appear in shot 1 – H3 then drops the character. Say in shot 1 where they are (also in the background).
+Umarmung, während eine Figur etwas hält – H3 lässt den Gegenstand dabei gern die Hand wechseln. Ergänzen: „… stays in Raven's right hand the whole time; Tom's hands are empty.“	Embrace while a character holds a prop – H3 tends to let the prop change hands. Add: “… stays in Raven's right hand the whole time; Tom's hands are empty.”
+Lade {} über Ollama herunter …	Downloading {} via Ollama …
+{}: {} % ({} von {} GB)	{}: {} % ({} of {} GB)
+{} ist installiert.	{} is installed.
+{}: Download beendet.	{}: download finished.
+Ollama: {}	Ollama: {}
+Ollama nicht erreichbar oder Download abgebrochen: {}	Ollama not reachable or download aborted: {}
+Gerade läuft eine andere Aufgabe.	Another task is running right now.
+Maestros H3-Videomodelle brauchen eine NVIDIA-Grafikkarte mit mindestens 6 GB. Planen (Ollama, Claude, Gemini) geht trotzdem; gerendert werden kann auf diesem PC nicht.	Maestro's H3 video models need an NVIDIA graphics card with at least 6 GB. Planning (Ollama, Claude, Gemini) still works; this PC cannot render.
+Mit weniger als 32 GB Arbeitsspeicher empfiehlt Maestro 480p und kurze Clips.	With less than 32 GB of system memory Maestro recommends 480p and short clips.
+Unter 8 GB: Whisper small und 480p als sichere Wahl.	Below 8 GB: Whisper small and 480p as the safe choice.
+14,4 s (1080p bis 10,1 s bei 64 GB RAM)	14.4 s (1080p up to 10.1 s with 64 GB RAM)
+Clip {}: ab {} s Ausschnitt aus Clip {} (ab {} s).	Clip {}: from {} s on, excerpt from clip {} (from {} s).
+Clip {}: Einschub übersprungen – er gehört zu einer anderen Fassung dieses Clips.	Clip {}: insert skipped – it belongs to a different version of this clip.
+{} steht laut vorigem Clip auf der anderen Bildseite – H3 springt dann. Gleiche Seite behalten oder das Hinübergehen zeigen („walks across to the left side of the frame“).	According to the previous clip, {} is on the other side of the frame – H3 then jumps. Keep the same side or show the crossing (“walks across to the left side of the frame”).
+Mehrere Figuren und Bewegung, aber nirgends steht, wer links und wer rechts im Bild ist – H3 vertauscht dann gern die Seiten zwischen Clips. Z. B. „Viktor on the left side of the frame, Raven on the right“, auch im „Final state“.	Several characters and movement, but nowhere does it say who is on the left and who on the right of the frame – H3 then likes to swap sides between clips. E.g. “Viktor on the left side of the frame, Raven on the right”, also in the “Final state”.
+Figuren sitzen am Tisch ohne Angabe, wo ihr Körper endet – H3 lässt Beine oder Oberkörper dann gern durch die Tischplatte gehen. 🔧 ergänzt „knees under the tabletop, bodies fully behind the table edge, never passing through the table“.	Characters sit at a table without saying where their bodies end – H3 then likes to push legs or torso through the tabletop. 🔧 adds “knees under the tabletop, bodies fully behind the table edge, never passing through the table”.
+Clip, Zeitpunkt (ab) und Quell-Clip angeben.	Specify the clip, the time (from) and the source clip.
+beginnt mit weißem Studio-Hintergrund (Referenzbild) bis {} s	starts with a white studio background (reference image) until {} s
+die erste gute Einstellung läuft bis zum nächsten Schnitt in Zeitlupe	the first good shot runs in slow motion up to the next cut
+das erste gute Bild wird so lange gehalten	the first good frame is held that long
+Clip {}: {} – {}.	Clip {}: {} – {}.
+Feste Möbel: Sitzbank/Stühle am Tisch stehen jetzt in jedem Clip mit diesem Tisch.	Fixed furniture: bench/chairs at the table now appear in every clip with that table.
+Übersetzung blieb deutsch	the translation stayed German
+Bildausschnitt springt von „{}“ (Ende voriger Clip) auf „{}“ – wirkt wie ein Schnitt. Fließend: mit demselben Ausschnitt beginnen und dann ziehen („starts as a close-up, then pulls back …“). Gewollter Schnitt (z. B. neuer Liedabschnitt): Shot 1 mit „Cut:“ beginnen.	Framing jumps from “{}” (end of previous clip) to “{}” – feels like a cut. To flow: start with the same framing and then move (“starts as a close-up, then pulls back …”). Intended cut (e.g. new song section): start shot 1 with “Cut:”.
+Der vorige Clip endet mitten in einer Bewegung, dieser beginnt im Stand – die Bewegung reißt ab. Fließend: „… still walking, continues …“; sonst den vorigen Clip mit Ankommen/Stehenbleiben enden lassen.	The previous clip ends mid-movement, this one starts standing still – the movement breaks off. To flow: “… still walking, continues …”; otherwise let the previous clip end with arriving/stopping.
+Rendern auf Wunsch abgebrochen – fertige Clips bleiben erhalten.	Rendering cancelled on request – finished clips are kept.
+⏹ Rendern abgebrochen. Fertige Clips bleiben erhalten; du kannst den Plan ändern und neu prüfen lassen.	⏹ Rendering cancelled. Finished clips are kept; you can change the plan and have it checked again.
+Es läuft gerade kein Rendern, das abgebrochen werden könnte.	No rendering is running that could be cancelled.
+Maestro hat nicht abgebrochen (Status: {}).	Maestro did not cancel (status: {}).
+Abbrechen nur nach Bestätigung.	Cancel only after confirmation.
+Maestro rendert gerade für dieses Projekt. Ein Update startet den Assistenten neu – danach darf er den laufenden Auftrag nicht mehr verfolgen oder abbrechen. Bitte nach dem Rendern einspielen.	Maestro is rendering this project right now. An update restarts the assistant – afterwards it may no longer track or cancel the running job. Please install it after rendering.
+Lippensync: Clips {} lassen den Sänger jetzt ausdrücklich singen.	Lip-sync: clips {} now explicitly let the singer sing.
+Die Antwort enthält keine brauchbare Beschreibung – bitte den JSON-Block einfügen.	The answer contains no usable description – please paste the JSON block.
+⚠ Ortsbeschreibung fehlt in Clip {} – bitte Ort-Steckbrief bzw. Ortsnamen prüfen.	⚠ Location description missing in clip {} – please check the location profile or location name.
+Verneinte Person („not a person“, „no people“ …) – H3 liest oft nur das Hauptwort und setzt eine zusätzliche Figur ins Bild. Positiv beschreiben, was zu sehen ist (z. B. „clearly a painted wooden decoration“).	Negated person (“not a person”, “no people” …) – H3 often reads only the noun and adds an extra character. Describe positively what is visible (e.g. “clearly a painted wooden decoration”).
+Lebensgroße Figur ohne Material/Sockel – H3 macht daraus leicht einen echten Menschen und verdoppelt ihn (zweiter Weihnachtsmann). Material nennen: „carved wooden statue on a round wooden base, visible wood grain“.	Life-size figure without material/base – H3 easily turns it into a real person and duplicates it (second Santa). Name the material: “carved wooden statue on a round wooden base, visible wood grain”.
+„on his/her right/left“ ist aus Sicht der Figur – schaut sie zur Kamera, ist das die andere Bildseite. Für Gegenstände besser „on the right side of the frame“.	“on his/her right/left” is from the character's point of view – if they face the camera, that is the other side of the frame. For objects better “on the right side of the frame”.
+Verneinte Anordnung („never in a line“, „not looking at the camera“) – H3 setzt dann genau das ins Bild. Positiv beschreiben: „spread out in small clusters at different depths, chatting with each other, turned partly away from the camera“.	Negated arrangement (“never in a line”, “not looking at the camera”) – H3 then renders exactly that. Describe positively: “spread out in small clusters at different depths, chatting with each other, turned partly away from the camera”.
+Tisch ohne Form (rund, eckig, lang …) – H3 wechselt die Form dann zwischen den Clips (runder Stehtisch ↔ langer Tisch). Form fest nennen, in jedem Clip gleich.	Table without a shape (round, square, long …) – H3 then changes the shape between clips (round standing table ↔ long table). Name a fixed shape, the same in every clip.
+Die Ortsbeschreibung nennt mehrere Tische, die Handlung aber einen bestimmten – H3 wechselt dann zwischen verschiedenen Tischen. Im Ort-Steckbrief die Einzahl verwenden („one round high standing table“).	The location description names several tables but the action uses one specific table – H3 then switches between different tables. Use the singular in the location profile (“one round high standing table”).
+Figur/Statue ohne Gesicht und Farben – H3 erfindet sie in jedem Clip neu (mal helles, mal dunkles Gesicht). Gesicht, Bart, Farben und Hände festlegen und in jedem Clip wortgleich lassen.	Figure/statue without face and colours – H3 reinvents it in every clip (light face, then dark face). Fix face, beard, colours and hands and keep them word for word in every clip.
+Ortsfeste Figur/Statue ohne Bildseite – bewegt sich die Kamera, rutscht sie im Bild herum (Einer geht noch: links an der Bude, dann zwischen den Gästen). Zusätzlich „on the left side of the frame“ o. Ä. nennen.	Fixed figure/statue without a frame side – when the camera moves it slides around in the frame (Einer geht noch: left at the stall, then among the guests). Also name “on the left side of the frame” or similar.
+Das Bild hat zu lange gedauert (30 Minuten).	The image took too long (30 minutes).
+Maestro wählt das Bildmodell …	Maestro is choosing the image model …
+Maestro prüft den Auftrag …	Maestro is checking the job …
+Maestro hat das Bild nicht gestartet.	Maestro did not start the image.
+Bild wird erzeugt …	Generating image …
+Bild wird erzeugt … {}	Generating image … {}
+Maestro kann gerade keine Bilder bearbeiten (ist ein Bildmodell wie FLUX.2 Klein in Maestro installiert?): {}	Maestro cannot edit images right now (is an image model such as FLUX.2 Klein installed in Maestro?): {}
+Maestro kann gerade keine Bilder erzeugen (ist ein Bildmodell wie FLUX.2 Klein in Maestro installiert?): {}	Maestro cannot generate images right now (is an image model such as FLUX.2 Klein installed in Maestro?): {}
+Bild fertig, aber die Datei wurde im Maestro-Ausgabeordner nicht gefunden.	Image finished, but the file was not found in Maestro's output folder.
+Bild für „{}“ nicht gefunden: {}	Image for “{}” not found: {}
+Zu viele Bilder für H3 (höchstens 9) – ohne Bild: 	Too many images for H3 (at most 9) – without image: 
+ – Aussehen, Lage und Haltung stehen jetzt wortgleich in jedem Clip (änderbar auf Seite 2 unter „Feste Gegenstände“).	 – look, position and pose are now identical in every clip (editable on page 2 under “Fixed objects”).
+Feste Gegenstände erkannt: 	Fixed objects detected: 
+Gegenstände: 	Objects: 
+„{}“ wird im selben Shot zweimal vorgestellt (z. B. im Startzustand und noch einmal mit voller Beschreibung) – H3 setzt ihn dann doppelt ins Bild (Einer geht noch, Clip 5: zwei Weihnachtsmänner). Einmal beschreiben, danach nur „the …“ – oder als festen Gegenstand auf Seite 2 anlegen, dann kürzt der Assistent automatisch.	“{}” is introduced twice in the same shot (e.g. in the opening state and again with the full description) – H3 then puts it into the picture twice (Einer geht noch, clip 5: two Santas). Describe it once, then only “the …” – or add it as a fixed object on page 2, then the assistant shortens it automatically.
+Berührung mit einer Person ohne Namen („one Market Friend“, „a guest“) – H3 rendert jeden Clip allein und erfindet im nächsten Clip eine andere Person (Einer geht noch: Arm in Arm, Clip 7 mit jemand anderem). Der Person einen Namen und ein festes Aussehen geben (Seite 2 „Nebenfiguren“, z. B. „Jonas = man in a navy parka …“) und überall diesen Namen verwenden – oder die Berührung im selben Clip wieder lösen.	Contact with a person without a name (“one Market Friend”, “a guest”) – H3 renders each clip alone and invents a different person in the next clip (Einer geht noch: arm in arm, clip 7 with someone else). Give the person a name and a fixed look (page 2 “Supporting characters”, e.g. “Jonas = man in a navy parka …”) and use that name everywhere – or end the contact within the same clip.
+Ungenaue Lage („at its corner“, „nearby“) – welche Ecke, welche Seite? H3 stellt die Figur dann in jedem Clip woanders hin (Einer geht noch: Weihnachtsmann mal links, mal rechts der Bude). Genau und immer gleich: „at the stall's right front corner“ – am sichersten als fester Gegenstand auf Seite 2.	Vague position (“at its corner”, “nearby”) – which corner, which side? H3 then places the figure somewhere else in every clip (Einer geht noch: Santa sometimes left, sometimes right of the stall). Exact and always the same: “at the stall's right front corner” – safest as a fixed object on page 2.
+Bild erzeugen ({}) für {}: {}	Generate image ({}) for {}: {}
+Erzeugtes Bild übernommen: {}	Generated image applied: {}
+Feste Gegenstände: 	Fixed objects: 
+Höchstens 8 feste Gegenstände.	At most 8 fixed objects.
+Bitte erst bestätigen.	Please confirm first.
+Maestro rendert gerade – Bilder bitte erst danach erzeugen.	Maestro is rendering – please generate images afterwards.
+Gegenstand nicht gefunden – bitte erst speichern.	Object not found – please save first.
+Es wird schon ein Bild erzeugt.	An image is already being generated.
+Kein fertiges Bild.	No finished image.
+Rolle muss scene, character oder object sein	Role must be scene, character or object
+Jeder Gegenstand braucht einen Namen und ein Aussehen.	Every object needs a name and a look.
+Aussehen, Lage und Haltung bitte auf Englisch (sie kommen so in jeden Prompt).	Please write look, position and pose in English (they go into every prompt as written).
+Ortsbild nicht gefunden.	Location image not found.
+Starte …	Starting …
+Fertig: {}	Done: {}
+⚠ Das Ortsbild wurde gewechselt, der Ortsplan stammt vom alten Bild – bitte auf Seite 2 prüfen („Ortsplan aus dem Bild vorschlagen“).	⚠ The location image was changed, the layout plan is from the old image – please check it on page 2 (“suggest layout from the image”).
+⚠ „{}“ steht mal links (Clip {}), mal rechts (Clip {}) – auf Seite 2 einen Ortsplan anlegen.	⚠ “{}” is sometimes on the left (clip {}), sometimes on the right (clip {}) – create a layout plan on page 2.
+Ortsplan: Seitenangaben angeglichen in Clip 	Layout plan: sides adjusted in clip 
+Widerspruch zum Ortsplan: „{}“ steht laut Plan {} – H3 sieht das Ortsbild und den Text und stellt es mal hierhin, mal dorthin (Einer geht noch: Karussell in 10 Clips auf der falschen Seite). Beim Prüfen gleicht der Assistent die Seite an.	Contradicts the layout plan: according to the plan “{}” is {} – H3 sees both the location image and the text and puts it here one time, there the next (Einer geht noch: carousel on the wrong side in 10 clips). The assistant adjusts the side when checking.
+Nebenfiguren halten ein ähnliches Requisit wie die Hauptfigur („{}“) – H3 vertauscht sie dann leicht. Deutlich anders beschreiben (andere Farbe/Form, z. B. „plain brown ceramic mugs“).	Supporting characters hold a prop similar to the main character's (“{}”) – H3 then easily swaps them. Describe it clearly differently (other colour/shape, e.g. “plain brown ceramic mugs”).
+Höchstens 10 Elemente im Ortsplan.	At most 10 elements in the layout plan.
+Jedes Element braucht einen Namen und eine Lage.	Every element needs a name and a position.
+Ortsplan bitte auf Englisch (er kommt so in jeden Prompt).	Please write the layout plan in English (it goes into every prompt as written).
+Die Antwort enthält keinen Ortsplan – bitte den JSON-Block einfügen.	The reply contains no layout plan – please paste the JSON block.
+Maestro rendert gerade – das Bildmodell braucht den Grafikspeicher, bitte danach.	Maestro is rendering – the image model needs the graphics memory, please do it afterwards.
+Das Bildmodell hat keinen Ortsplan geliefert – bitte noch einmal versuchen.	The image model returned no layout plan – please try again.
+links	left
+rechts	right
+Hello {}! Attached is the reference image “{}” of a location (“{}”) for an AI music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n	Hello {}! Attached is the reference image “{}” of a location (“{}”) for an AI music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n
+Update bitte über Einstellungen → Update einspielen bestätigen.	Please confirm the update via Settings → Install update.
+Anfrage abgelehnt (nur über die Seite des Assistenten erlaubt).	Request refused (only allowed from the assistant's own page).
+ca. {} Std. {} Min. ({} Frames, Basis: {} fruehere Renders{})	approx. {} h {} min ({} frames, basis: {} earlier renders{})
+{} ist beschädigt – lese die Sicherung {}.bak	{} is damaged – reading the backup {}.bak
+für Planung und Prompts	for planning and prompts
+für Steckbriefe und den Ortsplan aus Bildern	for descriptions and the layout plan from images
+Einstellungen (ohne Client-ID):	Settings (without client ID):
+Aktuelles Projekt: Status {}, {} Clips	Current project: status {}, {} clips
+Maestro-Ordner	Maestro folder
+Maestro {} gefunden.	Maestro {} found.
+Der Maestro-App-Ordner ist nicht eingestellt oder existiert nicht (z. B. …\Maestro.git\app).	The Maestro app folder is not set or does not exist (e.g. …\Maestro.git\app).
+Keine Client-ID eingetragen. In Maestro unter Agent Access einen Client mit den Rechten observe, generate, manage anlegen und die ID hier eintragen.	No client ID entered. In Maestro under Agent Access, create a client with the scopes observe, generate, manage and enter its ID here.
+Keine NVIDIA-Grafikkarte erkannt (nvidia-smi fehlt oder antwortet nicht).	No NVIDIA GPU detected (nvidia-smi missing or not responding).
+Ollama läuft, {} Modelle installiert.	Ollama is running, {} models installed.
+ffmpeg gefunden.	ffmpeg found.
+ffmpeg fehlt – Zusammenschneiden, Export und die Prüfung leerer Anfänge gehen nicht.	ffmpeg is missing – editing, export and the empty-start check will not work.
+faster-whisper fehlt – Liedzeilen werden dann geschätzt statt gehört.	faster-whisper is missing – lyric lines are then estimated instead of heard.
+Letzte Einträge in logs/fehler.log:	Last entries in logs/fehler.log:
+Ordner eintragen	Enter folder
+Maestro rendert gerade – Verbindung steht (nicht neu geprüft, um den Auftrag nicht zu stören).	Maestro is rendering – connection is up (not re-checked so the job is not disturbed).
+{} mit {} GB, eingestellt sind {} GB – die VRAM-Ampel rechnet dann falsch.	{} with {} GB, {} GB is set – the VRAM traffic light will then be wrong.
+{} mit {} GB, Treiber {}.	{} with {} GB, driver {}.
+Ollama ist nicht erreichbar – Planen geht dann nur mit Claude oder Gemini zum Kopieren.	Ollama is not reachable – planning then only works via Claude or Gemini (copy bridge).
+Ollama läuft, aber es ist noch kein Modell installiert.	Ollama is running, but no model is installed yet.
+{} ist installiert ({}).	{} is installed ({}).
+{} ist nicht installiert ({}).	{} is not installed ({}).
+faster-whisper ist da.	faster-whisper is available.
+Ordner vorhanden.	Folder exists.
+Ordner fehlt oder ist nicht eingestellt.	Folder is missing or not set.
+Client-ID ungültig oder ohne Rechte – in Maestro unter Agent Access prüfen (observe, generate, manage).	Client ID invalid or without scopes – check in Maestro under Agent Access (observe, generate, manage).
+Läuft Maestro in Pinokio? Ist Agent Access (Local MCP) eingeschaltet?	Is Maestro running in Pinokio? Is Agent Access (Local MCP) enabled?
+{} GB übernehmen	Use {} GB
+ Für die Grafikkarte fehlen die CUDA-Dateien – Whisper-GPU-einrichten.bat ausführen (sonst langsamer auf der CPU).	 The CUDA files for the GPU are missing – run Whisper-GPU-einrichten.bat (otherwise slower on the CPU).
+ Ein Musikvideo mit Zwischenständen braucht leicht 5–15 GB.	 A music video with intermediate files easily needs 5–15 GB.
+ Grafikspeicher belegt: {} von {} GB.	 Graphics memory used: {} of {} GB.
+kein Modell	no model
+Ungültiger Wert.	Invalid value.
+Maestro-Verbindung (Agent Access)	Maestro connection (Agent Access)
+Grafikkarte	Graphics card
+Sprachmodell	Language model
+Bildmodell	Image model
+Whisper (Liedtext-Zeiten)	Whisper (lyric timing)
+Medienordner	Media folder
+Maestro-Ausgabeordner	Maestro output folder
+Freier Speicher (Ausgabe)	Free space (output)
+{} GB frei.	{} GB free.
+Maestro antwortet.	Maestro responds.
+{} Meldung: {}	{} Message: {}
+Ollama herunterladen	Download Ollama
+Verbindung testen	Test connection
+Client-ID eintragen	Enter client ID
+Modell eintragen	Enter model
+{} laden	Download {}
+Pfad zu ffmpeg.exe eintragen	Enter path to ffmpeg.exe
+Maestro Assistent AI {} – Diagnosebericht	Maestro Assistent AI {} – diagnostic report
+Einrichtung:	Setup:
+Stil: widersprechende Look-Angaben entfernt in Clip 	Style: contradicting look terms removed in clip 
+Passt nicht zum gewählten Bild-Look „{}“: „{}“ – H3 mischt dann zwei Looks. 🔧 streicht die Angabe.	Does not match the chosen visual look “{}”: “{}” – H3 then mixes two looks. 🔧 removes the term.
+Komödie	Comedy
+GEWÜNSCHTER STIL (Genre/Stimmung und Bild-Look, bitte im Briefing umsetzen): {}	REQUESTED STYLE (genre/mood and visual look, please apply in the briefing): {}
+Stil: 	Style: 
+Im Release fehlt {} – bitte die ZIP von Hand über „Update einspielen“ laden.	The release has no {} – please load the ZIP by hand via “Install update”.
+Das neueste Release hat keine Versionsnummer.	The latest release has no version number.
+GitHub nennt für dieses Release keine Prüfsumme – automatisch einspielen ist deshalb gesperrt.	GitHub gives no checksum for this release – installing it from here is therefore blocked.
+Auf GitHub ist inzwischen Version {} die neueste – bitte erneut prüfen.	Version {} is now the latest on GitHub – please check again.
+Version {} ist nicht neuer als die installierte ({}).	Version {} is not newer than the installed one ({}).
+Im Release fehlt update-{}.zip.	The release has no update-{}.zip.
+Keine Prüfsumme auf GitHub – Update wird aus Sicherheitsgründen nicht eingespielt.	No checksum on GitHub – for safety the update is not installed.
+Prüfsumme stimmt nicht (erwartet {}…, erhalten {}…) – nichts eingespielt.	Checksum does not match (expected {}…, got {}…) – nothing installed.
+Das ZIP enthält Version {}, das Release heißt {} – nichts eingespielt.	The ZIP contains version {}, the release is {} – nothing installed.
+GitHub nicht erreichbar ({}).	GitHub not reachable ({}).
+Unerwartete Antwort von GitHub.	Unexpected answer from GitHub.
+Nur Bilder (png, jpg, webp …) und Songs (mp3, wav …) können importiert werden.	Only images (png, jpg, webp …) and songs (mp3, wav …) can be imported.
+Update von GitHub eingespielt: {} → {} (Sicherung {})	Update from GitHub installed: {} → {} (backup {})
+Update bitte in den Einstellungen bestätigen.	Please confirm the update in Settings.
+Die Datei ist zu groß (höchstens {} MB).	The file is too large (at most {} MB).
+Medienordner nicht gefunden – bitte in den Einstellungen eintragen.	Media folder not found – please enter it in Settings.
+Übertragung abgebrochen.	Transfer interrupted.
+Die KI hat feste Teile verändert – Kürzung verworfen. Bitte selbst kürzen.	The AI changed fixed parts – shortening discarded. Please shorten it yourself.
+Die KI hat den Text nicht kürzer gemacht – bitte selbst kürzen.	The AI did not make the text shorter – please shorten it yourself.
+Sehr viele Handlungen für die Cliplänge – H3 setzt dann nur einen Teil um. 🔧 streicht doppelte Sätze und lässt Ollama den Rest auf höchstens zwei Handlungsmomente kürzen.	A lot of action for the clip length – H3 then only renders part of it. 🔧 removes duplicate sentences and lets Ollama shorten the rest to at most two action moments.
+Kürzen mit Ollama nicht möglich ({}).	Shortening with Ollama not possible ({}).
+Immer noch sehr viele Sätze – zum Kürzen wird Ollama gebraucht, oder selbst kürzen.	Still a lot of sentences – shortening needs Ollama, or shorten it yourself.
+{} Sätze (mit Ollama gekürzt)	{} sentences (shortened with Ollama)
+Automatisch korrigiert (Personen ohne Namen, doppelte Sätze): Clip 	Automatically fixed (unnamed people, duplicate sentences): clip 
+
+Bitte nur die ID hinter --client einfügen.	Paste only the ID after --client.

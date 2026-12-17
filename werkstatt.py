@@ -1,0 +1,330 @@
+"""Werkstatt (seit 1.0.0): Maestros eingebaute Zusatzfunktionen ueber Agent Access.
+
+- faehigkeiten(): welche Maestro-Funktionen sind installiert (get_creation_defaults)
+- Stimme erzeugen: Workflow audio.speech, bevorzugt Qwen3 TTS Voice Design
+  (Stimme per Beschreibung, Sprache Deutsch) -> landet im Ordner "Stimmen"
+- Bild bearbeiten: Workflow image.edit (z. B. FLUX 2 Klein) -> neues Referenzbild
+- Titelkarten (title.card) laufen ueber den Director-Plan (planer/app), nicht hier.
+
+Ablauf wie immer: get_creation_context -> prepare_authored_generation -> Tabelle zeigen ->
+erst nach OK submit_authored_generation -> get_job -> Datei in den Medienordner kopieren.
+"""
+from __future__ import annotations
+
+import re
+import shutil
+import time
+from pathlib import Path
+
+import planer
+import schutz
+from mcp_client import MaestroFehler
+
+FUNKTIONEN = [
+    {"id": "director.story", "name": "Kurzfilme / Musikvideos (H3)", "nutzen": "Grundfunktion des Assistenten"},
+    {"id": "audio.speech", "name": "Stimmen erzeugen (Sprachmodelle)", "nutzen": "Stimmproben per Beschreibung erzeugen",
+     "empfohlen": "qwen3_tts_voicedesign"},
+    {"id": "image.edit", "name": "Bilder bearbeiten", "nutzen": "Referenzbilder ändern (Outfit, Hintergrund, Ganzkörper)",
+     "empfohlen": "flux2_klein_9b"},
+    {"id": "image.generate", "name": "Bilder erzeugen", "nutzen": "neue Figuren/Orte als Referenz erzeugen",
+     "empfohlen": "flux2_klein_9b"},
+    {"id": "title.card", "name": "Titelkarten (Vor-/Abspann)", "nutzen": "exakter Text, auf dem Prozessor gerendert"},
+]
+
+STIMM_MODELL = "qwen3_tts_voicedesign"
+DOWNLOAD_HINWEIS = ("Dein Maestro lässt Modell-Downloads über die Agent-Schnittstelle noch nicht zu – das geht erst ab "
+                    "Maestro 4.3.0 (Issue #240). Bitte Maestro in Pinokio aktualisieren oder direkt in Maestro laden: "
+                    "Zahnrad (Einstellungen) → „Enabled Models“ aufklappen → Modell suchen → Download-Symbol ⬇ klicken.")
+ZUSTAND: dict = {}
+
+
+def faehigkeiten(mcp) -> dict:
+    d = mcp.aufruf("get_creation_defaults", timeout=60) or {}
+    modelle = d.get("models") or []
+    zeilen = []
+    for f in FUNKTIONEN:
+        if f["id"] == "title.card":
+            zeilen.append({**f, "installiert": ["eingebaut"], "ladbar": []})
+            continue
+        ziel = "video.references" if f["id"] == "director.story" else f["id"]
+        passend = [m for m in modelle if ziel in (m.get("workflows") or [])]
+        zeilen.append({
+            **f,
+            "installiert": [{"id": m["model_type"], "name": m.get("name") or m["model_type"]} for m in passend if m.get("is_downloaded")],
+            "ladbar": [{"id": m["model_type"], "name": m.get("name") or m["model_type"]} for m in passend if not m.get("is_downloaded")],
+        })
+    return {"funktionen": zeilen}
+
+
+def herunterladen(mcp, model_type: str) -> dict:
+    if not re.fullmatch(r"[A-Za-z0-9_.\-]{1,120}", model_type or ""):
+        raise MaestroFehler("Ungültiger Modellname.")
+    op = schutz._op_id(mcp, "api.post_models_by_model_type_download")
+    try:
+        return mcp.aufruf("execute_operation", {"operation_id": op, "path_params": {"model_type": model_type},
+                                                 "request_id": planer.neue_request_id("download")}, timeout=60)
+    except MaestroFehler as e:
+        if "binary transfers" in str(e) or "access_denied" in str(e):
+            raise MaestroFehler(DOWNLOAD_HINWEIS) from e
+        raise
+
+
+def download_status(mcp) -> dict:
+    op = schutz._op_id(mcp, "api.get_models_downloads_status")
+    d = mcp.aufruf("execute_operation", {"operation_id": op}, timeout=30)
+    d = d.get("result", d) if isinstance(d, dict) else {}
+    return d.get("downloads") or {}
+
+
+def _vorbereiten(mcp, art: str, body: dict, prompt: str, ziel: Path, info: list) -> dict:
+    kontext = mcp.aufruf("get_creation_context", {"body": body}, timeout=120)
+    if not isinstance(kontext, dict) or "context_id" not in kontext:
+        raise MaestroFehler("Unerwartete Antwort von Maestro: " + str(kontext)[:400])
+    vorbereitet = mcp.aufruf("prepare_authored_generation", {
+        "context_id": kontext["context_id"], "plan": {"context_id": kontext["context_id"], "prompt": prompt},
+        "request_id": planer.neue_request_id("werkstatt-prepare")}, timeout=120)
+    tabelle = [["Funktion", art], ["Modell", kontext.get("model_type") or ""]] + info + planer.einstellungen_tabelle(vorbereitet)
+    ZUSTAND.clear()
+    ZUSTAND.update(art=art, status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"),
+                   tabelle=tabelle, ziel=str(ziel), start=0.0, job_id=None, fehler="", datei="")
+    if not ZUSTAND["prepared_id"]:
+        raise MaestroFehler("Maestro hat keine prepared_id geliefert.")
+    return oeffentlich()
+
+
+def stimme_pruefen(mcp, ollama, cfg: dict, name: str, beschreibung: str, text: str, sprache: str = "german",
+                   modell: str = "") -> dict:
+    name = planer.sicherer_name(name or "Stimme")
+    if not beschreibung.strip() or not text.strip():
+        raise MaestroFehler("Bitte Stimmbeschreibung und Probesatz eingeben.")
+    anweisung = _englisch(ollama, beschreibung,
+                          "Rewrite as a short English voice-design instruction for a TTS model "
+                          "(gender, age, pitch, timbre, accent, tempo, mood). One or two sentences.")
+    ziel = Path(cfg["medien_ordner"]) / "Stimmen" / f"{name}.wav"
+    body = {"workflow": "audio.speech", "brief": f"Voice sample for {name}",
+            "model_type": modell or STIMM_MODELL,
+            "params": {"alt_prompt": anweisung, "model_mode": sprache or "auto"}}
+    return _vorbereiten(mcp, "Stimme erzeugen", body, text.strip(), ziel,
+                        [["Stimmbeschreibung (an Maestro)", anweisung], ["Probesatz", text.strip()],
+                         ["Sprache", sprache], ["Speichern als", str(ziel)]])
+
+
+def bildgroesse(pfad: Path) -> tuple[int, int] | None:
+    """Breite/Hoehe aus PNG-, JPEG- oder WEBP-Kopf lesen (ohne Zusatzpakete)."""
+    try:
+        with open(pfad, "rb") as f:
+            kopf = f.read(64 * 1024)
+    except OSError:
+        return None
+    if kopf[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(kopf[16:20], "big"), int.from_bytes(kopf[20:24], "big")
+    if kopf[:4] == b"RIFF" and kopf[8:12] == b"WEBP":
+        art = kopf[12:16]
+        if art == b"VP8X":
+            return 1 + int.from_bytes(kopf[24:27], "little"), 1 + int.from_bytes(kopf[27:30], "little")
+        if art == b"VP8 ":
+            return int.from_bytes(kopf[26:28], "little") & 0x3FFF, int.from_bytes(kopf[28:30], "little") & 0x3FFF
+        if art == b"VP8L":
+            b = kopf[21:25]
+            return 1 + (((b[1] & 0x3F) << 8) | b[0]), 1 + (((b[3] & 0x0F) << 10) | (b[2] << 2) | ((b[1] & 0xC0) >> 6))
+    if kopf[:2] == b"\xff\xd8":
+        i = 2
+        while i + 9 < len(kopf):
+            if kopf[i] != 0xFF:
+                i += 1
+                continue
+            marker = kopf[i + 1]
+            laenge = int.from_bytes(kopf[i + 2:i + 4], "big")
+            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                return int.from_bytes(kopf[i + 7:i + 9], "big"), int.from_bytes(kopf[i + 5:i + 7], "big")
+            i += 2 + laenge
+    return None
+
+
+def zielaufloesung(groesse: tuple[int, int] | None, lange_seite: int = 1024) -> str | None:
+    """Gleiches Seitenverhaeltnis wie das Ausgangsbild (sonst schneidet/erfindet das Modell neu), Vielfache von 16."""
+    if not groesse or not all(groesse):
+        return None
+    b, h = groesse
+    faktor = lange_seite / max(b, h)
+    return f"{max(256, round(b * faktor / 16) * 16)}x{max(256, round(h * faktor / 16) * 16)}"
+
+
+BEREICHE = {"clothing": "clothing (outfit)", "hair": "hairstyle", "background": "background",
+            "accessories": "accessories", "pose": "pose", "lighting": "lighting", "other": "requested detail"}
+
+
+def _aenderung_verstehen(ollama, wunsch: str) -> dict:
+    """Nur die gewuenschte Aenderung uebersetzen – ohne Kleidung/Personenmerkmale zu erfinden."""
+    try:
+        d = ollama.json_chat(
+            "You translate a user's image-edit wish into English for the image editor FLUX.2 Klein. "
+            "Return the AREA that changes (clothing, hair, background, accessories, pose, lighting or other) and NEW: "
+            "a concrete English description of only the new look of that area (max 45 words). "
+            "Use only what the user asked for; do not invent extra garments, do not add gender-specific items "
+            "(e.g. crop top, skirt, tight jeans) unless the user said so, do not describe the person. "
+            "If the wish is vague (e.g. 'a new matching 90s outfit'), keep NEW short and generic, e.g. "
+            "'a different colourful 90s Eurodance rave outfit', instead of listing invented garments.",
+            f"User wish (German or English):\n{wunsch}",
+            {"type": "object", "properties": {"area": {"type": "string"}, "new": {"type": "string"}},
+             "required": ["area", "new"]}, temperatur=0.2, max_ausgabe=300)
+        bereich = str(d.get("area") or "other").strip().lower()
+        return {"bereich": bereich if bereich in BEREICHE else "other", "neu": planer.eine_zeile(d.get("new")) or wunsch}
+    except Exception:
+        return {"bereich": "other", "neu": _englisch(ollama, wunsch, "Translate to English. Keep it concrete.")}
+
+
+def _darsteller_zu(pfad: Path) -> dict | None:
+    for d in planer.darsteller_liste():
+        if str(d.get("bild") or "").lower() == str(pfad).lower():
+            return d
+    return None
+
+
+def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, als_referenz: bool,
+                 modell: str = "", melden=print, anweisung_eigen: str = "") -> dict:
+    pfad = Path(quelle)
+    if not pfad.is_file():
+        raise MaestroFehler("Bild nicht gefunden.")
+    if not wunsch.strip() and not anweisung_eigen.strip():
+        raise MaestroFehler("Bitte beschreiben, was am Bild geändert werden soll.")
+    groesse = bildgroesse(pfad)
+    mehrfach = bool(groesse and groesse[0] / max(1, groesse[1]) >= 1.35)   # breites Bild: oft Turnaround mit mehreren Ansichten
+    if anweisung_eigen.strip():
+        anweisung = " ".join(anweisung_eigen.split())
+    else:
+        a = _aenderung_verstehen(ollama, wunsch)
+        darsteller = _darsteller_zu(pfad)
+        beschreibung = _englisch(ollama, darsteller["beschreibung"], "Translate to English, keep it short.") \
+            if darsteller and darsteller.get("beschreibung") else ""
+        person = f"the person in the image ({beschreibung})" if beschreibung else "the person in the image"
+        bereich = BEREICHE[a["bereich"]]
+        anweisung = (f"Edit this image: change only the {bereich} of {person} to: {a['neu'].rstrip('. ')}. "
+                     "Keep exactly the same person: identical face, identity, skin tone, hairstyle and hair colour, "
+                     "glasses and other accessories, body shape and proportions"
+                     + ("" if a["bereich"] == "pose" else ", and the same pose") + ". ")
+        if mehrfach:
+            anweisung += ("Keep the same multi-view layout: every view shows the same person with the same change, "
+                          "same framing, same background. ")
+        elif als_referenz:
+            anweisung += "Full body visible, standing upright, facing the camera. "
+        if a["bereich"] != "background":
+            anweisung += ("Keep the background and lighting." if not als_referenz or mehrfach else
+                          "Plain light-grey studio background, soft even lighting.")
+        anweisung += " No other people, no text."
+    ref = planer.hochladen(mcp, pfad, melden)
+    name = planer.sicherer_name(name or pfad.stem + "_neu")
+    ziel = pfad.parent / f"{name}.png"
+    body = {"workflow": "image.edit", "brief": anweisung,
+            "references": [{"id": "bild-1", "type": "image", "role": "image to edit", "asset": ref}],
+            # "KI" = das erste Bild ist das Hauptmotiv, das bearbeitet wird. Maestro setzt sonst nur einen
+            # Standardwert, falls keiner gespeichert ist – ein leerer gespeicherter Wert ("") schaltet die
+            # Bildvorlage ganz ab, dann malt FLUX nur nach Text (fremde Person!). Daher ausdruecklich setzen.
+            "params": {"image_prompt_type": "KI"}}
+    aufloesung = zielaufloesung(groesse)
+    if aufloesung:
+        body["resolution"] = aufloesung
+    if modell:
+        body["model_type"] = modell
+    zeilen = [["Ausgangsbild", str(pfad) + (f" ({groesse[0]}×{groesse[1]})" if groesse else "")],
+              ["Änderung (an Maestro)", anweisung], ["Speichern als", str(ziel)]]
+    if mehrfach:
+        zeilen.append(["Hinweis", "Breites Bild (vermutlich mehrere Ansichten) – das Layout bleibt erhalten. "
+                                  "Für ein einzelnes Ganzkörper-Referenzbild danach in einem zweiten Schritt "
+                                  "„nur die Vorderansicht als Ganzkörperbild“ wünschen."])
+    erg = _vorbereiten(mcp, "Bild bearbeiten", body, anweisung, ziel, zeilen)
+    erg["anweisung"] = anweisung
+    return erg
+
+
+def _englisch(ollama, text: str, auftrag: str) -> str:
+    text = " ".join(text.split())
+    if not planer._ist_deutsch(text) and len(text.split()) > 2:
+        return text
+    try:
+        d = ollama.json_chat("You write precise English instructions for generative AI models.",
+                             f"{auftrag}\n\nUser text (German or English):\n{text}",
+                             {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
+                             temperatur=0.2, max_ausgabe=300)
+        return planer.eine_zeile(d.get("text")) or text
+    except Exception:
+        return text
+
+
+def starten(mcp, ollama) -> dict:
+    if ZUSTAND.get("status") != "wartet_auf_ok":
+        raise MaestroFehler("Nichts zum Starten vorhanden. Bitte zuerst prüfen lassen.")
+    lage = schutz.maestro_lage(mcp)
+    if lage["auftraege"] or lage["belegt"]:
+        raise MaestroFehler("Maestro arbeitet gerade. Bitte warten, bis der laufende Auftrag fertig ist.")
+    try:
+        ollama.entladen()
+    except Exception:
+        pass
+    antwort = mcp.aufruf("submit_authored_generation", {
+        "prepared_id": ZUSTAND["prepared_id"], "request_id": f"submit-{ZUSTAND['prepared_id']}"}, timeout=120)
+    job = _job_id(antwort)
+    ZUSTAND.update(status="laeuft", job_id=job, start=time.time())
+    return oeffentlich()
+
+
+def _job_id(daten) -> str | None:
+    if isinstance(daten, dict):
+        for k in ("job_id", "task_id", "id"):
+            if isinstance(daten.get(k), (str, int)):
+                return str(daten[k])
+        for v in daten.values():
+            r = _job_id(v)
+            if r:
+                return r
+    return None
+
+
+def _ausgabe_finden(cfg: dict, roh: str) -> Path | None:
+    p = Path(str(roh))
+    if p.is_file():
+        return p
+    app = Path(cfg.get("maestro_app_ordner") or ".")
+    for basis in (app, app / "outputs", Path(cfg.get("ausgabe_ordner") or app / "outputs")):
+        k = basis / str(roh)
+        if k.is_file():
+            return k
+    name = re.split(r"[\\/]", str(roh))[-1]
+    for basis in (Path(cfg.get("ausgabe_ordner") or ""), app / "outputs"):
+        if basis and basis.is_dir():
+            for k in basis.rglob(name):
+                return k
+    return None
+
+
+def status(mcp, cfg: dict) -> dict:
+    if ZUSTAND.get("status") != "laeuft" or not ZUSTAND.get("job_id"):
+        return oeffentlich()
+    d = mcp.aufruf("get_job", {"job_id": ZUSTAND["job_id"]}, timeout=60)
+    d = d if isinstance(d, dict) else {}
+    st = str(d.get("status") or "").lower()
+    ZUSTAND["fortschritt"] = d.get("progress")
+    if st in ("failed", "error", "cancelled", "canceled", "crashed", "interrupted"):
+        ZUSTAND.update(status="fehler", fehler=str(d.get("error") or d.get("message") or st))
+    elif st in ("completed", "complete", "done", "finished", "succeeded"):
+        dateien = d.get("output_files") or []
+        quelle = next((q for q in (_ausgabe_finden(cfg, f) for f in dateien) if q), None)
+        if not quelle:
+            ZUSTAND.update(status="fehler", fehler="Fertig, aber die Datei wurde nicht gefunden: " + ", ".join(map(str, dateien)))
+        else:
+            ziel = Path(ZUSTAND["ziel"])
+            if ziel.suffix.lower() != quelle.suffix.lower():
+                ziel = ziel.with_suffix(quelle.suffix.lower())
+            ziel.parent.mkdir(parents=True, exist_ok=True)
+            n = 2
+            basis = ziel
+            while ziel.exists():
+                ziel = basis.with_name(f"{basis.stem}_{n}{basis.suffix}")
+                n += 1
+            shutil.copy2(quelle, ziel)
+            ZUSTAND.update(status="fertig", datei=str(ziel))
+    return oeffentlich()
+
+
+def oeffentlich() -> dict:
+    return {k: ZUSTAND.get(k) for k in ("art", "status", "tabelle", "ziel", "job_id", "fehler", "datei", "start", "fortschritt")}
