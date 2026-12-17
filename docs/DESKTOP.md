@@ -1,9 +1,9 @@
-# Maestro Assistent AI 0.2.1 unter Windows
+# Maestro Assistent AI 0.2.2 unter Windows
 
 ## Start per Doppelklick
 
 1. ZIP vollständig in einen neuen Ordner entpacken, zum Beispiel
-   `F:\Maestro-Assistent-AI-0.2.1`. Die bisherige Installation getrennt lassen.
+   `F:\Maestro-Assistent-AI-0.2.2`. Die bisherige Installation getrennt lassen.
 2. Im Ordner mit README.md auf **START.bat** doppelklicken.
    Die App braucht Python 3.11 oder neuer mit Tcl/Tk. Sie installiert nichts.
    Der Starter verwendet zuerst eine vorhandene .venv, dann den Windows-Python-Launcher
@@ -25,6 +25,15 @@ zeigt alle Eingaben untereinander. Mit **Easy-Modus** geht es wieder schrittweis
 weiter. **Strg+S** speichert auch unvollständige Entwürfe. Der Reiter **Technik**
 enthält Katalog, Modelle, Systemstatus und Berechtigungen.
 JSON-Projekte der Version 0.2.0 lassen sich direkt über **Öffnen** laden.
+
+## Startfehler mit read_payload
+
+Die Meldung bedeutet, dass die geladene client.py die erwartete Funktion nicht
+bereitstellt. Das komplette ZIP in einen neuen Ordner entpacken. Dort START.bat
+öffnen. Alte Projekte über Öffnen aus dem bisherigen Ordner data/projekte laden.
+Keine alten src-, .venv- oder __pycache__-Ordner in die neue Installation übernehmen.
+Den alten Ordner bis zur erfolgreichen Prüfung der Projekte behalten.
+Bei einem Importfehler im MCP-Modul zeigt der Reiter Technik die Ursache an.
 
 ## Projektdateien und Wiederherstellung
 

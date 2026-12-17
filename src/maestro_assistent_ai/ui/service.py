@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 from maestro_assistent_ai import catalog
-from maestro_assistent_ai.adapters.maestro_mcp.client import read_payload
+from maestro_assistent_ai.adapters.maestro_mcp.payload import read_payload
 from maestro_assistent_ai.domain.catalog import validate_catalog
 
 ACCESS = Path("data/desktop-access.json")

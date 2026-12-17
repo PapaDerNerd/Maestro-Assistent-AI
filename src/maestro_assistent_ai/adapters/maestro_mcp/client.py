@@ -2,12 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from maestro_assistent_ai.domain.catalog import validate_catalog
 
 from .config import McpProcessConfig
+from .payload import read_payload as read_payload
 from .transport import StdioMcpTransport
 
 
@@ -15,7 +15,7 @@ class MaestroMcpClient:
     """Discover the live server and read status without exposing write tools."""
 
     PROTOCOL_VERSION = "2025-06-18"
-    CLIENT_INFO = {"name": "Maestro-Assistent-AI", "version": "0.2.1"}
+    CLIENT_INFO = {"name": "Maestro-Assistent-AI", "version": "0.2.2"}
 
     def __init__(self, config: McpProcessConfig) -> None:
         self.transport = StdioMcpTransport(config)
@@ -115,19 +115,3 @@ class MaestroMcpClient:
 
     def __exit__(self, *_: object) -> None:
         self.close()
-
-
-def read_payload(result: dict[str, Any]) -> dict[str, Any]:
-    value = result.get("structuredContent")
-    if value is None:
-        for item in result.get("content", []):
-            if isinstance(item, dict) and item.get("type") == "text":
-                try:
-                    value = json.loads(item.get("text", ""))
-                except (ValueError, TypeError):
-                    continue
-                if isinstance(value, dict):
-                    break
-    if not isinstance(value, dict):
-        raise ValueError("Maestro liefert kein JSON-Objekt")
-    return value

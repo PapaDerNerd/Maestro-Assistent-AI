@@ -8,9 +8,8 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
-from maestro_assistent_ai import __version__, catalog
+from maestro_assistent_ai import __version__
 from maestro_assistent_ai.domain.catalog import review
-from maestro_assistent_ai.ui import service
 from maestro_assistent_ai.ui.project import ACCENT, BG, PANEL, TEXT, Editor, help_page
 
 INK = "#162b42"
@@ -222,6 +221,33 @@ class Desktop:
         tabs = ttk.Notebook(root, style="Main.TNotebook")
         tabs.pack(fill="both", expand=True, padx=18, pady=(18, 0))
         self.editor = Editor(root, tabs)
+        try:
+            from maestro_assistent_ai import catalog
+            from maestro_assistent_ai.adapters.maestro_mcp.client import MaestroMcpClient
+            from maestro_assistent_ai.ui import service
+
+            required = ("get_status", "list_models", "catalog", "describe_operation")
+            if not all(callable(getattr(MaestroMcpClient, name, None)) for name in required):
+                raise ImportError("Die installierte client.py ist veraltet.")
+        except (ImportError, SyntaxError) as exc:
+            self.connection.configure(text="Offline · Technik nicht verfügbar")
+            self.message(
+                "Projektplanung verfügbar. Bitte das komplette ZIP in einen neuen Ordner entpacken."
+            )
+            info = ttk.Frame(tabs, padding=18)
+            tabs.add(info, text="Technik")
+            ttk.Label(
+                info, text="Maestro-Modul konnte nicht geladen werden", style="Title.TLabel"
+            ).pack(anchor="w")
+            ttk.Label(
+                info,
+                text=f"{exc}\n\nSTART.bat aus dem frisch entpackten Ordner starten. "
+                "Nur Projektdateien aus der bisherigen Installation übernehmen.",
+                wraplength=720,
+            ).pack(anchor="w", pady=12)
+            help_page(tabs)
+            return
+        self.service = service
         tech = ttk.Notebook(tabs)
         tabs.add(tech, text="Technik")
         pages = []
@@ -308,7 +334,7 @@ class Desktop:
 
     def persist(self):
         try:
-            service.store({k for k, v in self.flags.items() if v.get()})
+            self.service.store({k for k, v in self.flags.items() if v.get()})
             self.message("Desktop-Berechtigungen gespeichert.")
         except OSError as exc:
             for flag in self.flags.values():
@@ -335,9 +361,9 @@ class Desktop:
         self.controls()
         self.message("Bitte warten …")
         job = (
-            self.pool.submit(service.load, key)
+            self.pool.submit(self.service.load, key)
             if tool == "import"
-            else self.pool.submit(service.fetch, tool, key)
+            else self.pool.submit(self.service.fetch, tool, key)
         )
 
         def poll():

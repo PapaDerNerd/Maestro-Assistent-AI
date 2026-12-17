@@ -514,6 +514,7 @@ Die Technik-Reiter benötigen für Live-Abfragen MAESTRO_MCP_COMMAND aus Agent A
 Der Projektassistent funktioniert vollständig offline und startet keine Renderaufträge.
 
 Änderungen
+0.2.2   Start mit älteren MCP-Dateien korrigiert. Offline-Planung bei Importfehlern.
 0.2.1   Easy-Modus, Profi-Ansicht, Stilknöpfe und bearbeitbare Zusammenfassung.
 0.2.0   Projektassistent, Stilwahl, Briefingprüfung, JSON-Sicherung, Windows-Start und Hilfe.
 0.1.0   API-Katalog, Modellübersicht, Systemstatus und lokale Lesezugriffe.""",

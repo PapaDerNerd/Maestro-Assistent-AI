@@ -1,5 +1,13 @@
 # Änderungen
 
+## 0.2.2
+
+- Die Oberfläche liest MCP-Antworten unabhängig vom Funktionsnamen in client.py.
+- Bei fehlenden oder inkompatiblen MCP-Modulen bleibt der Projekteditor verfügbar.
+  Unter Technik erscheint ein Reparaturhinweis.
+- Der Windows-Starter lädt die mitgelieferten Quellen isoliert und unterscheidet
+  fehlende Voraussetzungen von Programmfehlern.
+
 ## 0.2.1
 
 - Dunkle Projektansicht mit fünf geführten Schritten und direkter Navigation.
