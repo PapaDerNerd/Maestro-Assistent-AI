@@ -1,9 +1,13 @@
 """Read-only MCP client facade for Maestro Agent Access."""
+
 from __future__ import annotations
 
 from typing import Any
 
+from maestro_assistent_ai.domain.catalog import validate_catalog
+
 from .config import McpProcessConfig
+from .payload import read_payload as read_payload
 from .transport import StdioMcpTransport
 
 
@@ -11,7 +15,7 @@ class MaestroMcpClient:
     """Discover the live server and read status without exposing write tools."""
 
     PROTOCOL_VERSION = "2025-06-18"
-    CLIENT_INFO = {"name": "Maestro-Assistent-AI", "version": "0.1.0"}
+    CLIENT_INFO = {"name": "Maestro-Assistent-AI", "version": "0.2.2"}
 
     def __init__(self, config: McpProcessConfig) -> None:
         self.transport = StdioMcpTransport(config)
@@ -49,27 +53,64 @@ class MaestroMcpClient:
         resources = result.get("resources", [])
         return resources if isinstance(resources, list) else []
 
-    def get_status(self) -> dict[str, Any]:
-        """Call only Maestro's documented read-only get_status tool."""
+    def _read(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        if name not in ("get_status", "list_models", "list_operations", "describe_operation"):
+            raise PermissionError("Werkzeug nicht freigegeben")
         available = {item.get("name") for item in self.list_tools() if isinstance(item, dict)}
-        if "get_status" not in available:
-            raise RuntimeError(
-                "Die verbundene Maestro-Installation stellt das erwartete "
-                "read-only Werkzeug 'get_status' nicht bereit."
-            )
+        if name not in available:
+            raise RuntimeError(f"Maestro bietet {name} nicht an")
         result = self.transport.request(
             "tools/call",
-            {"name": "get_status", "arguments": {}},
+            {"name": name, "arguments": arguments},
             timeout=self.transport.config.request_timeout,
         )
-        if result.get("isError"):
-            raise RuntimeError("Maestro hat die Statusabfrage als Fehler zurückgegeben.")
+        if not isinstance(result, dict) or result.get("isError"):
+            raise RuntimeError(f"Maestro-Fehler bei {name}")
         return result
+
+    def get_status(self) -> dict[str, Any]:
+        return self._read("get_status", {})
+
+    def list_models(self) -> dict[str, Any]:
+        return self._read("list_models", {})
+
+    def describe_operation(self, operation_id: str) -> dict[str, Any]:
+        if not isinstance(operation_id, str) or not operation_id.strip():
+            raise ValueError("operation_id fehlt")
+        return read_payload(self._read("describe_operation", {"operation_id": operation_id}))
+
+    def catalog(self) -> dict[str, Any]:
+        rows: list[dict[str, Any]] = []
+        total = None
+        limit = 40
+        while total is None or len(rows) < total:
+            args = {"domain": "all", "offset": len(rows), "limit": limit}
+            page = read_payload(self._read("list_operations", args))
+            count, batch = page.get("count"), page.get("operations")
+            if type(count) is not int or not 0 <= count <= 100_000:
+                raise ValueError("Ungültige Kataloggröße")
+            if total is None:
+                total = count
+                domains = page.get("domains", {})
+            if count != total or not isinstance(batch, list) or len(batch) > limit:
+                raise ValueError("Inkonsistente Katalogseite")
+            if not batch and total:
+                raise ValueError("Vorzeitiges Ende der Liste")
+            rows.extend(batch)
+        data = {
+            "domain": "all",
+            "count": total,
+            "retrieved": len(rows),
+            "domains": domains,
+            "operations": rows,
+        }
+        validate_catalog(data)
+        return data
 
     def close(self) -> None:
         self.transport.close()
 
-    def __enter__(self) -> "MaestroMcpClient":
+    def __enter__(self) -> MaestroMcpClient:
         return self
 
     def __exit__(self, *_: object) -> None:

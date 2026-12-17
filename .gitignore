@@ -29,3 +29,7 @@ Desktop.ini
 # Build output
 build/
 dist/
+
+# Local Maestro inventory exports
+maestro_operations*.json
+maestro_tools_inventory.json

@@ -31,7 +31,7 @@ class McpProcessConfig:
             raise McpConfigurationError("Zeitlimits müssen größer als null sein.")
 
     @classmethod
-    def from_environment(cls) -> "McpProcessConfig":
+    def from_environment(cls) -> McpProcessConfig:
         """Read a JSON string array copied from the local setup instructions.
 
         MAESTRO_MCP_COMMAND is local machine configuration, not a repository
