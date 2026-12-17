@@ -92,10 +92,10 @@ The current upstream catalogue distinguishes scopes including:
 
 Initial assistant policy:
 
-- Permit `observe` operations automatically.
-- Treat `generate` as a user-visible action requiring a project-level authorization and a bounded render budget. Rendering must not begin merely because an agent has prepared a plan.
+- Permit only explicitly allowlisted reads after checking the live operation contract.
+- Require explicit approval of the exact prepared settings before each submission. Any change invalidates approval.
 - Treat `manage` as approval-required, especially when it changes or deletes existing project assets, editor state, models or downloads.
-- Block `admin` operations by default. Require a separate explicit owner confirmation for a specific operation; never infer permission from general autonomy settings.
+- Never request or use `admin`. There is no override.
 - Unknown operations, unknown scopes, schema mismatches, missing status, or failed safety checks must fail closed.
 
 Maestro's scope labels are not a replacement for our own operation-level allowlist.

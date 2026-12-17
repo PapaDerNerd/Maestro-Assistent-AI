@@ -4,6 +4,8 @@ A standalone, modular AI production assistant for planning and orchestrating mus
 
 > **Status:** Read-only desktop inspector and command-line tools for Maestro. This repository is a new generation and does not modify or replace the existing `maestro-assistent` repository.
 
+[Projektübergabe und Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md)
+
 [Desktop-App starten (Windows)](docs/DESKTOP.md) · [Operationskatalog und PowerShell-Anleitung](docs/LOCAL_MCP_SETUP.md#operationskatalog)
 
 ## Goals
