@@ -388,7 +388,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Die KI hat den Text nicht kürzer gemacht – bitte selbst kürzen.": "The AI did not make the text shorter – please shorten it yourself.",
 "Sehr viele Handlungen für die Cliplänge – H3 setzt dann nur einen Teil um. 🔧 streicht doppelte Sätze und lässt Ollama den Rest auf höchstens zwei Handlungsmomente kürzen.": "A lot of action for the clip length – H3 then only renders part of it. 🔧 removes duplicate sentences and lets Ollama shorten the rest to at most two action moments.",
 "Immer noch sehr viele Sätze – zum Kürzen wird Ollama gebraucht, oder selbst kürzen.": "Still a lot of sentences – shortening needs Ollama, or shorten it yourself.",
-"Bitte nur die ID hinter --client einfügen.": "Paste only the ID after --client."
+"Bitte nur die ID hinter --client einfügen.": "Paste only the ID after --client.",
+"Kein veröffentlichtes AI-Update gefunden.": "No published AI update found."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

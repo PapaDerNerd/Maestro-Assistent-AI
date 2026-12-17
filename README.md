@@ -1,6 +1,6 @@
 # Maestro Assistent AI
 
-**1.35.2 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
+**1.35.3 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
 ZIP in einen eigenen Ordner entpacken und START.bat doppelklicken. Die Adresse ist http://127.0.0.1:8766.
 Unter Einstellungen den Maestro-App-Ordner prüfen und die lokale Client-ID eintragen. Speichern und Verbindung testen.
 Das Programm speichert die Einstellungen in config.json im eigenen Ordner. Diese Datei privat halten.
@@ -103,7 +103,13 @@ echten Zeiten.
    ganz oben zeigt, was noch fehlt (Ollama-Modelle, ffmpeg, Whisper, Grafikspeicher …), mit einem Knopf zur Lösung.
 5. Optional: unter Einstellungen den **⏱ Benchmark** laufen lassen, damit die Zeitschätzungen zu deinem Rechner passen.
 
-Updates: neue Version als ZIP unter **Einstellungen → Aktualisieren** einspielen (vorher wird automatisch gesichert,
+**Updates für die Web-App** kommen von [PapaDerNerd/Maestro-Assistent-AI](https://github.com/PapaDerNerd/Maestro-Assistent-AI/releases/latest).
+Unter **Einstellungen → Aktualisieren & Selbsttest → Auf Update prüfen** die Version prüfen.
+Ein Commit auf dem Branch allein wird nicht angeboten. Zum Veröffentlichen das geprüfte
+Web-Commit als stabiles Release vX.Y.Z mit dem Anhang `update-X.Y.Z.zip` und SHA-256 bereitstellen.
+Die Installation erfolgt erst nach Bestätigung. Während eines Renders nicht aktualisieren.
+
+Alternativ die neue Version als ZIP unter **Einstellungen → Aktualisieren** einspielen (vorher wird automatisch gesichert,
 deine Projekte und Einstellungen bleiben erhalten).
 
 Ausführliche Kurzanleitung: [`ANLEITUNG.txt`](ANLEITUNG.txt) · Änderungen: [`CHANGELOG.md`](CHANGELOG.md)

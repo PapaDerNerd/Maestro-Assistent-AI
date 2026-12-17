@@ -12,7 +12,7 @@ import traceback
 from mcp_client import MCPClient, MaestroFehler
 from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
-VERSION = "1.35.2"
+VERSION = "1.35.3"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor
 # Anfragen fremder Webseiten an 127.0.0.1)

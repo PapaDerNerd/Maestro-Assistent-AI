@@ -2164,6 +2164,37 @@ class GithubUpdateTest(Basis):
         self.gh._holen, self.gh.CACHE = self._alt
         super().tearDown()
 
+    def test_update_bei_testclip_gesperrt(self):
+        import render
+        from unittest.mock import patch
+        with patch.dict(render.TEST, {"status": "rendert"}):
+            self.senden("/api/update_github?erzwingen=1", {"bestaetigt": True, "version": "9.9.9"}, 409)
+        self.assertEqual(self.abrufe, [])
+
+    def test_ai_cache_ignoriert_altes_repository(self):
+        self.gh._merken({"quelle": "PapaDerNerd/maestro-assistent", "geprueft": time.time(),
+                         "version": "99.0.0"})
+        self.assertEqual(self.gh.still_pruefen("1.35.2")["version"], "9.9.9")
+        self.assertEqual(self.abrufe, ["https://api.github.com/repos/PapaDerNerd/Maestro-Assistent-AI/releases/latest"])
+
+    def test_falscher_release_pfad(self):
+        asset = self.release["assets"][0]
+        asset["browser_download_url"] = asset["browser_download_url"].replace("/v9.9.9/", "/v8.0.0/")
+        with self.assertRaises(self.gh.GithubFehler):
+            self.gh.herunterladen("1.35.2", "9.9.9")
+        self.assertEqual(self.abrufe, [self.gh.API])
+
+    def test_fehlendes_release(self):
+        from unittest.mock import patch
+        self.gh._holen = self._alt[0]
+        error = urllib.error.HTTPError(self.gh.API, 404, "Not Found", {}, None)
+        with patch("urllib.request.urlopen", side_effect=error):
+            self.assertTrue(self.gh.pruefen("1.35.2")["kein_release"])
+            with self.assertRaises(self.gh.GithubFehler):
+                self.gh.herunterladen("1.35.2", "9.9.9")
+            with self.assertRaises(self.gh.GithubFehler):
+                self.gh._holen(self.gh.DOWNLOAD_PRAEFIX + "missing.zip", 100)
+
     def test_pruefen_und_herunterladen(self):
         erg = self.gh.pruefen("1.34.0")
         self.assertTrue(erg["neu"])

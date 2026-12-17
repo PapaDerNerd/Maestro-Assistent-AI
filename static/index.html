@@ -1162,12 +1162,20 @@ function ghZeigen(r){
   GH = r;
   if (r.fehler) { $('ghInfo').textContent = '❌ ' + r.fehler; $('ghLaden').style.display = 'none'; return; }
   $('ghDetails').style.display = r.text ? 'block' : 'none'; $('ghText').textContent = r.text || '';
+  if (r.kein_release) {
+    $('ghInfo').textContent = SPRACHE === 'en'
+      ? 'No public release found for Maestro Assistent AI. A branch alone is not an update.'
+      : 'Für Maestro Assistent AI ist kein öffentliches Release verfügbar. Ein Branch allein reicht zum Aktualisieren nicht aus.';
+    $('ghLaden').style.display = 'none';
+    return;
+  }
   if (!r.neu) { $('ghInfo').textContent = t('✅ Du hast die neueste Version') + ` (${r.installiert || r.version}).`; $('ghLaden').style.display = 'none'; return; }
   $('ghInfo').innerHTML = `🆕 <b>${t('Version')} ${esc(r.version)}</b> ${t('ist verfügbar')}` + (r.datum ? ` (${esc(r.datum)})` : '')
     + (r.groesse_mb ? ` · ${r.groesse_mb} MB` : '') + (r.hinweis ? `<br>⚠️ ${esc(r.hinweis)}` : '');
   $('ghLaden').style.display = (r.url && r.sha256) ? '' : 'none';
 }
 $('ghPruefen').onclick = async () => {
+  GH = null; $('ghLaden').style.display = 'none'; $('ghDetails').style.display = 'none';
   $('ghPruefen').disabled = true; $('ghInfo').textContent = t('Frage GitHub …');
   try { ghZeigen(await api('/api/update_pruefen')); } catch(e) { $('ghInfo').textContent = '❌ ' + e.message; }
   $('ghPruefen').disabled = false;

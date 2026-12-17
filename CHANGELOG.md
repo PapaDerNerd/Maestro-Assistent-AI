@@ -2,6 +2,11 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.35.3 (17.12.2026)
+
+- Eigener Update-Cache für PapaDerNerd/Maestro-Assistent-AI. Die App akzeptiert nur den exakten Downloadpfad zum gemeldeten Release und prüft SHA-256 sowie die ZIP-Version.
+- Fehlende Releases werden gesondert angezeigt. Bei erneuter Prüfung wird ein alter Downloadknopf ausgeblendet. Testszenen sperren ebenfalls die Installation.
+
 ## 1.35.2 (17.12.2026)
 
 - Python 3.10 und 3.11 können die Steckbriefregeln laden.
@@ -28,7 +33,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - 📥 Bilder & Songs importieren: Knopf unter der Bildauswahl (Easy-Modus „Figuren & Ort“ und Profi-Ansicht) und „📥 Song importieren“ neben der Song-Auswahl – oder Dateien einfach auf die Bilder ziehen. Sie werden in den Medienordner unter „Import“ kopiert, die Originale bleiben, wo sie sind
 - Beim Import wird nichts überschrieben (gleicher Name → „_2“), nur Bilder (png, jpg, webp, bis 50 MB) und Songs (mp3, wav, flac, m4a, ogg, bis 300 MB); neue Bilder sind in der Auswahl mit 🆕 markiert
 - 🔎 Update direkt von GitHub (Einstellungen → Aktualisieren): zeigt Version, Datum und Änderungen des neuesten Releases; erst nach deinem Klick wird update-X.Y.Z.zip geladen
-- Sicherheit beim Online-Update: nur aus PapaDerNerd/maestro-assistent, SHA-256 der Datei muss zur Prüfsumme auf GitHub passen, die Version im ZIP zum Release – sonst wird nichts eingespielt. Danach wie gewohnt: Sicherung, einspielen, Neustart; während eines Renders gesperrt
+- Sicherheit beim Online-Update: nur aus PapaDerNerd/Maestro-Assistent-AI, SHA-256 der Datei muss zur Prüfsumme auf GitHub passen, die Version im ZIP zum Release – sonst wird nichts eingespielt. Danach wie gewohnt: Sicherung, einspielen, Neustart; während eines Renders gesperrt
 - Beim Start schaut der Assistent höchstens einmal am Tag still nach einem neuen Release und zeigt oben einen Hinweis (abschaltbar). Eingespielt wird nie automatisch; der ZIP-Upload von Hand bleibt
 
 ## 1.33.0 (16.12.2026)
@@ -288,7 +293,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Englische Oberfläche, Teil 1: Kopfzeile, Navigation, Easy-Modus, Projekt, Prüfen & Freigeben, Rendern & Export (Live, Clips & Schnitt, Nachdreh, Export, Protokoll) sind im Englisch-Modus englisch – inklusive der Meldungen, die die Seite selbst erzeugt
 - Technik: Die Seite bleibt deutsch geschrieben; static/sprache.js übersetzt beim Anzeigen über ein Wörterbuch (static/sprache/en_seite.js, en_skript.js). Ein Test prüft, dass jeder Text der Seite eine englische Fassung hat
 - Noch deutsch (folgt in Teil 2 und 3): Galerie, Werkstatt, Einstellungen, Hilfe, Benchmark sowie Meldungen und Tabellen, die vom Server kommen (Fortschritt, Fehler, Prompt-Check-Hinweise, Freigabe-Tabelle)
-- Zum Ausprobieren ohne Umstellen: Adresse mit ?lang=en öffnen (z. B. http://127.0.0.1:8765/?lang=en)
+- Zum Ausprobieren ohne Umstellen: Adresse mit ?lang=en öffnen (z. B. http://127.0.0.1:8766/?lang=en)
 
 ## 1.20.0 (08.12.2026)
 

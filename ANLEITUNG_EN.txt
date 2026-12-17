@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.35.2 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.35.3 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -37,7 +37,8 @@ WORKFLOW
 - Settings -> Benchmark measures your PC (approx. 30-40 min) and improves the time estimates.
 
 UPDATE
-Settings -> "Update & self-test": choose the new ZIP, click "Install update". A backup of the program
+Settings -> Update & self-test -> Check for updates (PapaDerNerd/Maestro-Assistent-AI).
+Alternatively choose update-X.Y.Z.zip, click "Install update". A backup of the program
 AND your projects/settings is made first (folder "sicherungen"); your data is never overwritten.
 
 PROBLEMS

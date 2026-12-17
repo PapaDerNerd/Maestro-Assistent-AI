@@ -16,6 +16,7 @@ import hashlib
 import json
 import re
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -24,8 +25,12 @@ import aktualisieren
 REPO = "PapaDerNerd/Maestro-Assistent-AI"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 DOWNLOAD_PRAEFIX = f"https://github.com/{REPO}/releases/download/"
-CACHE = aktualisieren.BASIS / "daten" / "update_check.json"
+CACHE = aktualisieren.BASIS / "daten" / "update_check_ai.json"
 TAG_SEKUNDEN = 24 * 3600
+
+
+class KeinRelease(Exception):
+    pass
 
 
 class GithubFehler(Exception):
@@ -35,10 +40,14 @@ class GithubFehler(Exception):
 def _holen(url: str, max_bytes: int) -> bytes:
     """HTTPS-Abruf mit Zeitlimit und Größengrenze (in Tests ersetzt)."""
     anfrage = urllib.request.Request(url, headers={"User-Agent": "Maestro-Assistent-AI",
-                                                   "Accept": "application/vnd.github+json"})
+                                                   "Accept": "application/vnd.github+json" if url == API else "application/octet-stream"})
     try:
         with urllib.request.urlopen(anfrage, timeout=30) as r:
             daten = r.read(max_bytes + 1)
+    except urllib.error.HTTPError as e:
+        if e.code == 404 and url == API:
+            raise KeinRelease from e
+        raise GithubFehler(f"GitHub nicht erreichbar ({e}).") from e
     except OSError as e:
         raise GithubFehler(f"GitHub nicht erreichbar ({e}).") from e
     if len(daten) > max_bytes:
@@ -62,12 +71,16 @@ def pruefen(installiert: str) -> dict:
     """Neuestes Release abfragen. Rückgabe {neu, version, datum, text, url, groesse_mb, sha256} oder {neu: False, …}."""
     try:
         release = json.loads(_holen(API, 2 * 1024 * 1024).decode("utf-8"))
+    except KeinRelease:
+        return {"neu": False, "kein_release": True, "installiert": installiert,
+                "quelle": REPO, "seite": f"https://github.com/{REPO}/releases"}
     except (ValueError, UnicodeDecodeError) as e:
         raise GithubFehler("Unerwartete Antwort von GitHub.") from e
-    version = str(release.get("tag_name") or "").lstrip("vV")
-    if not version_tupel(version):
+    tag = str(release.get("tag_name") or "") if isinstance(release, dict) else ""
+    version = tag.lstrip("vV")
+    if not re.fullmatch(r"[vV]?[0-9]+[.][0-9]+[.][0-9]+", tag):
         raise GithubFehler("Das neueste Release hat keine Versionsnummer.")
-    erg = {"neu": version_tupel(version) > version_tupel(installiert), "version": version, "installiert": installiert,
+    erg = {"quelle": REPO, "neu": version_tupel(version) > version_tupel(installiert), "version": version, "installiert": installiert,
            "datum": str(release.get("published_at") or "")[:10], "titel": release.get("name") or "",
            "text": (release.get("body") or "")[:6000], "seite": release.get("html_url") or "",
            "geprueft": int(time.time())}
@@ -75,7 +88,7 @@ def pruefen(installiert: str) -> dict:
     asset = next((a for a in release.get("assets") or [] if a.get("name") == name), None)
     if asset:
         url = str(asset.get("browser_download_url") or "")
-        erg.update(url=url if url.startswith(DOWNLOAD_PRAEFIX) else "", groesse_mb=round((asset.get("size") or 0) / 1e6, 1),
+        erg.update(url=url if url == f"{DOWNLOAD_PRAEFIX}{tag}/{name}" else "", groesse_mb=round((asset.get("size") or 0) / 1e6, 1),
                    sha256=_pruefsumme(release, asset))
     if erg["neu"] and not erg.get("url"):
         erg["hinweis"] = f"Im Release fehlt {name} – bitte die ZIP von Hand über „Update einspielen“ laden."
@@ -95,7 +108,10 @@ def _merken(erg: dict) -> None:
 
 def letzte_pruefung() -> dict:
     try:
-        return json.loads(CACHE.read_text(encoding="utf-8"))
+        info = json.loads(CACHE.read_text(encoding="utf-8"))
+        if isinstance(info, dict) and info.get("quelle") == REPO and isinstance(info.get("geprueft"), (float, int)):
+            return info
+        return {}
     except (OSError, ValueError):
         return {}
 
@@ -113,6 +129,8 @@ def still_pruefen(installiert: str) -> dict:
 def herunterladen(installiert: str, version: str) -> bytes:
     """Release erneut abfragen, ZIP laden und prüfen. Gibt die geprüften Bytes zurück."""
     info = pruefen(installiert)
+    if info.get("kein_release"):
+        raise GithubFehler("Kein veröffentlichtes AI-Update gefunden.")
     if info["version"] != str(version or "").lstrip("vV"):
         raise GithubFehler(f"Auf GitHub ist inzwischen Version {info['version']} die neueste – bitte erneut prüfen.")
     if not info["neu"]:

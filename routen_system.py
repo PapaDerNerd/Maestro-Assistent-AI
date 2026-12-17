@@ -116,16 +116,12 @@ def _update_gesperrt(url) -> str:
     if AUFGABE.get("laeuft"):
         return "Gerade läuft eine Aufgabe – Update bitte danach einspielen."
     import zustand as _z   # v1.27.2: Neustart waehrend des Renderns kostet die Maestro-Sitzung (Auftrag verwaist)
-    if not body_erzwingen(url) and (_z.AKTUELL.get("status") == "rendert"
-                                    or (_z.AKTUELL.get("nachdreh") or {}).get("status") == "rendert"):
+    import render
+    if (render.TEST.get("status") == "rendert" or _z.AKTUELL.get("status") == "rendert"
+            or (_z.AKTUELL.get("nachdreh") or {}).get("status") == "rendert"):
         return ("Maestro rendert gerade für dieses Projekt. Ein Update startet den Assistenten neu – "
                 "danach darf er den laufenden Auftrag nicht mehr verfolgen oder abbrechen. Bitte nach dem Rendern einspielen.")
     return ""
-
-
-def body_erzwingen(url) -> bool:
-    """?erzwingen=1 an /api/update: trotz laufendem Rendern einspielen (bewusst)."""
-    return "erzwingen=1" in (url.query or "")
 
 
 def post(h, url, body):
@@ -183,6 +179,9 @@ def post(h, url, body):
             return h._json({"fehler": sperre}, 409)
         try:
             roh = github_update.herunterladen(VERSION, str(body.get("version") or ""))
+            sperre = _update_gesperrt(url)
+            if sperre:
+                return h._json({"fehler": sperre}, 409)
             erg = aktualisieren.einspielen(roh, VERSION)
         except (github_update.GithubFehler, aktualisieren.UpdateFehler) as e:
             return h._json({"fehler": str(e)}, 400)

@@ -65,7 +65,7 @@ class MCPClient:
         antwort = self._anfrage("initialize", {
             "protocolVersion": "2025-06-18",
             "capabilities": {},
-            "clientInfo": {"name": "Maestro Assistent AI", "version": "1.35.2"},
+            "clientInfo": {"name": "Maestro Assistent AI", "version": "1.35.3"},
         }, timeout=timeout)
         self._senden({"jsonrpc": "2.0", "method": "notifications/initialized"})
         self.server_info = antwort

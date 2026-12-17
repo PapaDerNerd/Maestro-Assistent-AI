@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.35.2 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.35.3 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -22,7 +22,9 @@ Projekte: projekte\   Presets: presets\
 
 AKTUALISIEREN (ab Version 1.9.0)
 --------------------------------
-Einstellungen -> "Aktualisieren & Selbsttest": neue MaestroAssistent-x.y.z.zip auswaehlen,
+Einstellungen -> Aktualisieren & Selbsttest -> Auf Update pruefen.
+Quelle: https://github.com/PapaDerNerd/Maestro-Assistent-AI/releases/latest
+Erst nach Renderende bestaetigen. Alternativ update-X.Y.Z.zip auswaehlen,
 "Update einspielen" klicken. Vorher wird automatisch eine Sicherung angelegt (Ordner "sicherungen",
 mit Programm UND deinen Projekten/Einstellungen/Darstellern). Deine Daten werden nie ueberschrieben.
 Danach startet der Assistent in einem neuen Fenster neu.
