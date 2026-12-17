@@ -1,4 +1,5 @@
 window.VERSIONEN = [
+  { version: "1.36.0", datum: "17.12.2026", punkte: ["KI-Regie in Easy und Profi. Songtext, Stil und erkannte Abschnitte lokal auswerten, optional Bilder untersuchen, Rückfragen beantworten und den bearbeiteten Vorschlag ins Briefing übernehmen. Kein automatischer Renderstart."], punkte_en: ["AI direction in Easy and Pro. Analyse lyrics, style and detected sections locally, optionally inspect images, answer questions and apply the edited proposal to the brief. No automatic rendering."] },
   { version: "1.35.3", datum: "17.12.2026", punkte: [
     "Online-Updates über PapaDerNerd/Maestro-Assistent-AI. Eigener Zwischenspeicher, exakter Downloadpfad und verständlicher Hinweis bei fehlendem Release. Updates sind auch beim Rendern von Testclips gesperrt."
   ], punkte_en: [

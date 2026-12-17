@@ -595,3 +595,16 @@ Alle automatisch behebbaren Stellen in allen Clips korrigieren; sehr volle Clips
 Ändert nur den Text in den Feldern – erst „Änderungen prüfen lassen“ übernimmt ihn.	Only changes the text in the fields – “Check changes” applies it.
 
 Nur die ID hinter --client eintragen oder den Local-MCP-Befehl hier einfügen. Beim Einfügen wird nur die ID übernommen. Den App-Ordner oben prüfen.	Enter the ID after --client or paste the Local MCP command here. Only the ID is retained. Check the app folder above.
+KI-Regie	AI direction
+Ollama liest Songtext, Stil und Briefing lokal. Für Zeitangaben zuerst „Abschnitte erkennen“ nutzen. Die Audiodatei wird hier nicht ausgewertet.	Ollama reads lyrics, style and brief locally. Use “Detect sections” first for timings. Audio is not analysed here.
+Ausgewählte Bilder mit dem lokalen Bildmodell untersuchen	Analyse selected images with the local vision model
+Regievorschlag bearbeiten	Edit direction proposal
+Briefing durch diesen Vorschlag ersetzen	Replace brief with this proposal
+Wünsche oder Antworten für die nächste Analyse	Requests or answers for the next analysis
+Projekt analysieren	Analyse project
+Ollama analysiert das Projekt. Das kann einige Minuten dauern.	Ollama is analysing the project. This can take a few minutes.
+Projekt geändert. Bitte erneut analysieren.	Project changed. Please analyse again.
+Widersprüche	Conflicts
+Rückfragen	Follow-up questions
+Entwurf prüfen oder unten antworten und erneut analysieren. Das Briefing bleibt bis zur Übernahme unverändert.	Review the draft or answer below and analyse again. Your brief stays unchanged until you apply the draft.
+Briefing übernommen. Bitte das Projekt speichern.	Brief applied. Please save your project.

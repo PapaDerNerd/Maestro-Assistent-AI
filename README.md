@@ -1,6 +1,6 @@
 # Maestro Assistent AI
 
-**1.35.3 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
+**1.36.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
 ZIP in einen eigenen Ordner entpacken und START.bat doppelklicken. Die Adresse ist http://127.0.0.1:8766.
 Unter Einstellungen den Maestro-App-Ordner prüfen und die lokale Client-ID eintragen. Speichern und Verbindung testen.
 Das Programm speichert die Einstellungen in config.json im eigenen Ordner. Diese Datei privat halten.
@@ -174,3 +174,6 @@ Each release lists the SHA-256 checksum of its update ZIP (`certutil -hashfile u
 
 **Rights:** All rights reserved (see [`LICENSE`](LICENSE)). The code is published for viewing; use, redistribution or modification only with the
 author's permission. Unofficial companion tool, not affiliated with Blizaine.
+
+KI-Regie (1.36.0)
+Unter „Figuren & Ort“ nach der Besetzung „Projekt analysieren“ wählen. Für Zeitangaben vorher „Abschnitte erkennen“ nutzen. Die Bildanalyse ist optional. Rückfragen beantworten und erneut analysieren. Den Entwurf bearbeiten, als Briefing übernehmen und das Projekt speichern. Nicht übernommene Entwürfe sind nur vorübergehend verfügbar.

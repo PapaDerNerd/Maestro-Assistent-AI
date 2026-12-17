@@ -658,3 +658,11 @@ Automatisch korrigiert (Personen ohne Namen, doppelte Sätze): Clip 	Automatical
 Bitte nur die ID hinter --client einfügen.	Paste only the ID after --client.
 
 Kein veröffentlichtes AI-Update gefunden.	No published AI update found.
+Die KI-Antwort ist unvollständig. Bitte erneut analysieren.	The AI response is incomplete. Please analyse again.
+Für die KI-Regie bitte eine lokale Ollama-Adresse verwenden.	Please use a local Ollama address for AI direction.
+Ungültige Bildauswahl.	Invalid image selection.
+Bitte nur Bilder aus dem Medienordner auswählen.	Please only select images from the media folder.
+Bitte die laufende Aufgabe abwarten.	Please wait for the current task to finish.
+Welcher Song soll verwendet werden?	Which song should be used?
+Welches einzelne Bild soll pro Figur verwendet werden?	Which single image should be used per character?
+Für die KI-Regie bitte lokale Ollama-Modelle wählen.	Please select local Ollama models for AI direction.

@@ -6,6 +6,9 @@ from __future__ import annotations
 import steckbrief
 
 import briefing
+import ki_regie
+import render
+from zustand import ARBEIT
 
 import protokoll
 from urllib.parse import parse_qs
@@ -358,6 +361,15 @@ def post(h, url, body):
             return h._json({"fehler": "Bild nicht gefunden."}, 404)
         galerie.im_explorer_zeigen(p)
         return h._json({"ok": True})
+    if url.path == "/api/ki_regie":
+        if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
+            return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
+        try:
+            return h._json(ki_regie.analysieren(body, ollama(), ollama_bild(), CONFIG))
+        except ValueError as e:
+            return h._json({"fehler": str(e)}, 400)
+        finally:
+            ARBEIT.release()
     if url.path == "/api/briefing_vorschlag":
         ziel = body.get("ziel") or "ollama"
         try:

@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.35.3 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.36.0 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -163,3 +163,6 @@ MODELLE FUER STAERKERE PCs (ab Version 1.25.0)
 Einstellungen -> "Hardware & Empfehlung": erkennt Grafikkarte und Speicher, schlaegt die passende
 Stufe vor (qwen3:8b / qwen3:14b / qwen3:30b, Whisper medium / large-v3, Aufloesung, Self Refiner)
 und laedt das Ollama-Modell auf Knopfdruck. Geaendert wird erst nach deiner Bestaetigung.
+
+KI-Regie (1.36.0)
+Unter „Figuren & Ort“ nach der Besetzung „Projekt analysieren“ wählen. Für Zeitangaben vorher „Abschnitte erkennen“ nutzen. Die Bildanalyse ist optional. Rückfragen beantworten und erneut analysieren. Den Entwurf bearbeiten, als Briefing übernehmen und das Projekt speichern. Nicht übernommene Entwürfe sind nur vorübergehend verfügbar.

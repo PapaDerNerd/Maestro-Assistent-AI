@@ -464,6 +464,21 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     </div>
     <div class="bilder" id="bilder"></div>
   </div>
+  <div class="karte" id="kRegie">
+    <h2>KI-Regie</h2>
+    <p class="hinweis">Ollama liest Songtext, Stil und Briefing lokal. Für Zeitangaben zuerst „Abschnitte erkennen“ nutzen. Die Audiodatei wird hier nicht ausgewertet.</p>
+    <label><input type="checkbox" id="regieVision" style="width:auto"> Ausgewählte Bilder mit dem lokalen Bildmodell untersuchen</label>
+    <div id="regieResultat" hidden>
+      <div id="regieBefund" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0"></div>
+      <label for="regieText">Regievorschlag bearbeiten</label>
+      <textarea id="regieText" rows="12"></textarea>
+      <button class="knopf" id="regieOk">Briefing durch diesen Vorschlag ersetzen</button>
+    </div>
+    <label for="regieAntwort">Wünsche oder Antworten für die nächste Analyse</label>
+    <textarea id="regieAntwort" rows="2"></textarea>
+    <button class="knopf zweit" id="regieStart">Projekt analysieren</button>
+    <span class="hinweis" id="regieInfo" role="status"></span>
+  </div>
   <details class="karte" id="titelKlapp">
     <summary><h2>Titelkarten (optional)</h2><span class="hinweis" id="titelKurz"></span></summary>
     <p class="hinweis">Vor- und Abspann mit exaktem Text – Maestro rendert sie sauber (ohne KI) und hängt sie an den Film. Leer lassen = keine Karte. Beim Musikvideo verlängern sie das Video (ohne Musik).</p>
@@ -1732,6 +1747,7 @@ function formularDaten(){
   return d;
 }
 async function formularSetzen(d){
+  regieZuruecksetzen();
   const art = document.querySelector(`input[name="art"][value="${d.art || 'musikvideo'}"]`);
   if (art) { art.checked = true; artUmschalten(); }
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
@@ -1814,6 +1830,54 @@ function briefingDaten(){
     figuren: bilder.filter(b => b.rolle === 'character'), orte: bilder.filter(b => !['character','object'].includes(b.rolle)),
     stil: stilWert() };
 }
+let regieStand = '', regieProjekt = 0;
+function regieZuruecksetzen(){
+  regieProjekt++;
+  regieStand = '';
+  $('regieResultat').hidden = true;
+  $('regieText').value = $('regieAntwort').value = $('regieInfo').textContent = $('regieBefund').textContent = '';
+  $('regieVision').checked = false;
+}
+function regieDaten(){
+  const d = briefingDaten(), film = d.art === 'kurzfilm';
+  return {...d, dauer:film ? $('dauer').value : null, song:film ? '' : name($('song').value),
+    abschnitte:film ? [] : ABSCHNITTE.filter(a => !AUSWAHL.size || AUSWAHL.has(a.nr)),
+    bildanalyse:$('regieVision').checked,
+    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad,rolle:g.rolle,label:g.label||name(pfad),
+      beschreibung:g.beschreibung||"",mikro:g.mikro||"",steckbrief:g.steckbrief||''}))};
+}
+$('regieStart').onclick = async () => {
+  const d = regieDaten(), stand = JSON.stringify(d), projekt = regieProjekt;
+  const info = $('regieInfo'), entwurf = $('regieText'), antworten = $('regieAntwort');
+  const controls = [$('regieStart'),$('regieOk'),entwurf,antworten,$('regieVision')];
+  controls.forEach(e => e.disabled = true);
+  info.textContent = t('Ollama analysiert das Projekt. Das kann einige Minuten dauern.');
+  try {
+    const r = await api('/api/ki_regie', {...d,entwurf:regieStand===stand ? entwurf.value : '',antworten:antworten.value});
+    if (projekt !== regieProjekt) return;
+    if (stand !== JSON.stringify(regieDaten())) throw Error(t('Projekt geändert. Bitte erneut analysieren.'));
+    const bilder = r.bilder.filter(b=>b.sichtbar).map(b=>[b.label,b.sichtbar,b.requisiten,b.unsicher].filter(Boolean).join(' · '));
+    $('regieBefund').textContent = [...bilder,r.widersprueche && t('Widersprüche')+'\n'+r.widersprueche,
+      r.fragen && t('Rückfragen')+'\n'+r.fragen].filter(Boolean).join('\n\n');
+    entwurf.value = [r.stimmung,r.handlung,r.briefing,r.regieplan].join('\n\n');
+    regieStand = stand;
+    $('regieResultat').hidden = false;
+    info.textContent = t('Entwurf prüfen oder unten antworten und erneut analysieren. Das Briefing bleibt bis zur Übernahme unverändert.');
+  } catch(e) { if (projekt === regieProjekt) info.textContent = e.message; }
+  finally { controls.forEach(e => e.disabled = false); }
+};
+$('regieOk').onclick = () => {
+  if (regieStand !== JSON.stringify(regieDaten())) {
+    $('regieInfo').textContent = t('Projekt geändert. Bitte erneut analysieren.');
+    return;
+  }
+  if (!$('regieText').value.trim()) return;
+  $('briefing').value = $('regieText').value.trim();
+  $('briefing').dispatchEvent(new Event('input',{bubbles:true}));
+  projGeaendert();
+  regieStand = JSON.stringify(regieDaten());
+  $('regieInfo').textContent = t('Briefing übernommen. Bitte das Projekt speichern.');
+};
 // --- Stil-Auswahl (v1.33.0): Genre/Stimmung bis zu drei, Bild-Look einer
 const STIL_GENRES = [['romantisch','💛','Romantisch'],['scifi','🚀','Sci-Fi'],['western','🤠','Western'],['action','💥','Action'],
   ['komoedie','😂','Komödie'],['horror','👻','Horror'],['fantasy','🧙','Fantasy'],['krimi','🕵️','Krimi']];
@@ -3519,7 +3583,7 @@ const EASY_SCHRITTE = [
     pruefen: () => (!$('briefing').value.trim() && !(!easyMusik() && $('szenen').value.trim())) ? 'Bitte ein kurzes Briefing schreiben (oder einen Vorschlag holen).' : '' },
   { titel:'Figuren & Ort', frage:'Wer spielt mit, und wo?',
     text:'Bild anklicken = in die Besetzung. Pro Figur ein Bild und ein eindeutiger Name; ein Bild vom Ort mit der Rolle „Szene“ hält den Raum in allen Clips gleich. In der Besetzung beschreibt 👁 das Aussehen automatisch. Gäste ohne Bild bekommen später automatisch ein festes Aussehen. Unter der Besetzung wählst du, wer das Konzept plant: Ollama (lokal) oder Claude bzw. Gemini (kostenlos per Kopieren).',
-    teile:['kBesetzung','kPlaner'], weiterText:'Konzept erstellen lassen →',   // v1.21.6: Planer auch im Easy-Modus wählbar
+    teile:['kBesetzung','kRegie','kPlaner'], weiterText:'Konzept erstellen lassen →',   // v1.21.6: Planer auch im Easy-Modus wählbar
     pruefen: () => {
       const g = Object.values(GEWAEHLT);
       if (!g.some(x => x.rolle === 'character')) return 'Bitte mindestens ein Bild als Figur wählen.';

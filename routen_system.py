@@ -18,7 +18,7 @@ from pathlib import Path
 from render import dateien_auflisten, job_status, verbinden
 from umgebung import gpu_dateien_vorhanden, whisper_python, whisper_quelle, whisper_vorhanden
 from urllib.parse import parse_qs
-from zustand import AKTUELL, AUFGABE, BASIS, CONFIG, CONFIG_DATEI, STANDARD_CONFIG, VERSION, mcp, oeffentliches_projekt
+from zustand import AKTUELL, ARBEIT, AUFGABE, BASIS, CONFIG, CONFIG_DATEI, STANDARD_CONFIG, VERSION, mcp, oeffentliches_projekt
 
 
 NICHT = object()   # "Route gehoert nicht zu diesem Modul"
@@ -113,7 +113,7 @@ def get(h, url):
 
 def _update_gesperrt(url) -> str:
     """Grund, warum jetzt kein Update eingespielt werden darf, oder ''."""
-    if AUFGABE.get("laeuft"):
+    if AUFGABE.get("laeuft") or ARBEIT.locked():
         return "Gerade läuft eine Aufgabe – Update bitte danach einspielen."
     import zustand as _z   # v1.27.2: Neustart waehrend des Renderns kostet die Maestro-Sitzung (Auftrag verwaist)
     import render

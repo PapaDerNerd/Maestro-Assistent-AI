@@ -12,7 +12,7 @@ import traceback
 from mcp_client import MCPClient, MaestroFehler
 from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
-VERSION = "1.35.3"
+VERSION = "1.36.0"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor
 # Anfragen fremder Webseiten an 127.0.0.1)
@@ -105,6 +105,7 @@ def ollama_bild() -> Ollama:
 
 
 # ------------------------------------------------------------ Hintergrund-Aufgabe
+ARBEIT = threading.Lock()
 AUFGABE = {"laeuft": False, "art": "", "log": [], "fehler": "", "fertig": False}
 AKTUELL: dict = {}  # aktuelles Projekt
 
@@ -115,7 +116,7 @@ def melden(text: str) -> None:
 
 
 def im_hintergrund(art: str, funktion, *args) -> bool:
-    if AUFGABE["laeuft"]:
+    if AUFGABE["laeuft"] or not ARBEIT.acquire(blocking=False):
         return False
     AUFGABE.update(laeuft=True, art=art, log=[], fehler="", fertig=False)
 
@@ -133,6 +134,7 @@ def im_hintergrund(art: str, funktion, *args) -> bool:
                 f.write(traceback.format_exc() + "\n")
         finally:
             AUFGABE["laeuft"] = False
+            ARBEIT.release()
 
     threading.Thread(target=lauf, daemon=True).start()
     return True

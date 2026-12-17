@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.35.3 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.36.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -53,3 +53,6 @@ MODELS FOR STRONGER PCs (since version 1.25.0)
 Settings -> "Hardware & recommendation": detects graphics card and memory, suggests the matching
 tier (qwen3:8b / qwen3:14b / qwen3:30b, Whisper medium / large-v3, resolution, Self Refiner)
 and downloads the Ollama model with one click. Nothing changes until you confirm.
+
+AI direction (1.36.0)
+Under Characters & Location, select references and click Analyse project. Image analysis is optional. Review the draft, answer questions and analyse again. Apply the proposal before saving. Unapplied drafts are temporary.

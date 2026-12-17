@@ -2,6 +2,10 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.36.0 (17.12.2026)
+
+- KI-Regie in Easy und Profi. Songtext, Stil und erkannte Abschnitte lokal auswerten, optional Bilder untersuchen, Rückfragen beantworten und den bearbeiteten Vorschlag ins Briefing übernehmen. Kein automatischer Renderstart.
+
 ## 1.35.3 (17.12.2026)
 
 - Eigener Update-Cache für PapaDerNerd/Maestro-Assistent-AI. Die App akzeptiert nur den exakten Downloadpfad zum gemeldeten Release und prüft SHA-256 sowie die ZIP-Version.

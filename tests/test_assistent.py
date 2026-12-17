@@ -361,6 +361,56 @@ class PromptTest(Basis):
 
 
 # ------------------------------------------------------------------ Briefing-Vorschlag
+class RegieTest(Basis):
+    def setUp(self):
+        super().setUp()
+        self.ollama.antwort = dict(stimmung="ruhig", handlung="Tom sitzt", regieplan="Totale",
+                                   briefing="Tom auf dem Sofa", widersprueche="", fragen="")
+        self.bild = self.tmp / "medien" / "Tom.png"
+        self.bild.parent.mkdir(exist_ok=True)
+        self.bild.write_bytes(b"test")
+        self.daten = dict(art="musikvideo", liedtext="[Intro] Sofa", abschnitte=[dict(start=1, ende=8)],
+                          bilder=[dict(label="Tom", rolle="character", pfad=str(self.bild))])
+
+    def test_bild_und_text(self):
+        from unittest.mock import patch
+        vision = FakeBildOllama()
+        vision.antwort = dict(sichtbar="Tom", requisiten="Tasse", unsicher="")
+        with patch("routen_projekt.ollama_bild", return_value=vision), patch.object(
+                self.ollama, "json_chat", wraps=self.ollama.json_chat) as chat:
+            r = self.senden("/api/ki_regie", dict(self.daten, bildanalyse=True, antworten="Bleibt sitzen"))
+            eingabe = json.loads(chat.call_args.args[1])
+            self.assertEqual(eingabe["referenzen"][0]["requisiten"], "Tasse")
+            self.assertEqual(eingabe["abschnitte"], self.daten["abschnitte"])
+            self.assertEqual(eingabe["antworten"], "Bleibt sitzen")
+            self.assertNotIn(str(self.bild), chat.call_args.args[1])
+            self.assertEqual(len(vision.bilder), 1)
+            self.assertEqual(vision.entladen_n, 1)
+            self.assertEqual(r["briefing"], "Tom auf dem Sofa")
+            self.assertFalse(wert("AKTUELL"))
+
+    def test_ohne_bildfreigabe(self):
+        self.daten["bilder"][0]["pfad"] = "nicht-vorhanden.png"
+        self.daten["bilder"] *= 2
+        r = self.senden("/api/ki_regie", self.daten)
+        self.assertEqual(r["fragen"].count("?"), 2)
+
+    def test_pfad_und_adresse(self):
+        self.daten["bilder"][0]["pfad"] = str(self.tmp / "privat.png")
+        self.senden("/api/ki_regie", dict(self.daten, bildanalyse=True), 400)
+        self.ollama.url = "https://example.org"
+        self.senden("/api/ki_regie", self.daten, 400)
+
+    def test_render_sperre(self):
+        wert("AKTUELL")["status"] = "rendert"
+        self.senden("/api/ki_regie", self.daten, 409)
+
+    def test_fehler_gibt_sperre_frei(self):
+        self.ollama.antwort = {}
+        self.senden("/api/ki_regie", self.daten, 400)
+        self.senden("/api/ki_regie", self.daten, 400)
+
+
 class BriefingTest(Basis):
     SONG = {"art": "musikvideo", "format": "16:9", "name": "Euro Power", "style": "eurodance, 90s",
             "liedtext": "[Intro]\nPump up the power\n[Chorus]\nWe got the power, feel the fire tonight",
