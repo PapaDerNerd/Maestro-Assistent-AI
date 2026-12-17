@@ -2,9 +2,9 @@
 
 A standalone, modular AI production assistant for planning and orchestrating music-video workflows with Maestro.
 
-> **Status:** Initial architecture and project foundation. This repository is a new generation and does not modify or replace the existing `maestro-assistent` repository.
+> **Status:** Read-only desktop inspector and command-line tools for Maestro. This repository is a new generation and does not modify or replace the existing `maestro-assistent` repository.
 
-[Operationskatalog und PowerShell-Anleitung](docs/LOCAL_MCP_SETUP.md#operationskatalog)
+[Desktop-App starten (Windows)](docs/DESKTOP.md) · [Operationskatalog und PowerShell-Anleitung](docs/LOCAL_MCP_SETUP.md#operationskatalog)
 
 ## Goals
 

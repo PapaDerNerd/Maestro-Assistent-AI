@@ -77,7 +77,7 @@ class MaestroMcpClient:
     def describe_operation(self, operation_id: str) -> dict[str, Any]:
         if not isinstance(operation_id, str) or not operation_id.strip():
             raise ValueError("operation_id fehlt")
-        return _payload(self._read("describe_operation", {"operation_id": operation_id}))
+        return read_payload(self._read("describe_operation", {"operation_id": operation_id}))
 
     def catalog(self) -> dict[str, Any]:
         rows: list[dict[str, Any]] = []
@@ -85,7 +85,7 @@ class MaestroMcpClient:
         limit = 40
         while total is None or len(rows) < total:
             args = {"domain": "all", "offset": len(rows), "limit": limit}
-            page = _payload(self._read("list_operations", args))
+            page = read_payload(self._read("list_operations", args))
             count, batch = page.get("count"), page.get("operations")
             if type(count) is not int or not 0 <= count <= 100_000:
                 raise ValueError("Ungültige Kataloggröße")
@@ -117,7 +117,7 @@ class MaestroMcpClient:
         self.close()
 
 
-def _payload(result: dict[str, Any]) -> dict[str, Any]:
+def read_payload(result: dict[str, Any]) -> dict[str, Any]:
     value = result.get("structuredContent")
     if value is None:
         for item in result.get("content", []):
