@@ -11,6 +11,7 @@ from tkinter.scrolledtext import ScrolledText
 from maestro_assistent_ai import catalog
 from maestro_assistent_ai.domain.catalog import review
 from maestro_assistent_ai.ui import service
+from maestro_assistent_ai.ui.project import Editor, help_page
 
 INK = "#162b42"
 TEAL = "#006c64"
@@ -208,11 +209,13 @@ class Desktop:
         self.note.pack(side="bottom", fill="x")
         tabs = ttk.Notebook(root)
         tabs.pack(fill="both", expand=True, padx=18, pady=(18, 0))
+        self.editor = Editor(root, tabs)
         pages = []
         for title in ("API-Katalog", "Modelle", "Systemstatus", "Berechtigungen"):
             page = ttk.Frame(tabs, padding=16)
             tabs.add(page, text=title)
             pages.append(page)
+        help_page(tabs)
         self.ops = Browser(pages[0])
         self.models = Browser(pages[1], True)
         self.imp = button(self.ops.bar, "JSON importieren", self.choose)

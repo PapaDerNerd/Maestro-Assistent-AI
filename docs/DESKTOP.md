@@ -1,8 +1,34 @@
-# Maestro Assistent AI unter Windows
+# Maestro Assistent AI 0.2.0 unter Windows
 
-Die Desktop-App zeigt den lokalen Operationskatalog und ruft auf Wunsch
-Informationen von Maestro ab. Sie benötigt Python ab 3.11 mit Tcl/Tk.
-Ein Webserver ist dafür nicht erforderlich.
+## Start per Doppelklick
+
+1. ZIP vollständig in einen neuen Ordner entpacken, zum Beispiel
+   `F:\Maestro-Assistent-AI-0.2.0`. Die bisherige Installation getrennt lassen.
+2. Im Ordner mit README.md auf **START.bat** doppelklicken.
+   Die App braucht Python 3.11 oder neuer mit Tcl/Tk. Sie installiert nichts.
+   Der Starter verwendet zuerst eine vorhandene .venv, dann den Windows-Python-Launcher
+   oder den Befehl python.
+3. Im Reiter **Projekt** Titel, Projektart, Format und Dauer eintragen.
+   Unter **Handlung & Songtext** bei Musik ohne Gesang „instrumental“ angeben.
+   Unter **Figuren & Stil** bei Bedarf „keine“ eintragen.
+4. **Briefing prüfen** zeigt fehlende Angaben. Die Prüfung kontrolliert die Vollständigkeit.
+   Audiodateien werden dabei nicht analysiert. Entwürfe können jederzeit gespeichert werden.
+
+## Projektdateien und Wiederherstellung
+
+Der Standardordner ist `data/projekte` im App-Ordner. Die JSON-Datei enthält Texte
+und Pfade. Medien bleiben am ursprünglichen Speicherort. Projektdateien können
+private Inhalte enthalten. Vor einem Versionswechsel den Ordner separat sichern.
+
+Beim zweiten und jedem weiteren Speichern bleibt der vorherige Stand als
+`.json.bak` erhalten. Über **Öffnen** lässt sich auch eine Sicherung auswählen.
+Bei einer beschädigten JSON-Datei bietet die App die vorhandene Sicherung an.
+Den wiederhergestellten Entwurf unter einem neuen Namen speichern.
+Projektdateien von Maestro Assistent 1.35.0 werden nicht importiert.
+
+Der Projektassistent funktioniert ohne Maestro und Ollama. Er verändert keine
+Maestro-Einstellungen und startet keine Renderaufträge.
+Die folgenden Anleitungen betreffen den manuellen Start und die Technik-Reiter.
 
 ## Start in PowerShell
 

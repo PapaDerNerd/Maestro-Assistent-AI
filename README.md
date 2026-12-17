@@ -2,7 +2,9 @@
 
 A standalone, modular AI production assistant for planning and orchestrating music-video workflows with Maestro.
 
-> **Status:** Read-only desktop inspector and command-line tools for Maestro. This repository is a new generation and does not modify or replace the existing `maestro-assistent` repository.
+> **Status:** 0.2.0 · Offline project editor and read-only Maestro inspector. This repository is a new generation and does not modify or replace the existing `maestro-assistent` repository.
+
+**Windows:** ZIP entpacken und START.bat doppelklicken. [Änderungen](CHANGELOG.md)
 
 [Projektübergabe und Entwicklungsplan](docs/ENTWICKLUNGSPLAN.md)
 
