@@ -15,7 +15,7 @@ class MaestroMcpClient:
     """Discover the live server and read status without exposing write tools."""
 
     PROTOCOL_VERSION = "2025-06-18"
-    CLIENT_INFO = {"name": "Maestro-Assistent-AI", "version": "0.2.0"}
+    CLIENT_INFO = {"name": "Maestro-Assistent-AI", "version": "0.2.1"}
 
     def __init__(self, config: McpProcessConfig) -> None:
         self.transport = StdioMcpTransport(config)

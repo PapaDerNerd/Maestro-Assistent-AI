@@ -8,10 +8,10 @@ from pathlib import Path
 from tkinter import filedialog, ttk
 from tkinter.scrolledtext import ScrolledText
 
-from maestro_assistent_ai import catalog
+from maestro_assistent_ai import __version__, catalog
 from maestro_assistent_ai.domain.catalog import review
 from maestro_assistent_ai.ui import service
-from maestro_assistent_ai.ui.project import Editor, help_page
+from maestro_assistent_ai.ui.project import ACCENT, BG, PANEL, TEXT, Editor, help_page
 
 INK = "#162b42"
 TEAL = "#006c64"
@@ -175,7 +175,7 @@ class Desktop:
         self.root = root
         self.pool = ThreadPoolExecutor(max_workers=1)
         self.busy = False
-        root.configure(bg=PAPER)
+        root.configure(bg=BG)
         root.title("Maestro Assistent AI")
         root.geometry("1140x720")
         root.minsize(890, 560)
@@ -191,29 +191,43 @@ class Desktop:
         style.configure("Treeview", rowheight=31, fieldbackground="white")
         style.map("Treeview", background=[("selected", TEAL)], foreground=[("selected", "white")])
         style.configure("Treeview.Heading", padding=7)
-        header = tk.Frame(root, bg=INK, padx=22, pady=16)
+        header = tk.Frame(root, bg=PANEL, padx=22, pady=16)
         header.pack(fill="x")
         tk.Label(
-            header, text="Maestro Assistent AI", bg=INK, fg="white", font=("Segoe UI", 17, "bold")
+            header,
+            text=f"Maestro Assistent AI   {__version__}",
+            bg=PANEL,
+            fg="white",
+            font=("Segoe UI", 17, "bold"),
         ).pack(side="left")
         self.connection = tk.Label(
-            header, text="Offline · noch nicht geprüft", bg=INK, fg="#9de4d8"
+            header, text="Offline · noch nicht geprüft", bg=PANEL, fg="#9de4d8"
         )
         self.connection.pack(side="right")
         self.note = ttk.Label(
             root,
-            text="Lokaler Lesemodus · Keine Ausführung von Operationen",
+            text="Lokale Planung   ·   Maestro nur lesend   ·   Kein Renderstart",
             padding=(20, 10),
             wraplength=840,
         )
+        self.note.configure(background=BG, foreground=TEXT)
         self.note.pack(side="bottom", fill="x")
-        tabs = ttk.Notebook(root)
+        style.configure("Main.TNotebook", background=BG, borderwidth=0)
+        style.configure("Main.TNotebook.Tab", background=PANEL, foreground=TEXT, padding=(24, 9))
+        style.map(
+            "Main.TNotebook.Tab",
+            background=[("selected", "#0e2a3a")],
+            foreground=[("selected", ACCENT)],
+        )
+        tabs = ttk.Notebook(root, style="Main.TNotebook")
         tabs.pack(fill="both", expand=True, padx=18, pady=(18, 0))
         self.editor = Editor(root, tabs)
+        tech = ttk.Notebook(tabs)
+        tabs.add(tech, text="Technik")
         pages = []
         for title in ("API-Katalog", "Modelle", "Systemstatus", "Berechtigungen"):
-            page = ttk.Frame(tabs, padding=16)
-            tabs.add(page, text=title)
+            page = ttk.Frame(tech, padding=16)
+            tech.add(page, text=title)
             pages.append(page)
         help_page(tabs)
         self.ops = Browser(pages[0])

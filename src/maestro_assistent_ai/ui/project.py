@@ -34,91 +34,341 @@ LOOKS = (
 HOME = Path("data/projekte")
 
 
+BG = "#0a0f16"
+PANEL = "#111a25"
+LINE = "#2a4157"
+TEXT = "#d8e6f2"
+MUTED = "#9db3c7"
+ACCENT = "#2fd6ff"
+STEPS = ("Projekt", "Song & Dauer", "Idee & Stil", "Figuren & Bilder", "Prüfen")
+
+
+def label(frame, text, large=False):
+    return tk.Label(
+        frame,
+        text=text,
+        anchor="w",
+        justify="left",
+        bg=frame["bg"],
+        fg=TEXT if large else MUTED,
+        font=("Segoe UI", 15, "bold") if large else ("Segoe UI", 10),
+    )
+
+
+def action(frame, text, command, primary=False):
+    return tk.Button(
+        frame,
+        text=text,
+        command=command,
+        bg=ACCENT if primary else "#1b2a39",
+        fg=BG if primary else TEXT,
+        activebackground="#8fd8ff" if primary else "#23465b",
+        activeforeground=BG if primary else TEXT,
+        font=("Segoe UI", 10, "bold"),
+        padx=13,
+        pady=7,
+        borderwidth=0,
+        highlightthickness=1,
+        highlightbackground=LINE,
+        highlightcolor=ACCENT,
+        cursor="hand2",
+    )
+
+
 class Editor:
     def __init__(self, root, tabs):
         self.root = root
+        self.tabs = tabs
         self.vars = {key: tk.StringVar() for key in project.FIELDS}
-        self.page = ttk.Frame(tabs, padding=12)
+        self.page = tk.Frame(tabs, bg=BG, padx=16, pady=10)
         tabs.add(self.page, text="Projekt")
-        bar = ttk.Frame(self.page)
-        bar.pack(fill="x", pady=(0, 12))
-        for label, action in (
-            ("Neu", self.new),
+        top = tk.Frame(self.page, bg=BG)
+        top.pack(fill="x")
+        for text, cmd in (
+            ("+ Neu", self.new),
             ("Öffnen", self.open),
-            ("Speichern", self.save),
             ("Speichern unter...", lambda: self.save(True)),
-            ("Briefing prüfen", self.check),
         ):
-            style = "Action.TButton" if label == "Speichern" else "TButton"
-            ttk.Button(bar, text=label, command=action, style=style).pack(side="left", padx=(0, 7))
-        self.info = ttk.Label(self.page, style="Title.TLabel", anchor="w")
-        self.info.pack(side="bottom", fill="x", pady=(8, 0))
-        self.sections = ttk.Notebook(self.page)
-        self.sections.pack(fill="both", expand=True)
-        for label in ("Briefing", "Handlung & Songtext", "Figuren & Stil"):
-            frame = ttk.Frame(self.sections, padding=12)
-            self.sections.add(frame, text=label)
-        base, text, style = self.sections.winfo_children()
-        for frame in (base, style):
-            frame.columnconfigure(1, weight=1)
-        self.field(base, 0, "Titel")
-        self.field(base, 1, "Projektart", project.KINDS, True)
-        self.field(base, 2, "Format", project.FORMATS, True)
-        self.field(base, 3, "Dauer", label="Dauer (z. B. 03:20)")
-        self.field(base, 4, "Song", picker=True)
-        self.field(base, 5, "Tempo", label="Tempo (BPM oder Beschreibung)")
-        ttk.Label(
-            base,
-            text="Song bei Kurzfilm und Promo optional. Entwürfe jederzeit speichern.",
-        ).grid(row=6, columnspan=3, sticky="w", pady=6)
+            action(top, text, cmd).pack(side="left", padx=(0, 6))
+        self.mode = action(top, "Profi-Ansicht", self.toggle)
+        self.mode.pack(side="right")
+        self.info = label(top, "")
+        self.info.configure(width=12)
+        self.info.pack(side="left", padx=10, fill="x", expand=True)
+        self.nav = tk.Frame(self.page, bg=BG)
+        self.nav.pack(fill="x", pady=12)
+        self.buttons = []
+        for i, name in enumerate(STEPS):
+            self.nav.columnconfigure(i, weight=1, uniform="step")
+            b = action(self.nav, f"{i + 1}   {name}", lambda i=i: self.show(i))
+            b.grid(row=0, column=i, sticky="ew", padx=2)
+            self.buttons.append(b)
+        bottom = tk.Frame(self.page, bg=BG)
+        bottom.pack(side="bottom", fill="x", pady=(10, 0))
+        self.back = action(bottom, "Zurück", lambda: self.show(self.step - 1))
+        self.back.pack(side="left", padx=(0, 8))
+        action(bottom, "Speichern", self.save).pack(side="left")
+        self.next = action(bottom, "Weiter", self.advance, True)
+        self.next.pack(side="right")
+        self.hint = label(bottom, "")
+        self.hint.pack(side="right", padx=14)
+        self.canvas = tk.Canvas(self.page, bg=BG, highlightthickness=0, height=100, width=100)
+        scroll = ttk.Scrollbar(self.page, command=self.canvas.yview)
+        scroll.pack(side="right", fill="y")
+        self.canvas.configure(yscrollcommand=scroll.set)
+        self.canvas.pack(fill="both", expand=True)
+        self.body = tk.Frame(self.canvas, bg=BG)
+        win = self.canvas.create_window(0, 0, anchor="nw", window=self.body)
+        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(win, width=e.width))
+        self.body.bind(
+            "<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+        )
+        for event in ("<MouseWheel>", "<Button-4>", "<Button-5>"):
+            root.bind(event, self.wheel, add="+")
+        self.cards = []
         self.texts = {}
-        text.rowconfigure(1, weight=1)
-        for i, key in enumerate(("Handlung", "Songtext")):
-            text.columnconfigure(i, weight=1, uniform="text")
-            ttk.Label(text, text=key, style="Title.TLabel").grid(row=0, column=i, sticky="w")
-            widget = ScrolledText(
-                text, height=6, width=30, wrap="word", undo=True, font="TkTextFont"
-            )
-            widget.grid(row=1, column=i, sticky="nsew", padx=(0, 8), pady=6)
-            self.texts[key] = widget
-            widget.bind("<<Modified>>", self.modified)
-        self.field(style, 0, "Figuren")
-        self.field(style, 1, "Referenzbilder", picker=True)
+        self.chips = []
+        self.pro = False
+        self.step = 0
+        start = self.card(
+            "Was möchtest du machen?", "Wähle die Projektart und gib deinem Video einen Namen."
+        )
+        self.choices(
+            start,
+            "Projektart",
+            project.KINDS,
+            ("Bilder zum Song", "Eine eigene Geschichte", "Kurzer Werbeclip"),
+        )
+        self.field(start, "Titel", "Projektname")
+        label(start, "Wo soll dein Video laufen?").pack(anchor="w", pady=(14, 4))
+        self.choices(
+            start,
+            "Format",
+            project.FORMATS,
+            ("Querformat   ·   YouTube", "Hochformat   ·   Reels und Shorts"),
+        )
+        music = self.card(
+            "Wie lang wird dein Video?", "Für Kurzfilme und Promos ist der Song optional."
+        )
+        self.field(music, "Dauer", "Dauer, z. B. 03:20")
+        self.field(music, "Song", "Song", True)
+        self.field(music, "Tempo", "Tempo oder BPM")
+        self.area(music, "Songtext", "Liedtext mit [Verse] und [Chorus] oder „instrumental“")
+        idea = self.card(
+            "Worum geht es im Video?",
+            "Beschreibe auf Deutsch, was passiert und wo die Geschichte spielt.",
+        )
+        self.area(idea, "Handlung", "Deine Idee")
+        label(idea, "Genre und Stimmung   ·   bis zu drei auswählen oder selbst eintragen").pack(
+            anchor="w", pady=(12, 4)
+        )
+        self.choices(idea, "styles", STYLES, columns=6)
+        slots = tk.Frame(idea, bg=PANEL)
+        slots.pack(fill="x", pady=5)
         for i in range(1, 4):
-            self.field(style, i + 1, f"Stil {i}", STYLES, label=f"Genre / Stimmung {i}")
-        self.field(style, 5, "Bildlook", LOOKS)
-        ttk.Label(
-            style,
-            text="Bis zu drei Stile und ein Bildlook. Eigene Begriffe sind möglich.",
-        ).grid(row=6, columnspan=3, sticky="w", pady=6)
+            self.entry(slots, f"Stil {i}").pack(side="left", expand=True, fill="x", padx=2, ipady=5)
+        label(idea, "Bildlook   ·   einen auswählen oder selbst eintragen").pack(
+            anchor="w", pady=(10, 4)
+        )
+        self.choices(idea, "Bildlook", LOOKS, columns=4)
+        self.field(idea, "Bildlook", "Dein Bildlook")
+        cast = self.card(
+            "Wer spielt mit?",
+            "Gib jeder Figur einen eindeutigen Namen. Verwende pro Figur ein Referenzbild.",
+        )
+        self.field(cast, "Figuren", "Namen der Figuren")
+        self.field(cast, "Referenzbilder", "Referenzbilder", True)
+        action(cast, "Ohne Figuren", lambda: self.vars["Figuren"].set("keine")).pack(
+            anchor="w", pady=8
+        )
+        action(cast, "Ohne Bilder", lambda: self.vars["Referenzbilder"].set("keine")).pack(
+            anchor="w"
+        )
+        self.summary = self.card(
+            "Dein Briefing",
+            "Prüfe deine Angaben. Du kannst jederzeit zurückgehen oder einen Entwurf speichern.",
+        )
+        self.review = tk.Frame(self.summary, bg=PANEL)
+        self.review.pack(fill="x")
         self.reset(project.empty())
         for var in self.vars.values():
             var.trace_add("write", self.status)
         root.protocol("WM_DELETE_WINDOW", self.close)
+        root.bind("<Control-s>", lambda e: self.save() if tabs.select() == str(self.page) else None)
 
-    def field(self, frame, row, key, options=None, locked=False, picker=False, label=None):
-        ttk.Label(frame, text=label or key).grid(
-            row=row, column=0, sticky="w", padx=(0, 18), pady=5
+    def card(self, title, tip):
+        card = tk.Frame(
+            self.body, bg=PANEL, padx=22, pady=16, highlightthickness=1, highlightbackground=LINE
         )
-        var = self.vars[key]
-        if options:
-            entry = ttk.Combobox(
-                frame, values=options, textvariable=var, state="readonly" if locked else "normal"
+        self.cards.append(card)
+        label(card, title, True).pack(anchor="w")
+        label(card, tip).pack(anchor="w", pady=(3, 14))
+        return card
+
+    def wheel(self, event):
+        if str(event.widget).startswith(str(self.page)) and not isinstance(event.widget, tk.Text):
+            if self.body.winfo_height() > self.canvas.winfo_height():
+                self.canvas.yview_scroll(-2 if event.num == 4 or event.delta > 0 else 2, "units")
+
+    def choices(self, frame, key, items, descriptions=(), columns=None):
+        row = tk.Frame(frame, bg=PANEL)
+        row.pack(fill="x")
+        n = columns or len(items)
+        for i, item in enumerate(items):
+            row.columnconfigure(i % n, weight=1, uniform="opt")
+            caption = item + ("\n" + descriptions[i] if descriptions else "")
+            b = action(row, caption, lambda value=item: self.pick(key, value))
+            b.configure(padx=3, pady=10 if descriptions else 5)
+            b.grid(row=i // n, column=i % n, sticky="ew", padx=2, pady=2)
+            self.chips.append((key, item, b))
+
+    def pick(self, key, item):
+        if key == "styles":
+            slots = [self.vars[f"Stil {i}"] for i in range(1, 4)]
+            for slot in slots:
+                if slot.get() == item:
+                    slot.set("")
+                    return
+            for slot in slots:
+                if not slot.get().strip():
+                    slot.set(item)
+                    return
+            messagebox.showinfo(
+                "Drei Stile gewählt", "Klicke zuerst einen gewählten Stil an, um ihn zu entfernen."
             )
         else:
-            entry = ttk.Entry(frame, textvariable=var)
-        entry.grid(row=row, column=1, sticky="ew", pady=3)
+            self.vars[key].set(item)
+
+    def entry(self, row, key):
+        return tk.Entry(
+            row,
+            textvariable=self.vars[key],
+            bg="#0b1520",
+            fg=TEXT,
+            insertbackground=TEXT,
+            font=("Segoe UI", 11),
+            width=10,
+            relief="flat",
+            highlightthickness=1,
+            highlightbackground=LINE,
+            highlightcolor=ACCENT,
+        )
+
+    def field(self, frame, key, title, picker=False):
+        row = tk.Frame(frame, bg=PANEL)
+        row.pack(fill="x", pady=(10, 0))
+        lbl = label(row, title)
+        lbl.configure(width=21)
+        lbl.pack(side="left")
+        self.entry(row, key).pack(side="left", fill="x", expand=True, ipady=7)
         if picker:
 
             def choose():
-                if key == "Song":
-                    path = filedialog.askopenfilename(title="Song wählen")
-                else:
-                    path = " | ".join(filedialog.askopenfilenames(title="Referenzbilder wählen"))
+                path = (
+                    filedialog.askopenfilename(title="Song wählen")
+                    if key == "Song"
+                    else " | ".join(filedialog.askopenfilenames(title="Referenzbilder wählen"))
+                )
                 if path:
-                    var.set(path)
+                    self.vars[key].set(path)
 
-            ttk.Button(frame, text="Auswählen...", command=choose).grid(row=row, column=2, padx=6)
+            action(row, "Auswählen...", choose).pack(side="left", padx=(8, 0))
+
+    def area(self, frame, key, title):
+        label(frame, title).pack(anchor="w", pady=(12, 4))
+        box = ScrolledText(
+            frame,
+            height=5,
+            wrap="word",
+            undo=True,
+            font=("Segoe UI", 11),
+            bg="#0b1520",
+            fg=TEXT,
+            insertbackground=TEXT,
+            padx=10,
+            pady=7,
+            relief="flat",
+            width=30,
+        )
+        box.pack(fill="x")
+        box.bind("<<Modified>>", self.modified)
+        self.texts[key] = box
+
+    def toggle(self):
+        self.pro = not self.pro
+        self.show(min(3, self.step))
+
+    def advance(self):
+        if self.step == 4:
+            self.save()
+        else:
+            self.show(4 if self.pro else self.step + 1)
+
+    def show(self, index):
+        self.step = index
+        if index == 4:
+            self.pro = False
+        self.mode.configure(text="Easy-Modus" if self.pro else "Profi-Ansicht")
+        self.back.configure(state="normal" if index and not self.pro else "disabled")
+        self.next.configure(
+            text="Projekt speichern"
+            if index == 4
+            else "Briefing prüfen"
+            if self.pro or index == 3
+            else "Weiter"
+        )
+        self.hint.configure(
+            text="Alle Angaben" if self.pro else f"Easy   ·   Schritt {index + 1} von 5"
+        )
+        for i, (card, b) in enumerate(zip(self.cards, self.buttons, strict=True)):
+            card.pack_forget()
+            if i == index or (self.pro and i < 4):
+                card.pack(fill="x", pady=(0, 10))
+            b.configure(
+                bg="#0e2a3a" if i == index else PANEL,
+                fg=ACCENT if i == index else MUTED,
+                highlightbackground=ACCENT if i == index else LINE,
+            )
+        if index == 4:
+            self.check()
+        self.body.update_idletasks()
+        self.canvas.configure(scrollregion=self.canvas.bbox("all"))
+        if self.pro:
+            self.canvas.yview_moveto(self.cards[index].winfo_y() / max(1, self.body.winfo_height()))
+        else:
+            self.canvas.yview_moveto(0)
+
+    def check(self):
+        for widget in self.review.winfo_children():
+            widget.destroy()
+        values = self.values()
+        issues = project.questions(values)
+        msg = label(
+            self.review, f"{len(issues)} offene Fragen" if issues else "Alle Angaben ausgefüllt"
+        )
+        msg.configure(fg="#f2c14e" if issues else "#36d07a")
+        msg.pack(anchor="w")
+        for issue in issues:
+            label(self.review, issue).pack(anchor="w")
+        for i, keys in enumerate(
+            (
+                ("Titel", "Projektart", "Format"),
+                ("Dauer", "Song", "Tempo", "Songtext"),
+                ("Handlung", "Stil 1", "Stil 2", "Stil 3", "Bildlook"),
+                ("Figuren", "Referenzbilder"),
+            )
+        ):
+            line = tk.Frame(self.review, bg=PANEL)
+            line.pack(fill="x", pady=6)
+            action(line, STEPS[i] + " bearbeiten", lambda j=i: self.show(j)).pack(
+                side="right", anchor="n"
+            )
+            info = label(
+                line,
+                "\n".join(f"{k}    {values[k]}" for k in keys if values[k].strip()) or "Noch offen",
+            )
+            info.configure(wraplength=525, fg=TEXT)
+            info.pack(side="left")
 
     def values(self):
         return {
@@ -132,13 +382,22 @@ class Editor:
             self.status()
 
     def status(self, *_):
+        styles = [self.vars[f"Stil {i}"].get() for i in range(1, 4)]
+        for key, item, b in self.chips:
+            active = item in styles if key == "styles" else self.vars[key].get() == item
+            b.configure(
+                relief="sunken" if active else "flat",
+                bg="#12445a" if active else "#152331",
+                fg=ACCENT if active else TEXT,
+                highlightbackground=ACCENT if active else LINE,
+            )
         name = self.path.name if self.path else "Neues Projekt"
         state = (
             "Ungespeichert"
             if self.values() != self.baseline
             else ("Gespeichert" if self.path else "Entwurf")
         )
-        self.info.configure(text=f"{name}   ·   {state}")
+        self.info.configure(text=f"{state}   ·   {self.vars['Titel'].get() or name}")
         self.root.title(f"{name} · Maestro Assistent AI {__version__}")
 
     def reset(self, values, path=None, restored=False):
@@ -152,16 +411,8 @@ class Editor:
                 box.edit_reset()
             else:
                 self.vars[key].set(value)
-        self.sections.select(0)
+        self.show(0)
         self.status()
-
-    def check(self):
-        missing = project.questions(self.values())
-        messagebox.showinfo(
-            "Briefing prüfen",
-            "\\n".join(missing)
-            or "Angaben vollständig. Medien und Machbarkeit noch ungeprüft.",
-        )
 
     def proceed(self):
         if self.values() == self.baseline:
@@ -247,10 +498,12 @@ def help_page(tabs):
         "1.0",
         """Projekt anlegen
 
-1. Titel, Projektart, Format und Dauer eintragen. Für ein Musikvideo einen Song auswählen.
-2. Handlung und Songtext eingeben. Bei einem Instrumentalstück „instrumental“ eintragen.
-3. Figuren, Referenzen, bis zu drei Stile und einen Bildlook wählen.
-4. „Briefing prüfen“ zeigt offene Fragen. Entwürfe lassen sich jederzeit speichern.
+1. Im Easy-Modus Projektart, Namen und Format wählen. Mit Weiter zum Song wechseln.
+2. Dauer und Songtext eingeben. Bei einem Instrumentalstück „instrumental“ eintragen.
+3. Die Idee beschreiben, Stile anklicken und Figuren sowie Bilder ergänzen.
+4. „Prüfen“ zeigt offene Fragen. Mit Strg+S jederzeit speichern.
+
+Profi-Ansicht zeigt alle Eingaben untereinander. Die Schrittleiste springt zum Abschnitt.
 
 Die JSON-Datei enthält nur Text und Medienpfade. Originalmedien am bisherigen Ort behalten.
 Beim erneuten Speichern wird der vorige Stand als .json.bak gesichert.
@@ -261,6 +514,7 @@ Die Technik-Reiter benötigen für Live-Abfragen MAESTRO_MCP_COMMAND aus Agent A
 Der Projektassistent funktioniert vollständig offline und startet keine Renderaufträge.
 
 Änderungen
+0.2.1   Easy-Modus, Profi-Ansicht, Stilknöpfe und bearbeitbare Zusammenfassung.
 0.2.0   Projektassistent, Stilwahl, Briefingprüfung, JSON-Sicherung, Windows-Start und Hilfe.
 0.1.0   API-Katalog, Modellübersicht, Systemstatus und lokale Lesezugriffe.""",
     )

@@ -108,3 +108,53 @@ def test_editor(tmp_path, monkeypatch, film):
         assert path.read_bytes() == b"{"
     finally:
         root.destroy()
+
+
+def test_easy_and_pro_share_project(tmp_path, monkeypatch):
+    tk = pytest.importorskip("tkinter")
+    from tkinter import ttk
+
+    from maestro_assistent_ai.ui import project as ui
+
+    try:
+        root = tk.Tk()
+    except tk.TclError:
+        pytest.skip("Display required")
+    try:
+        root.geometry("890x560")
+        tabs = ttk.Notebook(root)
+        tabs.pack(fill="both", expand=True)
+        editor = ui.Editor(root, tabs)
+        root.update()
+        assert editor.step == 0
+        editor.vars["Titel"].set("Abendrot")
+        editor.chips[0][2].invoke()
+        editor.pick("Format", "16:9")
+        editor.next.invoke()
+        assert editor.step == 1
+        editor.texts["Songtext"].insert("1.0", "[Verse]\nHallo")
+        editor.next.invoke()
+        for item in ("Pop", "Rock", "Jazz"):
+            editor.pick("styles", item)
+        monkeypatch.setattr(ui.messagebox, "showinfo", lambda *_: None)
+        editor.pick("styles", "Klassik")
+        assert editor.values()["Stil 3"] == "Jazz"
+        editor.pick("styles", "Jazz")
+        editor.pick("styles", "Klassik")
+        assert editor.values()["Stil 3"] == "Klassik"
+        editor.pick("Bildlook", "Filmisch")
+        expected = editor.values()
+        editor.mode.invoke()
+        root.update()
+        assert editor.pro and all(c.winfo_ismapped() for c in editor.cards[:4])
+        editor.mode.invoke()
+        assert editor.step == 2 and not editor.pro
+        editor.buttons[4].invoke()
+        root.update()
+        assert editor.summary.winfo_ismapped()
+        assert editor.values() == expected
+        editor.back.invoke()
+        assert editor.step == 3
+        assert editor.values()["Songtext"] == "[Verse]\nHallo"
+    finally:
+        root.destroy()

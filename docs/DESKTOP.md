@@ -1,18 +1,30 @@
-# Maestro Assistent AI 0.2.0 unter Windows
+# Maestro Assistent AI 0.2.1 unter Windows
 
 ## Start per Doppelklick
 
 1. ZIP vollständig in einen neuen Ordner entpacken, zum Beispiel
-   `F:\Maestro-Assistent-AI-0.2.0`. Die bisherige Installation getrennt lassen.
+   `F:\Maestro-Assistent-AI-0.2.1`. Die bisherige Installation getrennt lassen.
 2. Im Ordner mit README.md auf **START.bat** doppelklicken.
    Die App braucht Python 3.11 oder neuer mit Tcl/Tk. Sie installiert nichts.
    Der Starter verwendet zuerst eine vorhandene .venv, dann den Windows-Python-Launcher
    oder den Befehl python.
-3. Im Reiter **Projekt** Titel, Projektart, Format und Dauer eintragen.
-   Unter **Handlung & Songtext** bei Musik ohne Gesang „instrumental“ angeben.
-   Unter **Figuren & Stil** bei Bedarf „keine“ eintragen.
-4. **Briefing prüfen** zeigt fehlende Angaben. Die Prüfung kontrolliert die Vollständigkeit.
-   Audiodateien werden dabei nicht analysiert. Entwürfe können jederzeit gespeichert werden.
+3. Im Reiter **Projekt** startet Easy. Wähle Musikvideo, Kurzfilm oder Promo,
+   gib einen Namen ein und klicke direkt auf das passende Bildformat.
+4. Über **Weiter** gelangst du zu **Song & Dauer**. Bei einem Song ohne Gesang
+   „instrumental“ eintragen. Bei Kurzfilm und Promo darf der Song fehlen.
+5. Unter **Idee & Stil** die Handlung beschreiben. Bis zu drei Stilknöpfe
+   auswählen. Erneutes Anklicken entfernt einen Stil. Für einen eigenen Begriff
+   direkt in eines der drei Felder schreiben. Einen Bildlook auswählen.
+6. Unter **Figuren & Bilder** Namen und Referenzen ergänzen.
+7. **Prüfen** zeigt offene Fragen und die Zusammenfassung. Über **Bearbeiten**
+   kannst du zum jeweiligen Abschnitt springen. Die Prüfung kontrolliert die
+   Vollständigkeit. Audiodateien werden dabei nicht analysiert.
+
+Über die nummerierte Leiste kannst du Schritte frei wechseln. **Profi-Ansicht**
+zeigt alle Eingaben untereinander. Mit **Easy-Modus** geht es wieder schrittweise
+weiter. **Strg+S** speichert auch unvollständige Entwürfe. Der Reiter **Technik**
+enthält Katalog, Modelle, Systemstatus und Berechtigungen.
+JSON-Projekte der Version 0.2.0 lassen sich direkt über **Öffnen** laden.
 
 ## Projektdateien und Wiederherstellung
 
