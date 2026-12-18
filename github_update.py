@@ -13,6 +13,8 @@ Nur dieses eine Repository, nur HTTPS. Eingespielt wird nie automatisch.
 from __future__ import annotations
 
 import hashlib
+import http.client
+import ssl
 import json
 import re
 import time
@@ -41,18 +43,30 @@ def _holen(url: str, max_bytes: int) -> bytes:
     """HTTPS-Abruf mit Zeitlimit und Größengrenze (in Tests ersetzt)."""
     anfrage = urllib.request.Request(url, headers={"User-Agent": "Maestro-Assistent-AI",
                                                    "Accept": "application/vnd.github+json" if url == API else "application/octet-stream"})
-    try:
-        with urllib.request.urlopen(anfrage, timeout=30) as r:
-            daten = r.read(max_bytes + 1)
-    except urllib.error.HTTPError as e:
-        if e.code == 404 and url == API:
-            raise KeinRelease from e
-        raise GithubFehler(f"GitHub nicht erreichbar ({e}).") from e
-    except OSError as e:
-        raise GithubFehler(f"GitHub nicht erreichbar ({e}).") from e
-    if len(daten) > max_bytes:
-        raise GithubFehler("Die Datei ist zu groß für ein Update.")
-    return daten
+    for versuch in range(3):
+        try:
+            with urllib.request.urlopen(anfrage, timeout=30) as r:
+                laenge = r.headers.get("Content-Length", "")
+                daten = r.read(max_bytes + 1)
+                if len(daten) > max_bytes:
+                    raise GithubFehler("Die Datei ist zu groß für ein Update.")
+                if laenge.isdigit() and len(daten) < int(laenge):
+                    raise http.client.IncompleteRead(daten, int(laenge) - len(daten))
+                return daten
+        except urllib.error.HTTPError as e:
+            e.close()
+            if e.code == 404 and url == API:
+                raise KeinRelease from e
+            if e.code not in (408, 500, 502, 503, 504):
+                raise GithubFehler(f"GitHub nicht erreichbar ({e}).") from e
+            fehler = e
+        except (OSError, http.client.IncompleteRead) as e:
+            if isinstance(getattr(e, "reason", e), ssl.SSLCertVerificationError):
+                raise GithubFehler(f"GitHub nicht erreichbar ({e}).") from e
+            fehler = e
+        if versuch < 2:
+            time.sleep(2 ** versuch)
+    raise GithubFehler(f"GitHub nach drei Versuchen nicht erreichbar ({fehler}). Bitte das ZIP von Hand einspielen.") from fehler
 
 
 def version_tupel(v: str) -> tuple:

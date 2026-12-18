@@ -61,7 +61,11 @@ def post(h, url, body):
             return h._json({"fehler": str(e)}, 500)
         return h._json({"ok": True, "name": ziel.name})
     if url.path.startswith("/api/werkstatt/"):
-        return werkstatt_aktion(h, url.path.rsplit("/", 1)[-1], body)
+        aktion = url.path.rsplit("/", 1)[-1]
+        with werkstatt.SPERRE:
+            if aktion in ("stimme", "bild", "neues_bild") and werkstatt.ZUSTAND.get("status") == "laeuft":
+                return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
+            return werkstatt_aktion(h, aktion, body)
     if url.path == "/api/galerie_loeschen":
         try:
             return h._json(galerie.loeschen(CONFIG, body.get("name", "")))
@@ -90,13 +94,17 @@ def werkstatt_aktion(h, aktion: str, body: dict):
             return h._json(werkstatt.stimme_pruefen(mcp(), ollama(), CONFIG, body.get("name", ""),
                                                        body.get("beschreibung", ""), body.get("text", ""),
                                                        body.get("sprache", "german"), body.get("modell", "")))
+        if aktion == "neues_bild":
+            if not body.get("name", "").strip():
+                raise ValueError("Bitte einen Bildnamen angeben.")
+            return h._json(werkstatt.neues_bild(mcp(), ollama(), CONFIG, body["name"], body.get("beschreibung", "")))
         if aktion == "bild":
             return h._json(werkstatt.bild_pruefen(mcp(), ollama(), CONFIG, body.get("quelle", ""),
                                                      body.get("wunsch", ""), body.get("name", ""),
                                                      bool(body.get("referenz", True)), body.get("modell", ""), melden,
                                                      body.get("anweisung", "")))
         if aktion == "starten":
-            return h._json(werkstatt.starten(mcp(), ollama()))
+            return h._json(werkstatt.starten(mcp(), ollama(), body.get("prepared_id")))
         if aktion == "status":
             return h._json(werkstatt.status(mcp(), CONFIG))
         return h._json({"fehler": "Unbekannte Werkstatt-Aktion."}, 404)

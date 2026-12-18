@@ -130,6 +130,40 @@ def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int
     return f"{d['name']}{sid} says{stimme}, <d>[{sprache_fest or sprache(worte)}] {worte}</d>"
 
 
+def dialog_check(projekt: dict, nr, prompt: str) -> list:
+    """H3-Dialoge inklusive Wiederholungen in der vorgesehenen Reihenfolge vergleichen."""
+    if projekt.get("art") != "kurzfilm" or nr is None:
+        return []
+    soll = (projekt.get("dialog_plan") or {}).get(str(nr), [])
+    teile = re.split(r"(<d>.*?</d>)", prompt, flags=re.S | re.I)
+    warnungen = []
+    def rot(text, fund):
+        warnungen.append(dict(regel="dialog_abgleich", stufe="rot", text=text, fund=fund))
+    if len(re.findall(r"</?d>", prompt, re.I)) != len(teile) - 1:
+        rot("Dialogmarken sind unvollständig.", "")
+    sprecher = {}
+    for i in range(max(len(soll), len(teile)//2)):
+        tag = teile[2*i+1] if 2*i+1 < len(teile) else ""
+        if i >= len(soll):
+            rot("Zusätzlicher Dialog im Prompt.", tag)
+            continue
+        d = soll[i]
+        name = d["name"].strip()
+        fund = f"{name}: {d['text']}"
+        if not tag:
+            rot("Dialog fehlt im Prompt.", fund)
+            continue
+        rede = re.sub(r"^\s*\[[^]]+\]\s*", "", tag[3:-4])
+        erwartet = als_h3(d, sprache_fest="German").split("[German] ", 1)[1][:-4]
+        if " ".join(rede.split()) != " ".join(erwartet.split()):
+            rot("Dialogtext oder Reihenfolge weicht vom Drehbuch ab.", fund)
+        sid = sprecher.setdefault(name.lower(), len(sprecher) + 1)
+        prefix = rf"(?<![\w'-]){re.escape(name)}\s+\(S{sid}\)\s+says(?: in the voice referenced from <Audio \d+>)?,\s*$"
+        if not re.search(prefix, teile[2*i], re.I):
+            rot("Sprecher im Prompt prüfen.", fund)
+    return warnungen
+
+
 # ------------------------------------------------------------ Umschreiben (seit 0.9.5)
 UMSCHREIB_SCHEMA = {
     "type": "object",

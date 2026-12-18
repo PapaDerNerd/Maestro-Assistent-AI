@@ -672,3 +672,14 @@ Pro Figur nur ein Bild verwenden.	Use one image per character.
 Vor dem Ersetzen passende Details aus dem bisherigen Briefing übernehmen.	Check the old brief for details to keep before replacing it.
  – kein Figurenbild. Namen und Aussehen prüfen. Wenn möglich ein Bild zuordnen.	 – no character image. Check spelling and appearance. Add one image if available.
 Kameravorschläge	Camera suggestions
+GitHub nach drei Versuchen nicht erreichbar ({}). Bitte das ZIP von Hand einspielen.	GitHub unreachable after three attempts ({}). Please install the ZIP manually.
+Bitte einen Bildnamen angeben.	Please provide an image name.
+Bild erzeugen	Generate image
+Bitte Bildbeschreibung und Medienordner angeben.	Please provide an image description and media folder.
+Freigabe veraltet. Bitte erneut prüfen lassen.	Approval is outdated. Check again.
+Dialogmarken sind unvollständig.	Dialogue tags are incomplete.
+Zusätzlicher Dialog im Prompt.	Extra dialogue in the prompt.
+Dialog fehlt im Prompt.	Dialogue missing from the prompt.
+Dialogtext oder Reihenfolge weicht vom Drehbuch ab.	Dialogue wording or order differs from the script.
+Sprecher im Prompt prüfen.	Check speaker in the prompt.
+Maestro hat keine Job-ID geliefert.	Maestro did not return a job ID.

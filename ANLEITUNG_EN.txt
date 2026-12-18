@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.36.1 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.37.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -56,3 +56,12 @@ and downloads the Ollama model with one click. Nothing changes until you confirm
 
 AI direction (1.36.0)
 Under Characters & Location, select references and click Analyse project. Image analysis is optional. Review the draft, answer questions and analyse again. Apply the proposal before saving. Unapplied drafts are temporary.
+
+## Check list 1.37.0
+
+1. Online updates retry interrupted or incomplete downloads up to three attempts.
+2. Identify unmatched speakers and replace speaker labels from the cast list.
+3. Compare H3 prompts with the planned dialogue for exact lines, order, repeats and speakers.
+4. Show when a concept has not yet been accepted.
+5. Flag speakers without a reference image separately.
+6. Workshop → Generate image. Enter a description and name, review the prompt and translation and confirm. Changes require another check.

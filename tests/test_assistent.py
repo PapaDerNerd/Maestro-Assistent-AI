@@ -1606,6 +1606,27 @@ class OberflaecheEnglischTest(unittest.TestCase):
             finally:
                 en_bauen.ZIEL_SERVER = alt
 
+    def test_sprecher_ersetzen(self):
+        import subprocess
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node nicht installiert")
+        html = (self.BASIS / "static" / "index.html").read_text(encoding="utf-8")
+        code = html[html.index("const SPRECHER_ZEILE"):html.index("function szenenInfo()")]
+        code += r"""
+const assert = require("node:assert/strict");
+const text = "1. Bernd sieht Dino.\nBernd: Hallo!\nDnio: Dnio sagt hallo!\nText: Ende";
+const db = drehbuchZerlegen(text, ["dino"]);
+assert.deepEqual(db.fremde, ["Bernd"]);
+assert.deepEqual(db.unklar, ["Dnio"]);
+const neu = sprecherErsetzen(text,"Dnio","Dino");
+assert.equal(neu,text.replace("Dnio:", "Dino:"));
+assert.equal(drehbuchZerlegen(neu, ["dino"]).dialoge.length,2);
+assert.equal(sprecherErsetzen("Dnio fragt: Dnio?", "Dnio","Dino"),"Dino fragt: Dnio?");
+"""
+        r = subprocess.run([node, "-e", code], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_skripte_gueltig(self):
         import shutil, subprocess
         node = shutil.which("node")
@@ -2229,6 +2250,72 @@ class StilTest(Basis):
 
 
 # ------------------------------------------------------------------ Update von GitHub, Import (v1.34.0)
+class Pruefliste137Test(Basis):
+    def test_download_neustart(self):
+        import github_update as gh
+        from io import BytesIO
+        from unittest.mock import patch
+        kurz, ok = BytesIO(b"ab"), BytesIO(b"abcd")
+        kurz.headers = ok.headers = {"Content-Length": "4"}
+        with patch("urllib.request.urlopen", side_effect=[urllib.error.URLError(ConnectionResetError(10054)), kurz, ok]), \
+                patch("github_update.time.sleep") as pause:
+            self.assertEqual(gh._holen(gh.API, 4), b"abcd")
+            self.assertEqual(pause.call_count, 2)
+
+    def test_download_abbruch(self):
+        import github_update as gh
+        from unittest.mock import patch
+        with patch("urllib.request.urlopen", side_effect=TimeoutError()) as oeffnen, patch("github_update.time.sleep"):
+            with self.assertRaises(gh.GithubFehler):
+                gh._holen(gh.API, 10)
+            self.assertEqual(oeffnen.call_count, 3)
+
+    def test_dialoge(self):
+        import drehbuch
+        a = dict(name="Bernd", text="Einen Glühwein?")
+        b = dict(name="Dino", text="Klein?")
+        p = dict(art="kurzfilm", dialog_plan={"1": [a,b,a]})
+        eins, zwei = drehbuch.als_h3(a,"S1","German",1), drehbuch.als_h3(b,"S2","German")
+        prompt = " ".join((eins,zwei,eins))
+        self.assertEqual(drehbuch.dialog_check(p,1,prompt), [])
+        for fehler in (prompt.replace("Bernd","Dino"),prompt.replace("S2","S1"),prompt.replace("Klein?","Ja?"),
+                       prompt.replace(zwei,""),prompt + zwei,zwei+" "+eins+" "+eins,prompt[:-2]):
+            self.assertTrue(drehbuch.dialog_check(p,1,fehler), fehler)
+        wert("AKTUELL").update(p)
+        w = self.senden("/api/prompt_check",dict(nr="1", prompt=eins))
+        self.assertTrue(any(x["regel"]=="dialog_abgleich" for x in w))
+
+    def test_werkstatt_freigabe(self):
+        import werkstatt, routen_system
+        self.addCleanup(werkstatt.ZUSTAND.clear)
+        werkstatt.ZUSTAND.clear()
+        self.ollama.antwort = {"en":"A single red cup", "de":"Ein einziger roter Becher"}
+        self.maestro.antworten.update(get_creation_context={"context_id":"K","model_type":"Test"},
+                                     prepare_authored_generation={"prepared_id":"P"},
+                                     submit_authored_generation={"job_id":"J"})
+        z = self.senden("/api/werkstatt/neues_bild",dict(name="Becher", beschreibung="Ein roter Becher"))
+        self.assertEqual(z["status"],"wartet_auf_ok")
+        self.assertEqual(self.maestro.aufrufe[0][1]["body"]["workflow"],"image.generate")
+        self.assertEqual(self.maestro.aufrufe[1][1]["plan"]["prompt"],self.ollama.antwort["en"])
+        self.assertIn(["Deutsch", self.ollama.antwort["de"]],z["tabelle"])
+        self.senden("/api/werkstatt/starten",dict(prepared_id="alt"),500)
+        self.assertNotIn("submit_authored_generation",self.maestro.namen())
+        self.senden("/api/werkstatt/starten",dict(prepared_id="P"))
+        self.assertTrue(routen_system._update_gesperrt(None))
+        self.assertEqual(self.maestro.aufrufe[-1][1]["request_id"],"submit-P")
+        self.senden("/api/werkstatt/starten",dict(prepared_id="P"),500)
+        self.assertEqual(self.maestro.namen().count("submit_authored_generation"),1)
+        aus = self.tmp / "ausgabe" / "Bild.png"
+        aus.write_bytes(b"bild")
+        ziel = Path(z["ziel"])
+        ziel.parent.mkdir(parents=True,exist_ok=True)
+        ziel.write_bytes(b"alt")
+        self.maestro.antworten["get_job"] = {"status":"completed","output_files":[str(aus)]}
+        r = self.senden("/api/werkstatt/status",{})
+        self.assertEqual(Path(r["datei"]).read_bytes(),b"bild")
+        self.assertEqual(ziel.read_bytes(),b"alt")
+
+
 class GithubUpdateTest(Basis):
     def setUp(self):
         super().setUp()

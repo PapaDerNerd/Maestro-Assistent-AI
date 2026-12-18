@@ -402,7 +402,17 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Drehbuch wortgetreu umsetzen. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.": "Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them.",
 "Pro Figur nur ein Bild verwenden.": "Use one image per character.",
 "Vor dem Ersetzen passende Details aus dem bisherigen Briefing übernehmen.": "Check the old brief for details to keep before replacing it.",
-"Kameravorschläge": "Camera suggestions"
+"Kameravorschläge": "Camera suggestions",
+"Bitte einen Bildnamen angeben.": "Please provide an image name.",
+"Bild erzeugen": "Generate image",
+"Bitte Bildbeschreibung und Medienordner angeben.": "Please provide an image description and media folder.",
+"Freigabe veraltet. Bitte erneut prüfen lassen.": "Approval is outdated. Check again.",
+"Dialogmarken sind unvollständig.": "Dialogue tags are incomplete.",
+"Zusätzlicher Dialog im Prompt.": "Extra dialogue in the prompt.",
+"Dialog fehlt im Prompt.": "Dialogue missing from the prompt.",
+"Dialogtext oder Reihenfolge weicht vom Drehbuch ab.": "Dialogue wording or order differs from the script.",
+"Sprecher im Prompt prüfen.": "Check speaker in the prompt.",
+"Maestro hat keine Job-ID geliefert.": "Maestro did not return a job ID."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -556,6 +566,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Auftrag für (.+?) ist fertig: kopieren, bei (.+?) einfügen und die Antwort hier wieder einfügen\\.",
 "The request for $1 is ready: copy it, paste it at $2 and paste the answer back here."
+],
+[
+"GitHub nach drei Versuchen nicht erreichbar \\((.+?)\\)\\. Bitte das ZIP von Hand einspielen\\.",
+"GitHub unreachable after three attempts ($1). Please install the ZIP manually."
 ],
 [
 "Maestro liefert den Projektstand nicht \\((.+?)\\) – nehme die Clips aus dem Ausgabeordner\\.",

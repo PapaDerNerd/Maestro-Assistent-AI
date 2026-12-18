@@ -1,6 +1,6 @@
 # Maestro Assistent AI
 
-**1.36.1 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
+**1.37.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
 ZIP in einen eigenen Ordner entpacken und START.bat doppelklicken. Die Adresse ist http://127.0.0.1:8766.
 Unter Einstellungen den Maestro-App-Ordner prüfen und die lokale Client-ID eintragen. Speichern und Verbindung testen.
 Das Programm speichert die Einstellungen in config.json im eigenen Ordner. Diese Datei privat halten.
@@ -177,3 +177,12 @@ author's permission. Unofficial companion tool, not affiliated with Blizaine.
 
 KI-Regie (1.36.0)
 Unter „Figuren & Ort“ nach der Besetzung „Projekt analysieren“ wählen. Für Zeitangaben vorher „Abschnitte erkennen“ nutzen. Die Bildanalyse ist optional. Rückfragen beantworten und erneut analysieren. Den Entwurf bearbeiten, als Briefing übernehmen und das Projekt speichern. Nicht übernommene Entwürfe sind nur vorübergehend verfügbar.
+
+## Prüfliste 1.37.0
+
+1. Online-Update mit bis zu drei Abrufversuchen bei Verbindungsabbrüchen und unvollständigen Downloads.
+2. Unbekannte Sprecher im Drehbuch erkennen und per Auswahl gezielt ersetzen.
+3. Dialogprüfung pro Clip für Wortlaut, Reihenfolge, Wiederholungen und Sprecher im H3-Prompt.
+4. Hinweis „Konzept noch nicht übernommen“ vor der Freigabe.
+5. Eigener Hinweis für sprechende Figuren ohne Referenzbild.
+6. Werkstatt → Bild erzeugen. Beschreibung und Name eingeben, Prompt und Übersetzung prüfen, dann mit OK starten. Nach Änderungen erneut prüfen.

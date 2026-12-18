@@ -507,11 +507,11 @@ def post(h, url, body):
                                       planer.namen(AKTUELL), look=stil.look(AKTUELL),
                                       nebenfiguren=steckbrief.nebenfiguren(AKTUELL), dauer=float(body.get("dauer") or 10),
                                       vorher=str(body.get("vorher") or ""), kuerzer=kuerzen)
-        erg["warnungen"] = promptcheck.pruefen(erg["prompt"], float(body.get("dauer") or 10),
+        erg["warnungen"] = drehbuch.dialog_check(AKTUELL, body.get("nr"), erg["prompt"]) + promptcheck.pruefen(erg["prompt"], float(body.get("dauer") or 10),
                                                AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL))
         return h._json(erg)
     if url.path == "/api/prompt_check":
-        return h._json(promptcheck.pruefen(body.get("prompt", ""), float(body.get("dauer") or 10),
+        return h._json(drehbuch.dialog_check(AKTUELL, body.get("nr"), body.get("prompt", "")) + promptcheck.pruefen(body.get("prompt", ""), float(body.get("dauer") or 10),
                                            AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)))
     if url.path == "/api/eingaben_speichern":
         daten = body.get("daten") or {}

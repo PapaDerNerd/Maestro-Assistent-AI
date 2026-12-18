@@ -2,6 +2,17 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.37.0 (18.12.2026)
+
+- Online-Update mit bis zu drei Abrufversuchen bei Verbindungsabbrüchen und unvollständigen Downloads.
+- Unbekannte Sprecher im Drehbuch erkennen und per Auswahl gezielt ersetzen.
+- Dialogprüfung pro Clip für Wortlaut, Reihenfolge, Wiederholungen und Sprecher im H3-Prompt.
+- Hinweis „Konzept noch nicht übernommen“ vor der Freigabe.
+- Eigener Hinweis für sprechende Figuren ohne Referenzbild.
+- Werkstatt → Bild erzeugen. Beschreibung und Name eingeben, Prompt und Übersetzung prüfen, dann mit OK starten. Nach Änderungen erneut prüfen.
+
+[Prüfliste](PRUEFLISTE.md)
+
 ## 1.36.1 (18.12.2026)
 
 - Kurzfilm mit Drehbuch. Die KI-Regie übernimmt die Szenen wortgetreu und ergänzt Kameravorschläge. Sprecher ohne Bild werden auch ohne Anführungszeichen erkannt, wenn ihr Name in der zugehörigen Szene steht. Fehlende Bilder werden angezeigt. Der Prompt ordnet Mundbewegungen dem jeweiligen Sprecher zu.

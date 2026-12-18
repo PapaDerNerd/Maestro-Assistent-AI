@@ -113,7 +113,8 @@ def get(h, url):
 
 def _update_gesperrt(url) -> str:
     """Grund, warum jetzt kein Update eingespielt werden darf, oder ''."""
-    if AUFGABE.get("laeuft") or ARBEIT.locked():
+    import werkstatt, bildgen
+    if bildgen.ZUSTAND.get("laeuft") or AUFGABE.get("laeuft") or ARBEIT.locked() or werkstatt.ZUSTAND.get("status") == "laeuft" or werkstatt.SPERRE.locked():
         return "Gerade läuft eine Aufgabe – Update bitte danach einspielen."
     import zustand as _z   # v1.27.2: Neustart waehrend des Renderns kostet die Maestro-Sitzung (Auftrag verwaist)
     import render

@@ -422,6 +422,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
         <button class="knopf zweit" style="margin:0;display:none" id="rueckKnopf">↶ Rückgängig</button>
       </div>
       <p class="hinweis" id="umschreibInfo" role="status" aria-live="polite"></p>
+      <div id="sprecherText" role="status"></div>
       <p class="hinweis" id="szenenInfo" role="status" aria-live="polite"></p>
     </div>
     <div class="zeile3">
@@ -441,6 +442,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   </div>
   <div class="karte" id="kBesetzung">
     <h2>Charaktere &amp; Referenzbilder</h2>
+    <div id="sprecherBilder" role="status"></div>
     <p class="hinweis">Bild anklicken = zur Besetzung hinzufügen (nochmal klicken = entfernen). Jede Person bekommt ein eigenes Bild und einen eindeutigen Namen. Den Namen benutzt die KI in allen Shots.</p>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">
       <b>👥 Darsteller-Bibliothek:</b>
@@ -511,6 +513,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   </div>
   <div class="karte" id="konzeptKarte" style="display:none">
     <h2>Regie-Konzept</h2>
+    <p class="w-gelb" role="status">Konzept noch nicht übernommen</p>
     <p class="hinweis">Das ist der Plan für das ganze Video. Ändere, was dir nicht gefällt. Erst danach schreibt die KI die einzelnen Shot-Prompts.</p>
     <label>Grundidee</label><textarea id="k_grundidee" style="min-height:60px"></textarea>
     <label>Story-Bogen (Anfang, Mitte, Ende)</label><textarea id="k_story_bogen" style="min-height:60px"></textarea>
@@ -549,6 +552,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 <section class="seite" id="freigabe">
   <div class="karte" id="kFreigabe">
     <h2>Einstellungen, die Maestro verwenden wird</h2>
+    <p id="konzeptOffen" class="w-gelb" role="status" hidden>Konzept noch nicht übernommen</p>
     <div id="keinPlan" class="hinweis">Noch kein Plan. Erst unter „1 · Projekt“ erstellen.</div>
     <div id="planInfo" style="display:none">
       <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
@@ -562,6 +566,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   <div class="karte" id="kShotliste">
     <h2>Shotliste</h2>
     <p class="hinweis">Prompts kannst du direkt ändern. Danach „Änderungen prüfen lassen“.</p>
+    <p class="hinweis" id="dialogSumme" role="status"></p>
     <p class="hinweis" id="warnSumme"></p>
     <div class="zeile" style="gap:10px;align-items:center;margin:0 0 8px"><!-- v1.35.0 -->
       <button class="knopf zweit" style="margin:0" id="alleKorrKnopf" title="Alle automatisch behebbaren Stellen in allen Clips korrigieren; sehr volle Clips kürzt Ollama">🔧 Alle Clips automatisch korrigieren</button>
@@ -911,6 +916,13 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
         <span class="hinweis">Tipp: lieber eine Änderung pro Durchgang (erst Outfit, dann Ansicht/Hintergrund).</span>
       </div>
     </div>
+  </div>
+  <div class="karte">
+    <h2>🖼 Bild erzeugen</h2>
+    <p class="hinweis">Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe den englischen Prompt und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.</p>
+    <label for="wsNeuName">Name des neuen Bildes</label><input id="wsNeuName">
+    <label for="wsNeuText">Bildbeschreibung</label><textarea id="wsNeuText" rows="4"></textarea>
+    <button class="knopf" id="wsNeuKnopf">Prüfen lassen</button>
   </div>
   <div class="karte" id="wsErgebnisKarte" style="display:none">
     <h2>Freigabe</h2>
@@ -2023,6 +2035,7 @@ function freigabeKurzZeigen(p){
 
 function planZeigen(p){
   if (!p || !p.clips_anzeige) return;
+  $('konzeptOffen').hidden = p.status !== 'konzept_wartet';
   $('keinPlan').style.display = 'none'; $('planInfo').style.display = p.tabelle ? 'block' : 'none';
   if (p.ampel) { $('ampel').className = 'ampel ' + p.ampel[0]; $('ampel').textContent = p.ampel[0]; $('ampelText').textContent = p.ampel[1]; }
   $('renderzeit').textContent = p.renderzeit || '–';
@@ -2038,7 +2051,8 @@ function planZeigen(p){
       <td><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div></td><td class="de">${esc(c.prompt_de)}${c.zeilen && c.zeilen.length ? '<br><br>🎤 <i>' + esc(c.zeilen.join(' / ')) + '</i>' : ''}${c.idee ? '<br><br>💡 ' + esc(c.idee) : ''}${c.dialoge && c.dialoge.length ? '<br><br>💬 ' + c.dialoge.map(esc).join('<br>💬 ') : ''}</td></tr>`).join('');
   document.querySelectorAll('#clipTab [data-feld]').forEach(el => el.oninput = () => { el.closest('tr').dataset.geaendert = '1'; $('okHaken').checked = false; renderKnopfPruefen();
     if (el.dataset.feld === 'video_prompt') { if (el._w) markieren(el, el._w); clearTimeout(el._t); el._t = setTimeout(async () => {
-      try { const w = await api('/api/prompt_check', {prompt: el.value, dauer: +el.dataset.dauer});
+      try { const prompt = el.value, w = await api('/api/prompt_check', {nr:el.closest('tr').dataset.nr, prompt, dauer: +el.dataset.dauer});
+        if (el.value !== prompt) return;
         const liste = el.closest('td').querySelector('.warnliste'); liste.innerHTML = warnHtml(w); el._w = w; markieren(el, w);
         warnBinden(el); } catch(e) {}
     }, 700); } });
@@ -2047,6 +2061,18 @@ function planZeigen(p){
     const w = (p.clips_anzeige[i] || {}).warnungen || [];
     ta._w = w; markieren(ta, w); warnBinden(ta);
   });
+  const dialogAnzahl = p.clips_anzeige.reduce((n,c)=>n+(c.dialoge||[]).length,0);
+  const abweichung = p.clips_anzeige.some(c=>(c.warnungen||[]).some(w=>w.regel==='dialog_abgleich'));
+  $('dialogSumme').textContent = abweichung ? t('🔴 Dialogabweichung – Hinweise unter den Prompts prüfen.') :
+    dialogAnzahl ? '✅ '+dialogAnzahl+' '+t('Dialogzeilen mit Sprecher und Wortlaut geprüft.') : '';
+  if (p.art==='kurzfilm' && p.szenen){
+    const namen = (p.bilder||[]).filter(b=>b.rolle==='character').map(b=>(b.label||'').trim().toLowerCase());
+    const db = drehbuchZerlegen(p.szenen,namen);
+    if (db.unklar.length || db.dialoge.length !== dialogAnzahl){
+      $('dialogSumme').textContent = '⚠ '+t('Nicht alle Dialogzeilen sind eindeutig zugeordnet.')+' '+db.unklar.join(', ');
+    }
+    if (db.fremde.length) $('dialogSumme').textContent += ' ⚠ '+db.fremde.join(', ')+' '+t('spricht, hat aber kein Referenzbild.');
+  }
   const summe = p.clips_anzeige.reduce((a, c) => { (c.warnungen || []).forEach(w => a[w.stufe]++); return a; }, {rot:0, gelb:0});
   $('warnSumme').innerHTML = summe.rot + summe.gelb ? `Prompt-Check: ${summe.rot ? `<span class="w-rot">${summe.rot} × rot</span> ` : ''}${summe.gelb ? `<span class="w-gelb">${summe.gelb} × gelb</span>` : ''} – Details unter den Prompts. Du kannst die Stellen ändern und „Änderungen prüfen lassen“ oder trotzdem rendern.` : '✅ Prompt-Check: keine bekannten Risiken gefunden.';
   $('okHaken').checked = false;
@@ -2169,7 +2195,7 @@ async function promptKorrigieren(ta, regeln){
   const alle = [...document.querySelectorAll('#clipTab textarea[data-feld="video_prompt"]')], i = alle.indexOf(ta);
   const vorher = i > 0 ? alle[i - 1].value : '';   // v1.35.0: Saetze, die wortgleich aus dem vorigen Clip stammen
   try {
-    const r = await api('/api/prompt_fix', {prompt: ta.value, dauer: +ta.dataset.dauer, regeln, vorher});
+    const r = await api('/api/prompt_fix', {nr:ta.closest('tr').dataset.nr, prompt: ta.value, dauer: +ta.dataset.dauer, regeln, vorher});
     if (r.prompt !== ta.value) {
       ta._vorher = ta.value; ta.value = r.prompt;
       ta.closest('tr').dataset.geaendert = '1'; $('okHaken').checked = false; renderKnopfPruefen();
@@ -2222,6 +2248,7 @@ function warnHtml(liste, mitKnoepfen = true){
 }
 function renderKnopfPruefen(){
   const geaendert = document.querySelector('#clipTab tr[data-geaendert]');
+  if (geaendert && $('dialogSumme').textContent) $('dialogSumme').textContent = t('Dialoge nach Änderungen erneut prüfen lassen.');
   $('renderKnopf').disabled = !(window.PLAN_OK && $('okHaken').checked && !geaendert);
   $('fehler2').textContent = geaendert ? 'Es gibt ungeprüfte Änderungen. Erst „Änderungen prüfen lassen“.' : '';
 }
@@ -2422,7 +2449,16 @@ function jobVerfolgen(){
 }
 
 // --- Werkstatt
-let WS_TIMER = null;
+let WS_TIMER = null, WS_ID = '', WS_REV = 0;
+function wsVerwerfen(){
+  WS_REV++;
+  WS_ID = '';
+  $('wsOk').style.display = 'none';
+  $('wsErgebnisKarte').style.display = 'none';
+}
+$('werkstatt').addEventListener('input', () => { if (!WS_TIMER) wsVerwerfen(); });
+$('wsNeuKnopf').onclick = () => wsAnfrage('/api/werkstatt/neues_bild',
+  {name:$('wsNeuName').value,beschreibung:$('wsNeuText').value}, $('wsNeuKnopf'));
 function wsFehler(e){ $('wsFehler').textContent = e ? '❌ ' + (e.message || e) : ''; }
 $('wsPruefen').onclick = async () => {
   wsFehler(); $('wsFunktionen').textContent = '⏳ frage Maestro …';
@@ -2454,6 +2490,7 @@ async function wsDownloads(){
   } catch(e) {}
 }
 function wsZeigen(z){
+  WS_ID = z.status === 'wartet_auf_ok' ? z.prepared_id : '';
   $('wsErgebnisKarte').style.display = 'block';
   if (z.anweisung) { $('wsBildAnw').value = z.anweisung; $('wsBildAnwBox').style.display = 'block'; }
   $('wsTabelle').innerHTML = (z.tabelle || []).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(typeof r[1] === 'object' ? JSON.stringify(r[1]) : r[1])}</td></tr>`).join('');
@@ -2474,7 +2511,10 @@ function wsZeigen(z){
 }
 async function wsAnfrage(pfad, daten, knopf){
   wsFehler(); const alt = knopf.textContent; knopf.disabled = true; knopf.textContent = '⏳ Maestro prüft …';
-  try { wsZeigen(await api(pfad, daten)); $('wsErgebnisKarte').scrollIntoView({behavior:'smooth'}); }
+  if (WS_TIMER) { knopf.disabled=false; knopf.textContent=alt; return wsFehler(t('Bitte die laufende Aufgabe abwarten.')); }
+  wsVerwerfen();
+  const rev = WS_REV;
+  try { const z = await api(pfad,daten); if (rev !== WS_REV) return; wsZeigen(z); $('wsErgebnisKarte').scrollIntoView({behavior:'smooth'}); }
   catch(e) { wsFehler(e); } finally { knopf.disabled = false; knopf.textContent = alt; }
 }
 $('wsStKnopf').onclick = () => wsAnfrage('/api/werkstatt/stimme', {name:$('wsStName').value, beschreibung:$('wsStBeschr').value,
@@ -2488,11 +2528,26 @@ $('wsBildAnwKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten
 $('wsBildQuelle').onchange = () => { $('wsBildVorschau').innerHTML = $('wsBildQuelle').value ? `<img src="/api/vorschau?pfad=${encodeURIComponent($('wsBildQuelle').value)}" style="max-height:140px;border-radius:6px">` : ''; };
 $('wsOk').onclick = async () => {
   wsFehler(); $('wsOk').disabled = true;
-  try { wsZeigen(await api('/api/werkstatt/starten', {})); clearInterval(WS_TIMER); WS_TIMER = setInterval(async () => {
-      try { const z = await api('/api/werkstatt/status', {}); wsZeigen(z); if (z.status !== 'laeuft') clearInterval(WS_TIMER); } catch(e) { wsFehler(e); clearInterval(WS_TIMER); }
-    }, 4000);
+  try { wsZeigen(await api('/api/werkstatt/starten', {prepared_id:WS_ID})); wsVerfolgen();
   } catch(e) { wsFehler(e); } finally { $('wsOk').disabled = false; }
 };
+function wsVerfolgen(){
+  clearTimeout(WS_TIMER);
+  WS_TIMER=setTimeout(async ()=>{
+    try {
+      const z=await api('/api/werkstatt/status',{});
+      wsZeigen(z);
+      if (z.status==='laeuft') wsVerfolgen(); else WS_TIMER=null;
+    } catch(e){ wsFehler(e); WS_TIMER=null; }
+  },4000);
+}
+document.querySelector('nav button[data-seite="werkstatt"]').addEventListener('click', async ()=>{
+  if (WS_TIMER) return;
+  try {
+    const z=await api('/api/werkstatt/status',{});
+    if (z.status==='laeuft'){ wsZeigen(z); wsVerfolgen(); }
+  } catch(e){ wsFehler(e); }
+});
 function wsBilderListe(){
   const alt = $('wsBildQuelle').value;
   $('wsBildQuelle').innerHTML = '<option value="">– Bild wählen –</option>' + BILDER.map(p => `<option value="${esc(p)}" ${p===alt?'selected':''}>${esc(p.replace(MEDIEN_ORDNER,''))}</option>`).join('');
@@ -2673,9 +2728,11 @@ $('rueckKnopf').onclick = () => { if (DREHBUCH_VORHER === null) return; $('szene
 function figurenNamen(){
   return Object.values(GEWAEHLT).filter(g => g.rolle === 'character').map(g => (g.label||'').trim().toLowerCase()).filter(Boolean);
 }
-function drehbuchZerlegen(text){
+const SPRECHER_ZEILE = /^\s*([\p{L}_][\p{L}\p{N}_ .'\-]{0,30}?)\s*(?:\b(?:sagt|fragt|ruft|flüstert|fluestert|says|asks|shouts)\b)?\s*:\s*(.+)$/iu;
+function drehbuchZerlegen(text, namen = figurenNamen()){
+  const unklar = new Set();
   // gleiche Regeln wie drehbuch.py: nummerierte Zeile = Szene, "Name: Text" = Dialog
-  const namen = figurenNamen(), zitat = /^["„“”»«']/;
+  const zitat = /^["„“”»«']/;
   const szenen = [], dialoge = [], fremde = new Set(), texte = [];
   for (const roh of text.split('\n')) {
     const z = roh.trim(); if (!z) continue;
@@ -2683,7 +2740,7 @@ function drehbuchZerlegen(text){
     const inhalt = z.replace(/^(szene\s*)?\d+\s*[:.)-]\s*/i, '');
     const tz = inhalt.match(/^(text|einblendung|titel|schrift)\s*:\s*(.+)$/i);
     if (tz) { texte.push(tz[2].trim().replace(/^["„“”»«']+|["„“”»«']+$/g,'')); continue; }
-    const m = inhalt.match(/^([^\d:][^:]{0,30}?)\s*(?:\b(?:sagt|fragt|ruft|flüstert|fluestert|says|asks|shouts)\b)?\s*:\s*(.+)$/i);
+    const m = inhalt.match(SPRECHER_ZEILE);
     if (!nummer && m) {
       const name = m[1].trim(), bekannt = namen.includes(name.toLowerCase());
       const imText = /^\p{Lu}/u.test(name) && name.split(/\s+/).length <= 2 &&
@@ -2693,10 +2750,55 @@ function drehbuchZerlegen(text){
         if (!bekannt) fremde.add(name);
         dialoge.push({name, text:m[2].trim()}); continue;
       }
+      if (name.split(/\s+/).length<=2 &&
+          !/^(kamera|ort|szene|ton|licht|musik|zeit|aktion|regie|stimmung|dialog|beschreibung|camera|sound|scene|requisiten|ende|anfang|stil|hinweis)$/i.test(name)) unklar.add(name);
     }
     szenen.push(inhalt);
   }
-  return {szenen, dialoge, fremde:[...fremde], texte};
+  return {szenen, dialoge, fremde:[...fremde], unklar:[...unklar], texte};
+}
+function sprecherPruefen(db){
+  const figuren = echteNamen();
+  for (const id of ['sprecherText','sprecherBilder']){
+    const box = $(id);
+    box.replaceChildren();
+    if (projektArt() !== 'kurzfilm') continue;
+    for (const n of new Set([...db.fremde,...db.unklar])){
+      const zeile = document.createElement('div');
+      zeile.className = 'w-gelb';
+      zeile.textContent = '⚠ '+n+' '+(db.unklar.includes(n) ?
+        t('hat keine passende Figur. Diese Zeile wird als Szene gelesen.') :
+        t('spricht, hat aber kein Referenzbild.'));
+      if (figuren.length){
+        const wahl = document.createElement('select');
+        wahl.style.width = 'auto';
+        wahl.add(new Option(t('Figur wählen'), ''));
+        figuren.forEach(f=>wahl.add(new Option(f,f)));
+        const knopf = document.createElement('button');
+        knopf.className = 'knopf zweit klein';
+        knopf.textContent = t('Sprecher ersetzen');
+        knopf.disabled = true;
+        wahl.onchange = () => knopf.disabled = !wahl.value;
+        knopf.onclick = () => {
+          if (!wahl.value) return;
+          const feld = $('szenen');
+          feld.value = sprecherErsetzen(feld.value,n,wahl.value);
+          feld.dispatchEvent(new Event('input',{bubbles:true}));
+          projGeaendert();
+        };
+        zeile.append(' ',wahl,' ',knopf);
+      }
+      box.appendChild(zeile);
+    }
+  }
+}
+function sprecherErsetzen(text,alt,neu){
+  return text.split('\n').map(z=>{
+    const m = z.match(SPRECHER_ZEILE);
+    if (!m || m[1].trim() !== alt) return z;
+    const i = z.indexOf(alt);
+    return z.slice(0,i)+neu+z.slice(i+alt.length);
+  }).join('\n');
 }
 function szenenInfo(){
   const db = drehbuchZerlegen($('szenen').value);
@@ -2715,7 +2817,7 @@ function szenenInfo(){
   if (db.szenen.some(z => /text erscheint|schriftzug|einblendung|untertitel|titel erscheint|logo/i.test(z)))
     t += ' ⚠️ Texteinblendungen kann H3 nicht zuverlässig. Schreib sie stattdessen als eigene Zeile „Text: …“ – die wird nach dem Render sauber eingeblendet.';
   if (db.texte.length) t += ` ✎ ${db.texte.length} Texteinblendung(en): wird nicht von H3 gerendert, sondern nach dem Render über „✎ Text einblenden“ sauber ins Video geschrieben.`;
-  if (db.fremde.length) t += ` ⚠️ Nicht in der Besetzung: ${db.fremde.join(', ')} (Name genau wie in der Besetzungsliste schreiben, sonst kennt Maestro die Figur nicht).`;
+  sprecherPruefen(db);
   $('szenenInfo').textContent = t;
 }
 document.querySelectorAll('input[name="art"]').forEach(r => r.onchange = artUmschalten);
@@ -2735,6 +2837,7 @@ function konzeptZeigen(p){
       return `<tr><td>${sh.nr}</td><td>${esc(i.zeit||'')}</td><td>${esc(i.suno_abschnitt || i.maestro_abschnitt || '')}<br><span class="de">${esc(i.energie||'')}</span></td>
       <td class="de">${i.zeilen && i.zeilen.length ? (i.zeilen_geschaetzt ? '🎤≈ ' : '🎤 ') + esc(i.zeilen.join(' / ')) : (i.szene ? '🎬 ' + esc(i.szene) : '–')}${i.dialoge && i.dialoge.length ? '<br>💬 ' + i.dialoge.map(esc).join('<br>💬 ') : ''}</td>
       <td><textarea data-nr="${sh.nr}">${esc(sh.idee)}</textarea></td></tr>`; }).join('');
+  $('konzeptOffen').hidden = false;
   $('konzeptKarte').style.display = 'block';
   $('konzeptKarte').scrollIntoView({behavior:'smooth'});
 }
@@ -3384,11 +3487,12 @@ function schrittSetzen(id, art, text){ const el = $(id); el.className = 'schritt
 async function standHolen(){
   let st; try { st = await api('/api/stand'); } catch(e) { return; }
   const vorher = STAND.status; STAND = st; const s = st.status || '';
+  $('konzeptOffen').hidden = s !== 'konzept_wartet';
   $('kopfName').textContent = st.name || 'kein Projekt';
   $('kopfStatus').textContent = st.status_de ? '· ' + st.status_de + (st.verwaist ? ' (frühere Verbindung)' : '') : '';
   const planDa = ['wartet_auf_ok','rendert','fertig','fehler'].includes(s), gerendert = ['rendert','fertig','fehler'].includes(s);
   schrittSetzen('st1', s === 'abgelehnt' ? 'rot' : planDa ? 'ok' : ['neu','claude_wartet','konzept_wartet'].includes(s) ? 'jetzt' : '',
-    s === 'abgelehnt' ? 'abgelehnt' : planDa ? '✓' : ({neu:'plant …', claude_wartet:'wartet auf KI', konzept_wartet:'Konzept prüfen'})[s] || '');
+    s === 'abgelehnt' ? 'abgelehnt' : planDa ? '✓' : ({neu:'plant …', claude_wartet:'wartet auf KI', konzept_wartet:t('Konzept noch nicht übernommen')})[s] || '');
   schrittSetzen('st2', gerendert ? 'ok' : s === 'wartet_auf_ok' ? 'jetzt' : '', gerendert ? '✓' : s === 'wartet_auf_ok' ? 'wartet auf OK' : '');
   schrittSetzen('st3', s === 'fehler' ? 'rot' : s === 'fertig' ? 'ok' : s === 'rendert' ? 'jetzt' : '',
     s === 'fehler' ? 'Fehler' : s === 'rendert' ? 'läuft' : s === 'fertig' ? (st.exporte ? '✓ exportiert' : (st.schnitte || st.rejoins) ? '✓ geschnitten' : '✓ fertig') : '');

@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import re
 import shutil
+import threading
 import time
 from pathlib import Path
 
@@ -35,6 +36,7 @@ STIMM_MODELL = "qwen3_tts_voicedesign"
 DOWNLOAD_HINWEIS = ("Dein Maestro lässt Modell-Downloads über die Agent-Schnittstelle noch nicht zu – das geht erst ab "
                     "Maestro 4.3.0 (Issue #240). Bitte Maestro in Pinokio aktualisieren oder direkt in Maestro laden: "
                     "Zahnrad (Einstellungen) → „Enabled Models“ aufklappen → Modell suchen → Download-Symbol ⬇ klicken.")
+SPERRE = threading.Lock()
 ZUSTAND: dict = {}
 
 
@@ -237,6 +239,30 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
     return erg
 
 
+def neues_bild(mcp, ollama, cfg, name, beschreibung):
+    """Text zu Bild über den regulären Freigabeweg der Werkstatt."""
+    name = planer.sicherer_name(name.strip())
+    if not beschreibung.strip() or not cfg.get("medien_ordner"):
+        raise ValueError("Bitte Bildbeschreibung und Medienordner angeben.")
+    import bildgen
+    ordner = Path(cfg["medien_ordner"]) / "Bilder"
+    if re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", name, re.I):
+        name = "Bild_" + name
+    ziel = bildgen.freier_name(ordner, name, ".png")
+    antwort = ollama.json_chat(
+        "Translate the user's description into a precise English image prompt. Preserve all details, "
+        "names, object counts, style and layout. Do not invent details. Also give its German translation.",
+        beschreibung, {"type": "object", "properties": {"en": {"type": "string"}, "de": {"type": "string"}},
+                       "required": ["en", "de"]}, temperatur=0.15, max_ausgabe=900)
+    if not isinstance(antwort, dict) or not all(isinstance(antwort.get(k), str) for k in ("en", "de")):
+        raise ValueError("Die KI-Antwort ist unvollständig. Bitte erneut analysieren.")
+    prompt, de = (planer.eine_zeile(antwort.get(k)) for k in ("en", "de"))
+    if not prompt or not de:
+        raise ValueError("Die KI-Antwort ist unvollständig. Bitte erneut analysieren.")
+    return _vorbereiten(mcp, "Bild erzeugen", {"workflow": "image.generate", "brief": prompt, "references": []},
+                         prompt, ziel, [["Prompt (EN)", prompt], ["Deutsch", de], ["Speichern als", str(ziel)]])
+
+
 def _englisch(ollama, text: str, auftrag: str) -> str:
     text = " ".join(text.split())
     if not planer._ist_deutsch(text) and len(text.split()) > 2:
@@ -251,7 +277,9 @@ def _englisch(ollama, text: str, auftrag: str) -> str:
         return text
 
 
-def starten(mcp, ollama) -> dict:
+def starten(mcp, ollama, bestaetigt: str) -> dict:
+    if not bestaetigt or bestaetigt != ZUSTAND.get("prepared_id"):
+        raise MaestroFehler("Freigabe veraltet. Bitte erneut prüfen lassen.")
     if ZUSTAND.get("status") != "wartet_auf_ok":
         raise MaestroFehler("Nichts zum Starten vorhanden. Bitte zuerst prüfen lassen.")
     lage = schutz.maestro_lage(mcp)
@@ -264,6 +292,8 @@ def starten(mcp, ollama) -> dict:
     antwort = mcp.aufruf("submit_authored_generation", {
         "prepared_id": ZUSTAND["prepared_id"], "request_id": f"submit-{ZUSTAND['prepared_id']}"}, timeout=120)
     job = _job_id(antwort)
+    if not job:
+        raise MaestroFehler("Maestro hat keine Job-ID geliefert.")
     ZUSTAND.update(status="laeuft", job_id=job, start=time.time())
     return oeffentlich()
 
@@ -309,6 +339,8 @@ def status(mcp, cfg: dict) -> dict:
     elif st in ("completed", "complete", "done", "finished", "succeeded"):
         dateien = d.get("output_files") or []
         quelle = next((q for q in (_ausgabe_finden(cfg, f) for f in dateien) if q), None)
+        if quelle and ZUSTAND.get("art") == "Bild erzeugen" and quelle.suffix.lower() not in {".png", ".jpg", ".jpeg", ".webp"}:
+            quelle = None
         if not quelle:
             ZUSTAND.update(status="fehler", fehler="Fertig, aber die Datei wurde nicht gefunden: " + ", ".join(map(str, dateien)))
         else:
@@ -327,4 +359,4 @@ def status(mcp, cfg: dict) -> dict:
 
 
 def oeffentlich() -> dict:
-    return {k: ZUSTAND.get(k) for k in ("art", "status", "tabelle", "ziel", "job_id", "fehler", "datei", "start", "fortschritt")}
+    return {k: ZUSTAND.get(k) for k in ("art", "status", "prepared_id", "tabelle", "ziel", "job_id", "fehler", "datei", "start", "fortschritt")}
