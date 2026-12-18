@@ -12,6 +12,8 @@ import traceback
 from mcp_client import MCPClient, MaestroFehler
 from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
+
+# Gemeinsame Versionsangabe für Oberfläche, Updater und MCP-Client.
 VERSION = "1.37.0"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor

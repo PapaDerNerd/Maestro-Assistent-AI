@@ -2041,6 +2041,8 @@ class UpdateTest(Basis):
         (ziel / "projekte" / "P" / "projekt.json").write_text('{"name": "P"}', encoding="utf-8")
         (ziel / "config.json").write_text('{"client_id": "geheim"}', encoding="utf-8")
         (ziel / "app.py").write_text('VERSION = "1.0.0"\n', encoding="utf-8")
+        (ziel / "zustand.py").write_bytes(b'VERSION = "1.0.0"\n')
+        vorher = int((ziel / "zustand.py").stat().st_mtime)
         alt_basis, alt_sich = aktualisieren.BASIS, aktualisieren.SICHERUNGEN
         aktualisieren.BASIS, aktualisieren.SICHERUNGEN = ziel, ziel / "sicherungen"
         try:
@@ -2049,6 +2051,7 @@ class UpdateTest(Basis):
             erg = aktualisieren.einspielen(roh, "1.0.0")
         finally:
             aktualisieren.BASIS, aktualisieren.SICHERUNGEN = alt_basis, alt_sich
+        self.assertNotEqual(int((ziel / "zustand.py").stat().st_mtime), vorher)
         self.assertEqual(erg["neu"], "9.9.9")
         self.assertEqual((ziel / "app.py").read_text(encoding="utf-8"), "# neu\n")
         self.assertIn("geheim", (ziel / "config.json").read_text(encoding="utf-8"), "config.json darf nie überschrieben werden")

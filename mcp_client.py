@@ -62,10 +62,11 @@ class MCPClient:
         )
         threading.Thread(target=self._lese_stdout, daemon=True).start()
         threading.Thread(target=self._lese_stderr, daemon=True).start()
+        from zustand import VERSION
         antwort = self._anfrage("initialize", {
             "protocolVersion": "2025-06-18",
             "capabilities": {},
-            "clientInfo": {"name": "Maestro Assistent AI", "version": "1.37.0"},
+            "clientInfo": {"name": "Maestro Assistent AI", "version": VERSION},
         }, timeout=timeout)
         self._senden({"jsonrpc": "2.0", "method": "notifications/initialized"})
         self.server_info = antwort

@@ -110,6 +110,11 @@ def einspielen(roh: bytes, alte_version: str) -> dict:
         ziel.parent.mkdir(parents=True, exist_ok=True)
         tmp = ziel.with_name(ziel.name + ".neu")
         tmp.write_bytes(info["zip"].read(name))
+        # Python prüft bei .pyc-Dateien Zeitstempel in ganzen Sekunden und Dateigröße.
+        if ziel.suffix == ".py" and ziel.is_file():
+            alt, neu = ziel.stat(), tmp.stat()
+            if alt.st_size == neu.st_size and int(alt.st_mtime) == int(neu.st_mtime):
+                os.utime(tmp, (neu.st_atime, int(neu.st_mtime) - 2))
         os.replace(tmp, ziel)
     return {"ok": True, "alt": alte_version, "neu": info["neu"], "dateien": len(info["dateien"]),
             "sicherung": sicherung.name}
