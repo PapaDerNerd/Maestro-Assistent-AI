@@ -369,8 +369,12 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             stuecke = []
             for x in s["dialoge"]:
                 sid = sprecher.setdefault(x["name"].lower(), f"S{len(sprecher) + 1}")
+                if antwort.get("_kurzfilm"):
+                    stuecke.append(f"Only {x['name']} moves their mouth for this line. All listeners keep their mouths closed.")
                 stuecke.append(drehbuch.als_h3(x, sid, clip_sprache, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
-            text += " " + " ".join(stuecke)
+            ende = re.search(r"\bFinal state:", text, re.I)
+            pos = ende.start() if ende else len(text)
+            text = " ".join(filter(None, [text[:pos].strip(), *stuecke, text[pos:]]))
             hat_dialog = True
         elif s.get("dialog_text") and mit_ton:
             name = eine_zeile(s.get("dialog_name")) or "The character"
@@ -423,6 +427,7 @@ def _ohne_stimmen(text) -> str:
 
 def _ohne_rede(text) -> str:
     """Woertliche Rede in der Bildbeschreibung entfernen (wird sonst evtl. gesprochen)."""
+    text = re.sub(r"<d\b[^>]*>.*?</d>", "", eine_zeile(text), flags=re.I)
     t = re.sub(r'(,?\s*(and\s+)?(says|asks|whispers|replies|sagt|fragt)\s*,?\s*)?["„“»][^"“”«]{3,}["“”«]', "", eine_zeile(text))
     return re.sub(r"\s{2,}", " ", t).strip()
 
@@ -593,7 +598,7 @@ def _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
     konzept_block = ""
     if projekt.get("konzept"):
         import konzept as _k
-        konzept_block = ("DIRECTOR'S CONCEPT (follow it strictly):\n" + _k.als_text(projekt["konzept"])
+        konzept_block = ("DIRECTOR'S CONCEPT (the screenplay overrides conflicting ideas):\n" + _k.als_text(projekt["konzept"])
                          + "\nIDEA FOR THIS SHOT (German, translate the idea into the prompt): "
                          + (_k.shot_idee(projekt["konzept"], fenster["index"]) or "-") + "\n")
     nutzer = f"""TITLE: {projekt.get('name', '')}
@@ -613,6 +618,11 @@ REFERENCE INVENTORY FROM MAESTRO (who is who):
 {_referenz_inventar(kontext) or '- none'}
 SCENE FOR THIS CLIP ({nummern or '-'}): {szene or 'continue the story logically'}
 {dialog_block}
+The listed scene and dialogue take priority over the concept and briefing. Keep the exact sequence.
+Do not add a punchline, speech, reactions or an ending. Keep positions relative to furniture fixed.
+Show each unique prop once. Show its start position before lifting it. Reaching for an object is NOT
+taking it. Only a scripted handover changes the holder, leaving the previous holder empty-handed.
+End each shot with Final state: positions of all characters and the single location of each prop.
 PREVIOUS CLIP (continue from its final state): {vorher or '- (first clip, establish place and characters)'}
 
 MODEL GUIDE EXCERPT:
@@ -628,13 +638,17 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     gesamt = len(projekt.get("fenster") or []) or 1
     nummern, _ = szenen_fuer_shot(szenen, fenster["index"], gesamt)
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
-    ergebnis["_figuren"] = namen(projekt)
+    ergebnis["_figuren"] = list(dict.fromkeys(namen(projekt) + [d["name"] for d in dialoge]))
     # Dialoge nie von der KI: deren Felder leeren und die echten Zeilen auf die Shots verteilen
     shots = [x for x in (ergebnis.get("shots") or []) if isinstance(x, dict)][:3] or [{"start_sek": 0, "beschreibung": ""}]
     for x in shots:
         x.pop("dialog_name", None)
         x.pop("dialog_text", None)
         x["dialoge"] = []
+    # Keine von der KI eingeschleusten Dialog-Tags in Ton, Bild oder Ersatzprompt.
+    for feld in ("video_prompt", "image_prompt", "soundscape"):
+        if ergebnis.get(feld):
+            ergebnis[feld] = _ohne_rede(ergebnis[feld])
     for j, d in enumerate(dialoge):
         shots[min(len(shots) - 1, j * len(shots) // max(1, len(dialoge)))]["dialoge"].append(d)
     ergebnis["shots"] = shots

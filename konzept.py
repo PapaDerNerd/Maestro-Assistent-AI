@@ -27,6 +27,9 @@ Ein gutes Musikvideo hat eine klare Grundidee, einen Spannungsbogen ueber den So
 einen einheitlichen Look und wiederkehrende Motive: Der Refrain bekommt jedes Mal ein wiedererkennbares
 Bildmotiv, Strophen erzaehlen die Geschichte weiter, Instrumentalstellen zeigen Atmosphaere oder Performance.
 Halte dich an die gesungenen Zeilen je Shot, wenn sie angegeben sind. Kein Text im Bild.
+Bei vorgegebenen Szenen haben diese Vorrang vor abweichenden Story-Ideen. Keine neue Pointe,
+kein zusaetzliches Ende. Positionen und Aussehen beibehalten. Jedes Requisit existiert einmal.
+Greifen nach einem Gegenstand ist keine Uebergabe. Nur eine sichtbare Uebergabe wechselt den Besitzer.
 Figuren sind nur Personen oder Wesen; Orte und Motive als kurze Stichworte. Der Hoehepunkt kommt am Schluss.
 Bei Hochformat (9:16): Bildideen fuer ein hohes Bild – wenige aufrechte Figuren, Tiefe statt breiter Reihen.
 Schreibe auf Deutsch, knapp und bildhaft. Fuer JEDEN Shot genau eine Idee (1-2 Saetze)."""

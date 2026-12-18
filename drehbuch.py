@@ -34,6 +34,18 @@ def _ist_dialog(name: str, text: str, namen: set[str]) -> bool:
     return text.strip()[:1] in ANFUEHRUNG and len(name.split()) <= 2
 
 
+def im_szenentext(name: str, szene: str) -> bool:
+    """Auch Figuren ohne Bild erkennen, wenn die Szene sie beim Namen nennt."""
+    n = name.strip()
+    if not n or not n[0].isupper() or len(n.split()) > 2:
+        return False
+    if n.lower() in {"kamera", "ort", "szene", "ton", "licht", "musik", "zeit", "aktion",
+                     "regie", "stimmung", "dialog", "beschreibung", "camera", "sound", "scene"}:
+        return False
+    return n in re.findall(r"[\w'-]+", szene) if " " not in n else bool(
+        re.search(rf"(?<![\w'-]){re.escape(n)}(?![\w'-])", szene))
+
+
 def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
     """Gibt [{'text': Szenenbeschreibung, 'dialoge': [{'name','text'}]}] zurueck."""
     bekannte = {n.strip().lower() for n in (namen or []) if n and n.strip()}
@@ -47,7 +59,8 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
         if EINBLENDUNG.match(inhalt):
             continue  # Texteinblendung: kommt nach dem Render per ffmpeg ins Video
         m = DIALOG.match(inhalt)
-        if not hat_nummer and m and _ist_dialog(m.group(1), m.group(2), bekannte):
+        if not hat_nummer and m and (_ist_dialog(m.group(1), m.group(2), bekannte)
+                                       or (szenen and im_szenentext(m.group(1), szenen[-1]["text"]))):
             rede = m.group(2).strip().strip(ANFUEHRUNG).strip()
             if rede:
                 if not szenen:

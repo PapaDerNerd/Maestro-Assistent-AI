@@ -411,6 +411,50 @@ class RegieTest(Basis):
         self.senden("/api/ki_regie", self.daten, 400)
 
 
+    DINO = """1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.
+Bernd: Einen Glühwein, kleiner Dino?
+2. Dino plustert sich empört auf, antwortet und greift dann stolz mit seinen winzigen Ärmchen nach dem Becher.
+Dino: Klein? Ich bin ein T-Rex!"""
+
+    def test_drehbuch_vorrang(self):
+        self.ollama.antwort = dict(kamera=["medium", "reverse", "Rechnung"], fragen="", widersprueche="",
+                                   briefing="Dann zahlst du auch wie ein Großer!", handlung="Dino zahlt.")
+        r = self.senden("/api/ki_regie", dict(art="kurzfilm", szenen=self.DINO,
+                        bilder=[dict(label="Dino", rolle="character")], briefing="Dino bezahlt."))
+        self.assertTrue(r["drehbuch"].startswith(self.DINO))
+        self.assertIn("Bernd", r["widersprueche"])
+        for wort in ("zahl", "Rechnung", "Großer"):
+            self.assertNotIn(wort, r["drehbuch"])
+
+    def test_dialog_ohne_bild_bis_zum_prompt(self):
+        import drehbuch
+        struktur = drehbuch.zerlegen(self.DINO, ["Dino"])
+        self.assertEqual(len(struktur), 2)
+        f = dict(index=1, start_seconds=0, end_seconds=10)
+        dialoge, _ = drehbuch.verteilen(struktur, [f])
+        p = dict(bilder=[dict(label="Dino", rolle="character")], szenen=self.DINO,
+                 fenster=[f], dialog_plan={"1": dialoge[1]})
+        ki = dict(shots=[dict(beschreibung="Bernd lifts the mug. Final state: Bernd holds it.", dialog_text="Extra"),
+                         dict(start_sek=5, beschreibung="Dino reacts. <d>Extra</d> Final state: Dino reaches.")],
+                  soundscape="wind, laughter, <d>Extra</d>")
+        prompt = planer.kurzfilm_nachbearbeiten(ki, p, f)["video_prompt"]
+        self.assertEqual(prompt.count("<d>"), 2)
+        self.assertNotIn("Extra", prompt)
+        self.assertNotIn("laughter", prompt)
+        a, b = prompt.split("[Shot 2]")
+        self.assertIn("Bernd (S1) says, <d>[German] Einen Glühwein, kleiner Dino?</d>", a)
+        self.assertLess(a.index("Bernd (S1)"), a.index("Final state:"))
+        self.assertIn("Dino (S2) says, <d>[German] Klein? Ich bin ein T-Rex!</d>", b)
+        self.assertIn("Only Dino moves", b)
+
+    def test_regiehinweise_keine_sprecher(self):
+        import drehbuch
+        sz = drehbuch.zerlegen("1. Bernd sieht die Kamera.\nKamera: Nahaufnahme\nText: Ende")
+        self.assertFalse(any(s["dialoge"] for s in sz))
+        s = drehbuch.zerlegen("1. Bernd steht still.\nBernd: Hallo!\nDino: Hallo!", ["Dino"])
+        self.assertEqual([d["name"] for d in s[0]["dialoge"]], ["Bernd", "Dino"])
+
+
 class BriefingTest(Basis):
     SONG = {"art": "musikvideo", "format": "16:9", "name": "Euro Power", "style": "eurodance, 90s",
             "liedtext": "[Intro]\nPump up the power\n[Chorus]\nWe got the power, feel the fire tonight",

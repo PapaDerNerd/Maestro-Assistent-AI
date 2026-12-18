@@ -2,6 +2,10 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.36.1 (18.12.2026)
+
+- Kurzfilm mit Drehbuch. Die KI-Regie übernimmt die Szenen wortgetreu und ergänzt Kameravorschläge. Sprecher ohne Bild werden auch ohne Anführungszeichen erkannt, wenn ihr Name in der zugehörigen Szene steht. Fehlende Bilder werden angezeigt. Der Prompt ordnet Mundbewegungen dem jeweiligen Sprecher zu.
+
 ## 1.36.0 (17.12.2026)
 
 - KI-Regie in Easy und Profi. Songtext, Stil und erkannte Abschnitte lokal auswerten, optional Bilder untersuchen, Rückfragen beantworten und den bearbeiteten Vorschlag ins Briefing übernehmen. Kein automatischer Renderstart.

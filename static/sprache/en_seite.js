@@ -603,5 +603,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Widersprüche": "Conflicts",
 "Rückfragen": "Follow-up questions",
 "Entwurf prüfen oder unten antworten und erneut analysieren. Das Briefing bleibt bis zur Übernahme unverändert.": "Review the draft or answer below and analyse again. Your brief stays unchanged until you apply the draft.",
-"Briefing übernommen. Bitte das Projekt speichern.": "Brief applied. Please save your project."
+"Briefing übernommen. Bitte das Projekt speichern.": "Brief applied. Please save your project.",
+"Bisheriges Briefing": "Previous brief"
 });

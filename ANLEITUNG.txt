@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.36.0 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.36.1 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).

@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import drehbuch
 import sprache
 import steckbrief
 
@@ -56,6 +57,8 @@ def analysieren(d, text, vision, config):
         finally:
             vision.entladen()
     daten["referenzen"] = bilder
+    if daten["art"] == "kurzfilm" and (daten["szenen"] or "").strip():
+        return mit_drehbuch(text, daten, bilder, regel)
     system = regel + """You are a film director. Analyse lyrics, style and emotional arc in stimmung.
 Propose a coherent story in handlung. In regieplan give a concise shot list by selected song section
 (or scene for a short film), including framing, camera movement, named cast, props and end positions.
@@ -77,3 +80,58 @@ format, intended use and references. Skip answered questions. Use empty strings 
                       else "Welches einzelne Bild soll pro Figur verwendet werden?")
     plan["fragen"] = "\n".join(filter(None, fragen + [plan["fragen"]]))
     return dict(plan, bilder=bilder)
+
+
+KAMERA = {
+    "wide": ("Totale", "Wide shot"),
+    "medium": ("Halbnah", "Medium shot"),
+    "close": ("Nahaufnahme", "Close-up"),
+    "reverse": ("Gegenschuss", "Reverse shot"),
+    "pullback": ("Langsame Rückfahrt", "Slow pullback"),
+}
+
+
+def mit_drehbuch(text, daten, bilder, regel):
+    """Das Modell wählt Kameraeinstellungen. Handlung und Rede kommen aus dem Original."""
+    en = sprache.englisch()
+    namen = [str(b["label"]).strip().casefold() for b in bilder if b["rolle"] == "character"]
+    original = daten["szenen"].strip()
+    szenen = drehbuch.zerlegen(original, namen)
+    format_ = schema("fragen", "widersprueche")
+    format_["properties"]["kamera"] = {"type": "array", "items": {"type": "string", "enum": list(KAMERA)}}
+    format_["required"].append("kamera")
+    auftrag = regel + """The screenplay in szenen is authoritative. Never rewrite it. Select one camera
+code per scene in order, respecting explicit directions. Spoken lines are not separate scenes.
+Put only questions about missing decisions into fragen. Flag conflicts with the brief, images,
+appearance, speaker assignments, positions and prop ownership in widersprueche. Distinguish reaching
+from taking. No invented endings, dialogue, ages or additional people. Use empty strings if clear."""
+    r = text.json_chat(auftrag, json.dumps(dict(daten, szenenanzahl=len(szenen)), ensure_ascii=False),
+                       format_, temperatur=0.1, max_ausgabe=1200)
+    hinweise = pruefen(r, schema("fragen", "widersprueche"), [])
+    winkel = r.get("kamera")
+    if not isinstance(winkel, list):
+        raise ValueError(FEHLER)
+    plan = []
+    for i, sz in enumerate(szenen):
+        code = winkel[i] if i < len(winkel) else None
+        if isinstance(code, str) and code in KAMERA:
+            plan.append(f"{i+1}. {KAMERA[code][int(en)]}")
+    warnungen = []
+    for name in dict.fromkeys(d["name"] for sz in szenen for d in sz["dialoge"]):
+        if name.casefold() not in namen:
+            warnungen.append(name + (" – no character image. Check spelling and appearance. Add one image if available."
+                                     if en else " – kein Figurenbild. Namen und Aussehen prüfen. Wenn möglich ein Bild zuordnen."))
+    if len(set(namen)) != len(namen):
+        warnungen.append("Use one image per character." if en else "Pro Figur nur ein Bild verwenden.")
+    if daten.get("briefing"):
+        warnungen.append("Check the old brief for details to keep before replacing it." if en else
+                         "Vor dem Ersetzen passende Details aus dem bisherigen Briefing übernehmen.")
+    hinweise["widersprueche"] = "\n".join(filter(None, warnungen + [hinweise["widersprueche"]]))
+    regie = ("Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. "
+             "Keep positions until a visible action changes them." if en else
+             "Drehbuch wortgetreu umsetzen. Nur die jeweils sprechende Figur bewegt den Mund. "
+             "Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.")
+    entwurf = [original, regie]
+    if plan:
+        entwurf.append(("Camera suggestions" if en else "Kameravorschläge") + "\n" + "\n".join(plan))
+    return dict(hinweise, bilder=bilder, drehbuch="\n\n".join(entwurf))

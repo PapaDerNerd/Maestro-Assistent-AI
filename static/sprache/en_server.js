@@ -397,7 +397,12 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Bitte die laufende Aufgabe abwarten.": "Please wait for the current task to finish.",
 "Welcher Song soll verwendet werden?": "Which song should be used?",
 "Welches einzelne Bild soll pro Figur verwendet werden?": "Which single image should be used per character?",
-"Für die KI-Regie bitte lokale Ollama-Modelle wählen.": "Please select local Ollama models for AI direction."
+"Für die KI-Regie bitte lokale Ollama-Modelle wählen.": "Please select local Ollama models for AI direction.",
+"Langsame Rückfahrt": "Slow pullback",
+"Drehbuch wortgetreu umsetzen. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.": "Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them.",
+"Pro Figur nur ein Bild verwenden.": "Use one image per character.",
+"Vor dem Ersetzen passende Details aus dem bisherigen Briefing übernehmen.": "Check the old brief for details to keep before replacing it.",
+"Kameravorschläge": "Camera suggestions"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -575,6 +580,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "⚠ Ortsbeschreibung fehlt in Clip (.+?) – bitte Ort\\-Steckbrief bzw\\. Ortsnamen prüfen\\.",
 "⚠ Location description missing in clip $1 – please check the location profile or location name."
+],
+[
+"(.*?) – kein Figurenbild\\. Namen und Aussehen prüfen\\. Wenn möglich ein Bild zuordnen\\.",
+"$1 – no character image. Check spelling and appearance. Add one image if available."
 ],
 [
 "(.*?) – Maestro rechnet in etwa (.+?) Abschnitten, die Prozentanzeige beginnt bei jedem neu",

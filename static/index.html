@@ -1859,7 +1859,8 @@ $('regieStart').onclick = async () => {
     const bilder = r.bilder.filter(b=>b.sichtbar).map(b=>[b.label,b.sichtbar,b.requisiten,b.unsicher].filter(Boolean).join(' · '));
     $('regieBefund').textContent = [...bilder,r.widersprueche && t('Widersprüche')+'\n'+r.widersprueche,
       r.fragen && t('Rückfragen')+'\n'+r.fragen].filter(Boolean).join('\n\n');
-    entwurf.value = [r.stimmung,r.handlung,r.briefing,r.regieplan].join('\n\n');
+    if (r.drehbuch && d.briefing) $('regieBefund').textContent += '\n\n'+t('Bisheriges Briefing')+'\n'+d.briefing;
+    entwurf.value = r.drehbuch || [r.stimmung,r.handlung,r.briefing,r.regieplan].join('\n\n');
     regieStand = stand;
     $('regieResultat').hidden = false;
     info.textContent = t('Entwurf prüfen oder unten antworten und erneut analysieren. Das Briefing bleibt bis zur Übernahme unverändert.');
@@ -2685,7 +2686,10 @@ function drehbuchZerlegen(text){
     const m = inhalt.match(/^([^\d:][^:]{0,30}?)\s*(?:\b(?:sagt|fragt|ruft|flüstert|fluestert|says|asks|shouts)\b)?\s*:\s*(.+)$/i);
     if (!nummer && m) {
       const name = m[1].trim(), bekannt = namen.includes(name.toLowerCase());
-      if (bekannt || (zitat.test(m[2].trim()) && name.split(/\s+/).length <= 2)) {
+      const imText = /^\p{Lu}/u.test(name) && name.split(/\s+/).length <= 2 &&
+        !/^(kamera|ort|szene|ton|licht|musik|zeit|aktion|regie|stimmung|dialog|beschreibung|camera|sound|scene)$/i.test(name) &&
+        (' '+(szenen[szenen.length-1]||'').replace(/[^\p{L}\p{N}_'-]+/gu,' ')+' ').includes(' '+name+' ');
+      if (bekannt || imText || (zitat.test(m[2].trim()) && name.split(/\s+/).length <= 2)) {
         if (!bekannt) fremde.add(name);
         dialoge.push({name, text:m[2].trim()}); continue;
       }
