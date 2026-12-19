@@ -11,6 +11,7 @@ import aufloesung
 import ausschnitt
 import claude_bruecke
 import drehbuch
+import prompt_sprache
 import hashlib
 import json
 import konzept
@@ -136,6 +137,7 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
                      or f.get("section_label") or "", "energie": f.get("energy") or "",
         "label": p.get("label", ""), "video_prompt": p["video_prompt"],
         "image_prompt": p.get("image_prompt", ""), "prompt_de": p.get("prompt_de", ""),
+        "image_de": p.get("image_de", ""), "sprachfehler": p.get("sprachfehler", []),
         "zeilen": (AKTUELL.get("_shot_infos", {}).get(f["index"]) or {}).get("zeilen") or [],
         "idee": konzept.shot_idee(AKTUELL.get("konzept") or {}, f["index"]),
         "dialoge": [d["name"] + ": " + d["text"] for d in (AKTUELL.get("dialog_plan") or {}).get(str(f["index"]), [])],
@@ -170,6 +172,7 @@ def titelkarten(projekt: dict) -> list:
 
 
 def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> None:
+    projekt["prepared_id"] = None
     offen = steckbrief.orte_ohne_steckbrief(projekt)
     if offen:    # Ort aus dem Konzept (oft deutsch) einmal uebersetzen und merken
         auto = dict(projekt.get("orte_auto") or {})
@@ -267,6 +270,18 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
         if sauber != p.get("video_prompt"):
             p["video_prompt"] = sauber
             melden(f"Clip {p.get('nr', '?')}: falsche Zeitangabe aus dem Prompt entfernt.")
+    namen = planer.namen(projekt) + list(neben)
+    for i, p in enumerate(prompts, 1):
+        melden(f"Sprachprüfung und Übersetzung für Clip {i}/{len(prompts)}")
+        prompt_sprache.pruefen(ollama(), p, namen)
+        if not p.get("sprachfehler") and not p.get("prompt_de"):
+            melden(prompt_sprache.KEIN_DE)
+    if any(p.get("sprachfehler") for p in prompts):
+        projekt.update(status="abgelehnt", prepared_id=None, vorbereitet=None, plan=None, tabelle=None,
+                       clips_anzeige=_clips_anzeige(fenster, prompts))
+        planer.projekt_speichern(projekt)
+        melden(prompt_sprache.FEHLER)
+        return
     protokoll.eintragen(projekt, "prompt", f"{len(prompts)} Prompt(s) gehen zur Prüfung an Maestro",
                         prompts=[{"nr": p.get("nr"), "video_prompt": p.get("video_prompt")} for p in prompts])
     plan = planer.plan_bauen(kontext, fenster, prompts)

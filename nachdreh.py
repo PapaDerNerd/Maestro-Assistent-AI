@@ -213,6 +213,9 @@ def starten(mcp, projekt: dict, pruefung: dict, kategorie: str, problem: str, pr
     problem = " ".join((problem or "").split())
     if len(problem) < 12:
         raise MaestroFehler("Bitte beschreibe kurz, was am Clip nicht stimmt (mindestens 12 Zeichen).")
+    import prompt_sprache
+    if prompt_sprache.deutsch((prompt or "").strip() or pruefung.get("prompt", ""), planer.namen(projekt)):
+        raise MaestroFehler(prompt_sprache.FEHLER)
     nr = pruefung["clip_index"] + 1
     mcp.aufruf("record_take_review", {
         "body": {"review_id": pruefung["review_id"], "review": {

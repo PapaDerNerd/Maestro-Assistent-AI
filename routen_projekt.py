@@ -223,6 +223,9 @@ def post(h, url, body):
         ordner = bildgen.ziel_ordner(AKTUELL, CONFIG["medien_ordner"])
         kurz = g["name"].removeprefix("the ")   # v1.29.1: Zusatz vorn, sonst schneidet sicherer_name (60 Zeichen) ihn ab
         name = f"{kurz} - {Path(quelle).stem}" if art == "ortsbild" else kurz
+        import prompt_sprache
+        if prompt_sprache.deutsch(prompt, planer.namen(AKTUELL)):
+            return h._json({"fehler": prompt_sprache.FEHLER}, 400)
         if not bildgen.starten(mcp(), art, prompt, quelle, ordner / f"{name}.png", galerie_ordner.ordner(CONFIG), name=g["name"]):
             return h._json({"fehler": "Es wird schon ein Bild erzeugt."}, 409)
         protokoll.eintragen(AKTUELL, "info", f"Bild erzeugen ({art}) für {g['name']}: {prompt}")
@@ -510,6 +513,18 @@ def post(h, url, body):
         erg["warnungen"] = drehbuch.dialog_check(AKTUELL, body.get("nr"), erg["prompt"]) + promptcheck.pruefen(erg["prompt"], float(body.get("dauer") or 10),
                                                AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL))
         return h._json(erg)
+    if url.path == "/api/prompt_sprache":
+        import prompt_sprache
+        if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
+            return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
+        try:
+            p = {"video_prompt": planer.eine_zeile(body.get("prompt"))}
+            if not p["video_prompt"] or prompt_sprache.pruefen(ollama(), p, planer.namen(AKTUELL) + list(steckbrief.nebenfiguren(AKTUELL))):
+                return h._json({"fehler": prompt_sprache.FEHLER}, 400)
+            return h._json({"prompt": p["video_prompt"], "de": p["prompt_de"] or prompt_sprache.KEIN_DE,
+                            "warnungen": drehbuch.sprachwarnungen(AKTUELL, p["video_prompt"])})
+        finally:
+            ARBEIT.release()
     if url.path == "/api/prompt_check":
         return h._json(drehbuch.dialog_check(AKTUELL, body.get("nr"), body.get("prompt", "")) + promptcheck.pruefen(body.get("prompt", ""), float(body.get("dauer") or 10),
                                            AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)))

@@ -1,6 +1,6 @@
 # Maestro Assistent AI
 
-**1.37.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
+**1.38.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
 ZIP in einen eigenen Ordner entpacken und START.bat doppelklicken. Die Adresse ist http://127.0.0.1:8766.
 Unter Einstellungen den Maestro-App-Ordner prüfen und die lokale Client-ID eintragen. Speichern und Verbindung testen.
 Das Programm speichert die Einstellungen in config.json im eigenen Ordner. Diese Datei privat halten.
@@ -186,3 +186,9 @@ Unter „Figuren & Ort“ nach der Besetzung „Projekt analysieren“ wählen. 
 4. Hinweis „Konzept noch nicht übernommen“ vor der Freigabe.
 5. Eigener Hinweis für sprechende Figuren ohne Referenzbild.
 6. Werkstatt → Bild erzeugen. Beschreibung und Name eingeben, Prompt und Übersetzung prüfen, dann mit OK starten. Nach Änderungen erneut prüfen.
+
+## Sprachen 1.38.0
+
+1. Sprachprüfung für Video- und Bildprompts vor der Freigabe. Ollama übersetzt erkannte deutsche Regieanweisungen ins Englische. Bleiben sie deutsch, muss der Prompt erneut geprüft werden.
+2. Neben dem englischen Prompt steht die deutsche Übersetzung des gesamten Textes. Bei fehlender Übersetzung erscheint ein Hinweis. Änderungen erfordern eine neue Prüfung.
+3. Kurzfilm → Dialogsprache. Automatisch je Zeile, Deutsch oder Englisch, unabhängig von der Oberfläche. Unklare oder widersprüchliche Sprachmarken werden gemeldet. Die gesprochenen Worte bleiben unverändert.

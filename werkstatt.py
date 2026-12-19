@@ -17,6 +17,7 @@ import threading
 import time
 from pathlib import Path
 
+import prompt_sprache
 import planer
 import schutz
 from mcp_client import MaestroFehler
@@ -102,12 +103,16 @@ def stimme_pruefen(mcp, ollama, cfg: dict, name: str, beschreibung: str, text: s
     anweisung = _englisch(ollama, beschreibung,
                           "Rewrite as a short English voice-design instruction for a TTS model "
                           "(gender, age, pitch, timbre, accent, tempo, mood). One or two sentences.")
+    check = {"video_prompt": anweisung}
+    if prompt_sprache.pruefen(ollama, check):
+        raise MaestroFehler(prompt_sprache.FEHLER)
+    anweisung = check["video_prompt"]
     ziel = Path(cfg["medien_ordner"]) / "Stimmen" / f"{name}.wav"
     body = {"workflow": "audio.speech", "brief": f"Voice sample for {name}",
             "model_type": modell or STIMM_MODELL,
             "params": {"alt_prompt": anweisung, "model_mode": sprache or "auto"}}
     return _vorbereiten(mcp, "Stimme erzeugen", body, text.strip(), ziel,
-                        [["Stimmbeschreibung (an Maestro)", anweisung], ["Probesatz", text.strip()],
+                        [["Stimmbeschreibung (an Maestro)", anweisung], ["Deutsch", check["prompt_de"] or prompt_sprache.KEIN_DE], ["Probesatz", text.strip()],
                          ["Sprache", sprache], ["Speichern als", str(ziel)]])
 
 
@@ -214,6 +219,10 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
             anweisung += ("Keep the background and lighting." if not als_referenz or mehrfach else
                           "Plain light-grey studio background, soft even lighting.")
         anweisung += " No other people, no text."
+    check = {"video_prompt": anweisung}
+    if prompt_sprache.pruefen(ollama, check):
+        raise MaestroFehler(prompt_sprache.FEHLER)
+    anweisung = check["video_prompt"]
     ref = planer.hochladen(mcp, pfad, melden)
     name = planer.sicherer_name(name or pfad.stem + "_neu")
     ziel = pfad.parent / f"{name}.png"
@@ -229,7 +238,7 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
     if modell:
         body["model_type"] = modell
     zeilen = [["Ausgangsbild", str(pfad) + (f" ({groesse[0]}×{groesse[1]})" if groesse else "")],
-              ["Änderung (an Maestro)", anweisung], ["Speichern als", str(ziel)]]
+              ["Änderung (an Maestro)", anweisung], ["Deutsch", check["prompt_de"] or prompt_sprache.KEIN_DE], ["Speichern als", str(ziel)]]
     if mehrfach:
         zeilen.append(["Hinweis", "Breites Bild (vermutlich mehrere Ansichten) – das Layout bleibt erhalten. "
                                   "Für ein einzelnes Ganzkörper-Referenzbild danach in einem zweiten Schritt "
@@ -259,6 +268,11 @@ def neues_bild(mcp, ollama, cfg, name, beschreibung):
     prompt, de = (planer.eine_zeile(antwort.get(k)) for k in ("en", "de"))
     if not prompt or not de:
         raise ValueError("Die KI-Antwort ist unvollständig. Bitte erneut analysieren.")
+    if prompt_sprache.deutsch(prompt):
+        check = {"video_prompt": prompt}
+        if prompt_sprache.pruefen(ollama, check):
+            raise MaestroFehler(prompt_sprache.FEHLER)
+        prompt, de = check["video_prompt"], check["prompt_de"] or de
     return _vorbereiten(mcp, "Bild erzeugen", {"workflow": "image.generate", "brief": prompt, "references": []},
                          prompt, ziel, [["Prompt (EN)", prompt], ["Deutsch", de], ["Speichern als", str(ziel)]])
 

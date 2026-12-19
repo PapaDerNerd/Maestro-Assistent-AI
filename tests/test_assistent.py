@@ -361,6 +361,86 @@ class PromptTest(Basis):
 
 
 # ------------------------------------------------------------------ Briefing-Vorschlag
+class PromptSpracheTest(Basis):
+    def test_dialog_unabhaengig_von_oberflaeche(self):
+        import drehbuch
+        from unittest.mock import patch
+        for ui in ("de", "en"):
+            with patch.dict(wert("CONFIG"), sprache=ui):
+                for worte, tag in [("Hallo!", "German"), ("Klein?", "German"), ("Small?", "English"),
+                                   ("Ich bin ein T-Rex!", "German"), ("Hello!", "English")]:
+                    self.assertEqual(drehbuch.sprache(worte), tag)
+                dialoge = [dict(name="Bernd", text="Hallo!"), dict(name="Dino", text="Small?")]
+                p = dict(art="kurzfilm", dialog_plan={"1": dialoge}, dialogsprache="auto")
+                f = dict(index=1, start_seconds=0, end_seconds=10)
+                def bauen():
+                    return planer.kurzfilm_nachbearbeiten({"shots":[{"beschreibung":"Dino smiles."}]},p,f)["video_prompt"]
+                auto = bauen()
+                self.assertIn("<d>[German] Hallo!</d>", auto)
+                self.assertIn("<d>[English] Small?</d>", auto)
+                self.assertFalse(drehbuch.dialog_check(p,1,auto))
+                p["dialogsprache"] = "de"
+                fest = bauen()
+                self.assertIn("<d>[German] Small?</d>", fest)
+                self.assertEqual(drehbuch.dialog_check(p,1,fest)[0]["regel"],"dialogsprache")
+                p["dialogsprache"] = "en"
+                self.assertIn("<d>[English] Hallo!</d>", bauen())
+        self.assertTrue(drehbuch.sprachwarnungen({}, "<d>[English] Oh!</d>"))
+
+    def test_uebersetzung_mit_marken(self):
+        import prompt_sprache as ps
+        def chat(system, nutzer, *args, **kwargs):
+            texte = json.loads(nutzer)
+            self.assertNotIn("Klein?", nutzer)
+            woerter = {"hebt den Becher.":"lifts the mug.", "lifts the mug.":"hebt den Becher.",
+                       "The mug rests.":"Der Becher ruht.", "says,":"sagt,", "A red mug.":"Ein roter Becher."}
+            return {"texte":[woerter[t] for t in texte]}
+        self.ollama.json_chat = chat
+        p = dict(video_prompt="[Shot 1] Bernd hebt den Becher. [Shot 2] At 00:04.500, Dino (S1) says, <d>[German] Klein?</d> Final state: The mug rests.",
+                 image_prompt="A red mug.",prompt_de="Kurzfassung")
+        self.assertFalse(ps.pruefen(self.ollama,p,["Bernd","Dino"]))
+        self.assertIn("Bernd lifts the mug.",p["video_prompt"])
+        self.assertIn("Bernd hebt den Becher.",p["prompt_de"])
+        self.assertIn("Endzustand: Der Becher ruht.",p["prompt_de"])
+        self.assertEqual(p["image_de"],"Ein roter Becher.")
+        for k in ("video_prompt","prompt_de"):
+            self.assertIn("[Shot 2] At 00:04.500, Dino (S1)",p[k])
+            self.assertIn("<d>[German] Klein?</d>",p[k])
+
+    def test_unvollstaendig_und_cache(self):
+        import prompt_sprache as ps
+        p = dict(video_prompt="A man stands. The dog runs.",prompt_de="Alte Fassung")
+        self.ollama.antwort = {"texte":["Ein Mann steht."]}
+        self.assertFalse(ps.pruefen(self.ollama,p))
+        self.assertEqual(p["prompt_de"],"")
+        self.ollama.antwort = {"texte":["Ein Mann steht.","Der Hund rennt."]}
+        ps.pruefen(self.ollama,p)
+        self.ollama.antwort = {}
+        ps.pruefen(self.ollama,p)
+        self.assertEqual(p["prompt_de"],"Ein Mann steht. Der Hund rennt.")
+        p["video_prompt"] = "A bird flies."
+        ps.pruefen(self.ollama,p)
+        self.assertEqual(p["prompt_de"],"")
+
+    def test_sperre_vor_maestro(self):
+        import planung
+        f = dict(index=1,id="clip1",start_seconds=0,end_seconds=10)
+        for feld in ("video_prompt","image_prompt"):
+            clip = {"video_prompt":"[Shot 1] Dino walks.",feld:"Dino steht hinter der Theke."}
+            p = self.projekt(fenster=[f],prompts=[clip],prepared_id="alt")
+            planung.vorbereiten(p, {}, [f], [clip])
+            self.assertIsNone(p["prepared_id"])
+            self.assertIn(feld,p["clips_anzeige"][0]["sprachfehler"])
+            self.assertNotIn("prepare_authored_generation",self.maestro.namen())
+
+    def test_kein_englisch_im_dialog_erzwungen(self):
+        import prompt_sprache as ps
+        self.assertFalse(ps.deutsch("[Shot 1] Jürgen waves. <d>[German] Die Tür ist zu.</d>",["Jürgen"]))
+        self.assertTrue(ps.deutsch("The sun sets. Kamera fährt auf die Theke zu."))
+        self.ollama.antwort = {"texte":["A cup. <d>Extra</d>"]}
+        self.senden("/api/prompt_sprache", {"prompt":"Ein Becher."}, 400)
+
+
 class RegieTest(Basis):
     def setUp(self):
         super().setUp()

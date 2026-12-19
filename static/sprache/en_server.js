@@ -412,7 +412,12 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Dialog fehlt im Prompt.": "Dialogue missing from the prompt.",
 "Dialogtext oder Reihenfolge weicht vom Drehbuch ab.": "Dialogue wording or order differs from the script.",
 "Sprecher im Prompt prüfen.": "Check speaker in the prompt.",
-"Maestro hat keine Job-ID geliefert.": "Maestro did not return a job ID."
+"Maestro hat keine Job-ID geliefert.": "Maestro did not return a job ID.",
+"Englische Fassung fehlt. Bitte den Prompt korrigieren und erneut prüfen.": "English version missing. Correct the prompt and check again.",
+"Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.": "German translation unavailable. Check Ollama and retry.",
+"Geräuschkulisse:": "=",
+"Dialogsprache passt möglicherweise nicht zum Text oder zur Auswahl.": "Dialogue language may not match the text or selection.",
+"Dialogsprache unsicher. Bitte die Sprachmarke prüfen.": "Dialogue language uncertain. Please check the language tag."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -938,6 +943,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "derselbe Clip mit Self Refiner – ca\\.\\s*(.*)",
 "the same clip with Self Refiner – approx. $1"
+],
+[
+"Sprachprüfung und Übersetzung für Clip (.+?)/(.*)",
+"Language check and translation for clip $1/$2"
 ],
 [
 "(.+?) Clips aus dem Ausgabeordner gefunden\\.",

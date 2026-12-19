@@ -617,5 +617,16 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Dialogzeilen mit Sprecher und Wortlaut geprüft.": "dialogue lines checked for speaker and wording.",
 "Dialoge nach Änderungen erneut prüfen lassen.": "Recheck dialogue after changes.",
 "Bitte die laufende Aufgabe abwarten.": "Please wait for the current task to finish.",
-"Nicht alle Dialogzeilen sind eindeutig zugeordnet.": "Not all dialogue lines could be matched."
+"Nicht alle Dialogzeilen sind eindeutig zugeordnet.": "Not all dialogue lines could be matched.",
+"Automatisch je Dialogzeile": "Detect each line automatically",
+"Dialogsprache": "Dialogue language",
+"Englische Fassung fehlt. Bitte den Prompt korrigieren und erneut prüfen.": "English version missing. Correct the prompt and check again.",
+"Gilt für die Sprachmarken im Prompt. Der gesprochene Text bleibt unverändert.": "Sets the language tags in the prompt. Spoken words stay unchanged.",
+"Deutsche Übersetzung": "German translation",
+"Bildprompt": "Image prompt",
+"Englische Fassung fehlt.": "English version missing.",
+"Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.": "German translation unavailable. Check Ollama and retry.",
+"Übersetzung nach erneuter Prüfung verfügbar.": "Recheck to refresh the translation.",
+"Sprache prüfen und übersetzen": "Check language and translate",
+"<b>🌐 Sprache</b> Wähle die Oberfläche unter Einstellungen. Bei Kurzfilmen kannst du die Dialogsprache getrennt auswählen. Die Automatik prüft jede Zeile und kann sich bei kurzen Sätzen irren. Kontrolliere die Sprachmarken in der Shotliste. Dort steht die deutsche Übersetzung neben dem englischen Prompt. Nach Änderungen bitte erneut prüfen lassen.": "<b>🌐 Language</b> Choose the interface language in Settings. Short films have a separate dialogue language. Automatic detection checks each line and can misread short sentences. Review the tags in the shot list. The German translation appears beside the English prompt. Check again after editing."
 });

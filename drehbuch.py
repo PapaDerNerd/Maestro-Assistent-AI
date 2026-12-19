@@ -113,11 +113,39 @@ def verteilen(szenen: list[dict], fenster: list[dict]) -> tuple[dict[int, list[d
     return plan, warnungen
 
 
-def sprache(text: str) -> str:
-    t = text.lower()
-    if re.search(r"[äöüß]|\b(ich|du|nicht|und|ist|der|die|das|hier|noch|ja|nein|wir|mir|dich)\b", t):
+def erkennen(text: str) -> str:
+    de = len(re.findall(r"[äöüß]|\b(ich|du|nicht|und|ist|der|die|das|hier|noch|ja|nein|wir|mir|dich|"
+                        r"hallo|klein|guten|morgen|abend|danke|bitte|tschüss|wie|geht|wer|wo|bin|ein|eine|einen|mein|dein|komm|hilfe|warum|gut|sehr|auch)\b", text.lower()))
+    en = len(re.findall(r"\b(i|you|we|the|is|it|a|an|are|and|my|hello|small|little|yes|no|thanks|please|"
+                        r"how|what|where|why|good|morning|evening|bye|come|here|help|your|am|this|that)\b", text.lower()))
+    if re.fullmatch(r"was[?!., ]*", text.strip(), re.I):
         return "German"
-    return "English"
+    return "German" if de > en else "English" if en > de else ""
+
+
+def sprache(text: str) -> str:
+    return erkennen(text) or "English"
+
+
+def auswahl(projekt: dict) -> str:
+    return {"de": "German", "en": "English"}.get(str(projekt.get("dialogsprache")), "")
+
+
+def sprachwarnungen(projekt, prompt):
+    ergebnis = []
+    for m in re.finditer(r"<d>\s*(?:\[([^]]+)\])?\s*(.*?)</d>", prompt, re.S | re.I):
+        tag, text = m.groups()
+        erkannt = erkennen(text)
+        fest = auswahl(projekt)
+        if not tag or (fest and tag != fest) or (erkannt and erkannt != tag):
+            hinweis = "Dialogsprache passt möglicherweise nicht zum Text oder zur Auswahl."
+        elif not fest and not erkannt:
+            hinweis = "Dialogsprache unsicher. Bitte die Sprachmarke prüfen."
+        else:
+            continue
+        ergebnis.append(dict(regel="dialogsprache", stufe="gelb", text=hinweis,
+                              fund=m.group(), stellen=[m.group()]))
+    return ergebnis
 
 
 def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int = 0) -> str:
@@ -136,7 +164,7 @@ def dialog_check(projekt: dict, nr, prompt: str) -> list:
         return []
     soll = (projekt.get("dialog_plan") or {}).get(str(nr), [])
     teile = re.split(r"(<d>.*?</d>)", prompt, flags=re.S | re.I)
-    warnungen = []
+    warnungen = sprachwarnungen(projekt, prompt)
     def rot(text, fund):
         warnungen.append(dict(regel="dialog_abgleich", stufe="rot", text=text, fund=fund))
     if len(re.findall(r"</?d>", prompt, re.I)) != len(teile) - 1:

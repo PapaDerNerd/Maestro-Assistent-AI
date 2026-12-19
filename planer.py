@@ -360,7 +360,7 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
     clip_sprache = ""
     if alle:
         import drehbuch
-        clip_sprache = drehbuch.sprache(alle)  # eine Sprache fuer den ganzen Clip (kurze Zeilen wie "Oh." sonst falsch)
+        clip_sprache = drehbuch.sprache(alle)
     hat_dialog = False
     for i, s in enumerate(shots):
         text = (zeiten_saeubern(_ohne_rede(s.get("beschreibung"))) or "The speaker in clear view").rstrip(".") + "."
@@ -371,7 +371,8 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
                 sid = sprecher.setdefault(x["name"].lower(), f"S{len(sprecher) + 1}")
                 if antwort.get("_kurzfilm"):
                     stuecke.append(f"Only {x['name']} moves their mouth for this line. All listeners keep their mouths closed.")
-                stuecke.append(drehbuch.als_h3(x, sid, clip_sprache, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
+                tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
+                stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
             ende = re.search(r"\bFinal state:", text, re.I)
             pos = ende.start() if ende else len(text)
             text = " ".join(filter(None, [text[:pos].strip(), *stuecke, text[pos:]]))
@@ -652,6 +653,8 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     for j, d in enumerate(dialoge):
         shots[min(len(shots) - 1, j * len(shots) // max(1, len(dialoge)))]["dialoge"].append(d)
     ergebnis["shots"] = shots
+    import drehbuch
+    ergebnis["_dialogsprache"] = drehbuch.auswahl(projekt)
     ergebnis["_kurzfilm"] = True
     ergebnis["_stimmen"] = projekt.get("stimmen_audio") or {}
     aus = _antwort_aufbereiten(ergebnis, fenster, mit_ton=True, format_=projekt.get("format", ""))

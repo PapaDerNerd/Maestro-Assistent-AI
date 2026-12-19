@@ -411,6 +411,12 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       </details>
     </div>
     <div class="nur-film" id="feldSzenen">
+      <label for="dialogsprache">Dialogsprache</label>
+      <select id="dialogsprache">
+        <option value="auto">Automatisch je Dialogzeile</option>
+        <option value="de">Deutsch</option><option value="en">Englisch</option>
+      </select>
+      <p class="hinweis">Gilt für die Sprachmarken im Prompt. Der gesprochene Text bleibt unverändert.</p>
       <label>Drehbuch: Szenen nummeriert, Dialoge als „Name: Text“ darunter</label>
       <textarea id="szenen" style="min-height:150px" placeholder="1. Abends in einer Hafenkneipe, Anna sitzt allein an der Bar&#10;2. Tom kommt herein und setzt sich neben sie&#10;Tom: Ist hier noch frei?&#10;Anna: Für dich vielleicht.&#10;3. Beide lachen, die Kamera fährt langsam zurück"></textarea>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">
@@ -566,6 +572,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   <div class="karte" id="kShotliste">
     <h2>Shotliste</h2>
     <p class="hinweis">Prompts kannst du direkt ändern. Danach „Änderungen prüfen lassen“.</p>
+    <p class="w-rot" role="alert" id="sprachSperre" hidden>Englische Fassung fehlt. Bitte den Prompt korrigieren und erneut prüfen.</p>
     <p class="hinweis" id="dialogSumme" role="status"></p>
     <p class="hinweis" id="warnSumme"></p>
     <div class="zeile" style="gap:10px;align-items:center;margin:0 0 8px"><!-- v1.35.0 -->
@@ -616,6 +623,8 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <div><b id="bildTitel"></b></div>
       <div class="hinweis">Prompt (Englisch, für Maestro – änderbar):</div>
       <textarea id="bildPrompt" style="min-height:70px"></textarea>
+      <button class="knopf zweit klein" id="bildSprache">Sprache prüfen und übersetzen</button>
+      <div class="hinweis" id="bildDeutsch" role="status" style="white-space:pre-wrap"></div>
       <div class="hinweis" id="bildHinweis"></div>
       <button class="knopf klein" id="bildStart">OK, Bild erzeugen</button> <button class="knopf zweit klein" id="bildZu">Abbrechen</button>
       <div class="hinweis" id="bildStand" role="status" aria-live="polite"></div>
@@ -775,6 +784,8 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <textarea id="ndProblem" style="min-height:60px" placeholder="z. B. Das Bild ist um 90 Grad gedreht, die Krieger laufen seitlich statt aufrecht im Hochformat."></textarea>
       <label>Prompt für den Nachdreh (Englisch; so geht er an Maestro)</label>
       <textarea id="ndPrompt" style="min-height:140px"></textarea>
+      <button class="knopf zweit klein" id="ndSprache">Sprache prüfen und übersetzen</button>
+      <div class="hinweis" id="ndDeutsch" role="status" style="white-space:pre-wrap"></div>
       <button class="knopf zweit" id="ndKi">🤖 KI passt den Prompt an (Ollama)</button>
       <button class="knopf zweit" id="ndKiClaude" data-ziel="claude">✨ mit Claude</button>
       <button class="knopf zweit" id="ndKiGemini" data-ziel="gemini">✨ mit Gemini</button>
@@ -1092,7 +1103,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <li><b>Zeitleiste:</b> Unter „Clips &amp; Schnitt“ zeigt sie die Song-Wellenform, darüber die Abschnitte (Intro, Strophe, Refrain … – aus dem Liedtext und den Whisper-Zeiten, Refrains farbig) und je Clip ein Standbild aus der Mitte. Der farbige Streifen unten am Clip ist sein Stand (grün fertig, blau läuft, lila Nachdreh, gelb Vergleich). Klick auf ein Standbild spielt den Clip ab. Die Bilder rechnet ffmpeg einmal aus und merkt sie sich.</li>
       <li><b>Auflösungsleiter:</b> Unter „Auflösung“ stehen alle Stufen des Formats als Felder – grün, gelb oder rot nach Maestros Empfehlung für deine Grafikkarte. Ein Klick wählt die Auflösung. Echte Speicherwerte gibt es erst beim Rendern (Live-Reiter).</li>
       <li><b>Export (YouTube &amp; Shorts):</b> Seite „3 · Rendern“ → Karte „📤 Export“. Erst „✂ Video neu zusammenschneiden“, dann Format (16:9 oder Shorts 9:16), Hochskalieren (FlashVSR 2× → 1080p, läuft in Maestro auf der Grafikkarte), Lautheit −14 LUFS und Vorschaubild wählen und „Exportieren“. Das Ergebnis liegt in der Galerie, das Original bleibt.</li>
-      <li><b>🌐 Sprache (seit 1.20):</b> Unter Einstellungen: automatisch (Windows-Sprache), Deutsch oder English. Im Englisch-Modus schreibt die KI Konzept, Ideen, Titel und Kurzfassungen auf Englisch; Prompts für Maestro sind immer englisch, Liedtext und Dialoge behalten ihre Sprache. Seit 1.21 ist im Englisch-Modus die ganze Oberfläche englisch, auch Meldungen und Tabellen vom Server; Aufträge an Claude/Gemini behalten ihre deutschen Anweisungen, oben steht ein englischer Hinweis. Ausprobieren ohne Umstellen mit <code>?lang=en</code> hinter der Adresse. Englische Kurzanleitung: ANLEITUNG_EN.txt.</li>
+      <li><b>🌐 Sprache</b> Wähle die Oberfläche unter Einstellungen. Bei Kurzfilmen kannst du die Dialogsprache getrennt auswählen. Die Automatik prüft jede Zeile und kann sich bei kurzen Sätzen irren. Kontrolliere die Sprachmarken in der Shotliste. Dort steht die deutsche Übersetzung neben dem englischen Prompt. Nach Änderungen bitte erneut prüfen lassen.</li>
       <li><b>⏱ Benchmark (seit 1.19):</b> Unter Einstellungen. Misst einen 10-s-Clip ohne und mit Self Refiner, FlashVSR auf 1080p und den Export (zusammen grob 30–40 Minuten, nach Freigabe wie beim Testlauf). Die Zeiten verbessern die Schätzungen (Self-Refiner-Aufschlag aus B/A, FlashVSR-Zeit; seit 1.19.3 bleibt die Musikvideo-Renderstatistik unberührt), der Bericht zeigt auch die RAM-Spitze je Test und enthält nur Hardware und Zeiten und lässt sich mit einem Klick kopieren.</li>
       <li><b>★ Easy-Modus (seit 1.18):</b> Ganz links in der Leiste. Führt in 8 Schritten bis zum Rendern: Projekt → Song → Idee → Figuren &amp; Ort → Konzept → Prüfen → Go → Ergebnis. Es sind dieselben Felder wie in der Profi-Ansicht, nur Schritt für Schritt; „Weiter“ geht erst, wenn der Schritt vollständig ist. Über „Profi-Ansicht →“ (oder 1 · Projekt) wechselst du jederzeit, die Eingaben bleiben. Der Assistent merkt sich, welche Ansicht du zuletzt benutzt hast. Gerendert wird weiterhin nur mit Häkchen und „Rendern starten“.</li>
       <li><b>Nebenfiguren (seit 1.17):</b> Gäste, Tante, Tänzer … ohne Referenzbild bekommen auf Seite 2 unter „👥 Nebenfiguren“ ein festes englisches Aussehen (Vorschlag von Ollama aus dem Konzept, änderbar). Es kommt wortgleich in jeden Clip, in dem der Name vorkommt, mit dem Satz „nur die Hauptfigur trägt ihr Outfit“. Sonst gibt H3 Gästen gern das Outfit der Hauptfigur. Der Prompt-Check warnt bei Wörtern wie „guests“ oder „crowd“ ohne benannte Nebenfigur.</li>
@@ -1751,7 +1762,7 @@ $('abschnittKnopf').onclick = async () => {
 $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); abschnitteZeigen(); $('abschnittInfo').textContent = ''; });
 
 // --- Projekt speichern / öffnen
-const FELDER = ['planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner',
+const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner',
   'tk_vorspann','tk_vorspann_unter','tk_abspann','tk_abspann_unter','tk_stil','tk_hintergrund','tk_textfarbe','tk_dauer'];
 function formularDaten(){
   const d = {art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
@@ -1760,6 +1771,7 @@ function formularDaten(){
 }
 async function formularSetzen(d){
   regieZuruecksetzen();
+  $('dialogsprache').value = d.dialogsprache || 'auto';
   const art = document.querySelector(`input[name="art"][value="${d.art || 'musikvideo'}"]`);
   if (art) { art.checked = true; artUmschalten(); }
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
@@ -1969,7 +1981,7 @@ $('planKnopf').onclick = async () => {
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
-    Object.assign(daten, {name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
+    Object.assign(daten, {dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
     if (!daten.briefing.trim() && !daten.szenen.trim()) { $('fehler').textContent = 'Bitte Story oder Szenen beschreiben.'; return; }
   } else {
     Object.assign(daten, {song:$('song').value, name:$('name').value || name($('song').value).replace(/\.[^.]+$/,''),
@@ -2045,10 +2057,15 @@ function planZeigen(p){
     + (p.stil && ((p.stil.genres || []).length || p.stil.look) ? `<tr><td>${t('Stil')}</td><td>${esc(stilText({genres: p.stil.genres || [], look: p.stil.look || ''}))}</td></tr>` : '')
     + (p.song ? `<tr><td>Song</td><td>${esc(name(p.song))}</td></tr>` : '')
     + `<tr><td>Referenzen</td><td>${esc((p.bilder||[]).map(b => b.label + ' (' + b.rolle + ')').join(', ') || '–')}</td></tr>`;
-  $('clipTab').innerHTML = '<tr><th>#</th><th>Zeit</th><th>Szene / Abschnitt</th><th>Titel</th><th>Prompt (Englisch, für Maestro)</th><th>' + (SPRACHE === 'en' ? 'Kurzfassung (English)' : 'Deutsch') + '</th></tr>' +
+  $('sprachSperre').hidden = !p.clips_anzeige.some(c=>c.sprachfehler?.length);
+  $('clipTab').innerHTML = '<tr><th>#</th><th>Zeit</th><th>Szene / Abschnitt</th><th>Titel</th><th>Prompt (Englisch, für Maestro)</th><th>' + t('Deutsche Übersetzung') + '</th></tr>' +
     p.clips_anzeige.map(c => `<tr data-nr="${c.nr}"><td>${c.nr}</td><td>${esc(c.zeit)}</td><td>${esc(c.abschnitt)}<br><span class="de">${esc(c.energie)}</span></td>
       <td><input data-feld="label" value="${esc(c.label)}"></td>
-      <td><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div></td><td class="de">${esc(c.prompt_de)}${c.zeilen && c.zeilen.length ? '<br><br>🎤 <i>' + esc(c.zeilen.join(' / ')) + '</i>' : ''}${c.idee ? '<br><br>💡 ' + esc(c.idee) : ''}${c.dialoge && c.dialoge.length ? '<br><br>💬 ' + c.dialoge.map(esc).join('<br>💬 ') : ''}</td></tr>`).join('');
+      <td><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div>
+      ${c.sprachfehler?.includes('video_prompt') ? '<div class="w-rot">'+t('Englische Fassung fehlt.')+'</div>' : ''}
+      ${c.image_prompt ? '<label>'+t('Bildprompt')+'</label><textarea data-feld="image_prompt">'+esc(c.image_prompt)+'</textarea>' : ''}
+      ${c.sprachfehler?.includes('image_prompt') ? '<div class="w-rot">'+t('Englische Fassung fehlt.')+'</div>' : ''}</td>
+      <td class="de"><div class="volltext" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(c.prompt_de || t('Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.'))}${c.image_prompt ? '<br><br><b>'+t('Bildprompt')+'</b><br>'+esc(c.image_de || t('Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.')) : ''}</div>${c.zeilen && c.zeilen.length ? '<br><br>🎤 <i>' + esc(c.zeilen.join(' / ')) + '</i>' : ''}${c.idee ? '<br><br>💡 ' + esc(c.idee) : ''}${c.dialoge && c.dialoge.length ? '<br><br>💬 ' + c.dialoge.map(esc).join('<br>💬 ') : ''}</td></tr>`).join('');
   document.querySelectorAll('#clipTab [data-feld]').forEach(el => el.oninput = () => { el.closest('tr').dataset.geaendert = '1'; $('okHaken').checked = false; renderKnopfPruefen();
     if (el.dataset.feld === 'video_prompt') { if (el._w) markieren(el, el._w); clearTimeout(el._t); el._t = setTimeout(async () => {
       try { const prompt = el.value, w = await api('/api/prompt_check', {nr:el.closest('tr').dataset.nr, prompt, dauer: +el.dataset.dauer});
@@ -2248,6 +2265,7 @@ function warnHtml(liste, mitKnoepfen = true){
 }
 function renderKnopfPruefen(){
   const geaendert = document.querySelector('#clipTab tr[data-geaendert]');
+  document.querySelectorAll('#clipTab tr[data-geaendert] .volltext').forEach(e=>e.textContent=t('Übersetzung nach erneuter Prüfung verfügbar.'));
   if (geaendert && $('dialogSumme').textContent) $('dialogSumme').textContent = t('Dialoge nach Änderungen erneut prüfen lassen.');
   $('renderKnopf').disabled = !(window.PLAN_OK && $('okHaken').checked && !geaendert);
   $('fehler2').textContent = geaendert ? 'Es gibt ungeprüfte Änderungen. Erst „Änderungen prüfen lassen“.' : '';
@@ -2885,7 +2903,7 @@ async function nachdrehPruefen(index){
     $('ndAlt').src = medienUrl(ND.datei);
     $('ndBogen').src = ND.kontaktbogen || ''; $('ndBogen').style.display = ND.kontaktbogen ? 'block' : 'none';
     $('ndKategorie').innerHTML = Object.entries(ND.kategorien).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
-    $('ndPrompt').value = ND.prompt || ''; $('ndProblem').value = ND.vorlage_problem || ''; $('ndAenderung').textContent = ''; $('ndOk').checked = false; ndKnopf();
+    $('ndPrompt').value = ND.prompt || ''; $('ndPrompt').dispatchEvent(new Event('input')); $('ndProblem').value = ND.vorlage_problem || ''; $('ndAenderung').textContent = ''; $('ndOk').checked = false; ndKnopf();
     const b = ND.budget || {};
     $('ndInfo').textContent = `Datei: ${ND.datei}` + (ND.neueste_fassung ? ' (neueste Nachdreh-Fassung; der Prompt ist der zuletzt benutzte)' : '')
       + (b.clip_max ? ` · Nachdrehs für diesen Clip: ${b.clip_benutzt} von ${b.clip_max}, im Projekt: ${b.gesamt_benutzt} von ${b.gesamt_max}` : '');
@@ -2896,7 +2914,31 @@ async function nachdrehPruefen(index){
       + (ND.gruppe ? '<br>👥 In diesem Clip ist eine Gruppe zu sehen: Kleine Gesichter werden ohne Refiner oft matschig. Für bessere Gesichter lieber die Gäste im Prompt unscharf in den Hintergrund stellen oder den Clip per Testlauf mit Self Refiner neu rendern.' : '');
   } catch(e) { $('ndInfo').textContent = ''; $('ndFehler').textContent = e.message; }
 }
-function ndKnopf(){ $('ndStart').disabled = !($('ndOk').checked && $('ndProblem').value.trim().length >= 12); }
+for (const k of ['nd','bild']){
+  const eingabe=$(k+'Prompt'), knopf=$(k+'Sprache'), ausgabe=$(k+'Deutsch');
+  let folge=0;
+  eingabe.addEventListener('input',()=>{
+    folge++;
+    ausgabe.textContent='';
+    if (k==='nd') { $('ndOk').checked=false; ndKnopf(); }
+  });
+  knopf.onclick=async ()=>{
+    const stand=++folge, text=eingabe.value;
+    knopf.disabled=true;
+    ausgabe.textContent='…';
+    if (k==='nd') { $('ndOk').checked=false; ndKnopf(); }
+    else $('bildStart').disabled=true;
+    try {
+      const r=await api('/api/prompt_sprache',{prompt:text});
+      if (stand!==folge || eingabe.value!==text) return;
+      eingabe.value=r.prompt;
+      eingabe.dispatchEvent(new Event('input'));
+      ausgabe.textContent=[r.de,...r.warnungen.map(w=>'⚠ '+w.text+' '+w.fund)].join('\n');
+    } catch(e){ if(stand===folge) ausgabe.textContent=e.message; }
+    finally { knopf.disabled=false; if(k==='bild') $('bildStart').disabled=false; else ndKnopf(); }
+  };
+}
+function ndKnopf(){ $('ndStart').disabled = $('ndSprache').disabled || !($('ndOk').checked && $('ndProblem').value.trim().length >= 12); }
 $('ndOk').onchange = ndKnopf; $('ndProblem').oninput = ndKnopf;
 async function ndBruecke(ziel){
   if ($('ndProblem').value.trim().length < 12) { $('ndFehler').textContent = 'Bitte erst beschreiben, was nicht stimmt.'; return; }
@@ -2919,7 +2961,7 @@ $('ndBrueckeZu').onclick = () => { $('ndBruecke').style.display = 'none'; };
 $('ndAntwortNehmen').onclick = async () => {
   $('ndFehler').textContent = '';
   try { const r = await api('/api/nachdreh/ki_antwort', {text:$('ndAntwort').value, prompt:$('ndPrompt').value});
-    $('ndPrompt').value = r.prompt; $('ndAenderung').textContent = r.aenderung ? '✏️ ' + r.aenderung : 'Prompt übernommen.';
+    $('ndPrompt').value = r.prompt; $('ndPrompt').dispatchEvent(new Event('input')); $('ndAenderung').textContent = r.aenderung ? '✏️ ' + r.aenderung : 'Prompt übernommen.';
     $('ndBruecke').style.display = 'none';
   } catch(e) { $('ndFehler').textContent = '❌ ' + e.message; }
 };
@@ -2927,7 +2969,7 @@ $('ndKi').onclick = async () => {
   if ($('ndProblem').value.trim().length < 12) { $('ndFehler').textContent = 'Bitte erst beschreiben, was nicht stimmt.'; return; }
   $('ndAenderung').textContent = 'Ollama überarbeitet den Prompt …'; $('ndFehler').textContent = '';
   try { const r = await api('/api/nachdreh/prompt', {prompt:$('ndPrompt').value, problem:$('ndProblem').value});
-    $('ndPrompt').value = r.prompt; $('ndAenderung').textContent = r.aenderung ? '✏️ ' + r.aenderung : 'Prompt angepasst.';
+    $('ndPrompt').value = r.prompt; $('ndPrompt').dispatchEvent(new Event('input')); $('ndAenderung').textContent = r.aenderung ? '✏️ ' + r.aenderung : 'Prompt angepasst.';
   } catch(e) { $('ndAenderung').textContent = ''; $('ndFehler').textContent = e.message; }
 };
 $('ndStart').onclick = async () => {
@@ -3290,6 +3332,7 @@ function bildFragen(g, art, quelle){
   $('bildPrompt').value = art === 'ortsbild'
     ? `The exact same photo as the reference image, unchanged${ortText(quelle) ? ': ' + ortText(quelle) : ''}. Only one addition: a ${g.aussehen.replace(/^(a |an |the |one )?(single )?/i, '')}${haltung ? ', ' + haltung : ''}, which ${/^(stands?|is|sits?|hangs?|lies)\b/.test(g.lage || '') ? g.lage : 'stands ' + (g.lage || 'in a fitting, clearly visible place')}. Same camera angle, same framing, same lighting and time of day, no people added, no text.`
     : `Product-style reference photo of a ${g.aussehen.replace(/^(a |an |the |one )?(single )?/i, '')}${haltung ? ', ' + haltung : ''}. Full view from the front, centered, the whole object visible from top to bottom, plain light grey studio background, soft even light, sharp detail, no people, no text, no watermark.`;
+  $('bildPrompt').dispatchEvent(new Event('input'));
   $('bildHinweis').textContent = (art === 'ortsbild' ? t('Maestro bearbeitet eine Kopie des Ortsbilds (image.edit), das Original bleibt erhalten. Danach kannst du die Kopie als Ortsbild übernehmen.')
     : t('Maestro erzeugt ein neues Bild (image.generate). Danach kannst du es als Bild des Gegenstands übernehmen.')) + ' ' + t('Dauer: meist 1–3 Minuten. Nicht während eines Renders.');
   $('bildErgebnis').style.display = 'none'; $('bildNehmen').style.display = 'none'; $('bildStand').textContent = '';
@@ -3717,7 +3760,7 @@ const EASY_SCHRITTE = [
   { titel:'Prüfen', frage:'Stimmen die Shots?',
     text:'Der Prompt-Check hat alles durchgesehen; Gelb ist ein Hinweis, Rot sollte behoben werden. Prompts kannst du direkt ändern und dann „Änderungen prüfen lassen“. Bei Gästen oder Gruppen lohnt sich der Self Refiner. Ein Testclip (unten) zeigt vorab, ob Gesichter und Ort passen.',
     teile:['kShotliste','nebenKarte','planKarte','dingKarte','testKarte'], weiterText:'Weiter zum Go →',
-    leer: () => STAND.status === 'wartet_auf_ok' ? '' : 'Noch kein fertiger Plan. Erst das Konzept übernehmen (Schritt 5).',
+    leer: () => ['wartet_auf_ok','abgelehnt'].includes(STAND.status) ? '' : 'Noch kein fertiger Plan. Erst das Konzept übernehmen (Schritt 5).',
     pruefen: () => STAND.status !== 'wartet_auf_ok' ? 'Der Plan ist noch nicht fertig geprüft.' : '' },
   { titel:'Go', frage:'Alles bereit – so rendern?',
     text:'Das sind alle Einstellungen, die Maestro bekommt, mit geschätzter Renderzeit und VRAM-Ampel. Erst mit dem Häkchen und „Rendern starten“ legt Maestro los.',
@@ -3732,12 +3775,13 @@ function easyErreichbar(){
   const s = STAND.status || '';
   if (['rendert','fertig','fehler'].includes(s)) return 8;
   if (s === 'wartet_auf_ok') return 7;
+  if (s === 'abgelehnt') return 6;
   if (['neu','konzept_wartet','claude_wartet','abgelehnt'].includes(s)) return 5;
   return Math.max(4, EASY.schritt);
 }
 function easyStartSchritt(){
   const s = STAND.status || '';
-  return ['rendert','fertig','fehler'].includes(s) ? 8 : s === 'wartet_auf_ok' ? 6 : ['neu','konzept_wartet','claude_wartet'].includes(s) ? 5 : 1;
+  return ['rendert','fertig','fehler'].includes(s) ? 8 : ['wartet_auf_ok','abgelehnt'].includes(s) ? 6 : ['neu','konzept_wartet','claude_wartet'].includes(s) ? 5 : 1;
 }
 function easyHolen(id){
   const el = $(id); if (!el) return;

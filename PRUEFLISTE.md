@@ -10,3 +10,11 @@
 | 6. Werkstatt | Unter „Bild erzeugen“ Name und Beschreibung eingeben, prüfen lassen und den Text ändern. | Prompt und Übersetzung erscheinen vor der Freigabe. Nach Änderungen erneut prüfen. Erst „OK – erzeugen“ startet das Bild. Das Ergebnis wird unter Bilder im Medienordner gespeichert. |
 
 Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text“ eingeben, falls der Name nicht in der Szene vorkommt. Nach Änderungen am Drehbuch das Konzept neu erstellen. Während eines Renders kein Update einspielen.
+
+## 1.38.0 – Sprache
+
+1. Im Kurzfilm unter „Dialogsprache“ Deutsch wählen und die Oberfläche auf Englisch stellen. „Hallo!“ bleibt im englischen Prompt mit der Marke [German] erhalten.
+2. Unter „Automatisch je Dialogzeile“ einen deutschen und einen englischen Satz ausprobieren. Die Marken bei kurzen oder mehrdeutigen Zeilen kontrollieren.
+3. In der Shotliste eine deutsche Regieanweisung ergänzen und erneut prüfen. Der englische Prompt behält Shot-Marken, Zeitangaben und die gesprochenen Sätze.
+4. Eine falsche Dialogmarke eintragen und den Warnhinweis prüfen. Änderungen vor dem Rendern erneut freigeben.
+5. Die deutsche Fassung mit allen Shots, dem Endzustand und der Geräuschkulisse vergleichen. Fehlt die Übersetzung, Ollama prüfen und „Änderungen prüfen lassen“ wählen.

@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.37.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.38.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -65,3 +65,9 @@ Under Characters & Location, select references and click Analyse project. Image 
 4. Show when a concept has not yet been accepted.
 5. Flag speakers without a reference image separately.
 6. Workshop → Generate image. Enter a description and name, review the prompt and translation and confirm. Changes require another check.
+
+## Languages 1.38.0
+
+1. Video and image prompts are checked before approval. Ollama translates detected German directions into English. If German directions remain, correct the prompt and check again.
+2. The complete German translation appears beside the English prompt. Missing translations are flagged. Recheck after editing.
+3. Short film → Dialogue language. Detect each line automatically or choose German or English independently of the interface. Uncertain or conflicting tags get a warning. Spoken words remain unchanged.

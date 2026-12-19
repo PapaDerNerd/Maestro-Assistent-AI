@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.37.0 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.38.0 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -175,3 +175,9 @@ Unter „Figuren & Ort“ nach der Besetzung „Projekt analysieren“ wählen. 
 4. Hinweis „Konzept noch nicht übernommen“ vor der Freigabe.
 5. Eigener Hinweis für sprechende Figuren ohne Referenzbild.
 6. Werkstatt → Bild erzeugen. Beschreibung und Name eingeben, Prompt und Übersetzung prüfen, dann mit OK starten. Nach Änderungen erneut prüfen.
+
+## Sprachen 1.38.0
+
+1. Sprachprüfung für Video- und Bildprompts vor der Freigabe. Ollama übersetzt erkannte deutsche Regieanweisungen ins Englische. Bleiben sie deutsch, muss der Prompt erneut geprüft werden.
+2. Neben dem englischen Prompt steht die deutsche Übersetzung des gesamten Textes. Bei fehlender Übersetzung erscheint ein Hinweis. Änderungen erfordern eine neue Prüfung.
+3. Kurzfilm → Dialogsprache. Automatisch je Zeile, Deutsch oder Englisch, unabhängig von der Oberfläche. Unklare oder widersprüchliche Sprachmarken werden gemeldet. Die gesprochenen Worte bleiben unverändert.

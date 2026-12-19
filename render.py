@@ -213,6 +213,9 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
         p["video_prompt"], weg = prompt_kuerzen(p["video_prompt"], dauer)
     if len(tf) > 1:
         melden(f"Hinweis: Maestro teilt den Test in {len(tf)} Clips – alle bekommen denselben Prompt.")
+    import prompt_sprache, drehbuch
+    if prompt_sprache.pruefen(ollama(), p, planer.namen(haupt) + list(steckbrief.nebenfiguren(haupt))):
+        raise MaestroFehler(prompt_sprache.FEHLER)
     plan = planer.plan_bauen(kontext, tf, [p] * len(tf))
     vorbereitet = mcp().aufruf("prepare_authored_generation", {
         "context_id": kontext["context_id"], "plan": plan, "request_id": planer.neue_request_id("test-prepare")})
@@ -221,6 +224,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
                ["Self Refiner", "an" if refiner else "aus"],
                ["Seed", "zufällig – Maestros Director würfelt ihn bei jedem Clip neu (fest -1), steht danach im Dateinamen"]] + [
                    z for z in planer.einstellungen_tabelle(vorbereitet) if z[0] != "seed"]
+    tabelle.extend([["Prompt (EN)", p["video_prompt"]], ["Deutsch", p["prompt_de"] or prompt_sprache.KEIN_DE]])
     if weg:
         tabelle.append(["Entfällt durch Kürzen", " / ".join(weg)])
     neben = steckbrief.nebenfiguren(haupt)
@@ -230,7 +234,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     TEST.clear()
     TEST.update(status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"), tabelle=tabelle, clip=idx + 1,
                 variante={"aufloesung": aufl, "self_refiner": refiner, "seed": seed, "dauer": dauer},
-                prompt=p["video_prompt"], warnungen=promptcheck.pruefen(p["video_prompt"], dauer, test["format"], planer.namen(haupt),
+                prompt=p["video_prompt"], prompt_de=p["prompt_de"], warnungen=drehbuch.sprachwarnungen(haupt, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], dauer, test["format"], planer.namen(haupt),
                                                        steckbrief.steckbriefe(haupt), **steckbrief.pruef_extras(haupt)),
                 frames=sum(int(x.get("native_duration_frames") or x.get("duration_frames") or 0) for x in tf))
     if not TEST["prepared_id"]:
