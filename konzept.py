@@ -152,7 +152,8 @@ def requisiten(k, projekt):
             if re.search(r"\brot\w*\b",m[2]):
                 typ=("rote " if m[2].startswith("einzige ") else "roter ")+typ
             liste[key]=typ+": "+" → ".join(stationen)
-    return dict(k, motive=list(liste.values()))
+    import requisiten as props
+    return dict(k, motive=props.motive(projekt,liste.values()))
 
 
 def _figur(f) -> dict:

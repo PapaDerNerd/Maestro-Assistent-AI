@@ -575,7 +575,7 @@ class Release142Test(Basis):
         t = planer.kurzfilm_nachbearbeiten(r,p,dict(index=1,duration_frames=240))["video_prompt"]
         self.assertRegex(t,r"^\[Shot 1\].*Bernd \(S1\).*Einen Glühwein\?.*Final state: Bernd.*\[Shot 2\] At 00:\d\d\.\d{3},.*Dino \(S2\).*T-Rex!.*Dino takes.*Final state: Dino")
         self.assertEqual(t.count("Final state:"),2)
-        self.assertNotRegex(t,"music|clink")
+        self.assertNotRegex(t.replace("no music",""),"music|clink")
         import steckbrief
         self.assertFalse(steckbrief.gruppe_im_prompt(t,{}))
         self.assertTrue(steckbrief.gruppe_im_prompt("A crowd of dancers.",{}))
@@ -736,6 +736,91 @@ class Kontinuitaet1411Test(Basis):
         self.assertTrue(neu.endswith("Final state: Dino sits."))
 
 
+class Dialog146Test(Basis):
+    def setUp(self):
+        super().setUp()
+        import drehbuch, konzept
+        self.f=dict(index=1,id="c1",start_seconds=0,end_seconds=10)
+        self.s=self.datei("tom_drehbuch")
+        self.p=self.projekt(art="kurzfilm",format="9:16",szenen=self.s,fenster=[self.f],
+            bilder=[dict(label=n,rolle="character") for n in ("Tom","Mallemaus")]+[dict(label="Bar",rolle="scene")],
+            dialog_plan={"1":[d for s in drehbuch.zerlegen(self.s) for d in s["dialoge"]]})
+        self.p["konzept"]=konzept.requisiten(dict(motive=["Zuckerstange = a single red-white striped stick: Tom → Mallemaus"]),self.p)
+        self.ding="red-and-white striped candy cane"
+        self.t=planer.kurzfilm_nachbearbeiten(dict(shots=[dict(beschreibung="Wide shot of a pink stick.")]),self.p,self.f)["video_prompt"]
+
+    def datei(self,name):
+        return Path(__file__).with_name(name+".txt").read_text(encoding="utf-8").strip()
+
+    def test_bar(self):
+        import kontinuitaet, pruefung, drehbuch
+        self.assertIn(self.ding,self.p["konzept"]["motive"][0])
+        self.assertEqual(drehbuch.zerlegen(self.s),drehbuch.zerlegen(self.datei("tom_altexport")))
+        ref=self.datei("tom_mallemaus")
+        self.assertEqual(pruefung.korrigieren(ref)["prompt"],ref)
+        for t in (self.t,ref):
+            self.assertEqual(self.senden("/api/prompt_check",dict(nr=1,prompt=t,dauer=10)),[])
+            self.assertEqual(t.count("Final state:"),2)
+            self.assertEqual(t.count("everyone else stays quiet"),1)
+            self.assertNotRegex(t.lower(),r"wide shot|stick\b|side by side")
+            for phrase in ("medium close framing from the waist up","Mallemaus leans","Tom steps up",
+                           "look at each other in three-quarter profile, not at the camera","Only Tom moves his mouth",
+                           "Tom holds the single "+self.ding,"Only Mallemaus moves her mouth",
+                           "Mallemaus holds the single "+self.ding+" with its end in her mouth","bar room ambience","no music"):
+                self.assertIn(phrase.lower(),t.lower())
+            self.assertLess(t.rindex("</d>"),t.index("burst out laughing"))
+            self.assertLess(t.index("burst out laughing"),t.index("puts the end"))
+        self.assertEqual(kontinuitaet.anzeige(self.p,"Streifenbonbon candy cane <d>candy cane</d>"),"Zuckerstange Zuckerstange <d>candy cane</d>")
+
+    def test_stumm(self):
+        import kontinuitaet
+        t=self.t.replace("Both burst","Final state: Mallemaus holds the single "+self.ding+". [Shot 3] At 00:08.000, Both burst")
+        self.assertEqual(kontinuitaet.bericht(self.p,1,t)["hinweise"],[])
+        self.p["szenen"]=self.s.rsplit("\n",1)[0]
+        self.assertTrue(any(w["stufe"]=="rot" for w in kontinuitaet.bericht(self.p,1,t)["hinweise"]))
+
+    def test_weitere_stumme_zeilen(self):
+        p=dict(self.p,szenen="1. Tom winkt.\n2. Tom nickt.\nTom: Ja!\n3. Mallemaus dreht sich langsam um.",
+               dialog_plan={"1":[dict(name="Tom",text="Ja!")]},konzept={})
+        t=planer.kurzfilm_nachbearbeiten(dict(aktionen=[dict(nr=3,aktion="Mallemaus slowly turns around.")]),p,self.f)["video_prompt"]
+        self.assertLess(t.index("Tom waves"),t.index("Tom nods"))
+        self.assertLess(t.index("Ja!"),t.index("Mallemaus slowly turns around"))
+
+    def test_alter_stick(self):
+        import planung, requisiten
+        alt="red-white striped stick"
+        self.p["prompts"]=[dict(video_prompt=self.t.replace(self.ding,alt))]
+        self.assertEqual(requisiten.promptnamen(self.p)["Zuckerstange"],alt)
+        planung.umbenennen(self.p,dict(projekt=self.p["name"],de="Zuckerstange",alt=alt,neu=self.ding))
+        self.assertEqual(self.p["prompts"][0]["video_prompt"],self.t)
+
+    def test_umbenennen(self):
+        import planung, kontinuitaet
+        from unittest.mock import patch
+        self.p.update(prompts=[dict(video_prompt=self.t,image_prompt="A single "+self.ding)],prepared_id="stale")
+        w=dict(projekt=self.p["name"],de="Zuckerstange",alt=self.ding,neu="blue candy cane")
+        text=self.t+" My own edit. <d>"+self.ding+"</d>"
+        with patch.object(planung,"_vorbereiten_sicher") as pruefen:
+            planung.erneut_pruefen([dict(nr=1,video_prompt=text)],w)
+            pruefen.assert_called_once()
+        self.assertIsNone(self.p["prepared_id"])
+        neu=self.p["prompts"][0]
+        self.assertEqual(neu["video_prompt"],self.t.replace(self.ding,w["neu"])+" My own edit. <d>"+self.ding+"</d>")
+        self.assertEqual(neu["image_prompt"],"A single blue candy cane")
+        self.assertIn("blue candy cane: Tom → Mallemaus",self.p["konzept"]["motive"][0])
+        self.assertEqual(kontinuitaet.bericht(self.p,1,neu["video_prompt"])["hinweise"],[])
+        with self.assertRaises(ValueError):
+            planung.umbenennen(self.p,w)
+
+    def test_auswahl(self):
+        self.p["bilder"][0]["pronomen"]="their"
+        self.p["baukasten"]=dict(basis=dict(framing="wide shot",sound="background music"))
+        t=planer.kurzfilm_nachbearbeiten({},self.p,self.f)["video_prompt"]
+        self.assertIn("Only Tom moves their mouth",t)
+        self.assertIn("Wide shot",t)
+        self.assertNotIn("no music",t)
+
+
 class Drehbuch1421Test(Basis):
     def setUp(self):
         super().setUp()
@@ -768,7 +853,7 @@ class Drehbuch1421Test(Basis):
     def test_referenzpruefung(self):
         import pruefung
         for p,ds,ding in self._beispiele():
-            prompt=(Path(__file__).parent / ("bernd_dino.txt" if ding=="red mug" else "tom_mallemaus.txt")).read_text(encoding="utf-8").strip()
+            prompt=(Path(__file__).parent / ("bernd_dino.txt" if ding=="red mug" else "tom_tisch.txt")).read_text(encoding="utf-8").strip()
             self.assertEqual(self.senden("/api/prompt_check",dict(nr=1,prompt=prompt,dauer=10)),[])
             self.assertEqual(pruefung.korrigieren(prompt)["prompt"],prompt)
             falsch=prompt.replace(ds[0]["text"],"Zusatz!")
@@ -793,7 +878,7 @@ class Drehbuch1421Test(Basis):
             self.assertEqual(len(teile),len(ds))
             for i,(teil,d) in enumerate(zip(teile,ds),1):
                 self.assertIn(f"[Shot {i}] At ",t)
-                self.assertEqual(teil.count("Only "+d["name"]+" moves his mouth"),1)
+                self.assertEqual(teil.count("Only "+d["name"]+" moves "+("her" if d["name"]=="Mallemaus" else "his")+" mouth"),1)
                 self.assertEqual(teil.count("Final state:"),1)
                 self.assertLess(teil.index(d["text"]+"</d>"),teil.index("Final state:"))
                 self.assertIn("the single "+ding,teil.split("Final state:")[1])
@@ -811,7 +896,7 @@ class Drehbuch1421Test(Basis):
                konzept=dict(motive=["Zuckerstange = a single candy cane: Tom → Mallemaus"]))
         self.assertTrue(requisiten.kompakt(p))
         t=planer.kurzfilm_nachbearbeiten(dict(shots=[dict(beschreibung="The camera zooms past a guitar.")]),p,self.f)["video_prompt"]
-        self.assertIn("Tom hands the single candy cane to Mallemaus",t)
+        self.assertIn("Tom hands the single red-and-white striped candy cane to Mallemaus",t)
         self.assertNotRegex(t,"guitar|zooms|<d>")
         self.assertFalse(requisiten.kompakt(dict(art="musikvideo",liedtext="Tom: Für dich!")))
         self.assertIn("zooms",planer.h3_prompt_bauen(dict(shots=[dict(beschreibung="The camera zooms in.")]),10,False))
@@ -853,6 +938,8 @@ class Drehbuch1421Test(Basis):
         self.assertEqual(t.count("Final state:"),3)
         self.assertEqual(t.count("Bernd holds the single red mug"),2)
         self.assertIn("Initially the single red mug rests on the counter. Bernd pauses with empty hands. Bernd then lifts the single red mug",t)
+        self.assertIn("Dino stands in front of the counter",t)
+        self.assertIn("Dino points at his own chest",t)
         self.assertEqual(t.count("moves his mouth for this line"),3)
         self.assertEqual(t.count("<d>"),3)
         self.assertIn("Bernd has empty hands, Dino holds the single red mug",t)

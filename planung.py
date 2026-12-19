@@ -361,12 +361,12 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     clips = _clips_anzeige(fenster, prompts)
     if projekt is not AKTUELL:
         aktualisiere_zustaende(projekt, clips)
-    konflikt = any(w.get("regel") == "kontinuitaet" and w["stufe"] == "rot" for c in clips for w in c["warnungen"])
+    konflikt = any(w["stufe"] == "rot" for c in clips for w in c["warnungen"])
     if konflikt or any(p.get("sprachfehler") for p in prompts):
         projekt.update(status="abgelehnt", prepared_id=None, vorbereitet=None, plan=None, tabelle=None,
                        clips_anzeige=clips)
         planer.projekt_speichern(projekt)
-        melden(kontinuitaet.FEHLER if konflikt else prompt_sprache.FEHLER)
+        melden("Bitte die roten Hinweise in der Shotliste prüfen." if konflikt else prompt_sprache.FEHLER)
         return
     protokoll.eintragen(projekt, "prompt", f"{len(prompts)} Prompt(s) gehen zur Prüfung an Maestro",
                         prompts=[{"nr": p.get("nr"), "video_prompt": p.get("video_prompt")} for p in prompts])
@@ -642,7 +642,7 @@ def prompts_schreiben(konzept_neu_daten) -> None:
         fenster = neu
         projekt.update(_kontext=kontext, fenster=fenster, context_id=kontext["context_id"])
     if konzept_neu_daten:
-        projekt["konzept"] = konzept.bereinigen(konzept_neu_daten, len(fenster))
+        projekt["konzept"] = konzept.requisiten(konzept.bereinigen(konzept_neu_daten, len(fenster)), projekt)
     projekt["_shot_infos"] = {i["nr"]: i for i in projekt.get("shot_infos") or []}
     if not ollama().erreichbar():
         raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
@@ -678,14 +678,63 @@ def _vorbereiten_sicher(projekt: dict, prompts: list) -> None:
         vorbereiten(projekt, kontext, fenster, prompts)
 
 
-def erneut_pruefen(geaendert: list) -> None:
+def umbenennen(projekt, wahl):
+    """Erst eine vollständige Kopie prüfen, dann den bisherigen Plan entwerten."""
+    import requisiten
+    import render
+    de,alt,neu = (str(wahl.get(k,"")).strip() for k in ("de","alt","neu"))
+    neu = re.sub(r"^(?:(?:the|a) single|a|an|the|one|single) +","",neu,flags=re.I)
+    objekte = requisiten.promptnamen(projekt)
+    if (wahl.get("projekt")!=projekt.get("name") or objekte.get(de)!=alt or not alt
+            or not re.fullmatch(r"[a-zA-Z0-9-]+(?: [a-zA-Z0-9-]+){0,10}",neu) or len(neu)>100
+            or neu.casefold() in {v.casefold() for v in objekte.values()}):
+        raise ValueError("Bitte einen neuen, eindeutigen englischen Requisitennamen eingeben.")
+    rx = re.compile(r"(?<![\w-])"+re.escape(alt)+r"(?![\w-])",re.I)
+    funde = 0
+    for clip in projekt["prompts"]:
+        for feld in ("video_prompt","image_prompt"):
+            if not clip.get(feld):
+                continue
+            teile = re.split(r"(<d\b[^>]*>.*?(?:</d>|\Z)|(?:Fixed look|Scene|Style) \(identical in every clip\):[^.]*\.)",
+                             clip[feld],flags=re.I|re.S)
+            for i in range(0,len(teile),2):
+                teile[i],n = rx.subn(neu,teile[i])
+                funde += n
+            clip[feld] = "".join(teile)
+    if not funde:
+        raise ValueError("Requisitenname nicht im Prompt gefunden.")
+    projekt["requisit_namen"] = {**(projekt.get("requisit_namen") or {}),de:neu}
+    k = dict(projekt.get("konzept") or {})
+    zeilen = []
+    for zeile in k.get("motive",[]):
+        links,sep,pfad = zeile.partition(":")
+        if links.partition("=")[0].strip().casefold()==de.casefold() or rx.search(links):
+            links=de+" = a single "+neu
+        zeilen.append(links+sep+pfad)
+    if not any(z.partition("=")[0].strip()==de for z in zeilen):
+        zeilen.append(de+" = a single "+neu)
+    k["motive"]=zeilen
+    projekt.update(konzept=k,_wortgetreu=True,status="ungeprueft",prepared_id=None,vorbereitet=None,plan=None)
+    render.TEST.clear()
+
+
+def erneut_pruefen(geaendert: list, umbenennung=None) -> None:
     projekt = AKTUELL
+    if umbenennung:
+        if not isinstance(umbenennung,dict):
+            raise ValueError("Requisitenname nicht im Prompt gefunden.")
+        from copy import deepcopy
+        projekt = dict(AKTUELL,prompts=deepcopy(AKTUELL["prompts"]))
     prompts = projekt["prompts"]
     for neu in geaendert:
         i = int(neu["nr"]) - 1
         for k in ("video_prompt", "image_prompt", "label", "prompt_de"):
             if k in neu:
-                prompts[i][k] = planer.eine_zeile(neu[k])
+                prompts[i][k] = str(neu[k]) if umbenennung else planer.eine_zeile(neu[k])
+    if umbenennung:
+        umbenennen(projekt,umbenennung)
+        AKTUELL.update(projekt)
+        projekt=AKTUELL
     _vorbereiten_sicher(projekt, prompts)
 
 

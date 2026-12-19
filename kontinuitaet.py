@@ -108,6 +108,13 @@ def vorgabe(p, nr):
     for o in obj.values():
         if o.en:
             zeilen.append("One instance only: the single "+o.farbe+o.en+".")
+    if requisiten.kompakt(p):
+        szenen={t["nr"]:t["szene"] for t in requisiten.ablauf(p,nr,einzeln=True) if t["szene"]}
+        if szenen:
+            zeilen.append("SCRIPT ACTIONS BY SCENE: return aktionen on the clip, one {nr,aktion} per line. "
+                          "Translate the visible action literally into short English, even for silent scenes. "
+                          "No camera, dialogue, new props or new actions.")
+            zeilen.extend(f"{i}: {s}" for i,s in szenen.items())
     for i, stand in enumerate(verlauf(p,nr),1):
         for k,n in stand.items():
             zeilen.append(f"Shot {i} final holder or location of {obj[k].en}: {n}.")
@@ -146,6 +153,11 @@ def bericht(p, nr, text, vorher="", de=""):
     text = planer.prueftext(text)
     namen, basis = rollen(p), belege(p)
     takte = requisiten.ablauf(p,nr) if nr else []
+    if takte and len(takte)!=len(zerlegen(text)):
+        einzeln = requisiten.ablauf(p,nr,einzeln=True)
+        abschnitte = re.split(r"\[Shot \d+\]",text,flags=re.I)[1:]
+        if len(einzeln)==len(abschnitte) and all(len(REDE.findall(s))==int(bool(t["dialog"])) for t,s in zip(einzeln,abschnitte)):
+            takte=einzeln
     soll = [x["nach"] for x in takte]
     for x in takte:
         for n in [*x["position"],*x["nach"].values()]:
@@ -316,4 +328,5 @@ def anzeige(p,text):
         for o in obj.values():
             if o.en:
                 teile[i]=re.sub(r"\b"+re.escape(o.en)+r"\b",o.de,teile[i],flags=re.I)
+        teile[i]=re.sub(r"\b(?:candy cane|Zuckerstock|Streifenbonbon)\b","Zuckerstange",teile[i],flags=re.I)
     return "".join(teile)

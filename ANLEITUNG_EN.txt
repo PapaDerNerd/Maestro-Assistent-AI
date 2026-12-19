@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.45.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.46.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -148,3 +148,9 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - The activity display learns from successful runs on this computer. Image analysis, AI direction, concept creation, prompts, translation and checks show estimated time remaining. Local image analysis also shows the current image number.
 - Test clips, videos and image generation use separate comparisons by model, hardware and resolution. Maestro estimates take priority. For local Ollama we distinguish cold starts from loaded models and CPU, GPU or mixed operation when detectable.
 - Under Settings → Learned timings, review the statistics or reset them after confirmation. The first comparable run provides an initial estimate. Four runs give a learned estimate and ten a typical range. Updates preserve the local data.
+
+## 1.46.0
+
+- Dialogue defaults to waist-up framing with characters facing one another. Positions, per-character pronouns, the candy cane handoff and subsequent silent actions are retained in the Tom/Mallemaus case. A separate silent shot is allowed for a matching script scene.
+- Use Prompt check → Rename a prop without replanning to change the English name. Dialogue and other manual edits are preserved. Review and approve the changes again.
+- Ambient sound reflects the location and music preference. Warnings flag possible character sheets and precipitation indoors. The German preview uses Zuckerstange.

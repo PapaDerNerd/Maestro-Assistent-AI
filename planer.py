@@ -391,7 +391,8 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             for x in s["dialoge"]:
                 sid = sprecher.setdefault(x["name"].lower(), f"S{len(sprecher) + 1}")
                 if antwort.get("_kurzfilm"):
-                    stuecke.append(f"Only {x['name']} moves his mouth for this line. All listeners keep their mouths closed.")
+                    pronomen = antwort.get("_pronomen",{}).get(x["name"],"their")
+                    stuecke.append(f"Only {x['name']} moves {pronomen} mouth for this line. All listeners keep their mouths closed.")
                 tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
                 stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
             if s.get("danach"):
@@ -511,6 +512,12 @@ def _regie_antwort(ollama, kontext, system, nutzer, dialogzahl=0):
                 ("beschreibung","danach","endzustand")}, "required":["beschreibung","danach","endzustand"]}
         schema = {**schema, "properties": {**schema["properties"], "shots": {
             "type":"array", "items":item, "minItems":dialogzahl, "maxItems":dialogzahl}}}
+    if "SCRIPT ACTIONS BY SCENE" in nutzer:
+        # Separate action translations survive a single unstructured model shot.
+        schema = {**schema,"properties":{**schema["properties"],"aktionen":{
+            "type":"array","items":{"type":"object","properties":{
+                "nr":{"type":"integer"},"aktion":{"type":"string"}},"required":["nr","aktion"]}}},
+            "required":[*schema["required"],"aktionen"]}
     if bild_noetig(kontext):
         system += "\n- image_prompt: one English line for the opening still frame."
     else:
@@ -750,7 +757,7 @@ def _kurzer_ton(text, projekt, nummern=""):
     import baukasten
     ton = baukasten.ton(projekt, nummern)
     if ton == "no background sound":
-        return "No background sound"
+        return "No background sound; no music"
     vorgabe = " ".join(str(projekt.get(k) or "") for k in ("briefing","szenen"))
     vorgabe += " " + ton
     def gewollt(muster):
@@ -769,7 +776,16 @@ def _kurzer_ton(text, projekt, nummern=""):
             continue
         if t.casefold() not in [a.casefold() for a in aus]:
             aus.append(t)
-    return ", ".join(aus[:2]) or "Quiet ambient room tone"
+    if not aus:
+        ort = " ".join(str(b.get(feld) or "") for b in projekt.get("bilder",[]) if b.get("rolle")=="scene"
+                       for feld in ("label","steckbrief","beschreibung")) or projekt.get("szenen","")
+        for muster,klang in [(r"\b(?:bar|pub|kneipe)\b","Warm bar room ambience"),
+                              (r"\b(?:markt|weihnachtsmarkt|market|wald|forest|park)\b","Soft outdoor breeze"),
+                              (r"\b(?:beach|strand|ocean|meer)\b","Gentle waves on the shore")]:
+            if re.search(muster,ort,re.I):
+                aus.append(klang)
+                break
+    return (", ".join(aus[:2]) or "Quiet ambient room tone")+("" if musik else "; no music")
 
 
 def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dict:
@@ -790,9 +806,10 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
         if ergebnis.get(feld):
             ergebnis[feld] = _ohne_rede(ergebnis[feld])
     import requisiten
+    ergebnis["_pronomen"] = {n:requisiten.pronomen(projekt,n) for n in ergebnis["_figuren"]}
     geruest = requisiten.ablauf(projekt,fenster["index"])
     if geruest:
-        shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster))
+        shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster),ergebnis.get("aktionen"))
         ergebnis["_dialogtakt"] = True
     elif dialoge:
         shots = _dialogshots(shots, dialoge, _clip_dauer(fenster))

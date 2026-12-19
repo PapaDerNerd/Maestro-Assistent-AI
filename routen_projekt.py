@@ -476,10 +476,12 @@ def post(h, url, body):
         finally:
             ARBEIT.release()
     if url.path == "/api/pruefen":
+        if _projekt_rendert() or render.TEST.get("status")=="rendert":
+            return h._json({"fehler":"Es laeuft schon eine Aufgabe."},409)
         if isinstance(body.get("self_refiner"), bool):
-            AKTUELL["self_refiner"] = body["self_refiner"]     # nachtraeglich ein-/ausschalten, ohne neu zu planen
-        ok = im_hintergrund("pruefen", erneut_pruefen, body.get("clips", []))
-        return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
+            AKTUELL["self_refiner"] = body["self_refiner"]
+        ok = im_hintergrund("pruefen", erneut_pruefen, body.get("clips", []), body.get("umbenennung"))
+        return h._json({"ok": ok, "status":"started"} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/abbrechen":   # v1.27.1
         if body.get("bestaetigt") is not True:
             return h._json({"fehler": "Abbrechen nur nach Bestätigung."}, 400)

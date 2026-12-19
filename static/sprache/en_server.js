@@ -426,7 +426,12 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Keine Prompts vorhanden.": "No prompts available.",
 "Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.": "One shot per line with Final state. Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them.",
 "Requisitenkonflikt. Bitte die roten Hinweise prüfen und den Plan erneut prüfen lassen.": "Prop conflict. Check the red warnings and recheck the plan.",
-"Shotanzahl weicht vom Drehbuch ab.": "Shot count differs from the script."
+"Shotanzahl weicht vom Drehbuch ab.": "Shot count differs from the script.",
+"Bitte einen neuen, eindeutigen englischen Requisitennamen eingeben.": "Enter a new, unique English prop name.",
+"Requisitenname nicht im Prompt gefunden.": "Prop name not found in the prompt.",
+"Bitte die roten Hinweise in der Shotliste prüfen.": "Please check the red warnings in the shot list.",
+"lächelt": "smiles",
+"zuckt mit den schultern": "shrugs"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

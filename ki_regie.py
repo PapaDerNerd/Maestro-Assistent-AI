@@ -151,7 +151,7 @@ def analysieren(d, text, vision, config):
                     r = None
                     try:
                         r = vision.bild_json_chat(regel + "Return one JSON object. Use at most 50 words per field. "
-                            "Begin sichtbar with the visible style (3D animation, 2D anime, photo, pixel art or unknown), then describe visible people, clothing, setting and pose, "
+                            "Identify turnarounds or multiple views of one character explicitly as a character sheet. Begin sichtbar with the visible style (3D animation, 2D anime, photo, pixel art or unknown), then describe visible people, clothing, setting and pose, "
                             "unique props and positions in requisiten, uncertainties in unsicher. Do not infer identity.",
                             json.dumps(bild, ensure_ascii=False), [b64], BILD, temperatur=0.1, max_ausgabe=limit)
                         bild.update(pruefen(r, BILD, ["sichtbar"]))
@@ -230,7 +230,7 @@ def mit_drehbuch(text, daten, bilder, regel):
     format_["properties"]["kamera"].update(minItems=len(szenen), maxItems=len(szenen))
     settings = daten.get("scene_settings")
     auftrag = regel + """The screenplay in szenen is authoritative. Never rewrite it. Select one camera
-code per scene in order, respecting explicit directions. Spoken lines are not separate scenes.
+code per scene in order, respecting explicit directions. Default to medium framing, never wide unless requested. Spoken lines are not separate scenes.
 The kamera array contains one primary code per scene. The shots array follows takte exactly,
 one shot per spoken line. Keep silent actions in sequence within adjacent dialogue shots.
 Only for scripts without dialogue use one shot per scene. Keep the camera static unless explicitly requested.
@@ -247,6 +247,13 @@ from taking. No invented endings, dialogue, ages or additional people. Use empty
             len(winkel) != len(szenen) or any(not isinstance(w,str) or w not in KAMERA for w in winkel))):
         raise ValueError(FEHLER)
     plan = []
+    for i,sz in enumerate(szenen):
+        if not re.search(r"\b(?:Totale|wide shot)\b",sz["text"],re.I) and baukasten.effektiv(settings or {},i+1).get("framing")!="wide shot":
+            if i<len(winkel) and winkel[i]=="wide":
+                winkel[i]="medium"
+            for t,shot in zip(takte,r.get("shots") or []):
+                if t["szene"]==i+1 and isinstance(shot,dict) and shot.get("kamera")=="wide":
+                    shot["kamera"]="medium"
     for i, sz in enumerate(szenen):
         code = winkel[i] if i < len(winkel) else None
         if isinstance(code, str) and code in KAMERA:

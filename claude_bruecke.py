@@ -51,6 +51,7 @@ ANTWORT_BEISPIEL = {
     "konzept": {"grundidee": "…", "story_bogen": "…", "look": "…", "orte": ["…"], "figuren": ["Name: kurze Beschreibung"],
                 "motive": ["one black smartphone: coffee table (clips 1–3) → Tom's hand (4) → …"]},
     "clips": [{"nr": 1, "label": "kurzer deutscher Titel", "idee": "deutsche Idee in einem Satz",
+               "aktionen": [{"nr":1, "aktion":"Literal English action for this screenplay scene, including silent scenes"}],
                "shots": [{"start_sek": 0, "beschreibung": "English: inherited prop state, action …", "danach": "", "endzustand": "positions"},
                          {"start_sek": 4.5, "beschreibung": "English: continues from the previous final state … Final state: …"}],
                "soundscape": "English ambience and physical sound effects (Kurzfilm only)",
@@ -86,6 +87,7 @@ def auftrag_bauen(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
     format_ = projekt.get("format", "16:9")
     beispiel = json.loads(json.dumps(ANTWORT_BEISPIEL))
     if not film:
+        beispiel["clips"][0].pop("aktionen",None)
         beispiel["clips"][0].pop("soundscape")
     mit_bild = planer.bild_noetig(kontext)
     if not mit_bild:
@@ -184,6 +186,7 @@ def auftrag_gemini(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
     if film:
         beispiel["clips"][0]["soundscape"] = "English room tone and physical SFX only, no voices or music."
     else:
+        beispiel["clips"][0].pop("aktionen",None)
         beispiel["clips"][0].pop("soundscape", None)
     mit_bild = planer.bild_noetig(kontext)
     if not mit_bild:
@@ -312,7 +315,7 @@ def uebernehmen(projekt: dict, fenster: list[dict], daten: dict) -> tuple[list[d
     prompts = []
     for f in fenster:
         c = nach_nr[f["index"]]
-        ergebnis = {"label": c.get("label"), "image_prompt": c.get("image_prompt"), "prompt_de": c.get("prompt_de"),
+        ergebnis = {"aktionen":c.get("aktionen"),"label": c.get("label"), "image_prompt": c.get("image_prompt"), "prompt_de": c.get("prompt_de"),
                     "soundscape": c.get("soundscape") if film else "", "_figuren": planer.namen(projekt),
                     "shots": [s for s in (c.get("shots") or []) if isinstance(s, dict)]}
         if planer._ist_deutsch(" ".join(str(s.get("beschreibung") or "") for s in ergebnis["shots"])):

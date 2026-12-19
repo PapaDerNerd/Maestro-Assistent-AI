@@ -205,33 +205,3 @@ images decide the look more than the style button · no text in the picture.
 
 **Rights:** All rights reserved (see [`LICENSE`](LICENSE)). The code is published for viewing; use, redistribution or
 modification only with the author's permission. Unofficial companion tool, not affiliated with Blizaine.
-
-## 1.42.1
-
-- Easy Schritt 6 und Profi bieten bei externen Konzeptaufträgen Claude, Gemini und ChatGPT direkt zur Auswahl. Beim Wechsel bleiben eingefügte Antworten je Anbieter bis zum Verlassen des Auftrags erhalten. Der Austausch läuft weiterhin über Kopieren und Einfügen.
-- Der Kurzfilmplaner baut Shot-Marken, Dialoge, Mundregeln und Endzustände aus dem Drehbuch. Erkannte Positionen und Übergaben werden fortgeschrieben. Bei roten Kontinuitätsfehlern wird ein neu erzeugter Entwurf ohne die freien KI-Beschreibungen erneut geprüft. Verbleibende rote Fehler sperren die Freigabe.
-- Neue Gegenstände im Konzept mit einem festen englischen Namen angeben, zum Beispiel „Zuckerstange = a single red-and-white striped candy cane: Tisch → Tom → Mallemaus“. Sichtbare Handlungen im Drehbuch bestimmen den Besitzer. Die Erkennung nutzt Textmuster. Bitte mehrdeutige Aktionen und alle Übergaben im Testclip kontrollieren.
-- Der Szenenbaukasten meldet klare Widersprüche zu Tageszeit, Wetter, Licht und Bildstil vor der Planung. Feste Steckbriefe bleiben erhalten. Die deutsche Anzeige vereinheitlicht erkannte Requisitennamen.
-
-## 1.43.0
-
-- Werkstatt → Maestro-Funktionen → Funktionen prüfen zeigt die Empfehlung und, wenn verfügbar, eine Alternative für Bilderzeugung und Bildbearbeitung. Die Auswahl berücksichtigt die erkannte Grafikkarte, VRAM, RAM und Maestros aktuelles Angebot. Installierte Modelle der jeweiligen Stufe werden bevorzugt.
-- NVFP4 und Nunchaku FP4 sind RTX-50-Karten vorbehalten. Unter 32 GB RAM kommen bei großen Modellen nur INT4 oder GGUF Q4 infrage. Gesperrte, experimentelle und nicht freigegebene Varianten bleiben ohne Stern.
-- Nur FLUX.2 Klein 9B auf der gemeldeten RTX 4060 mit 8 GB VRAM und 32 GB RAM gilt als getestet. Alle weiteren Empfehlungen sind Startwerte. Es gibt keinen automatischen Download oder Modellwechsel.
-
-## 1.43.1
-
-- Easy und Profi zeigen bei der Bildanalyse, KI-Regie, Konzeptplanung, Prompterstellung und Prüfung vor dem Rendern den Arbeitsschritt und die verstrichene Zeit. Bei Hintergrundaufgaben erscheint die letzte Meldung.
-- Während der Vorbereitung sind Eingaben im Assistenten gesperrt. Die Anzeige schließt nach Abschluss oder Fehler automatisch. Externe Chat-Antworten, Freigabe und laufende Render bleiben bedienbar.
-
-## 1.44.0
-
-- Dialoge und Übergaben im Drehbuch aktivieren automatisch eine kompakte Regie. Jede Dialogzeile erhält einen Shot mit Zeitmarke ab 00:00.000, Sprecherregel und Endzustand. Stumme Übergaben bleiben im Ablauf. Reine Musikvideos behalten die freie Kamera.
-- Bernd und Dino sowie Tom und Mallemaus dienen als Prüffälle für Startposition, einheitliche englische Requisitennamen und sichtbare Übergaben. Die Prüfung akzeptiert ältere Prompts ohne erste Zeitmarke.
-- Vor Testclip und Freigabe zeigen Easy und Profi mögliche Abweichungen zwischen Bild-Look und Referenzen. Hinweise stammen aus der optionalen lokalen Bildanalyse, dem Steckbrief, der Beschreibung oder dem Dateinamen. Unklare Bilder werden gekennzeichnet.
-
-## 1.45.0
-
-- Die Arbeitsanzeige lernt aus erfolgreichen Durchläufen auf diesem PC. Bildanalyse, KI-Regie, Konzept, Prompts, Übersetzung und Prüfung zeigen eine geschätzte Restzeit. Bei der lokalen Bildanalyse erscheint die aktuelle Bildnummer.
-- Testclip, Video und Bildgenerierung verwenden eigene Vergleichswerte nach Modell, Hardware und Auflösung. Gemeldete Restzeiten von Maestro haben Vorrang. Beim lokalen Ollama unterscheiden wir geladene Modelle und Kaltstarts sowie CPU, GPU und Mischbetrieb, soweit erkennbar.
-- Unter Einstellungen → Gelernte Zeiten kannst du die Statistik ansehen und nach Bestätigung zurücksetzen. Die Lernphase dauert bis zur ersten passenden Messung. Ab vier Werten gibt es einen Erfahrungswert und ab zehn eine typische Zeitspanne. Messwerte bleiben bei Updates lokal erhalten.

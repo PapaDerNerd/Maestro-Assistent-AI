@@ -670,6 +670,11 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <p class="w-rot" role="alert" id="sprachSperre" hidden>Englische Fassung fehlt. Bitte den Prompt korrigieren und erneut prüfen.</p>
     <p class="hinweis" id="dialogSumme" role="status"></p>
     <p class="hinweis" id="warnSumme"></p>
+    <details id="objektBox" hidden style="margin-bottom:14px"><summary id="objektTitel"></summary>
+      <div class="zeile"><select id="objektAlt"></select><input id="objektNeu" maxlength="100">
+        <button id="objektKnopf" class="knopf zweit"></button></div>
+      <p class="hinweis" id="objektInfo"></p>
+    </details>
     <div class="zeile" style="gap:10px;align-items:center;margin:0 0 8px"><!-- v1.35.0 -->
       <button class="knopf zweit" style="margin:0" id="alleKorrKnopf" title="Alle automatisch behebbaren Stellen in allen Clips korrigieren; sehr volle Clips kürzt Ollama">🔧 Alle Clips automatisch korrigieren</button>
       <span class="hinweis" id="alleKorrInfo" role="status" aria-live="polite">Ändert nur den Text in den Feldern – erst „Änderungen prüfen lassen“ übernimmt ihn.</span>
@@ -1694,6 +1699,7 @@ function besetzungZeigen(){
       (['character','scene'].includes(g.rolle) ? `<tr data-p="${esc(p)}" class="sb-zeile"><td></td><td colspan="6" style="padding-top:0">
         ${g.rolle === 'character' ? `<div style="display:flex;gap:8px;align-items:center;margin:2px 0 4px"><span class="hinweis">🎤 Mikrofon:</span>
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
+          <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${v||'Auto'}</option>`).join('')}</select></label>
           <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
         <details ${g.steckbrief ? '' : 'open'}><summary class="hinweis">${g.rolle === 'scene' ? '🏭 Ort-Steckbrief – so sieht der Ort in jedem Clip aus' : '👕 Steckbrief – festes Aussehen'} ${g.steckbrief ? '✓ <span style="color:var(--leise)">' + esc(g.steckbrief.slice(0, 90)) + (g.steckbrief.length > 90 ? '…' : '') + '</span>' : '(empfohlen)'}</summary>
         <textarea data-feld="steckbrief" style="min-height:54px" placeholder="${g.rolle === 'scene' ? 'Art des Ortes, Wände, Decke, Boden, Licht, Nebel … – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt.' : `Haare, Brille, Oberteil, Hose, Schuhe, Accessoires – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt, in dem ${esc(g.label)} vorkommt.`}">${esc(g.steckbrief || '')}</textarea>
@@ -1964,7 +1970,7 @@ function ausAltemProjekt(p){
   const tk = p.titelkarten || {};
   Object.entries({vorspann:'tk_vorspann', vorspann_unter:'tk_vorspann_unter', abspann:'tk_abspann', abspann_unter:'tk_abspann_unter',
     stil:'tk_stil', hintergrund:'tk_hintergrund', textfarbe:'tk_textfarbe', dauer:'tk_dauer'}).forEach(([k, f]) => { if (tk[k] !== undefined) d[f] = tk[k]; });
-  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', steckbrief: b.steckbrief || '', mikro: b.mikro || ''});
+  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', steckbrief: b.steckbrief || '', pronomen:b.pronomen||'', mikro: b.mikro || ''});
   return d;
 }
 async function eingabenListe(auswahl){
@@ -2296,7 +2302,7 @@ $('planKnopf').onclick = async () => {
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},
-    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
+    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
@@ -2410,7 +2416,23 @@ function shotStand(c){
     (soll?'<th>'+uiText('Laut Drehbuch','Script')+'</th>':'')+
     '<th>'+uiText('Endzustand im Prompt','Final state in prompt')+'</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
 }
+function objektListe(p){
+  const auswahl=$('objektAlt');
+  $('objektBox').hidden=!p?.clips_anzeige?.length || !Object.keys(p.objektnamen||{}).length;
+  auswahl.replaceChildren();
+  for(const [de,en] of Object.entries(p?.objektnamen||{})){
+    const o=new Option(de+' → '+en,en);o.dataset.de=de;auswahl.add(o);
+  }
+  $('objektTitel').textContent=uiText('Requisite ohne Neuplanung umbenennen','Rename a prop without replanning');
+  $('objektInfo').textContent=uiText('Ändert den englischen Namen in Konzept und Prompts. Dialoge bleiben unverändert. Danach erneut freigeben.','Changes the English name in the concept and prompts. Dialogue stays unchanged. Review and approve again.');
+  $('objektKnopf').textContent=uiText('Umbenennen und prüfen','Rename and check');
+  $('objektNeu').placeholder=uiText('Neuer englischer Name','New English name');
+  auswahl.onchange=()=>$('objektNeu').value=auswahl.value;auswahl.onchange();
+  $('objektKnopf').onclick=()=>pruefenStart({projekt:p.name,de:auswahl.selectedOptions[0].dataset.de,alt:auswahl.value,neu:$('objektNeu').value});
+}
 function planZeigen(p){
+  objektListe(p);
+  if(p?.requisit_namen && p.konzept?.motive) $('k_motive').value=p.konzept.motive.join('\n');
   lookInfo();
   if (planBasis === null) planBasis = entwurf();
   testBasis = null; offeneTabellen.clear();
@@ -2750,12 +2772,13 @@ for (const ev of ['change','input','click']) document.addEventListener(ev, () =>
   if (planBasis !== null && (basisAnders() || testBasis !== null || (window.PLAN_OK && $('okHaken').disabled))) renderKnopfPruefen();
 });
 $('okHaken').onchange = renderKnopfPruefen;
-$('pruefKnopf').onclick = async () => {
+$('pruefKnopf').onclick = () => pruefenStart();
+async function pruefenStart(umbenennung=null){
   if (basisAnders() || offeneTabellen.size || !window.PLAN_DA) return renderKnopfPruefen();
   neuPruefen();
   const clips = [...document.querySelectorAll('#clipTab tr[data-geaendert]')].map(tr => {
     const d = {nr: +tr.dataset.nr}; tr.querySelectorAll('[data-feld]').forEach(el => d[el.dataset.feld] = el.value); return d; });
-  try { const a = await api('/api/pruefen', {clips, self_refiner: $('frRefiner').checked}); verfolgStand(a); } catch(e) { $('fehler2').textContent = e.message; }
+  try { const a=await api('/api/pruefen', {clips, umbenennung, self_refiner: $('frRefiner').checked}); verfolgStand(a); } catch(e) { $('fehler2').textContent = e.message; }
 };
 $('abbruchKnopf').onclick = () => { $('abbruchFrage').style.display = ''; $('abbruchKnopf').style.display = 'none'; };
 $('abbruchNein').onclick = () => { $('abbruchFrage').style.display = 'none'; $('abbruchKnopf').style.display = ''; };
@@ -4456,6 +4479,13 @@ function bildLook(hinweis){
   if (/\b(?:photo|photograph\w*|foto|fotograf\w*|photorealistic|fotorealistisch\w*|live action)\b/.test(text)) return 'realistisch';
   return '';
 }
+function bauWetterHinweis(refs){
+  const innen=refs.some(([,g])=>g.rolle==='scene' && /\b(?:indoors?|interior|innenraum|innen|bar|kneipe|wohnzimmer|living room)\b/i.test([g.label,g.steckbrief].join(' ')) && !/\b(?:outdoor|outside|open air|draußen)\b/i.test(g.steckbrief||''));
+  if(!innen) return '';
+  const b=bau?.daten()?.baukasten;
+  return [b?.basis,...(b?.szenen||[]).map(s=>s.werte)].some(v=>/snow|rain|schnee|regen/i.test(v?.weather||'')) ?
+    uiText('⚠ Niederschlag im Innenraum gewählt. Bitte Wetter im Szenenbaukasten prüfen.','⚠ Precipitation selected indoors. Check the weather in the scene builder.'):'';
+}
 function lookInfo(bilder=[]){
   const befund = $('regieBefund').dataset;
   const refs = Object.entries(GEWAEHLT).filter(([,g])=>['character','scene'].includes(g.rolle));
@@ -4477,6 +4507,16 @@ function lookInfo(bilder=[]){
     else if (stil!==ziel) anders.push(bezeichnung+' ('+titel(stil)+')');
   }
   const zeilen=[];
+  for(const [pfad,g] of refs){
+    if(g.rolle!=='character') continue;
+    const label=g.label||name(pfad);
+    const sicht=bilder.find(b=>b.label===label && b.rolle===g.rolle)?.sichtbar||'';
+    const text=[name(pfad),g.beschreibung,g.steckbrief,sicht].join(' ').replace(/[_-]+/g,' ');
+    if(/turn ?around|(?:model|character|pose) ?sheet|figurenbogen|charakterbogen|mehrere ansichten|front.{0,30}side.{0,30}back/i.test(text))
+      zeilen.push('⚠ '+label+uiText(' – möglicher Figurenbogen. Bitte ein Einzelbild mit nur einer Ansicht verwenden.',' – possible character sheet. Use a single image showing one view.'));
+  }
+  const wetter=bauWetterHinweis(refs);
+  if(wetter) zeilen.push(wetter);
   if (anders.length) zeilen.push(uiText('⚠ Gewählt ist '+titel(ziel)+'. Hinweise auf einen anderen Look bei ',
     '⚠ Selected style is '+titel(ziel)+'. Possible style mismatch for ')+anders.join(', ')+
     uiText('. Referenzbilder können den Stil stärker prägen als der Prompt. Bitte Bilder oder Look prüfen.',

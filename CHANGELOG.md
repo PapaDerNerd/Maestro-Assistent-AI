@@ -2,6 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.46.0 (19.12.2026)
+
+- Dialoge beginnen standardmäßig im Hüftausschnitt mit Blick zueinander. Positionen, Pronomen pro Figur, die Übergabe der Zuckerstange und stumme Folgehandlungen bleiben im Tom/Mallemaus-Test erhalten. Ein eigener stummer Shot ist bei passender Drehbuchszene zulässig.
+- Unter Promptprüfung → Requisite ohne Neuplanung umbenennen kannst du den englischen Namen ändern. Die Änderung schont Dialoge und eigene Korrekturen und erfordert eine neue Prüfung und Freigabe.
+- Die Tonkulisse berücksichtigt Ort und Musikwunsch. Hinweise warnen vor möglichen Figurenbögen und Niederschlag in Innenräumen. Die deutsche Lesehilfe zeigt Zuckerstange.
+
 ## 1.45.0 (19.12.2026)
 
 - Die Arbeitsanzeige lernt aus erfolgreichen Durchläufen auf diesem PC. Bildanalyse, KI-Regie, Konzept, Prompts, Übersetzung und Prüfung zeigen eine geschätzte Restzeit. Bei der lokalen Bildanalyse erscheint die aktuelle Bildnummer.

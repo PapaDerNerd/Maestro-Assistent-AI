@@ -914,7 +914,9 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
                           ("lippen", r"lips? (?:form|move|part)\w*|mouths? (?:form|move)\w*|mouths? the words|silently says"),
                           ("schrift", r"text (?:appears|reads|says)|sign (?:reads|says)|caption|subtitle|lettering|title appears|written on|words? appears?|logo")):
         if regel in regeln:
-            text, weg = _satz_entfernen(text, muster)
+            frei,fest = _schuetzen(text,mit_final=False) if regel=="schrift" else (text,[])
+            frei, weg = _satz_entfernen(frei, muster)
+            text = _zurueck_s(frei,fest) if fest else frei
             aenderungen += [{"regel": regel, "alt": w, "neu": ""} for w in weg]
     if "zitat" in regeln:
         for m in list(re.finditer(r"[\"„“»][^\"“”«]{6,}[\"“”«]", text)):

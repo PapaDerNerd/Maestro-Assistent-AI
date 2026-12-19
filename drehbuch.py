@@ -50,7 +50,13 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
     """Gibt [{'text': Szenenbeschreibung, 'dialoge': [{'name','text'}]}] zurueck."""
     bekannte = {n.strip().lower() for n in (namen or []) if n and n.strip()}
     szenen: list[dict] = []
-    for roh in (text or "").splitlines():
+    # Alte Regie-Exporte enthalten nach dem Drehbuch Anweisungen und Kameravorschläge.
+    text = re.split(r"\n\s*\n(?:Drehbuch wortgetreu umsetzen\.|Kameravorschläge\n|Camera suggestions\n)", text or "", 1)[0]
+    # Defekter deutscher Alt-Export, auch mit zusammengeklebtem „candyin“.
+    if "a single red-and-white striped candyin den Mund" in text:
+        text = re.sub(r"\b(einer|die|meine|deine) a single red-and-white striped candy(?:(in)(?= den Mund)|\b(?! cane))",
+                      lambda m: m[1]+(" rot-weiß gestreiften" if m[1]=="einer" else "")+" Zuckerstange"+(" in" if m[2] else ""), text)
+    for roh in text.splitlines():
         zeile = roh.strip()
         if not zeile:
             continue

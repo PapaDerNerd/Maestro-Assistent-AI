@@ -16,7 +16,7 @@ from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
 
 # Gemeinsame Versionsangabe für Oberfläche, Updater und MCP-Client.
-VERSION = "1.45.0"
+VERSION = "1.46.0"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor
 # Anfragen fremder Webseiten an 127.0.0.1)
@@ -151,4 +151,6 @@ def im_hintergrund(art: str, funktion, *args) -> bool:
 
 
 def oeffentliches_projekt() -> dict:
-    return {k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}
+    import requisiten
+    namen = requisiten.promptnamen(AKTUELL) if AKTUELL.get("prompts") else {}
+    return {"objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}

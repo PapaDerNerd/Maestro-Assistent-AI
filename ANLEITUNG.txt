@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.45.0 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.46.0 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -257,3 +257,9 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 - Die Arbeitsanzeige lernt aus erfolgreichen Durchläufen auf diesem PC. Bildanalyse, KI-Regie, Konzept, Prompts, Übersetzung und Prüfung zeigen eine geschätzte Restzeit. Bei der lokalen Bildanalyse erscheint die aktuelle Bildnummer.
 - Testclip, Video und Bildgenerierung verwenden eigene Vergleichswerte nach Modell, Hardware und Auflösung. Gemeldete Restzeiten von Maestro haben Vorrang. Beim lokalen Ollama unterscheiden wir geladene Modelle und Kaltstarts sowie CPU, GPU und Mischbetrieb, soweit erkennbar.
 - Unter Einstellungen → Gelernte Zeiten kannst du die Statistik ansehen und nach Bestätigung zurücksetzen. Die Lernphase dauert bis zur ersten passenden Messung. Ab vier Werten gibt es einen Erfahrungswert und ab zehn eine typische Zeitspanne. Messwerte bleiben bei Updates lokal erhalten.
+
+## 1.46.0
+
+- Dialoge beginnen standardmäßig im Hüftausschnitt mit Blick zueinander. Positionen, Pronomen pro Figur, die Übergabe der Zuckerstange und stumme Folgehandlungen bleiben im Tom/Mallemaus-Test erhalten. Ein eigener stummer Shot ist bei passender Drehbuchszene zulässig.
+- Unter Promptprüfung → Requisite ohne Neuplanung umbenennen kannst du den englischen Namen ändern. Die Änderung schont Dialoge und eigene Korrekturen und erfordert eine neue Prüfung und Freigabe.
+- Die Tonkulisse berücksichtigt Ort und Musikwunsch. Hinweise warnen vor möglichen Figurenbögen und Niederschlag in Innenräumen. Die deutsche Lesehilfe zeigt Zuckerstange.

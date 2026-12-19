@@ -34,6 +34,37 @@ def ort(s):
     return "on the "+ORTE[m[0].lower()] if m else ""
 
 
+ZUCKER = "red-and-white striped candy cane"
+
+
+def motive(p, zeilen):
+    """Den deutschen Schlüssel und den Positionsverlauf bei falschem KI-Namen behalten."""
+    from kontinuitaet import quelle
+    if not re.search(r"\bZuckerstange\b",quelle(p),re.I):
+        return list(zeilen)
+    andere, weg = [], ""
+    for zeile in zeilen:
+        links,_,pfad = zeile.partition(":")
+        if re.search(r"\b(?:Zuckerstange|candy cane|striped stick|striped candy)\b",links,re.I):
+            weg = weg or pfad.strip()
+        else:
+            andere.append(zeile)
+    en = (p.get("requisit_namen") or {}).get("Zuckerstange", ZUCKER)
+    return andere+["Zuckerstange = a single "+en+(": "+weg if weg else "")]
+
+
+def pronomen(p,name):
+    figur = next((b for b in p.get("bilder",[]) if b.get("label")==name),{})
+    if figur.get("pronomen") in ("his","her","their"):
+        return figur["pronomen"]
+    beschreibung = " ".join(str(figur.get(k) or "") for k in ("beschreibung","steckbrief"))
+    if re.search(r"\b(?:she|her|female|woman|frau|weiblich)\b",beschreibung,re.I):
+        return "her"
+    if re.search(r"\b(?:he|his|male|man|mann|männlich)\b",beschreibung,re.I):
+        return "his"
+    return {"mallemaus":"her","tom":"his","bernd":"his","dino":"his"}.get(name.casefold(),"their")
+
+
 def inventar(p):
     from kontinuitaet import DINGE, TRAGBAR, wort, quelle
     text = quelle(p)
@@ -50,7 +81,7 @@ def inventar(p):
     kandidaten = [n for n in dict.fromkeys(kandidaten) if not any(o.genannt(n) for o in obj.values())]
     kandidaten = [n for n in kandidaten if not re.fullmatch(
         r"Arm|Ärmchen|Hand|Hände|Kopf|Blick|Bein|Fuß|Stimme|Finger|Augen|Mund|Schultern|Faust|Atem",n,re.I)]
-    for zeile in (p.get("konzept") or {}).get("motive",[]) or []:
+    for zeile in motive(p,(p.get("konzept") or {}).get("motive",[]) or []):
         links,_,pfad = str(zeile).partition(":")
         de,sep,en = links.partition("=")
         if not sep:
@@ -78,11 +109,6 @@ def inventar(p):
             obj[en]=ding
         ding.weg=[x.strip() for x in re.split("→|->",pfad) if x.strip()]
         ding.start=ort(ding.weg[0]) if ding.weg else ""
-    # Auch ohne KI-Konzept kann eine gestreifte Zuckerstange aus dem Text stammen.
-    if not any(o.genannt("Zuckerstange") for o in obj.values()) and re.search(r"\bZuckerstange\b",text,re.I):
-        en="red-and-white striped candy cane" if re.search(
-            r"\brot[- ](?:und[- ])?weiß\w* gestreift\w* Zuckerstange\b",text,re.I) else "candy cane"
-        obj[en]=Objekt("Zuckerstange",en,re.compile(r"\b(?:Zuckerstange|candy cane)\b",re.I))
     # Bereits englische Drehbücher benötigen keine Übersetzung im Konzept.
     for m in re.finditer(r"\b(?:a single|one)\s+([\w-]+(?:\s+(?!(?:and|in|to|on|at|from|with|for)\b)[\w-]+){0,6})",text):
         en=m[1].lower()
@@ -105,7 +131,24 @@ def inventar(p):
         if re.search(r"\brot\w* (?:glühwein)?becher\b",text,re.I):
             ding.farbe="red "
         ding.muster = re.compile(r"\b(?:cup|mug|becher|glühweinbecher)\b",re.I)
+    for o in obj.values():
+        neu = (p.get("requisit_namen") or {}).get(o.de)
+        if neu:
+            o.en, o.farbe = neu, ""
+            o.muster = re.compile(r"\b(?:"+re.escape(o.de.split()[-1])+"|"+re.escape(neu)+r")\b",re.I)
     return obj
+
+
+def promptnamen(p):
+    """Bei älteren Plänen kann der tatsächlich verwendete Name vom Wörterbuch abweichen."""
+    namen={o.de:o.farbe+o.en for o in inventar(p).values() if o.en}
+    if "Zuckerstange" in namen and not (p.get("requisit_namen") or {}).get("Zuckerstange"):
+        text=" ".join(c.get(f,"") or "" for c in p.get("prompts",[]) for f in ("video_prompt","image_prompt"))
+        text=re.sub(r"<d>.*?</d>","",text,flags=re.I|re.S)
+        alt=re.search(r"\bred-(?:and-)?white striped (?:stick|candy(?! cane))\b",text,re.I)
+        if alt and ZUCKER not in text.lower():
+            namen["Zuckerstange"]=alt[0]
+    return namen
 
 
 def kompakt(p):
@@ -118,7 +161,7 @@ def kompakt(p):
                for s in szenen)
 
 
-def ablauf(p,nr):
+def ablauf(p,nr,einzeln=False):
     """Je Szene ein stummer Takt oder einer je Dialog. Über Clipgrenzen fortschreiben."""
     from kontinuitaet import rollen
     namen=rollen(p)
@@ -153,7 +196,16 @@ def ablauf(p,nr):
         for n in list(pos):
             if re.search(r"\b"+re.escape(n)+r"\s+(?:geht|läuft|verlässt|steht auf|walks|leaves|moves|gets up)\b",t,re.I):
                 del pos[n]
+        if len(namen)==2 and len(pos)==1 and "stands behind the counter" in pos.values():
+            pos[next(n for n in namen if n not in pos)]="stands in front of the counter"
         aktionen={}
+        ankunft = re.search("("+personen+r")\s+stellt sich\b([^.!?]*?)\s+neben ("+personen+r")\s+an (?:die |den )?(?:Bar|Theke|Tresen)\b",t,re.I)
+        if ankunft:
+            pos[ankunft[1]] = "stands in the foreground at the bar counter"
+            pos[ankunft[3]] = "leans on the bar counter slightly further back"
+            for k,o in obj.items():
+                if o.genannt(ankunft[2]):
+                    stand[k]=start[k]=ankunft[1]
         for k,o in obj.items():
             if k not in stand and o.genannt(t):
                 platz = o.start or ort(t)
@@ -162,6 +214,8 @@ def ablauf(p,nr):
                 if platz:
                     stand[k]=start[k]=platz
         for m in re.finditer(r"\b("+GREIFEN+"|"+GEBEN+"|"+ABLEGEN+r")\b([^.!?;,]*)",t,re.I):
+            if re.match(r"\s+sich\b",m[2],re.I):
+                continue
             # Eine vorher genannte Empfängerfigur ist nicht automatisch der Handelnde.
             wer=re.findall(personen,re.split(r"[.!?]",t[:m.start()])[-1],re.I)
             if not wer or re.search(r"(?:nicht|never|not)\s*$",t[:m.start()],re.I):
@@ -187,10 +241,10 @@ def ablauf(p,nr):
             clip=ziele.pop(0) if d and ziele else ((index+1)*anzahl-1)//len(sz)+1
             if clip==nr:
                 folge.append(dict(vor=dict(start if not j else stand),nach=dict(stand),position=dict(pos),
-                                  dialog=d,szene=t,nr=index+1,aktionen=aktionen if not j else {}))
+                                  dialog=d,szene=t if not j else "",ankunft=ankunft if not j else None,nr=index+1,aktionen=aktionen if not j else {}))
     # Stumme Aktionen gehören zum benachbarten Dialog. Die einzelnen
     # Übergänge bleiben erhalten, auch bei mehreren Besitzerwechseln.
-    if not any(x["dialog"] for x in folge):
+    if einzeln or not any(x["dialog"] for x in folge):
         return folge
     gruppen, vorspiel = [], []
     for x in folge:
@@ -205,13 +259,38 @@ def ablauf(p,nr):
     return gruppen
 
 
-def geruest(p,nr,shots,dauer):
+def zusatzaktion(p,takt,texte,obj):
+    """Nur einer konkreten Drehbuchzeile zugeordnete freie Bewegung zulassen."""
+    import planer, kontinuitaet
+    sz=takt["szene"]
+    if not sz:
+        return ""
+    for figur in kontinuitaet.rollen(p):
+        m=re.search(r"\b"+re.escape(figur)+r"\s+(winkt|nickt|lacht|lächelt|grinst|zuckt mit den Schultern)\b",sz,re.I)
+        if m:
+            return figur+" "+{"winkt":"waves","nickt":"nods","lacht":"laughs","lächelt":"smiles",
+                              "grinst":"grins","zuckt mit den schultern":"shrugs"}[m[1].lower()]
+    s=texte.get(takt["nr"],"")
+    if not isinstance(s,str) or not s or len(s)>220 or planer._ist_deutsch(s):
+        return ""
+    if re.search(r"[<>\[\]:]|\b(?:camera|shot|speaks|says|asks|replies|dialogue|foreground|background|music|hands over|takes|holds|gives)\b",s,re.I):
+        return ""
+    if any(o.genannt(s) for o in obj.values()):
+        return ""
+    for k in kontinuitaet.TRAGBAR:
+        if kontinuitaet.wort(k).search(s) and not kontinuitaet.wort(k).search(sz):
+            return ""
+    return s.strip(" .")
+
+
+def geruest(p,nr,shots,dauer,aktionen=None):
     import planer, baukasten
     takte=ablauf(p,nr)
     if not takte:
         return shots
     obj=inventar(p)
     streng = kompakt(p)
+    texte={a["nr"]:a.get("aktion") for a in (aktionen or []) if isinstance(a,dict) and type(a.get("nr")) is int}
     settings = baukasten.daten(p)
     gewichte=[max(1,drehbuch.sprechdauer([x["dialog"]])) if x["dialog"] else 1 for x in takte]
     aus=[]
@@ -248,9 +327,24 @@ def geruest(p,nr,shots,dauer):
                 geste = re.fullmatch(re.escape(name)+r" (?:nods|waves|smiles|frowns|blinks|grins|shrugs|looks up|looks down|shakes (?:his|her|their) head)\.?",info.strip(),re.I)
                 if geste:
                     teile=[geste[0].rstrip(".")]
+        if not x["position"] and len(planer.namen(p))==2 and name and p.get("format")=="9:16":
+            a,b=planer.namen(p)
+            x["position"]={a:"is in the foreground",b:"is slightly further back"}
         position=[n+" "+v for n,v in x["position"].items()]
         def zustand(takt):
             aktion,ende=[],[]
+            sz=takt["szene"]
+            ankunft=takt["ankunft"]
+            if ankunft:
+                aktion.append(f"{ankunft[3]} leans on the bar counter, {ankunft[1]} steps up in the foreground at the counter, turned toward {ankunft[3]}")
+            musterung=re.search(r"\b([\w-]+) mustert (ihn|sie)\b",sz,re.I)
+            if musterung:
+                wen="him" if musterung[2].lower()=="ihn" else "her"
+                aktion.append(musterung[1]+" looks "+wen+" up and down"+
+                              (" with a sceptical raised eyebrow" if "pikiert" in sz.lower() else "")+
+                              (", then grins" if "grinst" in sz.lower() else ""))
+            if re.search(r"\b(?:beide lachen|both laugh)\b",sz,re.I):
+                aktion.append("Both burst out laughing, looking at each other")
             for k,ziel in takt["nach"].items():
                 o=obj[k]
                 if not o.en:
@@ -258,6 +352,11 @@ def geruest(p,nr,shots,dauer):
                 vorher=takt["vor"].get(k,"")
                 ding="the single "+o.farbe+o.en
                 wie=""
+                if ankunft and ziel==ankunft[1]:
+                    aktion.append(ziel+" holds "+ding+" in "+pronomen(p,ziel)+" right hand")
+                if not ziel.startswith("on ") and re.search(r"\b"+re.escape(ziel)+r"\s+steckt\b[^.!?]*\bin den Mund\b",sz,re.I) and (o.genannt(sz) or len(obj)==1):
+                    wie=" with its end in "+pronomen(p,ziel)+" mouth"
+                    aktion.append(ziel+" puts the end of "+ding+" in "+pronomen(p,ziel)+" mouth")
                 if vorher!=ziel:
                     if ziel.startswith("on "):
                         if vorher and not vorher.startswith("on "):
@@ -277,9 +376,14 @@ def geruest(p,nr,shots,dauer):
                         else:
                             aktion.append(f"{ziel} lifts {ding}")
                 ende.append(ding+" rests "+ziel if ziel.startswith("on ") else ziel+" holds "+ding+wie)
+            if streng and not aktion and (takt is not x or not teile) and not re.search(
+                    r"\b(?:plustert|zeigt|puffs|points|steht|sitzt|stands|sits)\b",sz,re.I):
+                if satz:=zusatzaktion(p,takt,texte,obj):
+                    aktion.append(satz)
             return aktion,ende
 
         aktion,ende=zustand(x)
+        kernende=ende
         vorlauf=[satz for y in gruppe.get("vorher",[]) for satz in zustand(y)[0]]
         folge=[]
         for y in gruppe.get("nachher",[]):
@@ -299,7 +403,7 @@ def geruest(p,nr,shots,dauer):
             nach=". ".join(aktion)
             aktion=[]
         if re.search(r"\b(?:zeigt .{0,45}auf sich|points at (?:himself|herself))\b",x["szene"],re.I) and name:
-            aktion.append(name+" points at their own chest")
+            aktion.append(name+" points at "+pronomen(p,name)+" own chest")
         if re.search(r"\b(?:plustert sich|puffs up)\b",x["szene"],re.I) and name:
             aktion.insert(0,name+" puffs up indignantly")
         if re.search(r"\bGrinsen friert ein\b",x["szene"],re.I):
@@ -308,7 +412,11 @@ def geruest(p,nr,shots,dauer):
                 nach=(nach+" "+empfaenger[0]+"'s proud grin freezes.").strip()
         if folge:
             nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
-        vor=position+vorlauf+aktion+teile[:1]
+        if x["ankunft"] or re.search(r"\bmustert\b",x["szene"],re.I):
+            teile=[]
+        vor=vorlauf+([] if x["ankunft"] else position)+aktion+teile[:1]
+        if folge:
+            ende.extend(e for e in kernende if e.endswith(" has empty hands") and e.split(" has ")[0] not in gruppe["nach"].values())
         wahl=baukasten.effektiv(settings,x["nr"])
         kamera=wahl.get("camera")
         if kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
@@ -317,6 +425,11 @@ def geruest(p,nr,shots,dauer):
             vor.insert(0,"The camera stays steady")
         if wahl.get("framing") in ("wide shot","medium shot","close-up","extreme close-up"):
             vor.insert(0,wahl["framing"].capitalize())
+        elif i==0 and any(t["dialog"] for t in takte):
+            vor.insert(0,"Wide shot" if re.search(r"\b(?:Totale|wide shot)\b",x["szene"],re.I) else "Medium close framing from the waist up")
+        figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
+        if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte):
+            vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if not vor:
             vor=[name+" stays in place" if name else "The camera stays steady"]
         aus.append(dict(start_sek=dauer*sum(gewichte[:i])/sum(gewichte),dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,

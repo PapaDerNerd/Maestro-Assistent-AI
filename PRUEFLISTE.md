@@ -101,3 +101,10 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Testclip, Video und Bildauftrag prüfen. Tatsächlicher Fortschritt von Maestro und Zeitschätzung bleiben unterscheidbar.
 - [ ] Einstellungen → Gelernte Zeiten. Statistik ansehen, Löschung abbrechen, Fortbestand prüfen. Bestätigtes Zurücksetzen löscht nur die neuen Werte.
 - [ ] Nach Update die lokale Datei daten/lernzeiten.json und die Erfahrungswerte kontrollieren.
+
+## 1.46.0 – Dialog und Requisiten
+
+- [ ] tests/tom_drehbuch.txt mit zwei Figuren und dem Ort Bar planen. Mit tests/tom_mallemaus.txt vergleichen. Stumme Handlung nach Zeile zwei, ein Besitzer und ein Name pro Requisite.
+- [ ] In der Promptprüfung einen eigenen Satz ergänzen und die Requisite umbenennen. Dialog und eigener Satz bleiben unverändert. Erneut prüfen und freigeben.
+- [ ] Figurenbogen und Regen in Innenräumen ausprobieren. Hinweise auf Deutsch und Englisch lesen.
+- [ ] Nach persönlichem OK einen Testclip rendern und Blickrichtung, Übergabe, Sprache und Schluss überprüfen.
