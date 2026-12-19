@@ -1403,6 +1403,14 @@ class Layout115Test(Basis):
             aufgabe.update(laeuft=False, fehler="Testfehler")
             self.assertEqual(self.holen("/api/stand")["arbeit"], "")
 
+    def test_lernwerte_nur_bestaetigt_loeschen(self):
+        import lernzeit
+        lernzeit.merken({"art":"plan","gpu":"Test 145"},42)
+        self.senden("/api/zeitstatistik/reset",{},erwarte=400)
+        self.assertTrue(any(z["sek"]==42 for z in self.holen("/api/zeitstatistik")))
+        self.senden("/api/zeitstatistik/reset",{"bestaetigt":True})
+        self.assertEqual(self.holen("/api/zeitstatistik"),[])
+
     def test_stand_fuer_kopfzeile(self):
         self.projekt(name="Shockwave", status="wartet_auf_ok", exporte=[{"video": "a.mp4"}])
         r = self.holen("/api/stand")

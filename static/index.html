@@ -362,6 +362,12 @@ html:has(#arbeitDialog[open]){overflow:hidden}
 @keyframes arbeiten{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#arbeitZeit::before{animation:none}}
 .lookHinweis{border-left:4px solid var(--warn);padding:10px 14px;background:var(--feld);color:var(--text);line-height:1.55}
+#arbeitPrognose:not(:empty){font-size:1.05rem;font-weight:bold;margin:16px 0 6px}
+#arbeitBalken{width:100%;height:12px;accent-color:var(--akzent)}
+#arbeitBasis,#arbeitProzent{font-size:.87rem;line-height:1.5}
+#arbeitBasis:not(:empty){margin-top:8px}
+#zeitListe{max-height:340px;overflow:auto;overflow-wrap:anywhere}
+#zeitListe details{padding:10px 0;border-bottom:1px solid var(--rand)}
 </style>
 </head>
 <body>
@@ -1134,6 +1140,13 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <h3>Ablauf</h3>
     <label><input type="checkbox" id="c_konzept_pruefen" style="width:auto"> Regie-Konzept vor den Prompts zum Prüfen anzeigen</label>
   </div>
+  <div class="karte">
+    <h2 id="zeitTitel"></h2>
+    <p class="hinweis" id="zeitText"></p>
+    <div class="zeile"><button class="knopf zweit" id="zeitLaden"></button>
+    <button class="knopf zweit" id="zeitReset" disabled></button></div>
+    <div id="zeitListe" role="status"></div>
+  </div>
   <div class="karte" id="updateKarte">
     <h2>Aktualisieren &amp; Selbsttest</h2>
     <p>Installierte Version: <b id="updVersion">–</b></p>
@@ -1267,6 +1280,10 @@ html:has(#arbeitDialog[open]){overflow:hidden}
   <h2 id="arbeitTitel"></h2>
   <div id="arbeitPhase" role="status"></div>
   <div id="arbeitDetail"></div>
+  <div id="arbeitPrognose"></div>
+  <progress id="arbeitBalken" max="100" aria-labelledby="arbeitProzent" hidden></progress>
+  <div id="arbeitProzent"></div>
+  <div id="arbeitBasis"></div>
   <p id="arbeitInfo"></p>
 </dialog>
 <script src="/static/versionen.js"></script>
@@ -1275,6 +1292,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
 <script src="/static/sprache/en_server.js"></script>
 <script src="/static/baukasten.js"></script>
 <script src="/static/sprache.js"></script>
+<script src="/static/lernzeit.js"></script>
 <script src="/static/arbeit.js"></script>
 <script>
 let bau=null;
@@ -1296,8 +1314,8 @@ const $ = id => document.getElementById(id);
   };
 })();
 const api = arbeit.api;
-const anfrage = async (pfad, daten, signal) => {
-  const r = await fetch(pfad, daten === undefined ? {signal} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(daten)});
+const anfrage = async (pfad, daten, signal, arbeitId) => {
+  const r = await fetch(pfad, daten === undefined ? {signal} : {method:'POST', headers:{'Content-Type':'application/json',...(arbeitId?{'X-Arbeit':arbeitId}:{})}, body:JSON.stringify(daten)});
   const j = await r.json().catch(()=>({fehler:'Ungültige Antwort'}));
   const status = pfad === '/api/aufgabe' && typeof j.laeuft === 'boolean';
   if (!r.ok || (j.fehler && !status)) throw new Error(j.fehler || r.statusText);
@@ -2359,7 +2377,7 @@ function freigabeKurzZeigen(p){
     [t('Auflösung'), (tab.resolution || p.aufloesung || '–') + (p.format ? ' · ' + p.format : '')],
     [t('Clips'), `${(p.clips_anzeige || []).length}` + (dauern.length ? ` · ${Math.min(...dauern).toFixed(1)}–${Math.max(...dauern).toFixed(1)} s ` + t('pro Clip') : '')],
     [t('Videolänge'), laenge ? mmss(laenge) + ' ' + t('Min.') : '–'],
-    [t('Renderzeit'), String(p.renderzeit || '–').replace(/\s*\(.*\)$/, '')],
+    [t('Renderzeit'), laufzeitUI.render(p)],
     [t('Grafikspeicher'), `<span class="ampel ${esc(p.ampel ? p.ampel[0] : '')}">${esc(p.ampel ? p.ampel[0] : '–')}</span>`],
     [t('Modell'), esc(modell.replace(/_/g, ' ') || '–')],
     [t('Stil'), (p.stil && (p.stil.genres || []).length + (p.stil.look ? 1 : 0)) ? stilText({genres: p.stil.genres || [], look: p.stil.look || ''}) : t('Standard-Look')],
@@ -2410,7 +2428,7 @@ function planZeigen(p){
   $('konzeptOffen').hidden = p.status !== 'konzept_wartet';
   $('keinPlan').style.display = 'none'; $('planInfo').style.display = p.tabelle ? 'block' : 'none';
   if (p.ampel) { $('ampel').className = 'ampel ' + p.ampel[0]; $('ampel').textContent = p.ampel[0]; $('ampelText').textContent = p.ampel[1]; }
-  $('renderzeit').textContent = p.renderzeit || '–';
+  $('renderzeit').textContent = laufzeitUI.render(p);
   freigabeKurzZeigen(p);
   $('einstTab').innerHTML = '<tr><th>Einstellung</th><th>Wert</th></tr>' + (p.tabelle||[]).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')
     + `<tr><td>Projektart</td><td>${p.art === 'kurzfilm' ? 'Kurzfilm (' + p.dauer + ' s)' : 'Musikvideo'}</td></tr><tr><td>Shots</td><td>${p.clips_anzeige.length}</td></tr>`
@@ -2533,6 +2551,8 @@ function testZeigen(t){
     rendert: `⏳ Testclip wird gerendert … ${min(t.laeuft_sek || 0)}${t.schritt ? ' · Schritt ' + t.schritt : ''}`,
     fertig: '✅ '+min(t.laeuft_sek || 0)+' · '+uiText('Testclip fertig. Weiter zur Freigabe für den ganzen Film.','Test clip ready. Continue to approval for the full film.'),
     fehler: '❌ ' + (t.fehler || 'Fehler')}[t.status] || '';
+  if (t.eta_maestro!=null && t.status==='rendert') $('testStatus').textContent+=' · Maestro ≈ '+laufzeitUI.dauer(t.eta_maestro);
+  else if (t.zeitprognose?.n!=null) $('testStatus').textContent+=' · '+laufzeitUI.zeile(t.zeitprognose);
   if (t.status === 'fertig' && t.video && !$('testVideo').dataset.v) {
     $('testVideo').dataset.v = t.video;
     $('testVideo').innerHTML = `<video controls src="/api/medien?name=${encodeURIComponent(t.video)}" style="max-height:420px;max-width:100%;border-radius:8px"></video>`;
@@ -2677,6 +2697,7 @@ function warnHtml(liste, mitKnoepfen = true){
 }
 // Freigabe gilt nur für die geprüfte Fassung, auch nach Speichern oder Moduswechsel.
 const uiText = (de,en) => SPR.aktiv === 'en' ? en : de;
+arbeit.statistik();
 const offeneTabellen = new Set();
 let planBasis = null, korrekturOffen = false, testBasis = null;
 const entwurf = () => JSON.stringify(formularDaten());
@@ -2915,7 +2936,7 @@ function jobVerfolgen(){
       $('jobSchritt').textContent = j.schritte_gesamt ? `${j.schritt} von ${j.schritte_gesamt}` : '–';
       $('jobZeit').textContent = j.laufzeit || '–';
       $('jobRestClip').textContent = j.rest_clip || '–';
-      $('jobRestGesamt').textContent = j.rest_gesamt ? 'ca. ' + j.rest_gesamt : '–';
+      $('jobRestGesamt').textContent = j.rest_gesamt ? 'ca. ' + j.rest_gesamt : laufzeitUI.rest(j.zeitprognose) || '–';
       $('jobBalken').style.width = (j.prozent ?? 0) + '%';
       $('jobFehler').textContent = j.fehler ? 'Fehler: ' + j.fehler : '';
       $('jobRoh').textContent = JSON.stringify(j.roh, null, 2);
@@ -3000,6 +3021,12 @@ function wsZeigen(z){
   const sek = z.start ? Math.round(Date.now()/1000 - z.start) : 0;
   $('wsStatus').textContent = {wartet_auf_ok:'Bitte prüfen und mit „OK – erzeugen“ starten.', laeuft:`⏳ Maestro arbeitet … ${sek} s`,
     fertig:'✅ Fertig: ' + z.datei, fehler:'❌ ' + z.fehler}[z.status] || '';
+  if (z.status==='laeuft' && z.fortschritt!=null){
+    const f=z.fortschritt;
+    const echt=typeof f==='object' ? (f.total_steps ? f.step+'/'+f.total_steps : f.message) : String(f);
+    if(echt) $('wsStatus').textContent+=' · '+echt;
+  }
+  if (z.zeitprognose?.n!=null) $('wsStatus').textContent+=' · '+laufzeitUI.zeile(z.zeitprognose);
   if (z.status === 'fertig') {
     const url = '/api/vorschau?pfad=' + encodeURIComponent(z.datei);
     $('wsErgebnis').innerHTML = /\.(wav|mp3|flac|ogg|m4a)$/i.test(z.datei) ? `<audio controls src="${url}"></audio><p class="hinweis">Jetzt im Projekt in der Besetzung als Stimme wählbar (Liste neu laden über Projekt-Seite).</p>`
@@ -3836,6 +3863,7 @@ $('bildStart').onclick = async () => {
     bildTimer = setInterval(async () => {
       const z = await api('/api/bild_erzeugen');
       $('bildStand').textContent = z.fehler ? '❌ ' + z.fehler : (z.meldung || z.status);
+      if(z.laeuft && z.zeitprognose?.n!=null) $('bildStand').textContent+=' · '+laufzeitUI.zeile(z.zeitprognose);
       if (!z.laeuft) {
         clearInterval(bildTimer); $('bildStart').disabled = false;
         if (z.status === 'fertig') { $('bildErgebnis').src = '/api/vorschau?pfad=' + encodeURIComponent(z.datei); $('bildErgebnis').style.display = ''; $('bildNehmen').style.display = ''; }

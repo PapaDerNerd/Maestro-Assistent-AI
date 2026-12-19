@@ -3,6 +3,8 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import lernzeit
+
 import steckbrief
 import kontinuitaet
 
@@ -409,6 +411,10 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
         renderzeit=planer.renderzeit_schaetzen(fenster, zeiten.refiner_faktor()[0] if projekt.get("self_refiner") else 1.0), status="wartet_auf_ok",
         frames=sum(int(f.get("native_duration_frames") or f.get("duration_frames") or 0) for f in fenster),
     )
+    projekt["zeitprognose"] = lernzeit.prognose(lernzeit.projektzeit(projekt))
+    if projekt["zeitprognose"]["n"]:
+        import deutsch
+        projekt["renderzeit"] = "≈ " + deutsch.dauer(projekt["zeitprognose"]["sek"])
     if not projekt["prepared_id"]:
         raise MaestroFehler("Maestro hat keine prepared_id geliefert: " + json.dumps(vorbereitet)[:500])
     planer.projekt_speichern(projekt)
@@ -709,7 +715,7 @@ def variante(body, kopie):
     p = deepcopy(AKTUELL) if basis else {}
     for key in list(p):
         if key.startswith(("job_", "nachdreh", "render_", "polish_")) or key in (
-                "prepared_id","vorbereitet","tabelle","einstellungen","ampel","renderzeit","_kontext",
+                "prepared_id","vorbereitet","tabelle","einstellungen","ampel","renderzeit","zeitprognose","_kontext",
                 "context_id","request_id","request_submit","verwaist","pid","abgebrochen","ergebnis","ausgabe","claude_auftrag","konzept_auftraege",
                 "pipeline_id","video","datei","fehler","review","budget_id","projekt_id"):
             p.pop(key)

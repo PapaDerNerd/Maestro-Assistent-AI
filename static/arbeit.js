@@ -44,11 +44,17 @@ const arbeit = (() => {
     const s = Math.floor((performance.now() - start) / 1000);
     feld('Zeit').textContent = [Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':');
   }
-  async function mit(phase, fn) {
+  async function mit(phase, fn, token=null) {
+    let stoppen;
     const id = Symbol();
     aktiv.set(id,[phase,'']);
     try {
       anzeigen();
+      if (typeof laufzeitUI !== 'undefined') {
+        laufzeitUI.anzeigen(null);
+        if(token!==null) stoppen=laufzeitUI.beobachten(token,()=>Array.from(aktiv.keys()).pop()===id,
+          sek=>{start=performance.now()-1000*sek;zeit();});
+      }
       if (!dialog.open) {
         feld('Titel').textContent = uiText('Dein PC arbeitet','Your computer is working');
         feld('Info').textContent = uiText('Eingaben im Assistenten sind vorübergehend gesperrt. Du kannst weiterarbeiten, sobald dieses Fenster schließt.',
@@ -60,6 +66,8 @@ const arbeit = (() => {
       }
       return await fn(detail => { aktiv.set(id,[phase, detail]); anzeigen(); });
     } finally {
+      stoppen?.();
+      if (typeof laufzeitUI !== "undefined") laufzeitUI.anzeigen(null);
       aktiv.delete(id);
       if (aktiv.size) anzeigen();
       else { clearInterval(timer); dialog.close(); }
@@ -92,15 +100,16 @@ const arbeit = (() => {
     if (key === 'ki_regie' && daten?.bildanalyse && daten.bilder?.length) phase = 'vision';
     if (['gegenstaende','ortsplan','nebenfiguren'].includes(key) && daten?.vorschlag) phase = 'vorschlag';
     if (daten === undefined || !phasen.has(phase)) return anfrage(pfad,daten);
+    const token = globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
     return mit(phase, async info => {
-      const r = await anfrage(pfad,daten);
+      const r = await anfrage(pfad,daten,undefined,token);
       return art ? warten(art,info) : r;
-    });
+    },token);
   }
   // Nach Neuladen laufende Vorbereitungen beobachten, ohne sie neu zu starten.
   function beobachten(art) {
     if (!aktiv.size && Object.values(jobs).includes(art)) {
-      mit(art, info => warten(art,info)).catch(e => $('fehler').textContent = e.message);
+      mit(art, info => warten(art,info),'').catch(e => $('fehler').textContent = e.message);
     }
   }
   dialog.addEventListener('cancel',e => e.preventDefault());
@@ -111,5 +120,5 @@ const arbeit = (() => {
       if (typ !== 'keydown' || e.key === 'Escape' || ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's')) e.preventDefault();
     },true);
   }
-  return {api, mit, beobachten};
+  return {api, mit, beobachten, statistik:()=>laufzeitUI.initialisieren(phasen,jobs)};
 })();

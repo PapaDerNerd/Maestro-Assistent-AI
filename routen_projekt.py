@@ -82,7 +82,8 @@ def get(h, url):
                         "konflikte": [i + 1 for i, p in enumerate(AKTUELL.get("prompts") or [])
                                       if steckbrief.seiten_konflikte(p.get("video_prompt", ""), steckbrief.ortsplan(AKTUELL))]})
     if url.path == "/api/bild_erzeugen":
-        return h._json(dict(bildgen.ZUSTAND))
+        import lernzeit
+        return h._json(dict(bildgen.ZUSTAND,zeitprognose=lernzeit.job(bildgen.ZUSTAND.get("job_id"))))
     if url.path == "/api/nebenfiguren":
         return h._json({"liste": nebenfiguren_liste()})
     if url.path == "/api/protokoll":
@@ -544,6 +545,9 @@ def post(h, url, body):
             p = {"video_prompt": planer.eine_zeile(body.get("prompt"))}
             if not p["video_prompt"] or prompt_sprache.pruefen(ollama(), p, planer.namen(AKTUELL) + list(steckbrief.nebenfiguren(AKTUELL))):
                 return h._json({"fehler": prompt_sprache.FEHLER}, 400)
+            if not p.get("prompt_de"):
+                import lernzeit
+                lernzeit.ende(False)
             return h._json({"prompt": p["video_prompt"], "de": p["prompt_de"] or prompt_sprache.KEIN_DE,
                             "warnungen": drehbuch.sprachwarnungen(AKTUELL, p["video_prompt"])})
         finally:
@@ -573,6 +577,11 @@ def post(h, url, body):
                 clip["sprachfehler"] = [f for f in clip.get("sprachfehler", []) if f != "image_prompt"]
         AKTUELL.clear()
         AKTUELL.update(p)
+        if AKTUELL.get("zeitprognose") is not None:
+            import lernzeit
+            AKTUELL["zeitprognose"]=lernzeit.prognose(lernzeit.projektzeit(AKTUELL))
+            if not AKTUELL["zeitprognose"]["n"]:
+                AKTUELL["renderzeit"]=planer.renderzeit_schaetzen(AKTUELL.get("fenster") or [])
         from planung import aktualisiere_zustaende, clip_details
         clips = AKTUELL.get("clips_anzeige") or []
         for i,c in enumerate(clips):

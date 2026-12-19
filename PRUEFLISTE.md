@@ -93,3 +93,11 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Beide Fälle mit einer einzigen KI-Beschreibung testen. Zeitmarken, Sprecher, Endzustände und das Ende der Geräuschkulisse prüfen. Die beiden Vergleichstexte unter tests/ unverändert prüfen.
 - [ ] Realistisch mit 3D-Referenz und umgekehrt. Warnung in Easy und Profi vor Testclip und Freigabe. Unbekannte Bildstile kennzeichnen. Keine automatische Änderung des Looks.
 - [ ] Nach separater Freigabe die Ergebnisse in Maestro mit Ton prüfen. Bild und Sprache werden durch die automatischen Tests nicht bewertet.
+
+## 1.45.0 – Gelernte Zeiten
+
+- [ ] Bildanalyse zweimal mit derselben Konfiguration starten. Bildnummer, Lernphase und danach geschätzte Restzeit kontrollieren. Bei Kaltstart und bereits geladenem Modell getrennte Messreihen erwarten.
+- [ ] Anderes Modell oder andere Auflösung wählen. Die Statistik trennt die Profile. Fehler und Abbrüche liefern keine neue Messung.
+- [ ] Testclip, Video und Bildauftrag prüfen. Tatsächlicher Fortschritt von Maestro und Zeitschätzung bleiben unterscheidbar.
+- [ ] Einstellungen → Gelernte Zeiten. Statistik ansehen, Löschung abbrechen, Fortbestand prüfen. Bestätigtes Zurücksetzen löscht nur die neuen Werte.
+- [ ] Nach Update die lokale Datei daten/lernzeiten.json und die Erfahrungswerte kontrollieren.

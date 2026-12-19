@@ -16,6 +16,8 @@ Aufbau (seit v1.9.0):
 """
 from __future__ import annotations
 
+import lernzeit
+
 import json
 import sys
 import time
@@ -46,6 +48,7 @@ class Handler(BaseHTTPRequestHandler):
         pass
 
     def _json(self, daten, code=200):
+        lernzeit.ende(code == 200 and not (isinstance(daten,dict) and (daten.get("fehler") or daten.get("ok") is False)))
         roh = json.dumps(daten, ensure_ascii=False, default=str).encode("utf-8")
         self.send_response(code)
         self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -174,6 +177,7 @@ class Handler(BaseHTTPRequestHandler):
             if methode == "post":
                 # Der ZIP-Upload liest seine Daten selbst; alle anderen Anfragen werden immer vollständig gelesen
                 body = {} if url.path in ("/api/update", "/api/import") else self._body()
+                lernzeit.anfang(url.path,body,self.headers.get("X-Arbeit",""))
             for modul in ROUTEN:
                 funktion = getattr(modul, methode, None)
                 if funktion is None:
@@ -194,6 +198,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"fehler": f"Unerwarteter Fehler: {e} (Details in logs/fehler.log)"}, 500)
             except OSError:
                 pass
+
+        finally:
+            lernzeit.ende(False)
 
     def do_GET(self):
         self._verteilen("get")

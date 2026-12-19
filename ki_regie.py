@@ -143,7 +143,9 @@ def analysieren(d, text, vision, config):
             raise ValueError("Bitte nur Bilder aus dem Medienordner auswählen.")
         text.entladen()
         try:
-            for bild, pfad in zip(bilder, pfade):
+            import lernzeit
+            for index,(bild, pfad) in enumerate(zip(bilder, pfade),1):
+                lernzeit.bild(index,len(bilder))
                 _, b64 = steckbrief._bild_laden(str(pfad))
                 for limit in (1000, 2000):
                     r = None
@@ -160,6 +162,8 @@ def analysieren(d, text, vision, config):
                             raise ValueError(f"{bild['label']} · {detail}") from e
         finally:
             vision.entladen()
+    if refs and d.get("bildanalyse") is True:
+        lernzeit.bild(0,len(bilder))
     daten["referenzen"] = bilder
     regel += PRUEFUNG
     settings = baukasten.daten(d)

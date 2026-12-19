@@ -11,6 +11,8 @@ erst nach OK submit_authored_generation -> get_job -> Datei in den Medienordner 
 """
 from __future__ import annotations
 
+import lernzeit
+
 import re
 import shutil
 import threading
@@ -98,6 +100,8 @@ def _vorbereiten(mcp, art: str, body: dict, prompt: str, ziel: Path, info: list)
     ZUSTAND.clear()
     ZUSTAND.update(art=art, status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"),
                    tabelle=tabelle, ziel=str(ziel), start=0.0, job_id=None, fehler="", datei="")
+    if body.get("workflow","").startswith("image."):
+        ZUSTAND["_zeitprofil"]=lernzeit.bildprofil(body["workflow"],kontext,vorbereitet,body)
     if not ZUSTAND["prepared_id"]:
         raise MaestroFehler("Maestro hat keine prepared_id geliefert.")
     return oeffentlich()
@@ -317,6 +321,7 @@ def starten(mcp, ollama, bestaetigt: str) -> dict:
     if not job:
         raise MaestroFehler("Maestro hat keine Job-ID geliefert.")
     ZUSTAND.update(status="laeuft", job_id=job, start=time.time())
+    lernzeit.start_job(job,ZUSTAND.get("_zeitprofil"))
     return oeffentlich()
 
 
@@ -381,4 +386,12 @@ def status(mcp, cfg: dict) -> dict:
 
 
 def oeffentlich() -> dict:
-    return {k: ZUSTAND.get(k) for k in ("art", "status", "prepared_id", "tabelle", "ziel", "job_id", "fehler", "datei", "start", "fortschritt")}
+    p = ZUSTAND.get("_zeitprofil")
+    if p and ZUSTAND["status"]=="wartet_auf_ok":
+        ZUSTAND["zeitprognose"]=lernzeit.prognose(p)
+    elif p and ZUSTAND["status"]=="laeuft":
+        ZUSTAND["zeitprognose"]=lernzeit.job(ZUSTAND.get("job_id"))
+    elif p:
+        lernzeit.job(ZUSTAND.get("job_id"),ZUSTAND["status"]=="fertig")
+        ZUSTAND.pop("zeitprognose",None)
+    return {k: ZUSTAND.get(k) for k in ("zeitprognose","art", "status", "prepared_id", "tabelle", "ziel", "job_id", "fehler", "datei", "start", "fortschritt")}

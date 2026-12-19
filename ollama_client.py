@@ -25,7 +25,11 @@ class Ollama:
         )
         try:
             with urllib.request.urlopen(req, timeout=timeout) as r:
-                return json.loads(r.read().decode("utf-8"))
+                antwort = json.loads(r.read().decode("utf-8"))
+            if pfad in ("/api/chat","/api/generate") and daten.get("keep_alive") != 0:
+                import lernzeit
+                lernzeit.modell_aktiv(self.modell)
+            return antwort
         except urllib.error.URLError as e:
             raise OllamaFehler(f"Ollama nicht erreichbar ({self.url}): {e}") from e
 

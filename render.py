@@ -3,6 +3,8 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import lernzeit
+
 import steckbrief
 import kontinuitaet
 
@@ -81,6 +83,7 @@ def rendern(bestaetigte_id: str = "") -> None:
     for alt in ("verwaist", "abgebrochen", "job_ende"):   # v1.27.4: neuer Auftrag – Reste des alten nicht mitschleppen
         projekt.pop(alt, None)
     projekt.update(job_id=_job_id(antwort), job_antwort=antwort, job_start=time.time(), status="rendert")
+    lernzeit.start_job(projekt["job_id"],lernzeit.projektzeit(projekt))
     preset = planer.preset_speichern(projekt)
     planer.projekt_speichern(projekt)
     melden(f"Render gestartet. Job: {projekt['job_id']}. Preset gespeichert: {preset.name}")
@@ -102,6 +105,7 @@ def abbrechen(projekt: dict) -> dict:
     erg = antwort.get("result", antwort) if isinstance(antwort, dict) else {}
     if isinstance(erg, dict) and erg.get("cancelled") is False:
         raise MaestroFehler(f"Maestro hat nicht abgebrochen (Status: {erg.get('status') or 'unbekannt'}).")
+    lernzeit.job(projekt.get("job_id"),False)
     projekt.update(status="fehler", job_ende=time.time(), abgebrochen=True)
     protokoll.eintragen(projekt, "fehler", "Rendern auf Wunsch abgebrochen – fertige Clips bleiben erhalten.")
     planer.projekt_speichern(projekt)
@@ -243,6 +247,9 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
                 prompt=p["video_prompt"], prompt_de=p["prompt_de"], warnungen=drehbuch.sprachwarnungen(haupt, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], dauer, test["format"], planer.namen(haupt),
                                                        steckbrief.steckbriefe(haupt), **steckbrief.pruef_extras(haupt)),
                 frames=sum(int(x.get("native_duration_frames") or x.get("duration_frames") or 0) for x in tf))
+    TEST["_zeitprofil"] = lernzeit.video(dict(test,fenster=tf,frames=TEST["frames"],
+                                         einstellungen=dict(planer.einstellungen_tabelle(vorbereitet)),
+                                         modell=kontext.get("model_type") or test["modell"]))
     if not TEST["prepared_id"]:
         raise MaestroFehler("Maestro hat keine prepared_id für den Testlauf geliefert.")
     melden("Testlauf geprüft. Bitte Tabelle ansehen und „OK – Testclip rendern“ klicken.")
@@ -257,6 +264,7 @@ def testlauf_starten(bestaetigte_id: str = "") -> None:
     ollama().entladen()
     antwort = _einreichen(TEST["prepared_id"])
     TEST.update(status="rendert", job_id=_job_id(antwort), start=time.time())
+    lernzeit.start_job(TEST["job_id"], TEST.get("_zeitprofil"))
     melden(f"Testclip wird gerendert (Job {TEST['job_id']}).")
     protokoll.eintragen(AKTUELL, "test", "Testlauf gestartet", job_id=TEST["job_id"])
 
@@ -265,8 +273,10 @@ def testlauf_status() -> dict:
     if TEST.get("status") == "rendert" and TEST.get("job_id"):
         d = _pipeline_status(TEST["job_id"]) or mcp().aufruf("get_job", {"job_id": TEST["job_id"]}, timeout=60) or {}
         z = str(d.get("status") or "").lower()
+        TEST["eta_maestro"] = d.get("rest_gesamt_sek")
         TEST["schritt"] = f"{d.get('schritt') or 0}/{d.get('schritte_gesamt') or '?'}" if d.get("schritte_gesamt") else ""
         if z in FERTIG_WOERTER:
+            lernzeit.job(TEST["job_id"],True)
             neu = galerie.neue_videos(CONFIG, TEST["start"])
             TEST.update(status="fertig", video=neu[-1] if neu else "", dauer_sek=round(time.time() - TEST["start"]))
             if TEST.get("frames") and not (TEST.get("variante") or {}).get("self_refiner"):
@@ -280,8 +290,14 @@ def testlauf_status() -> dict:
             if AKTUELL.get("name"):
                 planer.projekt_speichern(AKTUELL)
         elif z in FEHLER_WOERTER:
+            lernzeit.job(TEST["job_id"],False)
             TEST.update(status="fehler", fehler=str(d.get("fehler") or d.get("error") or z))
     aus = dict(TEST)
+    profil = aus.pop("_zeitprofil",None)
+    if aus.get("status")=="wartet_auf_ok" and profil:
+        aus["zeitprognose"] = lernzeit.prognose(profil)
+    elif aus.get("status")=="rendert":
+        aus["zeitprognose"] = lernzeit.job(TEST.get("job_id"))
     aus["verlauf"] = AKTUELL.get("testlaeufe") or []
     if TEST.get("start"):
         aus["laeuft_sek"] = round((TEST.get("dauer_sek") or (time.time() - TEST["start"])))
@@ -375,11 +391,13 @@ def job_status() -> dict:
         projekt["status"] = "fertig"
         projekt["job_ende"] = time.time()
         dauer = time.time() - projekt.get("job_start", time.time())
+        lernzeit.job(projekt["job_id"],True)
         planer.renderzeit_merken(dauer, projekt.get("frames", 0))
         protokoll.eintragen(projekt, "render", f"Render fertig nach {deutsch.dauer(dauer)}", dauer_s=round(dauer),
                             frames=projekt.get("frames", 0))
         planer.projekt_speichern(projekt)
     elif z in FEHLER_WOERTER and projekt.get("status") == "rendert":   # v1.28.1
+        lernzeit.job(projekt["job_id"],False)
         projekt["status"] = "fehler"
         projekt["job_ende"] = time.time()
         protokoll.eintragen(projekt, "fehler", "Render fehlgeschlagen: " + str((daten or {}).get("fehler") or (daten or {}).get("error") or z)
@@ -420,6 +438,7 @@ def job_status() -> dict:
         "schritt": schritt, "schritte_gesamt": schritte, "prozent": prozent,
         "rest_clip": deutsch.dauer(d.get("rest_clip_sek")),
         "rest_gesamt": deutsch.dauer(d.get("rest_gesamt_sek")) or deutsch.dauer(rest_eigen),
+        "zeitprognose": lernzeit.job(projekt["job_id"]) if projekt.get("status")=="rendert" else {},
         "eta_sicherheit": d.get("eta_sicherheit"),
         "clips": projekt.get("clips_anzeige") or [],
         "laufzeit": deutsch.dauer(_ende(projekt, z, [n for n in (d.get("ausgaben") or fertige_clips) if "multiclip" not in str(n)])
