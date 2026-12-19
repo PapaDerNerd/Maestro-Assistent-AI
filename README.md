@@ -1,6 +1,6 @@
 # Maestro Assistent AI
 
-**1.40.2 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
+**1.41.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
 ZIP in einen eigenen Ordner entpacken und START.bat doppelklicken. Die Adresse ist http://127.0.0.1:8766.
 Unter Einstellungen den Maestro-App-Ordner prüfen und die lokale Client-ID eintragen. Speichern und Verbindung testen.
 Das Programm speichert die Einstellungen in config.json im eigenen Ordner. Diese Datei privat halten.
@@ -219,3 +219,10 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 - Bei realistischem Look weist der Assistent auf Comic- oder 3D-Merkmale in Dateinamen und Beschreibungen hin. Die Renderbestätigung ist größer. Der Director von Maestro 4.6.0 nutzt den Zufallsseed −1.
 - Einzelne deutsche Wörter wie Becher und stolz werden in englischen Regieanweisungen ersetzt. Wortgenaue Markierungen und ein zweiter Versuch bei fehlender deutscher Anzeigeübersetzung helfen bei der Prüfung.
 - KI-Regie mit Claude, Gemini oder ChatGPT per Kopieren. Anbieter wählen, Auftrag kopieren, Bilder selbst im Chat anhängen und JSON-Antwort einfügen. ChatGPT steht auch in den weiteren Kopierfunktionen bereit. Die lokale Bildanalyse versucht ungültiges JSON erneut und zeigt bei erneutem Fehler die ganze Modellantwort.
+
+## 1.41.0
+
+- KI-Regie in Easy und Profi mit Ollama oder über die Kopierfunktion für Claude, Gemini und ChatGPT. Die Prüfung umfasst Handlungslogik, Körpermerkmale, Größenverhältnisse, Requisiten, Dialog, Ton, Zeit und Referenzen. Bilder im externen Chat selbst anhängen.
+- Die Kameraübersicht zeigt Einstellung, Bewegung, Begründung und Endzustand pro Shot. Im Drehbuch erhält jede Dialogzeile einen Shot. Die Sprechzeit wird mit 2,8 Wörtern pro Sekunde geschätzt. Unter 0,8 Sekunden Restzeit je Shot erscheint ein Hinweis.
+- Rückfragen einzeln beantworten oder eigene Antwort eingeben. „Antworten in den Entwurf einarbeiten“ wählen und prüfen. Für eine neue Analyse mit den Antworten erneut analysieren oder einen neuen Auftrag kopieren. Erst „Briefing durch diesen Vorschlag ersetzen“ übernimmt Entwurf und Filmlänge. Anschließend speichern und neu planen. Kein automatischer Renderstart.
+- Bereits übernommene Drehbuchkopien am Anfang des Briefings und alte automatische Kameravorschläge werden beim nächsten Auftrag herausgefiltert. Antworten aus 1.40.2 bleiben lesbar.

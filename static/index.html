@@ -304,6 +304,17 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 .easy-schritte button{min-width:0;overflow-wrap:anywhere}
 .easy-schritte .offen{color:var(--warn)}
 @media(max-width:630px){.easy-schritte{display:flex;flex-wrap:nowrap;overflow-x:auto}.easy-schritte button{min-width:110px}}
+#regieCheck{display:grid;gap:12px;margin:12px 0;overflow-wrap:anywhere}
+#regieCheck fieldset,#regieCheck details,#regieCheck .zeitplan{min-width:0;margin:0;padding:12px 16px;border:1px solid var(--rand);border-radius:10px;background:var(--feld)}
+#regieCheck legend,#regieCheck summary{font-weight:600;color:var(--akzent);cursor:pointer}
+#regieCheck label{display:flex;align-items:center;gap:10px;margin:9px 0;color:var(--text);cursor:pointer}
+#regieCheck input[type=radio]{width:18px;height:18px;flex-shrink:0;accent-color:var(--akzent)}
+#regieCheck input[type=number]{width:90px}
+#regieCheck .befundZeile{padding:9px 0;border-bottom:1px solid var(--rand);white-space:pre-line}
+#regieCheck .befundZeile:last-child{border:0}
+#regieCheck .befundZeile b{display:block;color:var(--leise)}
+#regieCheck .zeitplan{border-left:4px solid var(--akzent)}
+#regieCheck .zeitplan.knapp{border-left-color:#e4a032}
 #regieInfo{display:block;max-height:310px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #goBox .freigabeOK{display:flex;align-items:center;gap:14px;padding:15px 20px;margin:6px 0;border:2px solid var(--akzent);background:var(--jetzt-bg);border-radius:12px;font-size:17px;font-weight:700;color:var(--text);cursor:pointer}
 #goBox .freigabeOK:has(:checked){background:var(--ok-bg);border-color:var(--ok)}
@@ -523,6 +534,9 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p class="hinweis">Ollama liest Songtext, Stil und Briefing lokal. Für Zeitangaben zuerst „Abschnitte erkennen“ nutzen. Die Audiodatei wird hier nicht ausgewertet.</p>
     <label><input type="checkbox" id="regieVision" style="width:auto"> Ausgewählte Bilder mit dem lokalen Bildmodell untersuchen</label>
     <div id="regieResultat" hidden>
+      <div id="regieCheck"></div>
+      <button id="regieFertig" hidden class="knopf zweit">Antworten in den Entwurf einarbeiten</button>
+      <div id="regieOffen" role="status" class="hinweis"></div>
       <div id="regieBefund" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0"></div>
       <label for="regieText">Regievorschlag bearbeiten</label>
       <textarea id="regieText" rows="12"></textarea>
@@ -1904,9 +1918,108 @@ function briefingDaten(){
     figuren: bilder.filter(b => b.rolle === 'character'), orte: bilder.filter(b => !['character','object'].includes(b.rolle)),
     stil: stilWert() };
 }
-let regieStand = '', regieProjekt = 0;
+let regieStand = '', regieProjekt = 0, regieAntwortStand='', regieZusatz='', regieVerlauf='';
+function regieElement(parent,tag,text='',klasse=''){
+  const e=document.createElement(tag); e.textContent=text; e.className=klasse;
+  parent.append(e); return e;
+}
+function regieAuswahl(){
+  return [...$('regieCheck').querySelectorAll('fieldset')].map(f=>{
+    const checked=f.querySelector(':checked');
+    const wert=checked?.dataset.eigen ? f.querySelector('[type=text]').value.trim() : checked?.value;
+    return wert ? f.dataset.frage+' — '+wert : '';
+  });
+}
+function regieZeit(){
+  const feld=$('regieSekunden');
+  if(!feld) return '';
+  const frei=Number(feld.value)-Number(feld.dataset.rede);
+  const knapp=frei < Number(feld.dataset.anzahl)*0.8;
+  feld.closest('.zeitplan').classList.toggle('knapp',knapp);
+  $('regieRest').textContent= !feld.validity.valid ? uiText('Bitte 5 bis 300 Sekunden wählen.','Choose 5 to 300 seconds.') :
+    (frei<0 ? uiText('Sprechzeit überschreitet die Länge um ','Speech exceeds duration by ')+(-frei).toFixed(1)+' s' :
+    uiText('Für Pausen und Handlung ohne Dialog bleiben etwa ','Approximate time for pauses and silent action is ')+frei.toFixed(1)+' s') +
+    (knapp ? uiText(' · Knapp. Längere Dauer oder Aufteilung prüfen.',' · Tight. Consider more time or splitting scenes.') : '');
+  return feld.value;
+}
+function regieStatus(){
+  const liste=regieAuswahl(), offen=liste.filter(x=>!x).length, zeit=regieZeit();
+  const geaendert=JSON.stringify([liste,zeit])!==regieAntwortStand;
+  $('regieFertig').hidden=!geaendert;
+  $('regieFertig').disabled=!!offen || $('regieSekunden')?.validity.valid===false;
+  $('regieOk').disabled=geaendert || $('regieFertig').disabled || !$('regieExtern').hidden;
+  $('regieOffen').textContent=offen ? offen+uiText(' offene Rückfragen. Bitte einzeln beantworten.',' unanswered questions. Answer each one.') :
+    geaendert ? uiText('Antworten einarbeiten und den Entwurf prüfen.','Apply your answers and review the draft.') : '';
+}
+function regiePruefung(r,d){
+  const root=$('regieCheck');root.replaceChildren();
+  const tx=uiText, el=regieElement;
+  if(r.takte && d.dauer){
+    const block=el(root,'div','','zeitplan');
+    el(block,'strong',tx('Geschätzte Sprechzeit','Estimated speech time')+' · '+r.sprechzeit+' s');
+    const label=el(block,'label',tx('Filmlänge im Entwurf (s)','Draft duration (s)'));
+    const feld=el(label,'input');
+    Object.assign(feld,{id:'regieSekunden',type:'number',min:5,max:300,step:1,required:true,value:d.dauer});
+    feld.dataset.rede=r.sprechzeit;feld.dataset.anzahl=r.takte.length;
+    el(block,'div').id='regieRest';
+    el(block,'small',tx('Schätzung mit 2,8 Wörtern/s. Die Länge ändert sich erst mit der Übernahme.','Estimate at 2.8 words/s. Duration changes only when you accept the draft.'));
+  }
+  const labels={logik:tx('Handlungslogik','Story logic'),figuren:tx('Figuren und Körperbau','Characters and anatomy'),
+    groesse:tx('Größe und Reichweite','Scale and reach'),requisiten:tx('Requisiten und Übergaben','Props and handoffs'),
+    dialog:tx('Dialog und Reaktionen','Dialogue and reactions'),ton:tx('Geräusche','Sound'),zeit:tx('Zeit und Handlung','Timing and action'),
+    referenzen:tx('Referenzabgleich','Reference check')};
+  function block(titel){
+    const details=el(root,'details');el(details,'summary',titel);return details;
+  }
+  function zeile(parent,titel,inhalt){
+    const z=el(parent,'div','','befundZeile');el(z,'b',titel);el(z,'span',inhalt);
+  }
+  const checks=Object.entries(r.pruefung||{}).filter(([,wert])=>wert);
+  if(checks.length){
+    const b=block(tx('Regieprüfung','Director review')+' · '+checks.length);
+    b.open=!r.rueckfragen?.length;
+    for(const [k,v] of checks) zeile(b,labels[k],v);
+  }
+  if(r.shots?.length||r.takte?.length){
+    const liste=r.shots?.length?r.shots:r.takte;
+    const b=block(tx('Kamera und Dialog','Camera and dialogue')+' · '+liste.length+' Shots');
+    liste.forEach((s,i)=>zeile(b,['Shot '+(i+1),s.szene&&tx('Szene ','Scene ')+s.szene,s.sprecher,s.sekunden&&s.sekunden+' s',s.kamera].filter(Boolean).join(' · '),
+      [s.bewegung,s.grund,s.endzustand&&tx('Endzustand — ','Final state — ')+s.endzustand].filter(Boolean).join('\n')));
+  }
+  (r.rueckfragen||[]).forEach((q,i)=>{
+    const f=el(root,'fieldset');f.dataset.frage=q.frage;
+    el(f,'legend',(i+1)+' · '+q.frage);
+    function wahl(w){
+      const label=el(f,'label'), radio=el(label,'input');
+      Object.assign(radio,{type:'radio',name:'regieFrage'+i,value:w});el(label,'span',w);return radio;
+    }
+    q.optionen.forEach(wahl);
+    const eigen=wahl(tx('Eigene Antwort','Custom answer'));eigen.dataset.eigen='1';
+    const input=el(f,'input');input.type='text';input.setAttribute('aria-label',q.frage);
+    input.oninput=()=>{eigen.checked=true;};
+    if(!q.optionen.length)eigen.checked=true;
+  });
+  root.oninput=regieStatus;
+  regieAntwortStand=JSON.stringify([[],regieZeit()]);
+  regieStatus();
+}
+$('regieFertig').onclick=()=>{
+  regieStatus();
+  if($('regieFertig').disabled || regieStand!==JSON.stringify(regieDaten())) {
+    $('regieInfo').textContent=t('Projekt geändert. Bitte erneut analysieren.'); return;
+  }
+  const text=$('regieText');
+  if(regieZusatz && text.value.includes(regieZusatz)) text.value=text.value.replace(regieZusatz,'');
+  const liste=regieAuswahl(), zeit=regieZeit();
+  regieZusatz=liste.length ? '\n\n'+uiText('Regieentscheidungen','Direction decisions')+'\n'+liste.join('\n') : '';
+  text.value+=regieZusatz;
+  regieAntwortStand=JSON.stringify([liste,zeit]);
+  regieStatus();text.focus();text.scrollTop=text.scrollHeight;
+};
 function regieZuruecksetzen(){
   regieProjekt++;
+  $('regieCheck').replaceChildren(); $('regieOffen').textContent=''; $('regieFertig').hidden=true;
+  regieAntwortStand=''; regieZusatz=''; regieVerlauf='';
   regieStand = ''; regieLeeren(); delete $('regieBefund').dataset.vision;
   $('regieResultat').hidden = true;
   $('regieText').value = $('regieAntwort').value = $('regieInfo').textContent = $('regieBefund').textContent = '';
@@ -1926,7 +2039,7 @@ function regieLeeren(){
   $('regieExtern').hidden = true;
 }
 $('regieZiel').onchange = () => {
-  regieLeeren();
+  regieLeeren(); regieStatus();
   const lokal = $('regieZiel').value === 'ollama';
   $('regieVision').checked = false; $('regieVision').disabled = !lokal;
   $('regieStart').textContent = lokal ? t('Projekt analysieren') : uiText('Auftrag kopieren','Copy request');
@@ -1937,12 +2050,24 @@ async function regieAuswerten(importieren) {
   const ziel = $('regieZiel').value;
   const d = regieDaten(), stand = JSON.stringify(d), projekt = regieProjekt;
   const info = $('regieInfo'), entwurf = $('regieText'), antworten = $('regieAntwort');
-  const controls = [$('regieStart'),$('regieOk'),entwurf,antworten,$('regieImport'),$('regieZiel')];
+  const controls = [$('regieStart'),$('regieOk'),entwurf,antworten,$('regieImport'),$('regieZiel'),$('regieFertig'),...$('regieCheck').querySelectorAll('input')];
   if (!KI[ziel]) controls.push($('regieVision'));
   controls.forEach(e => e.disabled = true);
   info.textContent = KI[ziel] ? '' : t('Ollama analysiert das Projekt. Das kann einige Minuten dauern.');
   try {
-    const daten = {...d,ziel,entwurf:regieStand===stand ? entwurf.value : '',antworten:antworten.value};
+    const gleich=regieStand===stand;
+    const auswahl=gleich ? regieAuswahl().filter(Boolean) : [];
+    const entscheidungen=new Map();
+    for(const zeile of [...(gleich?regieVerlauf.split('\n'):[]),...auswahl]){
+      if(zeile) entscheidungen.set(zeile.split(' — ')[0],zeile);
+    }
+    const verlauf=[...entscheidungen.values()].join('\n');
+    const daten = {...d,ziel,entwurf:gleich ? entwurf.value : '',antworten:[verlauf,antworten.value].filter(Boolean).join('\n')};
+    if(gleich && $('regieSekunden')){
+      if(!Number.isInteger(+$('regieSekunden').value) || +$('regieSekunden').value<5 || +$('regieSekunden').value>300) throw Error(uiText('Bitte die Filmlänge prüfen.','Check duration.'));
+
+      daten.dauer=$('regieSekunden').value;
+    }
     if (importieren && kopieStand !== JSON.stringify(daten)) throw Error(t('Projekt geändert. Bitte erneut analysieren.'));
     const extern = importieren ? $('regieExternText').value.trim() : '';
     if (importieren && !extern) throw Error(uiText('Bitte die Antwort einfügen.','Paste the response.'));
@@ -1962,15 +2087,21 @@ async function regieAuswerten(importieren) {
     }
     lookInfo(r.bilder);
     const bilder = r.bilder.filter(b=>b.sichtbar).map(b=>[b.label,b.sichtbar,b.requisiten,b.unsicher].filter(Boolean).join(' · '));
-    $('regieBefund').textContent = [...bilder,r.widersprueche && t('Widersprüche')+'\n'+r.widersprueche,
-      r.fragen && t('Rückfragen')+'\n'+r.fragen].filter(Boolean).join('\n\n');
-    if (r.drehbuch && d.briefing) $('regieBefund').textContent += '\n\n'+t('Bisheriges Briefing')+'\n'+d.briefing;
+    $('regieBefund').textContent = [...bilder,r.widersprueche && uiText('Hinweise und Widersprüche','Notes and conflicts')+'\n'+r.widersprueche].filter(Boolean).join('\n\n');
+    regieVerlauf=verlauf; regieZusatz='';
+    regiePruefung(r,daten);
+    if (r.drehbuch && d.briefing) {
+      const alt=regieElement($('regieBefund'),'details');
+      regieElement(alt,'summary',t('Bisheriges Briefing'));
+      regieElement(alt,'div',d.briefing);
+    }
     entwurf.value = r.drehbuch || [r.stimmung,r.handlung,r.briefing,r.regieplan].join('\n\n');
+    if(verlauf && !r.drehbuch) entwurf.value+='\n\n'+uiText('Regieentscheidungen','Direction decisions')+'\n'+verlauf;
     regieStand = stand;
     $('regieResultat').hidden = false;
     info.textContent = t('Entwurf prüfen oder unten antworten und erneut analysieren. Das Briefing bleibt bis zur Übernahme unverändert.');
   } catch(e) { if (projekt === regieProjekt) info.textContent = e.message; }
-  finally { controls.forEach(e => e.disabled = false); }
+  finally { controls.forEach(e => e.disabled = false); if (projekt===regieProjekt) regieStatus(); }
 };
 $('regieOk').onclick = () => {
   if (regieStand !== JSON.stringify(regieDaten())) {
@@ -1978,10 +2109,12 @@ $('regieOk').onclick = () => {
     return;
   }
   if (!$('regieText').value.trim()) return;
+  regieStatus(); if ($('regieOk').disabled) return;
+  if ($('regieSekunden')) $('dauer').value=$('regieSekunden').value;
   $('briefing').value = $('regieText').value.trim();
   $('briefing').dispatchEvent(new Event('input',{bubbles:true}));
   projGeaendert();
-  regieStand = JSON.stringify(regieDaten());
+  regieStand = JSON.stringify(regieDaten()); regieLeeren();
   $('regieInfo').textContent = t('Briefing übernommen. Bitte das Projekt speichern.');
 };
 // --- Stil-Auswahl (v1.33.0): Genre/Stimmung bis zu drei, Bild-Look einer

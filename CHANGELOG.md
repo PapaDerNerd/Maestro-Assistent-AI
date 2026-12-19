@@ -2,6 +2,13 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.41.0 (19.12.2026)
+
+- KI-Regie in Easy und Profi mit Ollama oder über die Kopierfunktion für Claude, Gemini und ChatGPT. Die Prüfung umfasst Handlungslogik, Körpermerkmale, Größenverhältnisse, Requisiten, Dialog, Ton, Zeit und Referenzen. Bilder im externen Chat selbst anhängen.
+- Die Kameraübersicht zeigt Einstellung, Bewegung, Begründung und Endzustand pro Shot. Im Drehbuch erhält jede Dialogzeile einen Shot. Die Sprechzeit wird mit 2,8 Wörtern pro Sekunde geschätzt. Unter 0,8 Sekunden Restzeit je Shot erscheint ein Hinweis.
+- Rückfragen einzeln beantworten oder eigene Antwort eingeben. „Antworten in den Entwurf einarbeiten“ wählen und prüfen. Für eine neue Analyse mit den Antworten erneut analysieren oder einen neuen Auftrag kopieren. Erst „Briefing durch diesen Vorschlag ersetzen“ übernimmt Entwurf und Filmlänge. Anschließend speichern und neu planen. Kein automatischer Renderstart.
+- Bereits übernommene Drehbuchkopien am Anfang des Briefings und alte automatische Kameravorschläge werden beim nächsten Auftrag herausgefiltert. Antworten aus 1.40.2 bleiben lesbar.
+
 ## 1.40.2 (19.12.2026)
 
 - Im Kurzfilm erhält jede Dialogzeile einen eigenen Shot mit Endzustand. Die Regie trennt die Handlung vor und nach der Rede. Kurze Geräuschkulisse ohne ungefragte Musik oder Gläserklirren.

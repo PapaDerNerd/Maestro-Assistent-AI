@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.40.2 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.41.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -98,3 +98,10 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - Realistic mode flags possible cartoon or 3D references based on filenames and descriptions. Larger approval checkbox. Maestro Director 4.6.0 uses random seed −1.
 - Common German words in English directions are repaired locally. Word-level highlighting and a retry for missing German translations help review.
 - Use Claude, Gemini or ChatGPT for AI direction. Select a provider, copy the request, attach images manually in chat and paste the JSON reply. ChatGPT is also available in other copy workflows. Local image analysis retries invalid JSON and shows the full response on failure.
+
+## 1.41.0
+
+- AI direction in Easy and Pro with Ollama or via copy and paste for Claude, Gemini and ChatGPT. Checks story logic, anatomy, scale, props, dialogue, sound, timing and references. Attach images manually in external chats.
+- Each shot shows framing, movement, rationale and final state. One shot per scripted line. Estimated speech uses 2.8 words per second. A warning appears below 0.8 seconds of spare time per shot.
+- Choose an answer or write your own for each question. Apply answers to the draft and review. For a fresh analysis run again or copy a new request. Only accepting the brief changes project text and duration. Save and replan afterwards. No automatic rendering.
+- Repeated scripts at the start of the brief and previous automatic camera suggestions are filtered out. Responses from 1.40.2 remain readable.

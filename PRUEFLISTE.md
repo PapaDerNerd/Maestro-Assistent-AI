@@ -43,3 +43,10 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Realistisch mit 3D-Bildbeschreibung wählen. Hinweistexte, Wortmarkierung, Übersetzungswiederholung, Seed-Anzeige und große Freigabe in beiden Sprachen kontrollieren.
 - [ ] KI-Regie und alle Kopierwege mit Claude, Gemini und ChatGPT prüfen. Keine Dateien automatisch übertragen. Bei defektem Bild-JSON zweiten Versuch und vollständige Fehlermeldung prüfen.
 - [ ] Auf dem Ziel-PC nach Freigabe die tatsächliche Sprecherfolge, Handbewegungen, Filmton und Kameraschnitte prüfen.
+
+## 1.41.0 – KI-Regie
+
+- [ ] Easy und Profi, Deutsch und Englisch. Bernd und Dino mit drei Szenen und drei Zeilen prüfen. Drehbuch nur einmal im Auftrag. Keine veralteten Kameravorschläge.
+- [ ] Größenverhältnis, Ärmchen und Becherverlauf im Bericht prüfen. Fehlende Angaben von tatsächlichen Widersprüchen unterscheiden. Je Shot Sprecher, Kamera, Bewegung, Begründung und Endzustand überprüfen.
+- [ ] Auswahl und eigene Antwort kombinieren. Dauer im Entwurf von 10 auf 15 s ändern. Erst Übernahme ändert Projektfelder. Danach speichern und neu prüfen.
+- [ ] Bei allen Kopierwegen nach Drehbuchänderung veraltete Antwort abweisen. Lokale Bildanalyse und Referenzabgleich mit echten Bildern separat prüfen.

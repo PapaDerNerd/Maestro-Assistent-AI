@@ -607,6 +607,70 @@ class Release142Test(Basis):
         self.assertEqual(p["video_prompt"],"He lifts the cup proudly. <d>[German] Becher stolz.</d>")
 
 
+class Regie1410Test(Basis):
+    def setUp(self):
+        super().setUp()
+        import ki_regie
+        self.skript = ("1. Bernd hebt den einzigen Becher.\nBernd: Einen Glühwein, kleiner Dino?\n"
+                       "2. Dino zeigt auf sich.\nDino: Klein? Ich bin ein T-Rex!\n"
+                       "3. Bernd reicht Dino den Becher über die Theke.\nBernd: Dann zahlst du auch wie ein Großer!")
+        self.daten = dict(art="kurzfilm", dauer=10, szenen=self.skript,
+                          briefing=self.skript+"\n\nKameravorschläge\n1. Nahaufnahme\n2. Nahaufnahme",
+                          bilder=[dict(label=n, rolle="character",pfad="lokal.png") for n in ("Bernd","Dino")])
+        self.antwort = dict(fragen="", widersprueche="", kamera=["close","close","medium"],
+            pruefung={k:"OK" for k in ki_regie.BEREICHE},
+            rueckfragen=[dict(frage="Reichweite?",optionen=["Theke niedriger","Bernd beugt sich"])],
+            shots=[dict(kamera=k,bewegung="ruhig",grund="Gestik",endzustand="Position "+str(i))
+                   for i,k in enumerate(["close","close","medium"])])
+
+    def test_auftrag_einmal(self):
+        for ziel in ("chatgpt","gemini","claude"):
+            r = self.senden("/api/ki_regie",dict(self.daten,ziel=ziel,entwurf=self.skript))
+            self.assertEqual(r["auftrag"].count("Einen Glühwein"),1)
+            self.assertNotIn("Nahaufnahme",r["auftrag"])
+            self.assertNotIn("lokal.png",r["auftrag"])
+            self.assertIn("rueckfragen",r["auftrag"])
+            self.assertIn("referenzen",r["auftrag"])
+
+    def test_uebernahme(self):
+        self.ollama.antwort = self.antwort
+        lokal = self.senden("/api/ki_regie",self.daten)
+        kopie = self.senden("/api/ki_regie",dict(self.daten,ziel="chatgpt",extern=json.dumps(self.antwort)))
+        self.assertEqual(lokal,kopie)
+        self.assertEqual([s["sprecher"] for s in lokal["shots"]],["Bernd","Dino","Bernd"])
+        self.assertGreater(lokal["sprechzeit"],4)
+        self.assertEqual(len(lokal["pruefung"]),8)
+        self.assertNotIn("Theke niedriger",lokal["drehbuch"])
+        self.assertIn("Position 2",lokal["drehbuch"])
+        self.assertTrue(lokal["drehbuch"].startswith(self.skript))
+        self.assertFalse(self.maestro.aufrufe)
+        self.assertFalse(wert("AKTUELL"))
+
+    def test_antworten(self):
+        self.ollama.antwort = dict(self.antwort, rueckfragen=[])
+        r = self.senden("/api/ki_regie",dict(self.daten,antworten="Bernd beugt sich"))
+        self.assertIn("Bernd beugt sich",r["drehbuch"])
+        self.assertEqual(r["rueckfragen"],[])
+
+    def test_abweichende_shots(self):
+        for k,v in (("shots",[]),("kamera",["wide"]),("rueckfragen",[dict(frage="Test",optionen=["a","a"])])):
+            self.ollama.antwort = dict(self.antwort,**{k:v})
+            self.senden("/api/ki_regie",self.daten,400)
+        self.assertFalse(self.maestro.aufrufe)
+
+    def test_zwei_sprecher_eine_szene(self):
+        self.ollama.antwort = dict(self.antwort, kamera=["wide"],shots=self.antwort["shots"][:2])
+        r=self.senden("/api/ki_regie",dict(self.daten,szenen="1. Beide warten.\nBernd: Ja?\nDino: Ja!"))
+        self.assertEqual([s["szene"] for s in r["shots"]],[1,1])
+
+    def test_musik(self):
+        self.ollama.antwort = dict(self.antwort,stimmung="warm",handlung="Abend",
+                                    briefing="Am Markt",regieplan="Weit")
+        r=self.senden("/api/ki_regie",dict(art="musikvideo",song="song.mp3"))
+        self.assertIn("requisiten",r["pruefung"])
+        self.assertEqual(r["rueckfragen"],self.antwort["rueckfragen"])
+
+
 class RegieTest(Basis):
     def test_bild_retry(self):
         from unittest.mock import patch
