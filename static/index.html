@@ -261,7 +261,17 @@ a{color:var(--akzent)}a:visited{color:var(--besucht)}
 .easy-nav .rechts{margin-left:auto;display:flex;gap:10px;align-items:center}
 #easyLog{white-space:pre-wrap;font-size:12px;color:var(--leise);max-height:120px;overflow:auto;margin:0}
 .easy-hinweis{border:1px dashed var(--rand);border-radius:10px;padding:10px 14px;color:var(--leise);margin-bottom:12px}
-#clipTab td:nth-child(4){width:13%}#clipTab td:nth-child(5){width:45%}#clipTab td:nth-child(6){width:22%}
+#clipTab{table-layout:fixed;width:100%}
+#clipTab td{white-space:normal;overflow-wrap:anywhere;padding:6px 0}
+.clipKarte{border:1px solid var(--rand);border-radius:10px;padding:12px}
+.clipKarte summary{cursor:pointer;font-size:15px;font-weight:bold}
+.clipPaar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.clipPaar textarea{min-height:200px}
+.clipPaar .de{font-size:14px;line-height:1.55}
+.clipDaten{margin-top:12px}
+tr[data-geaendert] .clipDaten{display:none}
+tr[data-geaendert] summary{color:var(--warn)}
+@media(max-width:760px){.clipPaar{grid-template-columns:minmax(0,1fr)}}
 .planer-wahl{display:inline-flex;gap:8px;align-items:center}
 #easyInhalt .planer-wahl{display:flex;flex-wrap:wrap;margin:14px 0;padding:12px 16px;border:1px solid var(--rand, #2a3442);border-radius:10px}
 #easyInhalt .planer-wahl label{font-size:14px}
@@ -290,6 +300,10 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #dingTab td:nth-child(4) .knopf{width:100%;margin-bottom:4px;text-align:left}
 #dingTab td .hinweis{display:block;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 @media (max-width:900px){#dingTab td:nth-child(1),#dingTab th:nth-child(1){width:22%}#dingTab td:nth-child(4){width:20%}}
+.easy-schritte{position:sticky;top:0;z-index:39;background:var(--panel);padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.easy-schritte button{min-width:0;overflow-wrap:anywhere}
+.easy-schritte .offen{color:var(--warn)}
+@media(max-width:630px){.easy-schritte{display:flex;flex-wrap:nowrap;overflow-x:auto}.easy-schritte button{min-width:110px}}
 </style>
 </head>
 <body>
@@ -304,8 +318,9 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   <button data-seite="easy" title="Geführter Modus: Schritt für Schritt bis zum Rendern">★ Easy</button>
   <span class="trenner"></span>
   <button data-seite="projekt" class="aktiv">1 · Projekt<span class="schritt" id="st1"></span></button>
-  <button data-seite="freigabe">2 · Prüfen &amp; Freigeben<span class="schritt" id="st2"></span></button>
-  <button data-seite="render">3 · Rendern &amp; Export<span class="schritt" id="st3"></span></button>
+  <button data-seite="pruefung">2 · Prompts &amp; Testclip<span class="schritt" id="stCheck"></span></button>
+  <button data-seite="freigabe">3 · Freigabe<span class="schritt" id="st2"></span></button>
+  <button data-seite="render">4 · Rendern &amp; Export<span class="schritt" id="st3"></span></button>
   <span class="trenner"></span>
   <button data-seite="galerie">Galerie</button>
   <button data-seite="werkstatt">Werkstatt</button>
@@ -327,7 +342,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   <div class="easy-hinweis" id="easyLeer" style="display:none"></div>
   <p class="hinweis" id="easyHw" style="display:none"></p>
   <div id="easyInhalt"></div>
-  <div class="easy-nav">
+  <div class="easy-nav"><span id="easyDirty" class="ungespeichert"></span>
     <button class="knopf zweit" style="margin:0" id="easyZurueck">← Zurück</button>
     <button class="knopf zweit" style="margin:0" id="easySpeichern" title="Alle Eingaben speichern (Strg+S)">💾 Speichern</button>
     <div style="flex:1;min-width:0"><pre id="easyLog"></pre><div class="fehler" id="easyFehler" role="alert" aria-live="polite"></div></div>
@@ -352,6 +367,13 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <label class="art"><span class="artkopf"><input type="radio" name="art" value="musikvideo" checked> 🎵 <b>Musikvideo</b></span><span class="hinweis">Bilder passend zu deinem Song, Schnitt im Takt</span></label>
       <label class="art"><span class="artkopf"><input type="radio" name="art" value="kurzfilm"> 🎬 <b>Kurzfilm</b></span><span class="hinweis">Eigene Story in Szenen, mit Ton und Geräuschen</span></label>
     </div>
+    <div class="zeile" id="projektBasis">
+      <div id="feldName"><label>Projektname</label><input id="name" placeholder="z. B. Heut ist mir alles egal"></div>
+      <div id="feldFormat"><label>Format</label><select id="format">
+        <option value="16:9">16:9 Querformat (YouTube)</option><option value="9:16">9:16 Hochformat (TikTok, Reels, Shorts)</option>
+        <option value="1:1">1:1 Quadrat</option><option value="4:3">4:3</option><option value="3:4">3:4</option><option value="21:9">21:9 Kino</option></select></div>
+
+    </div>
   </div>
   <div class="karte">
     <h2 id="kopfBriefing">Song &amp; Briefing</h2>
@@ -360,43 +382,16 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <div class="nur-film" id="feldDauer"><label>Länge des Films (Sekunden, 5 bis 300)</label>
         <div style="display:flex;gap:6px"><input id="dauer" type="number" min="5" max="300" step="1" value="30">
         <select id="dauerVorlage" style="width:auto"><option value="">Vorlage</option><option>15</option><option>30</option><option>60</option><option>90</option><option>120</option><option>180</option></select></div></div>
-      <div id="feldName"><label>Projektname</label><input id="name" placeholder="z. B. Heut ist mir alles egal"></div>
+
     </div>
     <div class="nur-musik">
-      <div id="feldLiedtext">
+      <div class="nur-musik" id="feldLiedtext">
       <label>Liedtext / Suno-Text (gern komplett mit [Verse], [Chorus] …)</label>
       <textarea id="liedtext" placeholder="Den ganzen Suno-Text einfügen. Mit installiertem Whisper ordnet der Assistent jede Zeile ihrer genauen Zeit im Song zu."></textarea>
       <p class="hinweis" id="sunoInfo" role="status" aria-live="polite"></p>
       </div>
     </div><!-- v1.26.2: Briefing unter dem Liedtext -->
-    <div id="feldBriefing">
-    <label id="briefingLabel">Briefing: Stimmung, Story, Look, Ort (gern auf Deutsch)</label>
-    <textarea id="briefing" placeholder="Wovon handelt der Song? Welche Stimmung, welche Orte, welcher Look? Was sollen die Figuren tun?"></textarea>
-    <div class="kiknoepfe">
-      <span class="hinweis" id="briefingVorschlagText">Vorschlag aus dem Songtext:</span>
-      <button class="knopf zweit" data-briefing="ollama" title="Lokal mit Ollama (dauert je nach Grafikspeicher 20 s bis wenige Minuten)">🤖 Ollama</button>
-      <button class="knopf zweit" data-briefing="claude" title="Auftrag wird kopiert und claude.ai geöffnet">✨ Claude</button>
-      <button class="knopf zweit" data-briefing="gemini" title="Auftrag wird kopiert und Gemini geöffnet">✨ Gemini</button>
-      <span class="hinweis" id="briefingStatus"></span>
-    </div>
-    <div id="briefingBruecke" style="display:none;margin-bottom:10px;padding:10px;border:1px solid var(--rand2);border-radius:10px">
-      <p class="hinweis" id="briefingBrueckeInfo"></p>
-      <label>Antwort hier einfügen</label>
-      <textarea id="briefingAntwort" style="min-height:80px" placeholder='{"briefing": "…"}'></textarea>
-      <button class="knopf" id="briefingAntwortNehmen">Antwort übernehmen</button>
-      <button class="knopf zweit" id="briefingBrueckeZu">Schließen</button>
-    </div>
-    </div><!-- /feldBriefing -->
-    <div id="feldStil"><!-- v1.33.0: Stil-Auswahl -->
-    <label>Stil (optional – ohne Auswahl bleibt der Standard-Look)</label>
-    <p class="hinweis" style="margin:2px 0 4px">Genre &amp; Stimmung – bis zu drei antippen:</p>
-    <div class="stilknoepfe" id="stilGenres" role="group" aria-label="Genre und Stimmung"></div>
-    <p class="hinweis" style="margin:8px 0 4px">Bild-Look – einen wählen:</p>
-    <div class="stilknoepfe" id="stilLooks" role="group" aria-label="Bild-Look"></div>
-    <p class="hinweis" id="stilInfo" role="status" aria-live="polite"></p>
-    <input type="hidden" id="stil" value="">
-    </div><!-- /feldStil -->
-    <div class="nur-musik">
+    <div class="nur-musik" id="musikExtras">
       <div class="zeile">
         <div><label>Suno-Style / Genre (optional; wird auch aus „Style: …“ im Text erkannt)</label><input id="style" placeholder="z. B. german schlager, 80s synth pop, male vocals, melancholic"></div>
         <div><label>Gesangsspur aus Suno-Stems (optional, verbessert das Timing)</label><select id="gesang"></select></div>
@@ -431,20 +426,6 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <div id="sprecherText" role="status"></div>
       <p class="hinweis" id="szenenInfo" role="status" aria-live="polite"></p>
     </div>
-    <div class="zeile3">
-      <div id="feldFormat"><label>Format</label><select id="format">
-        <option value="16:9">16:9 Querformat (YouTube)</option><option value="9:16">9:16 Hochformat (TikTok, Reels, Shorts)</option>
-        <option value="1:1">1:1 Quadrat</option><option value="4:3">4:3</option><option value="3:4">3:4</option><option value="21:9">21:9 Kino</option></select></div>
-      <div><label>Modell (leer = Maestro-Standard)</label><select id="modell"><option value="">Maestro-Standard</option></select></div>
-      <div><label>Auflösung</label><select id="aufloesung"></select></div>
-    </div>
-    <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="selfRefiner" style="width:auto">
-      ✨ Self Refiner (Maestro 4.3, nur H3 Fused) – verfeinert jeden Clip; experimentell, kostet zusätzliche Renderzeit</label>
-    <div style="margin-top:8px">
-      <div class="hinweis">Grafikspeicher <span id="aufHw"></span>: <span class="ampel" id="aufAmpel"></span> <span id="aufText"></span></div>
-      <div class="leiter" id="aufLeiter" title="Auflösungen dieses Formats – Farbe nach Maestros Empfehlung für deine Grafikkarte. Klick wählt die Auflösung."></div>
-      <div class="leiter-achse"><span>← kleiner: schneller, sicherer</span><span>größer: schärfer, braucht mehr Speicher →</span></div>
-    </div>
   </div>
   <div class="karte" id="kBesetzung">
     <h2>Charaktere &amp; Referenzbilder</h2>
@@ -472,20 +453,27 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     </div>
     <div class="bilder" id="bilder"></div>
   </div>
-  <div class="karte" id="kRegie">
-    <h2>KI-Regie</h2>
-    <p class="hinweis">Ollama liest Songtext, Stil und Briefing lokal. Für Zeitangaben zuerst „Abschnitte erkennen“ nutzen. Die Audiodatei wird hier nicht ausgewertet.</p>
-    <label><input type="checkbox" id="regieVision" style="width:auto"> Ausgewählte Bilder mit dem lokalen Bildmodell untersuchen</label>
-    <div id="regieResultat" hidden>
-      <div id="regieBefund" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0"></div>
-      <label for="regieText">Regievorschlag bearbeiten</label>
-      <textarea id="regieText" rows="12"></textarea>
-      <button class="knopf" id="regieOk">Briefing durch diesen Vorschlag ersetzen</button>
+  <div class="karte" id="kTechnik">
+    <div id="feldStil"><!-- v1.33.0: Stil-Auswahl -->
+    <label>Stil (optional – ohne Auswahl bleibt der Standard-Look)</label>
+    <p class="hinweis" style="margin:2px 0 4px">Genre &amp; Stimmung – bis zu drei antippen:</p>
+    <div class="stilknoepfe" id="stilGenres" role="group" aria-label="Genre und Stimmung"></div>
+    <p class="hinweis" style="margin:8px 0 4px">Bild-Look – einen wählen:</p>
+    <div class="stilknoepfe" id="stilLooks" role="group" aria-label="Bild-Look"></div>
+    <p class="hinweis" id="stilInfo" role="status" aria-live="polite"></p>
+    <input type="hidden" id="stil" value="">
+    </div><!-- /feldStil -->
+    <div class="zeile">
+      <div><label>Modell (leer = Maestro-Standard)</label><select id="modell"><option value="">Maestro-Standard</option></select></div>
+      <div><label>Auflösung</label><select id="aufloesung"></select></div>
     </div>
-    <label for="regieAntwort">Wünsche oder Antworten für die nächste Analyse</label>
-    <textarea id="regieAntwort" rows="2"></textarea>
-    <button class="knopf zweit" id="regieStart">Projekt analysieren</button>
-    <span class="hinweis" id="regieInfo" role="status"></span>
+    <label style="display:flex;gap:8px;align-items:center;margin-top:6px"><input type="checkbox" id="selfRefiner" style="width:auto">
+      ✨ Self Refiner (Maestro 4.3, nur H3 Fused) – verfeinert jeden Clip; experimentell, kostet zusätzliche Renderzeit</label>
+    <div style="margin-top:8px">
+      <div class="hinweis">Grafikspeicher <span id="aufHw"></span>: <span class="ampel" id="aufAmpel"></span> <span id="aufText"></span></div>
+      <div class="leiter" id="aufLeiter" title="Auflösungen dieses Formats – Farbe nach Maestros Empfehlung für deine Grafikkarte. Klick wählt die Auflösung."></div>
+      <div class="leiter-achse"><span>← kleiner: schneller, sicherer</span><span>größer: schärfer, braucht mehr Speicher →</span></div>
+    </div>
   </div>
   <details class="karte" id="titelKlapp">
     <summary><h2>Titelkarten (optional)</h2><span class="hinweis" id="titelKurz"></span></summary>
@@ -501,6 +489,41 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <div><label>Dauer je Karte (s)</label><input id="tk_dauer" type="number" min="0.5" max="15" step="0.5" value="3"></div>
     </div>
   </details>
+  <div class="karte" id="kBriefing">
+    <div id="feldBriefing">
+    <label id="briefingLabel">Briefing: Stimmung, Story, Look, Ort (gern auf Deutsch)</label>
+    <textarea id="briefing" placeholder="Wovon handelt der Song? Welche Stimmung, welche Orte, welcher Look? Was sollen die Figuren tun?"></textarea>
+    <div class="kiknoepfe">
+      <span class="hinweis" id="briefingVorschlagText">Vorschlag aus dem Songtext:</span>
+      <button class="knopf zweit" data-briefing="ollama" title="Lokal mit Ollama (dauert je nach Grafikspeicher 20 s bis wenige Minuten)">🤖 Ollama</button>
+      <button class="knopf zweit" data-briefing="claude" title="Auftrag wird kopiert und claude.ai geöffnet">✨ Claude</button>
+      <button class="knopf zweit" data-briefing="gemini" title="Auftrag wird kopiert und Gemini geöffnet">✨ Gemini</button>
+      <span class="hinweis" id="briefingStatus"></span>
+    </div>
+    <div id="briefingBruecke" style="display:none;margin-bottom:10px;padding:10px;border:1px solid var(--rand2);border-radius:10px">
+      <p class="hinweis" id="briefingBrueckeInfo"></p>
+      <label>Antwort hier einfügen</label>
+      <textarea id="briefingAntwort" style="min-height:80px" placeholder='{"briefing": "…"}'></textarea>
+      <button class="knopf" id="briefingAntwortNehmen">Antwort übernehmen</button>
+      <button class="knopf zweit" id="briefingBrueckeZu">Schließen</button>
+    </div>
+    </div><!-- /feldBriefing -->
+  </div>
+  <div class="karte" id="kRegie">
+    <h2>KI-Regie</h2>
+    <p class="hinweis">Ollama liest Songtext, Stil und Briefing lokal. Für Zeitangaben zuerst „Abschnitte erkennen“ nutzen. Die Audiodatei wird hier nicht ausgewertet.</p>
+    <label><input type="checkbox" id="regieVision" style="width:auto"> Ausgewählte Bilder mit dem lokalen Bildmodell untersuchen</label>
+    <div id="regieResultat" hidden>
+      <div id="regieBefund" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0"></div>
+      <label for="regieText">Regievorschlag bearbeiten</label>
+      <textarea id="regieText" rows="12"></textarea>
+      <button class="knopf" id="regieOk">Briefing durch diesen Vorschlag ersetzen</button>
+    </div>
+    <label for="regieAntwort">Wünsche oder Antworten für die nächste Analyse</label>
+    <textarea id="regieAntwort" rows="2"></textarea>
+    <button class="knopf zweit" id="regieStart">Projekt analysieren</button>
+    <span class="hinweis" id="regieInfo" role="status"></span>
+  </div>
   <div class="karte" id="claudeKarte" style="display:none">
     <h2 id="kiTitel">✨ Prompts mit Claude schreiben</h2>
     <ol class="hinweis" style="margin:0 0 8px 18px;padding:0">
@@ -554,21 +577,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   </div>
 </section>
 
-<!-- FREIGABE -->
-<section class="seite" id="freigabe">
-  <div class="karte" id="kFreigabe">
-    <h2>Einstellungen, die Maestro verwenden wird</h2>
-    <p id="konzeptOffen" class="w-gelb" role="status" hidden>Konzept noch nicht übernommen</p>
-    <div id="keinPlan" class="hinweis">Noch kein Plan. Erst unter „1 · Projekt“ erstellen.</div>
-    <div id="planInfo" style="display:none">
-      <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
-      <p>VRAM-Risiko: <span class="ampel" id="ampel"></span> <span class="hinweis" id="ampelText"></span></p>
-      <p>Renderzeit: <b id="renderzeit"></b></p>
-      <details id="technikBox"><summary>Technische Details für Maestro</summary>
-      <table id="einstTab"></table>
-      </details>
-    </div>
-  </div>
+<section class="seite" id="pruefung">
   <div class="karte" id="kShotliste">
     <h2>Shotliste</h2>
     <p class="hinweis">Prompts kannst du direkt ändern. Danach „Änderungen prüfen lassen“.</p>
@@ -579,6 +588,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <button class="knopf zweit" style="margin:0" id="alleKorrKnopf" title="Alle automatisch behebbaren Stellen in allen Clips korrigieren; sehr volle Clips kürzt Ollama">🔧 Alle Clips automatisch korrigieren</button>
       <span class="hinweis" id="alleKorrInfo" role="status" aria-live="polite">Ändert nur den Text in den Feldern – erst „Änderungen prüfen lassen“ übernimmt ihn.</span>
     </div>
+    <p id="pruefStatus" class="w-gelb" role="status"></p>
     <table id="clipTab"></table>
     <label style="display:flex;gap:6px;align-items:center;margin:8px 0 0"><input type="checkbox" id="frRefiner" style="width:auto"> ✨ Self Refiner für dieses Video (nur H3 Fused, ca. 50 % mehr Renderzeit – nach einem Benchmark gilt dein gemessener Wert) – nach dem Umschalten „Änderungen prüfen lassen“</label>
     <button class="knopf zweit" id="pruefKnopf">Änderungen prüfen lassen</button>
@@ -657,6 +667,26 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p class="fehler" id="testFehler" role="alert" aria-live="polite"></p>
   </div>
   <div class="aktionsleiste">
+    <span id="pruefInfo" role="status"></span>
+    <button class="knopf" id="zurFreigabe" disabled>Weiter zur Freigabe →</button>
+  </div>
+</section>
+<!-- FREIGABE -->
+<section class="seite" id="freigabe">
+  <div class="karte" id="kFreigabe">
+    <h2>Einstellungen, die Maestro verwenden wird</h2>
+    <p id="konzeptOffen" class="w-gelb" role="status" hidden>Konzept noch nicht übernommen</p>
+    <div id="keinPlan" class="hinweis">Noch kein Plan. Erst unter „1 · Projekt“ erstellen.</div>
+    <div id="planInfo" style="display:none">
+      <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
+      <p>VRAM-Risiko: <span class="ampel" id="ampel"></span> <span class="hinweis" id="ampelText"></span></p>
+      <p>Renderzeit: <b id="renderzeit"></b></p>
+      <details id="technikBox"><summary>Technische Details für Maestro</summary>
+      <table id="einstTab"></table>
+      </details>
+    </div>
+  </div>
+  <div class="aktionsleiste">
     <span class="hinweis" id="leisteFreigabe">Noch kein Plan.</span>
     <div class="fehler" id="fehler2" role="alert" aria-live="polite"></div>
     <div class="rechts" id="goBox">
@@ -684,7 +714,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   <div class="reiter aktiv" id="r_live">
   <div class="karte leer" id="liveKarte">
     <h2>Was passiert gerade?</h2>
-    <p class="leer-meldung">Gerade läuft kein Auftrag. Gestartet wird auf „2 · Prüfen &amp; Freigeben“. Einen früheren Auftrag holst du oben über „Gerenderter Auftrag“ zurück.</p>
+    <p class="leer-meldung">Gerade läuft kein Auftrag. Gestartet wird auf „3 · Freigabe“. Einen früheren Auftrag holst du oben über „Gerenderter Auftrag“ zurück.</p>
     <p class="gross" id="jobTitel">–</p>
     <p class="hinweis" id="jobErklaerung"></p>
     <p id="jobMeldung"></p>
@@ -1087,7 +1117,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     </ol>
     <h2 id="hAblauf">Ablauf</h2>
     <div class="ablauf" id="ablaufGrafik"></div>
-    <p><b>Bedienung:</b> Die Reiter <b>1 · 2 · 3</b> zeigen mit ✓, wie weit das aktuelle Projekt ist; oben rechts steht sein Name (Klick springt zum passenden Schritt). Die wichtigste Aktion jeder Seite liegt immer unten in der festen Leiste. Auf Seite 1 zeigt rechts die <b>Zusammenfassung</b>, was noch fehlt. „3 · Rendern &amp; Export“ hat Unterreiter: Live, Clips &amp; Schnitt, Export, Protokoll.</p>
+    <p><b>Bedienung:</b> Die Reiter <b>1 · 2 · 3 · 4</b> zeigen mit ✓, wie weit das aktuelle Projekt ist; oben rechts steht sein Name (Klick springt zum passenden Schritt). Die wichtigste Aktion jeder Seite liegt immer unten in der festen Leiste. Auf Seite 1 zeigt rechts die <b>Zusammenfassung</b>, was noch fehlt. „4 · Rendern &amp; Export“ hat Unterreiter: Live, Clips &amp; Schnitt, Export, Protokoll.</p>
     <ol class="liste">
       <li><b>Projekt:</b> Musikvideo oder Kurzfilm wählen, Song bzw. Länge, Briefing, Suno-Text und Figuren angeben → „Plan erstellen lassen“. Maestro analysiert den Song, Whisper ordnet die Textzeilen zu.</li>
       <li><b>Regie-Konzept:</b> Ollama schlägt Grundidee, Look, Orte, Motive und eine Idee je Shot vor. Anpassen → „Konzept übernehmen“. Danach entstehen die Shot-Prompts und Maestro prüft alles. Gerendert wird noch nichts.</li>
@@ -1097,15 +1127,15 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <li><b>Planen mit Claude:</b> Neben „Plan erstellen lassen“ „Claude“ wählen. Der Assistent holt Maestros Zeitfenster, baut einen kompletten Auftrag (Regeln, Drehbuch, Besetzung, Clips) und zeigt die Claude-Karte: „📋 Auftrag kopieren &amp; claude.ai öffnen“, dort Strg+V und abschicken, Claudes Antwort kopieren, hier einfügen, „Antwort übernehmen“. Dialoge, Stimmen, Format-Sätze und Prompt-Check ergänzt der Assistent selbst; danach geht es wie gewohnt mit der Freigabe weiter. Kostenlos, eine Nachricht pro Projekt, Ollama und Grafikkarte werden nicht gebraucht.</li>
       <li><b>🔧 Automatisch korrigieren:</b> Unter den Hinweisen gibt es „🔧 automatisch korrigieren“ (alle Stellen) bzw. 🔧 neben einem einzelnen Hinweis. Korrigiert werden: Personen nebeneinander (→ voreinander in der Tiefe), Lachen/Stimmen in der Geräuschkulisse (entfernt), Lippenbewegung ohne Dialog, Schrift im Bild, gekippte Kamera (→ gerade), Zitate außerhalb von Dialogen und – mit Ollama – deutsche Beschreibung (→ Englisch). Dialoge bleiben immer unverändert. Jede Änderung wird angezeigt und lässt sich rückgängig machen. Danach „Änderungen prüfen lassen“. Hinweise ohne 🔧 (z. B. unbenannte Person, zu viel Dialog) entscheidest du selbst.</li>
       <li><b>Markierung im Prompt:</b> Was der Prompt-Check findet, ist direkt im Prompt farbig hinterlegt (rot/gelb). Ein Klick auf einen Hinweis springt zur Stelle und markiert sie.</li>
-      <li><b>🧪 Testlauf:</b> Auf „Prüfen &amp; Freigeben“ einen Clip wählen (Clips mit Dialog sind mit 💬 markiert und vorausgewählt), „Testlauf prüfen“, dann „OK – Testclip rendern“. Gerendert wird nur dieser Clip in der kleinsten Auflösung, optional auf 5 s gekürzt. So siehst du in wenigen Minuten, ob Gesichter, Stimmen, Hochformat und Dialog stimmen. Der Hauptplan bleibt unverändert; danach wie gewohnt „Rendern starten“.</li>
+      <li><b>🧪 Testlauf:</b> Auf „Prompts &amp; Testclip“ einen Clip wählen (Clips mit Dialog sind mit 💬 markiert und vorausgewählt), „Testlauf prüfen“, dann „OK – Testclip rendern“. Gerendert wird nur dieser Clip in der kleinsten Auflösung, optional auf 5 s gekürzt. So siehst du in wenigen Minuten, ob Gesichter, Stimmen, Hochformat und Dialog stimmen. Der Hauptplan bleibt unverändert; danach wie gewohnt „Rendern starten“.</li>
       <li><b>Darsteller-Bibliothek:</b> In der Besetzung mit ★ eine Figur (Bild, Name, „Wer ist das?“, Stimme) für alle Projekte merken. Später oben in der Besetzung auswählen und „＋ Einsetzen“ (oder „Alle einsetzen“). 🗑 entfernt nur den Eintrag, nicht die Dateien.</li>
       <li><b>Nach einer Maestro-Neuinstallation:</b> Alte Projekte gehören dem alten MCP-Client. Der Assistent zeigt sie als „frühere Maestro-Verbindung“: Ansehen, Fassungen wählen, neu schneiden und exportieren geht weiter, Nachdrehen nicht mehr.</li>
       <li><b>Zeitleiste:</b> Unter „Clips &amp; Schnitt“ zeigt sie die Song-Wellenform, darüber die Abschnitte (Intro, Strophe, Refrain … – aus dem Liedtext und den Whisper-Zeiten, Refrains farbig) und je Clip ein Standbild aus der Mitte. Der farbige Streifen unten am Clip ist sein Stand (grün fertig, blau läuft, lila Nachdreh, gelb Vergleich). Klick auf ein Standbild spielt den Clip ab. Die Bilder rechnet ffmpeg einmal aus und merkt sie sich.</li>
       <li><b>Auflösungsleiter:</b> Unter „Auflösung“ stehen alle Stufen des Formats als Felder – grün, gelb oder rot nach Maestros Empfehlung für deine Grafikkarte. Ein Klick wählt die Auflösung. Echte Speicherwerte gibt es erst beim Rendern (Live-Reiter).</li>
-      <li><b>Export (YouTube &amp; Shorts):</b> Seite „3 · Rendern“ → Karte „📤 Export“. Erst „✂ Video neu zusammenschneiden“, dann Format (16:9 oder Shorts 9:16), Hochskalieren (FlashVSR 2× → 1080p, läuft in Maestro auf der Grafikkarte), Lautheit −14 LUFS und Vorschaubild wählen und „Exportieren“. Das Ergebnis liegt in der Galerie, das Original bleibt.</li>
+      <li><b>Export (YouTube &amp; Shorts):</b> Seite „4 · Rendern“ → Karte „📤 Export“. Erst „✂ Video neu zusammenschneiden“, dann Format (16:9 oder Shorts 9:16), Hochskalieren (FlashVSR 2× → 1080p, läuft in Maestro auf der Grafikkarte), Lautheit −14 LUFS und Vorschaubild wählen und „Exportieren“. Das Ergebnis liegt in der Galerie, das Original bleibt.</li>
       <li><b>🌐 Sprache</b> Wähle die Oberfläche unter Einstellungen. Bei Kurzfilmen kannst du die Dialogsprache getrennt auswählen. Die Automatik prüft jede Zeile und kann sich bei kurzen Sätzen irren. Kontrolliere die Sprachmarken in der Shotliste. Dort steht die deutsche Übersetzung neben dem englischen Prompt. Nach Änderungen bitte erneut prüfen lassen.</li>
       <li><b>⏱ Benchmark (seit 1.19):</b> Unter Einstellungen. Misst einen 10-s-Clip ohne und mit Self Refiner, FlashVSR auf 1080p und den Export (zusammen grob 30–40 Minuten, nach Freigabe wie beim Testlauf). Die Zeiten verbessern die Schätzungen (Self-Refiner-Aufschlag aus B/A, FlashVSR-Zeit; seit 1.19.3 bleibt die Musikvideo-Renderstatistik unberührt), der Bericht zeigt auch die RAM-Spitze je Test und enthält nur Hardware und Zeiten und lässt sich mit einem Klick kopieren.</li>
-      <li><b>★ Easy-Modus (seit 1.18):</b> Ganz links in der Leiste. Führt in 8 Schritten bis zum Rendern: Projekt → Song → Idee → Figuren &amp; Ort → Konzept → Prüfen → Go → Ergebnis. Es sind dieselben Felder wie in der Profi-Ansicht, nur Schritt für Schritt; „Weiter“ geht erst, wenn der Schritt vollständig ist. Über „Profi-Ansicht →“ (oder 1 · Projekt) wechselst du jederzeit, die Eingaben bleiben. Der Assistent merkt sich, welche Ansicht du zuletzt benutzt hast. Gerendert wird weiterhin nur mit Häkchen und „Rendern starten“.</li>
+      <li><b>★ Easy-Modus</b> · Projekt → Song oder Drehbuch → Figuren &amp; Ort → Stil &amp; Technik → KI-Regie → Konzept → Promptprüfung → Testclip (optional) → Freigabe → Ergebnis.</li>
       <li><b>Nebenfiguren (seit 1.17):</b> Gäste, Tante, Tänzer … ohne Referenzbild bekommen auf Seite 2 unter „👥 Nebenfiguren“ ein festes englisches Aussehen (Vorschlag von Ollama aus dem Konzept, änderbar). Es kommt wortgleich in jeden Clip, in dem der Name vorkommt, mit dem Satz „nur die Hauptfigur trägt ihr Outfit“. Sonst gibt H3 Gästen gern das Outfit der Hauptfigur. Der Prompt-Check warnt bei Wörtern wie „guests“ oder „crowd“ ohne benannte Nebenfigur.</li>
       <li><b>Mehrere Clips neu drehen (seit 1.17):</b> Unter „Clips &amp; Schnitt“ Clips anhaken, Problem beschreiben, Plan ansehen, OK – der Assistent dreht sie nacheinander und schneidet danach auf Wunsch neu. Maestros Nachdreh rechnet ohne Self Refiner.</li>
       <li><b>Menschengruppen (seit 1.17.1):</b> Kleine Gesichter im Hintergrund werden bei H3 matschig – auch Hochskalieren hilft da nicht. Deshalb: Gruppen in Totalen weich unscharf im Hintergrund, höchstens zwei scharfe Nebenfiguren und die dann groß im Bild, und Self Refiner an. Die Regie-KI hält sich daran, der Nebenfiguren-Satz sagt es H3 in jedem Clip, der Prompt-Check warnt bei scharfen Gruppen in Totalen, die Einstellungstabelle empfiehlt den Refiner.</li>
@@ -1113,14 +1143,14 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <li><b>Ort-Steckbrief &amp; Mikrofon:</b> Orts-Bilder (Rolle Ort/Szene) haben ein eigenes Steckbrief-Feld – die Beschreibung kommt wortgleich in jeden Clip, damit H3 nicht in einen leeren Raum wechselt. Unter jeder Figur „🎤 Mikrofon“: kein Mikro, eigenes Handmikro oder Mikroständer – gilt in jedem Clip und beim Nachdreh. Der Prompt-Check warnt bei Mikros trotz „kein Mikro“ und bei Keyboards/Synths ohne Ausrichtung.</li>
       <li><b>Steckbrief aus dem Bild:</b> Unter der Figur „👁 Aus Bild beschreiben“ – das Ollama-Bildmodell (Einstellungen, z. B. qwen3-vl:8b-instruct; einmalig <code>ollama pull qwen3-vl:8b-instruct</code>) beschreibt das Outfit. Oder „✨ Claude/Gemini“: Auftrag kopieren, Bild dort anhängen, Antwort einfügen. Danach mit dem Bild vergleichen und mit ★ speichern.</li>
       <li><b>Bildauswahl:</b> Mit dem Regler „🔎 Bildgröße“ die Vorschaubilder größer/kleiner stellen, die Liste unten rechts in der Höhe ziehen. Über einem Bild: 🔍 (oder Doppelklick) = große Vorschau mit Blättern (← →, Esc schließt), 🗑 = Bild löschen (Windows-Papierkorb).</li>
-      <li><b>Prompt-Check:</b> Auf „Prüfen &amp; Freigeben“ steht unter jedem Prompt, was bei früheren Renders Probleme gemacht hat: 🔴 sehr wahrscheinlich ein Fehler (z. B. deutsche Bildbeschreibung, zu viel Dialog), 🟡 Risiko (z. B. Personen nebeneinander im Hochformat, Lachen in der Geräuschkulisse, Schrift im Bild, unbenannte Personen). Beim Ändern eines Prompts wird sofort neu geprüft. Rendern ist trotzdem möglich.</li>
+      <li><b>Prompt-Check:</b> Auf „Prompts &amp; Testclip“ steht unter jedem Prompt, was bei früheren Renders Probleme gemacht hat: 🔴 sehr wahrscheinlich ein Fehler (z. B. deutsche Bildbeschreibung, zu viel Dialog), 🟡 Risiko (z. B. Personen nebeneinander im Hochformat, Lachen in der Geräuschkulisse, Schrift im Bild, unbenannte Personen). Beim Ändern eines Prompts wird sofort neu geprüft. Rendern ist trotzdem möglich.</li>
       <li><b>Projekt speichern / öffnen:</b> „💾 Speichern“ unten in der Leiste (oder <b>Strg+S</b>) merkt sich alle Eingaben; „● ungespeichert“ zeigt, dass seit dem letzten Speichern etwas geändert wurde. Öffnen und Neu stehen oben auf der Projekt-Seite. Gespeichert werden (Art, Song, Story, Drehbuch, Besetzung mit Namen und Stimmen, Format, Auflösung, Titelkarten). „📂 Öffnen“ füllt das Formular wieder aus; „✚ Neu“ leert es. Beim „Plan erstellen lassen“ wird automatisch gespeichert. Ältere Projekte mit Plan lassen sich ebenfalls öffnen.</li>
       <li><b>Werkstatt:</b> „Funktionen prüfen“ zeigt, welche Maestro-Zusatzmodelle installiert sind, und lädt fehlende auf Wunsch herunter. <b>Stimme erzeugen:</b> Stimme beschreiben, Probesatz eingeben, prüfen, mit OK erzeugen – die Datei landet im Ordner Stimmen. <b>Bild bearbeiten:</b> Referenzbild wählen und beschreiben, was anders sein soll (z. B. Outfit); mit Haken „als gutes Referenzbild“ wird es Ganzkörper, aufrecht, neutraler Hintergrund. Auch hier gilt: erst Tabelle, dann OK.</li>
       <li><b>Titelkarten:</b> Im Projekt Vor- und/oder Abspann eintragen. Maestro rendert den Text exakt (ohne KI) und hängt die Karten an den Film. Für Text <i>im</i> Bild weiterhin „✎ Text einblenden“ nutzen.</li>
       <li><b>Texteinblendung:</b> Im Drehbuch eine Zeile <code>Text: schöne Tage euch allen</code> schreiben – sie geht nicht an H3 (das macht Buchstabensalat). Nach dem Render beim Video auf „✎ Text einblenden“ klicken: Text, Position, Zeit, Farbe wählen. ffmpeg schreibt ihn sauber ins Video, das Original bleibt erhalten. Findet der Assistent ffmpeg nicht, in den Einstellungen den Pfad eintragen.</li>
       <li><b>Stimmproben:</b> In der Besetzung (nur Kurzfilm) pro Figur eine Audiodatei als „Stimme“ wählen – am besten aus dem Ordner <code>Stimmen</code>. 5–7 Sekunden, nur diese eine Person spricht, keine Musik, wenig Hall. H3 übernimmt nur den Klang der Stimme, gesprochen wird dein Drehbuch-Text. Pro Clip höchstens 2 Stimmen. Keine Stimmen echter Personen ohne deren Erlaubnis.</li>
       <li><b>Kurzfilm mit Dialogen:</b> Im Feld „Drehbuch“ jede Szene nummeriert („1. …“), die Dialoge ohne Nummer darunter als <code>Name: Text</code>. Der Name muss genau wie in der Besetzung heißen (z. B. „Tom“ statt „Figur 1“). Die KI erfindet keine Dialoge: der Assistent setzt jede Zeile wörtlich in den passenden Clip (Maestro-Format <code>Tom says, &lt;d&gt;[German] …&lt;/d&gt;</code>). Faustregel: 2,8 Wörter pro Sekunde, also höchstens ca. 20 Wörter pro 8–10-s-Clip. Kurze Sätze klingen am besten. Englisch funktioniert laut Maestro-Leitfaden am zuverlässigsten.</li>
-      <li><b>Prüfen &amp; Freigeben:</b> Tabelle ansehen, Prompts ggf. ändern, dann Haken setzen und „Rendern starten“.</li>
+      <li><b>Profi</b> · Prompts in Schritt 2 prüfen. In Schritt 3 die Einstellungen bestätigen und den Render starten.</li>
       <li><b>Rendern:</b> Ollama wird vorher automatisch entladen, damit die Grafikkarte frei ist.</li>
     </ol>
     <h2 id="hProbleme">Wenn etwas nicht klappt</h2>
@@ -1302,7 +1332,7 @@ document.querySelector('nav button[data-seite="render"]').addEventListener('clic
 
 function zuSeite(id){
   // im Easy-Modus springen die Abläufe (Plan fertig, Rendern gestartet …) zum passenden Schritt statt auf die Profi-Seite
-  if (window.EASY && EASY.aktiv && ['projekt','freigabe','render'].includes(id)) return easyNach(id);
+  if (window.EASY && EASY.aktiv && ['projekt','pruefung','freigabe','render'].includes(id)) return easyNach(id);
   document.querySelector(`nav button[data-seite="${id}"]`).click();
 }
 
@@ -1687,6 +1717,7 @@ $('claudeKopieren').onclick = async () => {
     : '⚠️ Kopieren ging nicht automatisch: „Auftrag ansehen“ öffnen, Strg+A, Strg+C.';
 };
 $('claudeUebernehmen').onclick = async () => {
+  if (basisAnders()) return $('claudeFehler').textContent = pruefHinweis();
   $('claudeFehler').textContent = '';
   try { await api('/api/claude_antwort', {text: $('claudeAntwort').value}); $('claudeKarte').style.display = 'none'; verfolgen(); }
   catch(e) { $('claudeFehler').textContent = '❌ ' + e.message; }
@@ -1770,6 +1801,9 @@ function formularDaten(){
   return d;
 }
 async function formularSetzen(d){
+  window.PLAN_OK = false; window.PLAN_DA = false; planBasis = null; offeneTabellen.clear(); korrekturOffen = false; renderKnopfPruefen();
+  $('konzeptKarte').style.display = 'none'; $('claudeKarte').style.display = 'none';
+  $('clipTab').replaceChildren(); $('planInfo').style.display = 'none'; $('keinPlan').style.display = '';
   regieZuruecksetzen();
   $('dialogsprache').value = d.dialogsprache || 'auto';
   const art = document.querySelector(`input[name="art"][value="${d.art || 'musikvideo'}"]`);
@@ -1992,7 +2026,17 @@ $('planKnopf').onclick = async () => {
   daten.ausschnitt = projektArt() === 'kurzfilm' ? [] : auswahlBereiche();
   try { localStorage.setItem('planerWahl', daten.planer); } catch(e) {}
   $('claudeKarte').style.display = 'none';
-  try { await api('/api/plan', daten); verfolgen(); } catch(e) { $('fehler').textContent = e.message; }
+  if (film && (!$('dauer').checkValidity() || !$('dauer').value))
+    return $('fehler').textContent = uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.');
+  EASY.testBesucht = false;
+  planBasis = entwurf();
+  daten.formularstand = planBasis;
+  window.PLAN_DA = false;
+  window.PLAN_OK = false;
+  $('planKnopf').disabled = true;
+  $('konzeptKarte').style.display = 'none';
+  renderKnopfPruefen();
+  try { await api('/api/plan', daten); korrekturOffen = false; verfolgen(); } catch(e) { $('planKnopf').disabled = false; planBasis = null; $('fehler').textContent = e.message; }
 };
 
 let verfolgTimer = null;
@@ -2012,10 +2056,19 @@ function verfolgen(){
     ['planKnopf','pruefKnopf','konzeptOk','konzeptNeu'].forEach(k => $(k).disabled = a.laeuft);
     if (!a.laeuft) {
       clearInterval(verfolgTimer);
-      planZeigen(a.projekt); renderKnopfPruefen();
+      if (a.fertig) {
+        if (a.art === 'pruefen') korrekturOffen = false;
+        planZeigen(a.projekt);
+      }
+      renderKnopfPruefen();
+      if (a.fehler) {
+        $('pruefStatus').textContent = a.fehler;
+        $('pruefInfo').textContent = a.fehler;
+        $('fehler2').textContent = a.fehler;
+      }
       if (a.fertig && a.projekt && a.projekt.status === 'konzept_wartet') { konzeptZeigen(a.projekt); }
       else if (a.fertig && a.projekt && a.projekt.status === 'claude_wartet') { claudeZeigen(a.projekt); }
-      else if (a.fertig && ['plan','pruefen','prompts'].includes(a.art)) { $('konzeptKarte').style.display='none'; zuSeite('freigabe'); }
+      else if (a.fertig && ['plan','pruefen','prompts'].includes(a.art)) { $('konzeptKarte').style.display='none'; zuSeite('pruefung'); }
       if (a.fertig && a.art === 'rendern') { zuSeite('render'); jobVerfolgen(); auslastungStarten(); }
     }
   }, 1500);
@@ -2046,7 +2099,19 @@ function freigabeKurzZeigen(p){
 }
 
 function planZeigen(p){
-  if (!p || !p.clips_anzeige) return;
+  if (planBasis === null) planBasis = entwurf();
+  testBasis = null; offeneTabellen.clear();
+  window.PLAN_OK = false;
+  renderKnopfPruefen();
+  if (!p || !p.clips_anzeige) {
+    window.PLAN_DA = false;
+    $('clipTab').replaceChildren();
+    $('planInfo').style.display = 'none'; $('keinPlan').style.display = '';
+    $('dialogSumme').textContent = ''; $('warnSumme').textContent = '';
+    $('sprachSperre').hidden = true;
+    $('pruefKnopf').disabled = true;
+    return;
+  }
   $('konzeptOffen').hidden = p.status !== 'konzept_wartet';
   $('keinPlan').style.display = 'none'; $('planInfo').style.display = p.tabelle ? 'block' : 'none';
   if (p.ampel) { $('ampel').className = 'ampel ' + p.ampel[0]; $('ampel').textContent = p.ampel[0]; $('ampelText').textContent = p.ampel[1]; }
@@ -2058,14 +2123,33 @@ function planZeigen(p){
     + (p.song ? `<tr><td>Song</td><td>${esc(name(p.song))}</td></tr>` : '')
     + `<tr><td>Referenzen</td><td>${esc((p.bilder||[]).map(b => b.label + ' (' + b.rolle + ')').join(', ') || '–')}</td></tr>`;
   $('sprachSperre').hidden = !p.clips_anzeige.some(c=>c.sprachfehler?.length);
-  $('clipTab').innerHTML = '<tr><th>#</th><th>Zeit</th><th>Szene / Abschnitt</th><th>Titel</th><th>Prompt (Englisch, für Maestro)</th><th>' + t('Deutsche Übersetzung') + '</th></tr>' +
-    p.clips_anzeige.map(c => `<tr data-nr="${c.nr}"><td>${c.nr}</td><td>${esc(c.zeit)}</td><td>${esc(c.abschnitt)}<br><span class="de">${esc(c.energie)}</span></td>
-      <td><input data-feld="label" value="${esc(c.label)}"></td>
-      <td><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div>
+  $('clipTab').innerHTML = p.clips_anzeige.map((c,i) => {
+    const rot = c.sprachfehler?.length || c.warnungen?.some(w=>w.stufe==='rot');
+    const status = rot ? '🔴' : c.anschluss || c.warnungen?.length ? '🟡' : '✓';
+    return '<tr data-nr="'+Number(c.nr)+'"><td><details class="clipKarte" '+(i===0?'open':'')+'>'
+      + '<summary>'+status+' Clip '+Number(c.nr)+' · '+esc(c.zeit)+' · '+esc(c.label||c.abschnitt)
+      +' <span class="hinweis">'+(c.dialoge?.length?' 💬 '+c.dialoge.length:'')+'</span></summary>'
+      + '<div class="clipDaten">'+esc([c.abschnitt,c.energie].filter(Boolean).join(' · '))
+      + '<p>'+uiText('Im Prompt erkannte Figuren','Characters found in prompt')+' · '+esc(c.figuren?.join(', ')||'–')
+      + '<br>'+uiText('Requisiten','Props')+' · '+esc(c.requisiten?.join(', ')||'–')
+      + '<br>'+uiText('Endzustand','Final state')+' · '+esc(c.ende||'–')+'</p>'
+      + (c.anschluss ? '<p class="w-gelb">'+uiText('Übergang prüfen. Der vorige Endzustand fehlt oder weicht im ersten Shot ab.','Check continuity. The previous final state is missing or different in the first shot.')+'</p>' : '')
+      + '</div><label>'+uiText('Titel','Title')+'</label>'+`<input data-feld="label" value="${esc(c.label)}">
+      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div>
       ${c.sprachfehler?.includes('video_prompt') ? '<div class="w-rot">'+t('Englische Fassung fehlt.')+'</div>' : ''}
       ${c.image_prompt ? '<label>'+t('Bildprompt')+'</label><textarea data-feld="image_prompt">'+esc(c.image_prompt)+'</textarea>' : ''}
-      ${c.sprachfehler?.includes('image_prompt') ? '<div class="w-rot">'+t('Englische Fassung fehlt.')+'</div>' : ''}</td>
-      <td class="de"><div class="volltext" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(c.prompt_de || t('Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.'))}${c.image_prompt ? '<br><br><b>'+t('Bildprompt')+'</b><br>'+esc(c.image_de || t('Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.')) : ''}</div>${c.zeilen && c.zeilen.length ? '<br><br>🎤 <i>' + esc(c.zeilen.join(' / ')) + '</i>' : ''}${c.idee ? '<br><br>💡 ' + esc(c.idee) : ''}${c.dialoge && c.dialoge.length ? '<br><br>💬 ' + c.dialoge.map(esc).join('<br>💬 ') : ''}</td></tr>`).join('');
+      ${c.sprachfehler?.includes('image_prompt') ? '<div class="w-rot">'+t('Englische Fassung fehlt.')+'</div>' : ''}</div>
+      <div class="de"><label>Deutsch</label><div class="volltext" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(c.prompt_de || t('Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.'))}${c.image_prompt ? '<br><br><b>'+t('Bildprompt')+'</b><br>'+esc(c.image_de || t('Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.')) : ''}</div>${c.zeilen && c.zeilen.length ? '<br><br>🎤 <i>' + esc(c.zeilen.join(' / ')) + '</i>' : ''}${c.idee ? '<br><br>💡 ' + esc(c.idee) : ''}${c.dialoge && c.dialoge.length ? '<br><br>💬 ' + c.dialoge.map(esc).join('<br>💬 ') : ''}</div></div>
+      <div class="korrlog hinweis"></div><button class="knopf zweit" data-probe>`+uiText('Als Testclip auswählen','Select as test clip')+'</button></details></td></tr>';
+  }).join('');
+  document.querySelectorAll('#clipTab [data-probe]').forEach(b=>b.onclick=()=>{
+    if (pruefHinweis()) { b.previousElementSibling.textContent = pruefHinweis(); return; }
+    $('testClip').value = b.closest('tr').dataset.nr;
+    renderKnopfPruefen();
+    if (EASY.aktiv) easyZeigen(8);
+    else $('testKarte').scrollIntoView();
+    $('testClip').focus();
+  });
   document.querySelectorAll('#clipTab [data-feld]').forEach(el => el.oninput = () => { el.closest('tr').dataset.geaendert = '1'; $('okHaken').checked = false; renderKnopfPruefen();
     if (el.dataset.feld === 'video_prompt') { if (el._w) markieren(el, el._w); clearTimeout(el._t); el._t = setTimeout(async () => {
       try { const prompt = el.value, w = await api('/api/prompt_check', {nr:el.closest('tr').dataset.nr, prompt, dauer: +el.dataset.dauer});
@@ -2121,6 +2205,7 @@ function testClipsFuellen(p){
   $('testClip').value = alt && [...$('testClip').options].some(o => o.value === alt) ? alt : (mitDialog ? mitDialog.nr : 1);
 }
 function testZeigen(t){
+  if (t?.status === 'fertig') EASY.testBesucht = true;
   if (t && t.verlauf) testVerlaufZeigen(t.verlauf);
   if (!t || !t.status) return;
   if (t.status === 'wartet_auf_ok') window.TEST_PREPARED_ID = t.prepared_id || '';
@@ -2131,7 +2216,7 @@ function testZeigen(t){
   const min = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min`;
   $('testStatus').textContent = {wartet_auf_ok: 'Geprüft – mit „OK – Testclip rendern“ starten.',
     rendert: `⏳ Testclip wird gerendert … ${min(t.laeuft_sek || 0)}${t.schritt ? ' · Schritt ' + t.schritt : ''}`,
-    fertig: `✅ Fertig nach ${min(t.laeuft_sek || 0)} – passt alles? Dann oben „Rendern starten“ für den ganzen Film.`,
+    fertig: '✅ '+min(t.laeuft_sek || 0)+' · '+uiText('Testclip fertig. Weiter zur Freigabe für den ganzen Film.','Test clip ready. Continue to approval for the full film.'),
     fehler: '❌ ' + (t.fehler || 'Fehler')}[t.status] || '';
   if (t.status === 'fertig' && t.video && !$('testVideo').dataset.v) {
     $('testVideo').dataset.v = t.video;
@@ -2139,6 +2224,8 @@ function testZeigen(t){
   }
 }
 $('testPruefen').onclick = async () => {
+  if (pruefHinweis()) return renderKnopfPruefen();
+  testBasis = testStand(); window.TEST_PREPARED_ID = ''; $('testOk').style.display = 'none';
   $('testFehler').textContent = ''; $('testVideo').innerHTML = ''; delete $('testVideo').dataset.v; clearInterval(TEST_TIMER);
   try {
     await api('/api/test_pruefen', {clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
@@ -2149,11 +2236,13 @@ $('testPruefen').onclick = async () => {
       if (a.laeuft) return;
       clearInterval(warte);
       if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
-      testZeigen(await api('/api/test_status', {}));
+      testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
     }, 1500);
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
 $('testOk').onclick = async () => {
+  renderKnopfPruefen();
+  if (!window.TEST_PREPARED_ID || testStand() !== testBasis) return;
   $('testFehler').textContent = '';
   try {
     testZeigen(await api('/api/test_starten', {prepared_id: window.TEST_PREPARED_ID || ''}));
@@ -2263,18 +2352,62 @@ function warnHtml(liste, mitKnoepfen = true){
     + (mitKnoepfen && auto ? `<button class="knopf zweit" style="margin:4px 0 0;padding:3px 10px;font-size:12px" data-fix="alle">🔧 ${auto > 1 ? 'Alle ' + auto + ' Stellen' : 'Stelle'} automatisch korrigieren</button>` : '')
     + (mitKnoepfen && (liste || []).some(w => !w.korrigierbar) ? '<div class="hinweis" style="font-size:11px">Ohne 🔧: bitte selbst entscheiden und ändern.</div>' : '');
 }
+// Freigabe gilt nur für die geprüfte Fassung, auch nach Speichern oder Moduswechsel.
+const uiText = (de,en) => SPR.aktiv === 'en' ? en : de;
+const offeneTabellen = new Set();
+let planBasis = null, korrekturOffen = false, testBasis = null;
+const entwurf = () => JSON.stringify(formularDaten());
+const basisAnders = () => planBasis !== null && planBasis !== entwurf();
+const testStand = () => JSON.stringify([window.PREPARED_ID,$('testClip').value,$('testAufl').value,$('testKurz').checked,$('testRefiner').checked]);
+function pruefHinweis(){
+  if (basisAnders()) return uiText('Projekt geändert. Bitte das Konzept neu erstellen.','Project changed. Create the concept again.');
+  if (offeneTabellen.size) return uiText('Bitte zuerst die geänderten Tabellen speichern.','Save edited tables first.');
+  if (korrekturOffen || document.querySelector('#clipTab tr[data-geaendert]'))
+    return uiText('Änderungen speichern und erneut prüfen lassen.','Save changes and check again.');
+  if (!window.PLAN_OK || !window.PREPARED_ID) return uiText('Erst das Konzept übernehmen und die Prompts prüfen.','Accept the concept and check the prompts first.');
+  return '';
+}
+function neuPruefen(){
+  korrekturOffen = true;
+  renderKnopfPruefen();
+}
+$('zurFreigabe').onclick = () => { if (!pruefHinweis()) zuSeite('freigabe'); };
 function renderKnopfPruefen(){
   const geaendert = document.querySelector('#clipTab tr[data-geaendert]');
   document.querySelectorAll('#clipTab tr[data-geaendert] .volltext').forEach(e=>e.textContent=t('Übersetzung nach erneuter Prüfung verfügbar.'));
   if (geaendert && $('dialogSumme').textContent) $('dialogSumme').textContent = t('Dialoge nach Änderungen erneut prüfen lassen.');
-  $('renderKnopf').disabled = !(window.PLAN_OK && $('okHaken').checked && !geaendert);
-  $('fehler2').textContent = geaendert ? 'Es gibt ungeprüfte Änderungen. Erst „Änderungen prüfen lassen“.' : '';
+  const grund = pruefHinweis();
+  if (grund) $('okHaken').checked = false;
+  $('okHaken').disabled = !!grund;
+  $('renderKnopf').disabled = !!grund || !$('okHaken').checked;
+  $('zurFreigabe').disabled = !!grund;
+  $('testPruefen').disabled = !!grund;
+  $('pruefKnopf').disabled = basisAnders() || !window.PLAN_DA || $('planKnopf').disabled;
+  if (grund || testBasis !== testStand()) {
+    testBasis = null;
+    window.TEST_PREPARED_ID = '';
+    $('testOk').style.display = 'none';
+  }
+  $('pruefInfo').textContent = grund;
+  $('pruefStatus').textContent = grund;
+  if (grund && window.PLAN_DA) schrittSetzen('stCheck','rot','↻');
+  $('fehler2').textContent = window.PLAN_DA ? grund : '';
 }
+document.addEventListener('input', e => {
+  const tab = e.target.closest('#nebenTab,#dingTab,#planTab');
+  if (tab) offeneTabellen.add(tab.id);
+  if (tab || e.target.id === 'frRefiner') neuPruefen();
+});
+for (const ev of ['change','input','click']) document.addEventListener(ev, () => {
+  if (planBasis !== null && (basisAnders() || testBasis !== null || (window.PLAN_OK && $('okHaken').disabled))) renderKnopfPruefen();
+});
 $('okHaken').onchange = renderKnopfPruefen;
 $('pruefKnopf').onclick = async () => {
+  if (basisAnders() || offeneTabellen.size || !window.PLAN_DA) return renderKnopfPruefen();
+  neuPruefen();
   const clips = [...document.querySelectorAll('#clipTab tr[data-geaendert]')].map(tr => {
     const d = {nr: +tr.dataset.nr}; tr.querySelectorAll('[data-feld]').forEach(el => d[el.dataset.feld] = el.value); return d; });
-  try { await api('/api/pruefen', {clips, self_refiner: $('frRefiner').checked}); zuSeite('projekt'); verfolgen(); } catch(e) { $('fehler2').textContent = e.message; }
+  try { await api('/api/pruefen', {clips, self_refiner: $('frRefiner').checked}); verfolgen(); } catch(e) { $('fehler2').textContent = e.message; }
 };
 $('abbruchKnopf').onclick = () => { $('abbruchFrage').style.display = ''; $('abbruchKnopf').style.display = 'none'; };
 $('abbruchNein').onclick = () => { $('abbruchFrage').style.display = 'none'; $('abbruchKnopf').style.display = ''; };
@@ -2287,6 +2420,7 @@ $('abbruchJa').onclick = async () => {   // v1.27.1: laufendes Rendern in Maestr
   $('abbruchJa').disabled = false; $('abbruchFrage').style.display = 'none'; $('abbruchKnopf').style.display = '';
 };
 $('renderKnopf').onclick = async () => {
+  renderKnopfPruefen(); if ($('renderKnopf').disabled) return;
   if (!confirm('Jetzt mit genau diesen Einstellungen rendern?')) return;
   $('renderInfo').innerHTML = '⏳ <span>' + t('Rendern wird gestartet …') + '</span>'; $('renderKnopf').disabled = true;   // v1.22.2: sichtbare Rückmeldung (auch im Easy-Modus)
   try { await api('/api/rendern', {bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); }
@@ -2702,7 +2836,7 @@ const projektArt = () => document.querySelector('input[name="art"]:checked').val
 function artUmschalten(){
   const film = projektArt() === 'kurzfilm';
   document.body.classList.toggle('film', film);
-  $('kopfBriefing').textContent = film ? 'Story & Szenen' : 'Song & Briefing';
+  $('kopfBriefing').textContent = film ? 'Story & Szenen' : 'Song';
   $('briefingVorschlagText').textContent = film ? 'Story-Vorschlag aus deiner Idee:' : 'Vorschlag aus dem Songtext:';
   $('briefingLabel').textContent = film ? 'Story: Worum geht es? Figuren, Ort, Stimmung, Look (gern auf Deutsch)' : 'Briefing: Stimmung, Story, Look, Ort (gern auf Deutsch)';
   $('briefing').placeholder = film ? 'z. B. Eine kurze Liebesgeschichte in einer Hamburger Hafenkneipe, warmes Licht, 80er-Jahre-Look.' : 'Wovon handelt der Song? Welche Stimmung, welche Orte, welcher Look? Was sollen die Figuren tun?';
@@ -2836,7 +2970,7 @@ function szenenInfo(){
     t += ' ⚠️ Texteinblendungen kann H3 nicht zuverlässig. Schreib sie stattdessen als eigene Zeile „Text: …“ – die wird nach dem Render sauber eingeblendet.';
   if (db.texte.length) t += ` ✎ ${db.texte.length} Texteinblendung(en): wird nicht von H3 gerendert, sondern nach dem Render über „✎ Text einblenden“ sauber ins Video geschrieben.`;
   sprecherPruefen(db);
-  $('szenenInfo').textContent = t;
+  $('szenenInfo').textContent = d && $('dauer').checkValidity() ? t : uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.');
 }
 document.querySelectorAll('input[name="art"]').forEach(r => r.onchange = artUmschalten);
 $('szenen').oninput = szenenInfo; $('dauer').oninput = szenenInfo;
@@ -2866,7 +3000,7 @@ function konzeptLesen(){
     figuren:zeilen('k_figuren').map(z => { const i = z.indexOf(':'); return i > 0 ? {name:z.slice(0,i).trim(), beschreibung:z.slice(i+1).trim()} : {name:z, beschreibung:''}; }),
     shots:[...document.querySelectorAll('#k_shots textarea')].map(t => ({nr:+t.dataset.nr, idee:t.value})) };
 }
-$('konzeptOk').onclick = async () => { try { await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgen(); } catch(e) { $('fehler').textContent = e.message; } };
+$('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis(); try { await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgen(); } catch(e) { $('fehler').textContent = e.message; } };
 $('konzeptNeu').onclick = async () => { try { await api('/api/konzept_neu', {}); verfolgen(); } catch(e) { $('fehler').textContent = e.message; } };
 
 // --- Suno-Text Vorschau
@@ -3175,8 +3309,8 @@ function nebenZeigen(liste){
         $('nebenFehler').textContent = t('Vorschlag eingesetzt – mit 💾 speichern, dann „Änderungen prüfen lassen“.');
         return;
       }
-      const r = await api('/api/nebenfiguren', {name, aussehen: feld.value}); nebenZeigen(r.liste);
-      $('nebenFehler').textContent = ''; $('okHaken').checked = false; renderKnopfPruefen();
+      const r = await api('/api/nebenfiguren', {name, aussehen: feld.value}); nebenZeigen(r.liste); offeneTabellen.delete('nebenTab');
+      $('nebenFehler').textContent = ''; neuPruefen();
     } catch(e) { b.disabled = false; $('nebenFehler').textContent = e.message; }
   });
 }
@@ -3248,13 +3382,13 @@ function planZeigenTab(r){
      <td><button class="knopf zweit klein" data-planweg="1">✕</button></td></tr>`).join('')
     : `<tr><td class="hinweis">${t('Noch kein Ortsplan.')}</td></tr>`;
   document.querySelectorAll('#planTab [data-plan]').forEach(el => el.oninput = () => { ORTSPLAN[+el.closest('tr').dataset.i][el.dataset.plan] = el.value; });
-  document.querySelectorAll('#planTab [data-planweg]').forEach(b => b.onclick = () => { ORTSPLAN.splice(+b.closest('tr').dataset.i, 1); planZeigenTab(); });
+  document.querySelectorAll('#planTab [data-planweg]').forEach(b => b.onclick = () => { offeneTabellen.add('planTab'); neuPruefen(); ORTSPLAN.splice(+b.closest('tr').dataset.i, 1); planZeigenTab(); });
 }
 $('planNeuZeile').onclick = () => { ORTSPLAN.push({ding:'', lage:''}); planZeigenTab(); };
 $('planSpeichern').onclick = async () => {
   $('planFehler').textContent = '';
-  try { const r = await api('/api/ortsplan', {plan: ORTSPLAN}); ORTSPLAN = r.plan; await planLaden();
-    $('planFehler').textContent = t('Gespeichert – jetzt „Änderungen prüfen lassen“.'); $('okHaken').checked = false; renderKnopfPruefen();
+  try { const r = await api('/api/ortsplan', {plan: ORTSPLAN}); ORTSPLAN = r.plan; await planLaden(); offeneTabellen.delete('planTab');
+    $('planFehler').textContent = t('Gespeichert – jetzt „Änderungen prüfen lassen“.'); neuPruefen();
   } catch(e) { $('planFehler').textContent = e.message; }
 };
 document.querySelectorAll('[data-planvon]').forEach(b => b.onclick = async () => {
@@ -3302,8 +3436,8 @@ function dingZeigen(){
   document.querySelectorAll('#dingTab [data-ding]').forEach(el => el.oninput = () => { DINGE[+el.closest('tr').dataset.i][el.dataset.ding] = el.value; });
   document.querySelectorAll('#dingTab [data-dingakt]').forEach(b => b.onclick = () => {
     const i = +b.closest('tr').dataset.i, g = DINGE[i];
-    if (b.dataset.dingakt === 'weg') { DINGE.splice(i, 1); dingZeigen(); return; }
-    if (b.dataset.dingakt === 'ohnebild') { g.bild = ''; dingZeigen(); return; }
+    if (b.dataset.dingakt === 'weg') { offeneTabellen.add('dingTab'); neuPruefen(); DINGE.splice(i, 1); dingZeigen(); return; }
+    if (b.dataset.dingakt === 'ohnebild') { offeneTabellen.add('dingTab'); neuPruefen(); g.bild = ''; dingZeigen(); return; }
     bildFragen(g, b.dataset.dingakt === 'ort' ? 'ortsbild' : 'gegenstand', b.dataset.quelle || '');
   });
 }
@@ -3312,14 +3446,15 @@ $('dingVorschlag').onclick = async () => {
   $('dingFehler').textContent = '';
   try { const r = await api('/api/gegenstaende', {vorschlag: true});
     const neu = (r.liste || []).filter(v => !DINGE.some(g => g.name === v.name));
+    if (neu.length) { offeneTabellen.add('dingTab'); neuPruefen(); }
     DINGE = DINGE.concat(neu); dingZeigen();
     $('dingFehler').textContent = neu.length ? t('Vorschlag eingesetzt – bitte prüfen und speichern.') : t('Keine weiteren Statuen/Figuren in den Prompts gefunden.');
   } catch(e) { $('dingFehler').textContent = e.message; }
 };
 $('dingSpeichern').onclick = async () => {
   $('dingFehler').textContent = '';
-  try { const r = await api('/api/gegenstaende', {liste: DINGE}); DINGE = r.liste; dingZeigen();
-    $('dingFehler').textContent = t('Gespeichert – jetzt „Änderungen prüfen lassen“.'); $('okHaken').checked = false; renderKnopfPruefen();
+  try { const r = await api('/api/gegenstaende', {liste: DINGE}); DINGE = r.liste; dingZeigen(); offeneTabellen.delete('dingTab');
+    $('dingFehler').textContent = t('Gespeichert – jetzt „Änderungen prüfen lassen“.'); neuPruefen();
   } catch(e) { $('dingFehler').textContent = e.message; }
 };
 let BILD_ANFRAGE = null, bildTimer = null;
@@ -3358,7 +3493,7 @@ $('bildStart').onclick = async () => {
 };
 $('bildNehmen').onclick = async () => {
   try { const r = await api('/api/bild_uebernehmen', {}); DINGE = r.liste; window.PLAN_BILDER = r.bilder; dingZeigen();
-    $('bildBox').style.display = 'none'; $('okHaken').checked = false; renderKnopfPruefen(); planLaden();
+    $('bildBox').style.display = 'none'; neuPruefen(); planLaden();
     $('dingFehler').textContent = t('Bild übernommen – jetzt „Änderungen prüfen lassen“, dann bekommt Maestro es als Referenz.');
   } catch(e) { $('bildStand').textContent = '❌ ' + e.message; }
 };
@@ -3486,6 +3621,9 @@ async function projekteLaden(){
 }
 $('ladenKnopf').onclick = async () => {
   const p = await api('/api/projekt_laden', {name:$('projektListe').value});
+  // Ab 1.40 auch einen später gespeicherten Entwurf vom älteren Plan unterscheiden.
+  planBasis = p.formularstand || entwurf(); korrekturOffen = false;
+  EASY.testBesucht = false;
   if (p.uebergang) { $('uebergangArt').value = p.uebergang.art || 'hart'; $('uebergangDauer').value = String(p.uebergang.dauer || 0.3); }
   if (p.nachdreh && ['rendert','fertig'].includes(p.nachdreh.status)) nachdrehVerfolgen();
   else if (p.nachdreh_verlauf && p.nachdreh_verlauf.length) api('/api/nachdreh/status').then(r => { window.ND_STAND = r; zeitleisteZeigen(); }).catch(() => {});
@@ -3497,13 +3635,13 @@ $('ladenKnopf').onclick = async () => {
 (function ablaufZeichnen(){
   const schritte = [
     ['🎵', 'Projekt', 'Song, Briefing,', 'Figuren, Orte', 0], ['🧠', 'Plan', 'KI: Konzept', '+ Shot-Prompts', 0],
-    ['🔍', 'Prüfen', 'Prompt-Check,', 'Testlauf (1 Clip)', 1], ['▶', 'Rendern', 'Maestro + H3,', 'Clip für Clip', 2],
-    ['🎬', 'Nachdreh', 'einzelne Clips', 'neu, vergleichen', 2], ['✂', 'Schnitt', 'eigener Schnitt', 'oder Rejoin', 2],
-    ['📤', 'Export', 'YouTube / Shorts,', '1080p, −14 LUFS', 2]];
-  const farbe = ['#2fd6ff', '#f2c14e', '#36d07a'], seite = ['1 · Projekt', '2 · Prüfen & Freigeben', '3 · Rendern & Export'];
+    ['🔍', 'Prüfen', 'Prompt-Check,', 'Testlauf (1 Clip)', 1], ['✓', 'Freigabe', 'VRAM', 'OK', 2], ['▶', 'Rendern', 'Maestro + H3,', 'Clip für Clip', 3],
+    ['🎬', 'Nachdreh', 'einzelne Clips', 'neu, vergleichen', 3], ['✂', 'Schnitt', 'eigener Schnitt', 'oder Rejoin', 3],
+    ['📤', 'Export', 'YouTube / Shorts,', '1080p, −14 LUFS', 3]];
+  const farbe = ['#2fd6ff', '#f2c14e', '#2fd6ff', '#36d07a'], seite = ['1 · Projekt', '2 · Prompts', '3 · Freigabe', '4 · Rendern & Export'];
   const B = 132, A = 26, H = 86, Y = 34;
-  let svg = `<svg viewBox="0 0 ${7 * B + 6 * A + 4} 170" role="img" aria-label="Ablauf von Projekt bis Export"><defs><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7f97ad"/></marker></defs>`;
-  [[0, 1], [2, 2], [3, 6]].forEach(([a, b], g) => {
+  let svg = `<svg viewBox="0 0 ${8 * B + 7 * A + 4} 170" role="img" aria-label="Ablauf von Projekt bis Export"><defs><marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7f97ad"/></marker></defs>`;
+  [[0, 1], [2, 2], [3, 3], [4, 7]].forEach(([a, b], g) => {
     const x1 = 2 + a * (B + A), x2 = 2 + b * (B + A) + B;
     svg += `<path d="M${x1},22 L${x1},16 L${x2},16 L${x2},22" fill="none" stroke="${farbe[g]}" stroke-width="1.5"/><text x="${(x1 + x2) / 2}" y="11" text-anchor="middle" font-size="12" fill="${farbe[g]}" font-weight="600">${seite[g]}</text>`;
   });
@@ -3536,6 +3674,8 @@ async function standHolen(){
   const planDa = ['wartet_auf_ok','rendert','fertig','fehler'].includes(s), gerendert = ['rendert','fertig','fehler'].includes(s);
   schrittSetzen('st1', s === 'abgelehnt' ? 'rot' : planDa ? 'ok' : ['neu','claude_wartet','konzept_wartet'].includes(s) ? 'jetzt' : '',
     s === 'abgelehnt' ? 'abgelehnt' : planDa ? '✓' : ({neu:'plant …', claude_wartet:'wartet auf KI', konzept_wartet:t('Konzept noch nicht übernommen')})[s] || '');
+  schrittSetzen('stCheck', s==='abgelehnt' ? 'rot' : planDa ? 'ok' : '', s==='abgelehnt' ? '!' : planDa ? '✓' : '');
+  if (window.PLAN_DA && !gerendert && pruefHinweis()) schrittSetzen('stCheck','rot','↻');
   schrittSetzen('st2', gerendert ? 'ok' : s === 'wartet_auf_ok' ? 'jetzt' : '', gerendert ? '✓' : s === 'wartet_auf_ok' ? 'wartet auf OK' : '');
   schrittSetzen('st3', s === 'fehler' ? 'rot' : s === 'fertig' ? 'ok' : s === 'rendert' ? 'jetzt' : '',
     s === 'fehler' ? 'Fehler' : s === 'rendert' ? 'läuft' : s === 'fertig' ? (st.exporte ? '✓ exportiert' : (st.schnitte || st.rejoins) ? '✓ geschnitten' : '✓ fertig') : '');
@@ -3543,9 +3683,9 @@ async function standHolen(){
   if (s === 'rendert' && vorher !== undefined && vorher !== 'rendert') { RENDER_REITER_GEWAEHLT = false; reiterZeigen('live'); }
 }
 $('projektKopf').onclick = () => { const s = STAND.status || '';
-  zuSeite(['rendert','fertig','fehler'].includes(s) ? 'render' : s === 'wartet_auf_ok' ? 'freigabe' : 'projekt'); };
+  zuSeite(['rendert','fertig','fehler'].includes(s) ? 'render' : s === 'wartet_auf_ok' ? 'pruefung' : 'projekt'); };
 
-// Unterreiter auf "3 · Rendern & Export"
+// Unterreiter auf "4 · Rendern & Export"
 function reiterZeigen(r){
   document.querySelectorAll('#unterreiter button').forEach(b => b.classList.toggle('aktiv', b.dataset.reiter === r));
   document.querySelectorAll('#render .reiter').forEach(d => d.classList.toggle('aktiv', d.id === 'r_' + r));
@@ -3605,7 +3745,8 @@ const KEIN_PROJEKTFELD = new Set(['bildfilter','kachelGroesse','eingabenListe','
 function projGeaendert(){ PROJ_GEAENDERT = true; $('ungespeichert').textContent = '● ungespeichert'; }
 function projGespeichert(){ PROJ_GEAENDERT = false; $('ungespeichert').textContent = ''; }
 ['input','change'].forEach(ev => {
-  document.querySelector('#projekt .hauptspalte').addEventListener(ev, e => {
+  document.addEventListener(ev, e => {
+    if (!e.target.closest('#projekt .hauptspalte,#easyInhalt') || e.target.closest('#kShotliste,#testKarte,#goBox,#dingKarte,#planKarte,#nebenKarte,#kFreigabe')) return;
     if (e.target.id && KEIN_PROJEKTFELD.has(e.target.id)) return;
     if (e.target.closest('#konzeptKarte,#claudeKarte,#briefingBruecke')) return;
     projGeaendert();
@@ -3617,12 +3758,13 @@ function projGespeichert(){ PROJ_GEAENDERT = false; $('ungespeichert').textConte
 $('planerWahl').addEventListener('change', projGeaendert);
 $('bilder').addEventListener('click', e => { if (e.target.closest('.bild') && !e.target.closest('.bildknoepfe')) projGeaendert(); });
 $('besetzung').addEventListener('click', e => { if (e.target.closest('[data-weg],[data-schiebe]')) projGeaendert(); });
-eingabenSpeichern = (alt => async function(still){ const r = await alt(still); projGespeichert(); return r; })(eingabenSpeichern);
+eingabenSpeichern = (alt => async function(still){ const speichern = alt(still), stand = entwurf(); const r = await speichern; if (stand === entwurf()) projGespeichert(); return r; })(eingabenSpeichern);
 formularSetzen = (alt => async function(...a){ const r = await alt(...a); projGespeichert(); return r; })(formularSetzen);
 document.addEventListener('keydown', e => {
   if (!(e.ctrlKey || e.metaKey) || (e.key || '').toLowerCase() !== 's') return;
   const seite = (document.querySelector('.seite.aktiv') || {}).id;
   if (seite === 'einstellungen') { e.preventDefault(); $('cfgSpeichernKnopf').click(); }
+  else if (seite === 'easy') { e.preventDefault(); $('easySpeichern').click(); }
   else if (seite === 'projekt') { e.preventDefault(); $('speichernKnopf').click(); }
 });
 
@@ -3714,27 +3856,23 @@ function hinweiseKuerzen(){
 }
 hinweiseKuerzen();
 
-// --- v1.18.0: Easy-Modus (geführt, 8 Schritte bis "Go")
+// Easy-Modus mit gemeinsamen Formularfeldern
 var EASY = {aktiv:false, schritt:1, bewegt:[], timer:null};
 const easyMusik = () => projektArt() !== 'kurzfilm';
 const easyFehlerText = t => { $('easyFehler').textContent = t || ''; return t || ''; };
 const EASY_SCHRITTE = [
   { titel:'Projekt', frage:'Neues Video – wie heißt es, und was wird es?',
     text:'Ein vorhandenes Projekt öffnest du oben, ein neues legst du mit „✚ Neu“ an. Querformat 16:9 für YouTube, Hochformat 9:16 für TikTok, Reels und Shorts.',
-    teile:['kProjektwahl','kArt','feldName','feldFormat'],
+    teile:['kProjektwahl','kArt'],
     pruefen: () => (!$('name').value.trim() && !(easyMusik() && $('song').value)) ? 'Bitte einen Projektnamen eingeben.' : '' },
-  { titel:'Song', frage: () => easyMusik() ? 'Welcher Song?' : 'Wie lang wird der Film, und was passiert?',
+  { titel:()=>easyMusik()?'Song':uiText('Drehbuch','Script'), frage: () => easyMusik() ? 'Welcher Song?' : 'Wie lang wird der Film, und was passiert?',
     text: () => easyMusik() ? 'Den Song wählst du aus deinem Medienordner. Den Suno-Text kannst du komplett einfügen (mit [Verse], [Chorus] …) – dann passen die Bilder genauer zu den Zeilen. Ohne Text geht es auch.'
                             : 'Länge in Sekunden und die Szenen als nummerierte Liste. Dialoge als „Name: Text“ darunter.',
-    teile:['feldSong','feldLiedtext','feldDauer','feldSzenen'],
-    pruefen: () => easyMusik() ? (!$('song').value ? 'Bitte einen Song wählen.' : '') : (!(+$('dauer').value >= 5) ? 'Bitte eine Länge von mindestens 5 Sekunden angeben.' : '') },
-  { titel:'Idee', frage:'Worum geht es im Video?',
-    text:'Stimmung, Story, Look und Ort in ein paar Sätzen – gern auf Deutsch. Keine Idee? „🤖 Ollama“ schlägt aus dem Songtext ein Briefing vor. Darunter kannst du einen Stil antippen.',
-    teile:['feldBriefing','feldStil'],
-    pruefen: () => (!$('briefing').value.trim() && !(!easyMusik() && $('szenen').value.trim())) ? 'Bitte ein kurzes Briefing schreiben (oder einen Vorschlag holen).' : '' },
+    teile:['feldSong','feldLiedtext','musikExtras','feldDauer','feldSzenen'],
+    pruefen: () => easyMusik() ? (!$('song').value ? 'Bitte einen Song wählen.' : '') : (!$('dauer').value || !$('dauer').checkValidity() ? uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.') : '') },
   { titel:'Figuren & Ort', frage:'Wer spielt mit, und wo?',
-    text:'Bild anklicken = in die Besetzung. Pro Figur ein Bild und ein eindeutiger Name; ein Bild vom Ort mit der Rolle „Szene“ hält den Raum in allen Clips gleich. In der Besetzung beschreibt 👁 das Aussehen automatisch. Gäste ohne Bild bekommen später automatisch ein festes Aussehen. Unter der Besetzung wählst du, wer das Konzept plant: Ollama (lokal) oder Claude bzw. Gemini (kostenlos per Kopieren).',
-    teile:['kBesetzung','kRegie','kPlaner'], weiterText:'Konzept erstellen lassen →',   // v1.21.6: Planer auch im Easy-Modus wählbar
+    text:()=>uiText('Wähle ein Bild pro Figur. Ergänze Namen, Steckbriefe, Stimmen und bei Bedarf ein Bild vom Ort.','Choose one image per character. Add names, profiles, voices and an optional location image.'),
+    teile:['kBesetzung'],
     pruefen: () => {
       const g = Object.values(GEWAEHLT);
       if (!g.some(x => x.rolle === 'character')) return 'Bitte mindestens ein Bild als Figur wählen.';
@@ -3743,45 +3881,85 @@ const EASY_SCHRITTE = [
         return `Tipp: ${ohne.join(', ')} hat noch kein festes Aussehen (👁 in der Besetzung). Ohne ändert sich die Kleidung leichter zwischen den Clips. Nochmal „Weiter“ = trotzdem fortfahren.`; }
       return '';
     },
+  },
+  { titel:()=>uiText('Stil & Technik','Style & settings'), frage:()=>uiText('Wie soll das Video aussehen?','How should the video look?'),
+    text:()=>uiText('Wähle Stil, Modell und Auflösung. Beachte die VRAM-Ampel.','Choose style, model and resolution. Check the VRAM indicator.'),
+    teile:['kTechnik','titelKlapp'] },
+  { titel:()=>uiText('KI-Regie','AI director'), frage:'Worum geht es im Video?',
+    text:()=>uiText('Beschreibe deine Idee oder nutze die optionale Analyse. Prüfe das Briefing vor der Konzeptplanung.','Describe your idea or use the optional analysis. Review the brief before planning.'),
+    teile:['kBriefing','kRegie','kPlaner'], weiterText:'Konzept erstellen lassen →',
+    pruefen: () => (!$('briefing').value.trim() && !(!easyMusik() && $('szenen').value.trim())) ? 'Bitte ein kurzes Briefing schreiben (oder einen Vorschlag holen).' : '',
     weiter: async () => {
-      $('fehler').textContent = ''; $('planKnopf').click();
-      await new Promise(r => setTimeout(r, 400));
-      if ($('fehler').textContent && !$('planKnopf').disabled) return easyFehlerText($('fehler').textContent);
-      easyZeigen(5);
+      await $('planKnopf').onclick();
+      if ($('fehler').textContent) return easyFehlerText($('fehler').textContent);
+      easyZeigen(6);
     } },
   { titel:'Konzept', frage:'Passt die Idee fürs ganze Video?',
     text:'Die KI schlägt Grundidee, Story-Bogen, Look, Orte, Figuren und eine Idee je Shot vor. Ändere, was dir nicht gefällt – dann schreibt sie daraus die Prompts für Maestro. „Neues Konzept vorschlagen“ würfelt neu.',
     teile:['konzeptKarte','claudeKarte'], weiterText:'Konzept übernehmen & Prompts schreiben →',
     leer: () => ($('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none')
       ? ($('planKnopf').disabled ? '⏳ Die KI arbeitet am Konzept – das dauert je nach Rechner ein bis wenige Minuten. Unten siehst du den Fortschritt.'
-                                 : 'Noch kein Konzept. Zurück zu „Figuren & Ort“ und dort „Konzept erstellen lassen“ drücken.') : '',
+                                 : uiText('Bitte unter KI-Regie das Konzept erstellen.','Create the concept in AI director.')) : '',
     pruefen: () => $('konzeptKarte').style.display === 'none' ? ($('claudeKarte').style.display !== 'none' ? 'Bitte die Antwort der KI oben einfügen und „Antwort übernehmen“ klicken.' : 'Noch kein Konzept da.') : '',
     weiter: async () => { $('konzeptOk').click(); } },
-  { titel:'Prüfen', frage:'Stimmen die Shots?',
-    text:'Der Prompt-Check hat alles durchgesehen; Gelb ist ein Hinweis, Rot sollte behoben werden. Prompts kannst du direkt ändern und dann „Änderungen prüfen lassen“. Bei Gästen oder Gruppen lohnt sich der Self Refiner. Ein Testclip (unten) zeigt vorab, ob Gesichter und Ort passen.',
-    teile:['kShotliste','nebenKarte','planKarte','dingKarte','testKarte'], weiterText:'Weiter zum Go →',
-    leer: () => ['wartet_auf_ok','abgelehnt'].includes(STAND.status) ? '' : 'Noch kein fertiger Plan. Erst das Konzept übernehmen (Schritt 5).',
-    pruefen: () => STAND.status !== 'wartet_auf_ok' ? 'Der Plan ist noch nicht fertig geprüft.' : '' },
-  { titel:'Go', frage:'Alles bereit – so rendern?',
+  { titel:()=>uiText('Promptprüfung','Prompts'), frage:'Stimmen die Shots?',
+    text:()=>uiText('Prüfe Dialoge, Figuren und Übergänge. Lass Änderungen erneut prüfen.','Review dialogue, characters and continuity. Recheck after edits.'),
+    teile:['kShotliste','nebenKarte','planKarte','dingKarte'],
+    pruefen:pruefHinweis },
+  { titel:()=>uiText('Testclip','Test clip'), frage:()=>uiText('Einen Clip testen?','Test a clip?'),
+    text:()=>uiText('Optional. Weiter zur Freigabe startet keinen Test.','Optional. Continuing to approval does not start a test.'),
+    teile:['testKarte'], weiterText:uiText('Weiter zur Freigabe →','Continue to approval →'), pruefen:pruefHinweis },
+  { titel:()=>uiText('Freigabe','Approval'), frage:'Alles bereit – so rendern?',
     text:'Das sind alle Einstellungen, die Maestro bekommt, mit geschätzter Renderzeit und VRAM-Ampel. Erst mit dem Häkchen und „Rendern starten“ legt Maestro los.',
     teile:['kFreigabe','goBox'], ohneWeiter:true,
-    leer: () => STAND.status === 'wartet_auf_ok' ? '' : (['rendert','fertig','fehler'].includes(STAND.status) ? 'Dieses Projekt ist schon gerendert – weiter bei „Ergebnis“.' : 'Noch kein fertiger Plan.') },
+    leer: () => !pruefHinweis() ? '' : (['rendert','fertig','fehler'].includes(STAND.status) ? 'Dieses Projekt ist schon gerendert – weiter bei „Ergebnis“.' : 'Noch kein fertiger Plan.') },
   { titel:'Ergebnis', frage:'Fortschritt und fertiges Video',
     text:'Hier siehst du, was Maestro gerade rechnet, und danach das fertige Video. Zum Schluss für YouTube oder Shorts exportieren. Einzelne Clips verbessern oder neu drehen geht in der Profi-Ansicht unter „Clips & Schnitt“.',
     teile:['liveKarte','ergebnisKarte','exportKarte'], ohneWeiter:true,
     beimZeigen: () => { try { jobVerfolgen(); exportInfo(); } catch(e) {} } },
 ];
 function easyErreichbar(){
-  const s = STAND.status || '';
-  if (['rendert','fertig','fehler'].includes(s)) return 8;
-  if (s === 'wartet_auf_ok') return 7;
-  if (s === 'abgelehnt') return 6;
-  if (['neu','konzept_wartet','claude_wartet','abgelehnt'].includes(s)) return 5;
-  return Math.max(4, EASY.schritt);
+  if (['rendert','fertig','fehler'].includes(STAND.status) && !basisAnders() && planBasis !== null) return 10;
+  for (const i of [1,2]) if (EASY_SCHRITTE[i-1].pruefen()) return i;
+  if (!Object.values(GEWAEHLT).some(x => x.rolle === 'character')) return 3;
+  if (basisAnders() || EASY_SCHRITTE[4].pruefen()) return 5;
+  if (!pruefHinweis()) return 9;
+  if (window.PLAN_DA && (korrekturOffen || window.PLAN_OK || STAND.status === 'abgelehnt')) return 7;
+  return $('planKnopf').disabled || ['neu','konzept_wartet','claude_wartet'].includes(STAND.status) ? 6 : 5;
 }
 function easyStartSchritt(){
-  const s = STAND.status || '';
-  return ['rendert','fertig','fehler'].includes(s) ? 8 : ['wartet_auf_ok','abgelehnt'].includes(s) ? 6 : ['neu','konzept_wartet','claude_wartet'].includes(s) ? 5 : 1;
+  if (basisAnders() || planBasis === null) return 1;
+  if (['rendert','fertig','fehler'].includes(STAND.status)) return 10;
+  if (window.PLAN_OK || STAND.status === 'abgelehnt') return 7;
+  return ['neu','konzept_wartet','claude_wartet'].includes(STAND.status) ? 6 : 1;
+}
+function easyStatus(){
+  if (!EASY.aktiv) return;
+  const max = easyErreichbar(), n = EASY.schritt;
+  const fehler = STAND.status === 'abgelehnt' ? 7 : STAND.status === 'fehler' ? 10 : 0;
+  const erneut = basisAnders() ? 5 : korrekturOffen || document.querySelector('#clipTab tr[data-geaendert]') ? 7 : 0;
+  const key = [max,n,fehler,erneut,SPRACHE,easyMusik(),PROJ_GEAENDERT,EASY.testBesucht].join('/');
+  if (key === EASY.status) return;
+  EASY.status = key;
+  $('easySchritte').replaceChildren();
+  $('easyBalken').replaceChildren();
+  EASY_SCHRITTE.forEach((st,i) => {
+    const k = i+1, b = document.createElement('button'), balken = document.createElement('span');
+    const ok = k < Math.min(n,max+1) && (k!==8 || EASY.testBesucht);
+    const hinweis = k===fehler ? '⚠ ' : k===erneut ? '↻ ' : k===max && max<6 && k!==n ? '… ' : ok ? '✓ ' : '';
+    b.dataset.easy = k;
+    b.disabled = k>max && k>n;
+    b.textContent = hinweis+k+' · '+t(easyWert(st.titel));
+    b.className = balken.className = k===n ? 'jetzt' : k===fehler || k===erneut ? 'offen' : ok ? 'ok' : '';
+    if (k===n) b.setAttribute('aria-current','step');
+    b.onclick = () => {
+      if (k>n && k>easyErreichbar()) return;
+      if (n<=3 && k>3 && easyFehlerText(EASY_SCHRITTE[2].pruefen())) return;
+      easyZeigen(k);
+    };
+    $('easySchritte').append(b); $('easyBalken').append(balken);
+  });
+  $('easyDirty').textContent = PROJ_GEAENDERT ? uiText('● ungespeichert','● unsaved') : '';
 }
 function easyHolen(id){
   const el = $(id); if (!el) return;
@@ -3793,15 +3971,14 @@ function easyZurueckLegen(){
 }
 const easyWert = v => typeof v === 'function' ? v() : v;
 function easyZeigen(n){
-  n = Math.min(8, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
+  n = Math.min(10, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
   const st = EASY_SCHRITTE[n - 1];
   easyZurueckLegen(); st.teile.forEach(easyHolen);
-  $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = `Schritt ${n} von 8 · ${st.titel}`;
+  $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = uiText('Schritt '+n+' von 10','Step '+n+' of 10')+' · '+t(easyWert(st.titel));
   $('easyText').textContent = easyWert(st.text);
-  const max = easyErreichbar();
-  $('easyBalken').innerHTML = EASY_SCHRITTE.map((_, i) => `<span class="${i + 1 < n ? 'ok' : i + 1 === n ? 'jetzt' : ''}"></span>`).join('');
-  $('easySchritte').innerHTML = EASY_SCHRITTE.map((x, i) => `<button data-easy="${i + 1}" class="${i + 1 < n ? 'ok' : i + 1 === n ? 'jetzt' : ''}" ${i + 1 > max ? 'disabled' : ''}>${i + 1 < n ? '✓ ' : (i + 1) + ' · '}${x.titel}</button>`).join('');
-  document.querySelectorAll('[data-easy]').forEach(b => b.onclick = () => easyZeigen(+b.dataset.easy));
+  EASY.status = ''; easyStatus();
+  const aktiv = $('easySchritte').querySelector('.jetzt');
+  $('easySchritte').scrollLeft = aktiv.offsetLeft - $('easySchritte').offsetLeft;
   $('easyZurueck').style.visibility = n > 1 ? 'visible' : 'hidden';
   $('easyWeiter').style.display = st.ohneWeiter ? 'none' : '';
   $('easyWeiter').textContent = st.weiterText || 'Weiter →';
@@ -3812,16 +3989,23 @@ function easyZeigen(n){
 function easySpiegeln(){
   if (!EASY.aktiv) return;
   const st = EASY_SCHRITTE[EASY.schritt - 1];
-  const leer = st.leer ? st.leer() : '';
+  easyStatus();
+  const uebernommen = EASY.schritt===6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none';
+  if (EASY.schritt===6) $('easyWeiter').textContent = uebernommen ? uiText('Zur Promptprüfung →','Check prompts →') : st.weiterText;
+  const leer = uebernommen ? uiText('Konzept bereits übernommen. Für einen neuen Entwurf zurück zur KI-Regie.','Concept accepted. Return to AI director for a new draft.') : st.leer ? st.leer() : '';
   $('easyLeer').style.display = leer ? 'block' : 'none'; $('easyLeer').textContent = leer;
   const log = ($('log').textContent || '').trim();
   $('easyLog').textContent = log && log !== '–' ? log.split('\n').slice(-4).join('\n') : '';
   const info = ($('speicherInfo').textContent || '').trim();
-  if (info && EASY.schritt <= 4) $('easyLog').textContent = info + ($('easyLog').textContent ? '\n' + $('easyLog').textContent : '');
-  const f = $('fehler').textContent || $('fehler2').textContent;
-  if (f && !$('easyFehler').textContent) $('easyFehler').textContent = f;
+  if (info && EASY.schritt <= 5) $('easyLog').textContent = info + ($('easyLog').textContent ? '\n' + $('easyLog').textContent : '');
+  const f = EASY.schritt <= 6 ? $('fehler').textContent : EASY.schritt <= 9 ? $('fehler2').textContent : '';
+  if (EASY.letzterFehler && $('easyFehler').textContent === EASY.letzterFehler) easyFehlerText('');
+  if (f && !$('easyFehler').textContent) EASY.letzterFehler = easyFehlerText(f);
   $('easyWeiter').disabled = $('planKnopf').disabled;   // waehrend die KI arbeitet
 }
+for (const ev of ['input','change','click']) document.addEventListener(ev, () => {
+  if (EASY.aktiv) queueMicrotask(easyStatus);
+});
 function easyBetreten(n){
   EASY.aktiv = true; try { localStorage.setItem('uiModus', 'easy'); } catch(e) {}
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('aktiv', x.dataset.seite === 'easy'));
@@ -3834,33 +4018,39 @@ function easyVerlassen(){
   EASY.aktiv = false; clearInterval(EASY.timer); easyZurueckLegen();
 }
 function easyNach(seite){
-  if (seite === 'freigabe') return easyZeigen(6);
-  if (seite === 'render') return easyZeigen(8);
+  if (seite === 'pruefung') return easyZeigen(7);
+  if (seite === 'freigabe') return easyZeigen(pruefHinweis() ? 7 : 9);
+  if (seite === 'render') return easyZeigen(10);
   const s = STAND.status || '';   // 'projekt': nicht aus laufenden Schritten herausreissen
-  if (EASY.schritt >= 5 && EASY.schritt <= 7) return easySpiegeln();
-  if (['konzept_wartet','claude_wartet'].includes(s)) return easyZeigen(5);
+  if (EASY.schritt >= 5 && EASY.schritt <= 9) return easySpiegeln();
+  if (['konzept_wartet','claude_wartet'].includes(s)) return easyZeigen(6);
   if (EASY.schritt > 4) easyZeigen(1);
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.seite === 'easy') { if (!EASY.aktiv) easyBetreten(); return; }
   easyVerlassen();
-  if (['projekt','freigabe','render'].includes(b.dataset.seite)) { try { localStorage.setItem('uiModus', 'profi'); } catch(e) {} }
+  if (['projekt','pruefung','freigabe','render'].includes(b.dataset.seite)) { try { localStorage.setItem('uiModus', 'profi'); } catch(e) {} }
 }));
-$('easyProfi').onclick = () => { const z = EASY.schritt <= 5 ? 'projekt' : EASY.schritt <= 7 ? 'freigabe' : 'render';
+$('easyProfi').onclick = () => { const z = EASY.schritt <= 6 ? 'projekt' : EASY.schritt <= 8 ? 'pruefung' : EASY.schritt === 9 ? 'freigabe' : 'render';
   easyVerlassen(); try { localStorage.setItem('uiModus', 'profi'); } catch(e) {} zuSeite(z); };
 $('easyZurueck').onclick = () => easyZeigen(EASY.schritt - 1);
 $('easyWeiter').onclick = async () => {
   const st = EASY_SCHRITTE[EASY.schritt - 1];
+  if (EASY.schritt === 6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none') return easyZeigen(7);
   if (easyFehlerText(st.pruefen ? st.pruefen() : '')) return;
   if (st.weiter) { await st.weiter(); return; }
-  eingabenSpeichern(true).catch(() => {});
-  easyZeigen(EASY.schritt + 1);
+  const von = EASY.schritt;
+  if (EASY.schritt < 5) {
+    try { await eingabenSpeichern(true); } catch(e) { return easyFehlerText(e.message); }
+  }
+  if (EASY.aktiv && EASY.schritt === von) easyZeigen(von + 1);
 };
-// Konzept fertig (Status konzept_wartet) -> im Easy-Modus Schritt 5 neu aufbauen, damit die Karte erscheint
-new MutationObserver(() => { if (EASY.aktiv && EASY.schritt === 5) easySpiegeln(); })
+// Konzept fertig (Status konzept_wartet) -> im Easy-Modus Schritt 6 neu aufbauen, damit die Karte erscheint
+new MutationObserver(() => { if (EASY.aktiv && EASY.schritt === 6) easySpiegeln(); })
   .observe($('konzeptKarte'), {attributes:true, attributeFilter:['style']});
 
 
+renderKnopfPruefen();
 configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(darstellerLaden)
   .then(standHolen).then(() => { let m = 'easy'; try { m = localStorage.getItem('uiModus') || 'easy'; } catch(e) {}
     if (m === 'easy' && document.querySelector('nav button.aktiv')?.dataset.seite === 'projekt') easyBetreten(); })

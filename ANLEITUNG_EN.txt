@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.38.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.40.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -29,8 +29,8 @@ note at the top asking the AI to answer in English.
 Try English without changing the setting: http://127.0.0.1:8766/?lang=en
 
 WORKFLOW
-- Easy mode (far left in the bar): 8 steps from project to result.
-- Pro view: 1 · Project -> 2 · Review & Approve -> 3 · Render & Export.
+- Easy mode (far left in the bar): 10 steps from project to result.
+- Pro view: 1 · Project -> 2 · Prompts & test clip -> 3 · Approval -> 4 · Render & Export.
 - Nothing is rendered until you tick "I have checked everything" and click "Start rendering".
 - Test run: render one clip quickly at a small resolution before the whole film.
 - Reshoot single clips, re-edit the video, export for YouTube or Shorts (optionally upscaled with FlashVSR).
@@ -71,3 +71,15 @@ Under Characters & Location, select references and click Analyse project. Image 
 1. Video and image prompts are checked before approval. Ollama translates detected German directions into English. If German directions remain, correct the prompt and check again.
 2. The complete German translation appears beside the English prompt. Missing translations are flagged. Recheck after editing.
 3. Short film → Dialogue language. Detect each line automatically or choose German or English independently of the interface. Uncertain or conflicting tags get a warning. Spoken words remain unchanged.
+
+## 1.38.1
+
+Project, prompt and test selection changes invalidate outdated approvals. Short films accept 5 to 300 whole seconds.
+
+## 1.39.0
+
+Easy guides you through ten steps including song sections, style and settings. The test clip is optional.
+
+## 1.40.0
+
+Pro has four freely accessible steps. Prompts and the optional test clip precede approval. Expandable cards show English prompts, translations, dialogue and continuity hints. Text checks cannot detect visual errors.

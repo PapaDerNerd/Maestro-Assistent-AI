@@ -1,6 +1,6 @@
 # Maestro Assistent AI
 
-**1.38.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
+**1.40.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
 ZIP in einen eigenen Ordner entpacken und START.bat doppelklicken. Die Adresse ist http://127.0.0.1:8766.
 Unter Einstellungen den Maestro-App-Ordner prüfen und die lokale Client-ID eintragen. Speichern und Verbindung testen.
 Das Programm speichert die Einstellungen in config.json im eigenen Ordner. Diese Datei privat halten.
@@ -22,7 +22,7 @@ eingebaute Agent-Access-Schnittstelle (Local MCP)**, ohne Klick-Automatisierung.
 
 ## Was er kann
 
-- **★ Easy-Modus:** in 8 Schritten zum Video – Projekt → Song → Idee → Figuren & Ort → Konzept → Prüfen → Go → Ergebnis.
+- **★ Easy-Modus:** Projekt → Song oder Drehbuch → Figuren & Ort → Stil & Technik → KI-Regie → Konzept → Promptprüfung → optionaler Testclip → Freigabe → Ergebnis.
   Die **Profi-Ansicht** zeigt alle Einstellungen auf einmal.
 - **Planung mit KI:** Regie-Konzept und Shot-Prompts lokal mit Ollama (z. B. `qwen3:8b`) oder kostenlos per
   Kopier-Brücke mit Claude bzw. Gemini im Browser. Songtext (Suno) und Whisper-Timing für Bilder passend zu den Zeilen.
@@ -192,3 +192,15 @@ Unter „Figuren & Ort“ nach der Besetzung „Projekt analysieren“ wählen. 
 1. Sprachprüfung für Video- und Bildprompts vor der Freigabe. Ollama übersetzt erkannte deutsche Regieanweisungen ins Englische. Bleiben sie deutsch, muss der Prompt erneut geprüft werden.
 2. Neben dem englischen Prompt steht die deutsche Übersetzung des gesamten Textes. Bei fehlender Übersetzung erscheint ein Hinweis. Änderungen erfordern eine neue Prüfung.
 3. Kurzfilm → Dialogsprache. Automatisch je Zeile, Deutsch oder Englisch, unabhängig von der Oberfläche. Unklare oder widersprüchliche Sprachmarken werden gemeldet. Die gesprochenen Worte bleiben unverändert.
+
+## 1.38.1
+
+Änderungen an Projekt, Prompts und Testauswahl machen alte Freigaben ungültig. Kurzfilme akzeptieren 5 bis 300 ganze Sekunden.
+
+## 1.39.0
+
+Easy führt durch zehn Schritte. Songabschnitte, Stil und Technik sind direkt erreichbar. Der Testclip ist optional.
+
+## 1.40.0
+
+Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene Seite vor der Freigabe. Aufklappbare Clipkarten zeigen den englischen Prompt, die Übersetzung, Dialoge und Hinweise zum Übergang. Der Textvergleich erkennt keine Bildfehler.

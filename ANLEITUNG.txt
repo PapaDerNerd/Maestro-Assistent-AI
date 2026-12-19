@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.38.0 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.40.0 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -133,11 +133,10 @@ MENSCHENGRUPPEN (ab 1.17.1)
   der Prompt-Check warnt, die Einstellungstabelle empfiehlt den Refiner.
 
 EASY-MODUS (ab 1.18.0)
-- "★ Easy" ganz links in der Leiste: 8 Schritte bis zum Rendern
-  1 Projekt  2 Song  3 Idee  4 Figuren & Ort  5 Konzept  6 Pruefen  7 Go  8 Ergebnis
-- "Weiter" geht erst, wenn der Schritt vollstaendig ist. In Schritt 4 startet "Weiter" das Konzept,
-  in Schritt 5 schreibt "Weiter" die Prompts. Gerendert wird nur in Schritt 7 mit Haken.
-- "Profi-Ansicht ->" zeigt alle Einstellungen auf einmal; die Eingaben bleiben erhalten.
+- ★ Easy führt in 10 Schritten zum Ergebnis.
+  1 Projekt  2 Song oder Drehbuch  3 Figuren & Ort  4 Stil & Technik  5 KI-Regie
+  6 Konzept  7 Promptprüfung  8 Testclip (optional)  9 Freigabe  10 Ergebnis
+- Profi erlaubt freie Navigation zwischen Projekt, Prompts & Testclip, Freigabe und Rendern & Export.
 - Der Assistent startet in der zuletzt benutzten Ansicht.
 
 BENCHMARK (ab 1.19.0)
@@ -181,3 +180,15 @@ Unter „Figuren & Ort“ nach der Besetzung „Projekt analysieren“ wählen. 
 1. Sprachprüfung für Video- und Bildprompts vor der Freigabe. Ollama übersetzt erkannte deutsche Regieanweisungen ins Englische. Bleiben sie deutsch, muss der Prompt erneut geprüft werden.
 2. Neben dem englischen Prompt steht die deutsche Übersetzung des gesamten Textes. Bei fehlender Übersetzung erscheint ein Hinweis. Änderungen erfordern eine neue Prüfung.
 3. Kurzfilm → Dialogsprache. Automatisch je Zeile, Deutsch oder Englisch, unabhängig von der Oberfläche. Unklare oder widersprüchliche Sprachmarken werden gemeldet. Die gesprochenen Worte bleiben unverändert.
+
+## 1.38.1
+
+Änderungen an Projekt, Prompts und Testauswahl machen alte Freigaben ungültig. Kurzfilme akzeptieren 5 bis 300 ganze Sekunden.
+
+## 1.39.0
+
+Easy führt durch zehn Schritte. Songabschnitte, Stil und Technik sind direkt erreichbar. Der Testclip ist optional.
+
+## 1.40.0
+
+Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene Seite vor der Freigabe. Aufklappbare Clipkarten zeigen den englischen Prompt, die Übersetzung, Dialoge und Hinweise zum Übergang. Der Textvergleich erkennt keine Bildfehler.

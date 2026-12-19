@@ -129,8 +129,28 @@ def kontext_holen(projekt: dict, _neuversuch: bool = False) -> dict:
     return kontext
 
 
+def clip_details(projekt: dict, text: str, vorher: str) -> dict:
+    """Textvergleich für die Anzeige. Eine Abweichung ist kein Renderverbot."""
+    def genannt(name):
+        return bool(name and re.search(r"(?<!\w)" + re.escape(name) + r"(?!\w)", text, re.I))
+
+    namen = planer.namen(projekt) + list(steckbrief.nebenfiguren(projekt))
+    erster = re.split(r"\[Shot\s+2\]", text, maxsplit=1, flags=re.I)[0]
+    start = re.split(r"Final state:", erster, maxsplit=1, flags=re.I)[0]
+    ende = steckbrief.letzter_endzustand(vorher)
+    vergleich = not vorher or not ende or steckbrief.uebergabe_satz(vorher, text, projekt)
+    return {
+        "figuren": [n for n in dict.fromkeys(namen) if genannt(n)],
+        "requisiten": [g["name"] for g in steckbrief.gegenstaende(projekt)
+                       if genannt(g["name"]) or genannt(g["aussehen"])],
+        "ende": steckbrief.letzter_endzustand(text),
+        "anschluss": bool(vorher and vergleich and (not ende or ende not in start)),
+    }
+
+
 def _clips_anzeige(fenster: list, prompts: list) -> list:
     return [{
+        **clip_details(AKTUELL, p["video_prompt"], prompts[i-1]["video_prompt"] if i else ""),
         "nr": f["index"], "id": f["id"],
         "zeit": f"{f.get('start_seconds', 0):.1f}-{f.get('end_seconds', 0):.1f} s",
         "abschnitt": p.get("szene") or (AKTUELL.get("_shot_infos", {}).get(f["index"]) or {}).get("suno_abschnitt")
@@ -144,7 +164,7 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
         "dauer": float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
         "warnungen": drehbuch.dialog_check(AKTUELL, f["index"], p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
                                       AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)),
-    } for f, p in zip(fenster, prompts)]
+    } for i, (f, p) in enumerate(zip(fenster, prompts))]
 
 
 def titelkarten(projekt: dict) -> list:

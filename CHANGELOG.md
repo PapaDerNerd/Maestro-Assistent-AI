@@ -2,6 +2,18 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.40.0 (19.12.2026)
+
+- Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene Seite vor der Freigabe. Aufklappbare Clipkarten zeigen den englischen Prompt, die Übersetzung, Dialoge und Hinweise zum Übergang. Der Textvergleich erkennt keine Bildfehler.
+
+## 1.39.0 (19.12.2026)
+
+- Easy führt durch zehn Schritte. Songabschnitte, Stil und Technik sind direkt erreichbar. Der Testclip ist optional.
+
+## 1.38.1 (19.12.2026)
+
+- Änderungen an Projekt, Prompts und Testauswahl machen alte Freigaben ungültig. Kurzfilme akzeptieren 5 bis 300 ganze Sekunden.
+
 ## 1.38.0 (19.12.2026)
 
 - Sprachprüfung für Video- und Bildprompts vor der Freigabe. Ollama übersetzt erkannte deutsche Regieanweisungen ins Englische. Bleiben sie deutsch, muss der Prompt erneut geprüft werden.

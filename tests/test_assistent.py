@@ -2328,7 +2328,9 @@ class StilTest(Basis):
         for liste, quelle in (("STIL_GENRES", stil.GENRES), ("STIL_LOOKS", stil.LOOKS)):
             zeile = re.search(rf"const {liste} = (\[.*?\]);", html, re.S).group(1)
             self.assertEqual(re.findall(r"\['(\w+)'", zeile), list(quelle), liste)
-        self.assertIn("'feldBriefing','feldStil'", html)    # Easy-Modus Schritt „Idee“
+        self.assertIn("teile:['kTechnik','titelKlapp']", html)
+        self.assertLess(html.index('id="kTechnik"'), html.index('id="feldStil"'))
+        self.assertLess(html.index('id="feldStil"'), html.index('id="kBriefing"'))
         self.assertIn("'stil'", html.split("const FELDER")[1].split("];")[0])   # wird mit dem Projekt gespeichert
 
 
@@ -2397,6 +2399,35 @@ class Pruefliste137Test(Basis):
         r = self.senden("/api/werkstatt/status",{})
         self.assertEqual(Path(r["datei"]).read_bytes(),b"bild")
         self.assertEqual(ziel.read_bytes(),b"alt")
+
+
+class Ablauf140Test(unittest.TestCase):
+    def test_anschluss_bernd_dino(self):
+        import planung
+        projekt = {"bilder": [{"label": "Bernd", "rolle": "character"}],
+                   "gegenstaende": [{"name": "Becher", "aussehen": "a single red cup"}]}
+        ende = "Bernd holds a single red cup"
+        alt = "[Shot 1] Final state: " + ende + "."
+        ok = planung.clip_details(projekt, "[Shot 1] " + ende + ". Final state: Dino holds the cup.", alt)
+        self.assertFalse(ok["anschluss"])
+        self.assertEqual(ok["figuren"], ["Bernd"])
+        self.assertEqual(ok["requisiten"], ["Becher"])
+        self.assertEqual(ok["ende"], "Dino holds the cup")
+        self.assertTrue(planung.clip_details(projekt, alt, alt)["anschluss"])
+        self.assertTrue(planung.clip_details(projekt, "[Shot 1] Dino turns. [Shot 2] " + ende, alt)["anschluss"])
+        self.assertFalse(planung.clip_details(projekt, alt, "")["anschluss"])
+
+    def test_schritte(self):
+        html = (BASIS / "static" / "index.html").read_text(encoding="utf-8")
+        teile = re.findall(r"teile:\[([^\]]*)\]", html)
+        self.assertEqual(len(teile), 10)
+        for nr, name in enumerate(["kArt", "musikExtras", "kBesetzung", "kTechnik", "kRegie", "konzeptKarte",
+                                   "kShotliste", "testKarte", "goBox", "ergebnisKarte"]):
+            self.assertIn(name, teile[nr])
+        profi = html.split('id="pruefung">')[1].split('id="freigabe">')[0]
+        self.assertIn('id="testKarte"', profi)
+        self.assertIn('id="clipTab"', profi)
+        self.assertNotIn('id="okHaken"', profi)
 
 
 class GithubUpdateTest(Basis):

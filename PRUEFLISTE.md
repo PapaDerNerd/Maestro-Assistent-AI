@@ -18,3 +18,11 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 3. In der Shotliste eine deutsche Regieanweisung ergänzen und erneut prüfen. Der englische Prompt behält Shot-Marken, Zeitangaben und die gesprochenen Sätze.
 4. Eine falsche Dialogmarke eintragen und den Warnhinweis prüfen. Änderungen vor dem Rendern erneut freigeben.
 5. Die deutsche Fassung mit allen Shots, dem Endzustand und der Geräuschkulisse vergleichen. Fehlt die Übersetzung, Ollama prüfen und „Änderungen prüfen lassen“ wählen.
+
+## 1.40.0 – Ablauf in Easy und Profi
+
+1. Im Easy-Modus zwischen Musikvideo und Kurzfilm wechseln. Songabschnitte nur im Musikvideo anzeigen. 4 und 301 Sekunden sowie Sprünge über fehlende Angaben abweisen.
+2. In Schritt 7 die Clipkarten öffnen. Figuren und Requisiten mit dem Drehbuch vergleichen. Bei Bernd und Dino den Endzustand des ersten Clips in der nächsten Eröffnung prüfen.
+3. Einen Clip für den Test auswählen. Auswahl ändern und erneut prüfen. Kein Render ohne separates OK. Zum Überspringen direkt zur Freigabe gehen.
+4. Nach dem Häkchen das Briefing ändern und speichern. Der alte Plan muss gesperrt bleiben. Bei geänderten Prompts und Requisiten erst erneut prüfen.
+5. In Profi frei zwischen allen vier Seiten wechseln. Promptprüfung und Testclip bleiben auf Seite 2, Renderfreigabe auf Seite 3. Deutsch und Englisch vergleichen.
