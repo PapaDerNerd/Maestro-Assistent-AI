@@ -31,7 +31,7 @@ REGELN = [
      "Unbenannte Person im Bild – H3 erzeugt eine zusätzliche Figur. Gewollt? Sonst die Figur mit Namen nennen."),
 ]
 
-DEUTSCH = re.compile(r"[äöüß]|\b(der|die|das|den|dem|des|und|ist|nicht|mit|sich|ihre?|seine?|wird|eine[mnrs]?|ein|auf|zu|im|sie|er|von|aus|bei)\b", re.I)
+DEUTSCH = re.compile(r"\b(der|die|das|den|dem|des|und|ist|nicht|mit|sich|ihre?|seine?|wird|eine[mnrs]?|ein|auf|zu|im|sie|er|von|aus|bei)\b", re.I)
 
 
 def _ohne_dialog(prompt: str) -> str:
@@ -175,7 +175,7 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
             warnungen.append(w)
     # Lachen/Kichern in der Geraeuschkulisse (dort ohne Person -> H3 erfindet eine)
     klang = text_pruef.split("Soundscape:", 1)[1] if "Soundscape:" in text_pruef else ""
-    treffer = [t.group(0) for t in re.finditer(r"\b(laugh\w*|giggl\w*|chuckl\w*|talking|cheer\w*|sing\w*)\b", klang, re.I)]
+    treffer = [t.group(0) for t in re.finditer(r"\b(laugh\w*|giggl\w*|chuckl\w*|talking|cheer(?:s|ing|ed)?|sing(?:s|ing|er|ers)?)\b", klang, re.I)]
     if treffer:
         warnungen.append({"regel": "lachen", "stufe": "gelb", "fund": treffer[0], "stellen": sorted(set(treffer)),
                           "text": "Lachen/Stimmen in der Geräuschkulisse – H3 erfindet dafür Gerede oder eine zusätzliche Person."})
@@ -868,7 +868,7 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
         rest = klang[ende.start():] if ende else ""
         klang = klang[:ende.start()] if ende else klang
         teile = [t for t in re.split(r",\s*|\s+and\s+", klang.strip().rstrip("."))]
-        bleib = [t for t in teile if not re.search(r"\b(laugh\w*|giggl\w*|chuckl\w*|talking|cheer\w*|sing\w*|voices?|chatter\w*|murmur\w*)\b", t, re.I)]
+        bleib = [t for t in teile if not re.search(r"\b(laugh\w*|giggl\w*|chuckl\w*|talking|cheer(?:s|ing|ed)?|sing(?:s|ing|er|ers)?|voices?|chatter\w*|murmur\w*)\b", t, re.I)]
         for t in teile:
             if t not in bleib:
                 aenderungen.append({"regel": "lachen", "alt": t.strip(), "neu": ""})

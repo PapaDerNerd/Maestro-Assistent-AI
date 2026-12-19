@@ -665,7 +665,10 @@ LEER_ENDE = re.compile(r"[;,]?\s*(?:all )?(?:props|everything) (?:unchanged|as b
 
 def letzter_endzustand(prompt: str) -> str:
     """Der letzte 'Final state: …' eines Prompts (ohne 'props unchanged')."""
-    treffer = re.findall(r"Final state:\s*([^.]*)\.", prompt or "")
+    text = re.sub(r"<d>.*?</d>", "", prompt or "", flags=re.I | re.S)
+    letzter = re.split(r"\[Shot\s+\d+\]", text, flags=re.I)[-1]
+    letzter = re.split(r"\bSoundscape\s*:", letzter, flags=re.I)[0]
+    treffer = re.findall(r"\bFinal\s+state\s*[:–-]\s*([^.!?\n\[]+)", letzter, re.I)
     if not treffer:
         return ""
     t = LEER_ENDE.sub("", treffer[-1]).strip(" ;,")

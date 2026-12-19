@@ -2098,6 +2098,13 @@ function freigabeKurzZeigen(p){
   $('freigabeKurz').innerHTML = '<table class="kurz">' + zeilen.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${k === t('Grafikspeicher') || k === t('Modell') || k === t('Besonderheiten') ? v : esc(v)}</td></tr>`).join('') + '</table>';
 }
 
+function sprachHinweis(clip, feld){
+  if (!clip.sprachfehler?.includes(feld)) return '';
+  const funde = clip.sprachstellen?.[feld] || [];
+  const titel = feld === 'image_prompt' ? t('Bildprompt') : uiText('Videoprompt','Video prompt');
+  return '<div class="w-rot sprachFund">'+titel+' · '+t('Englische Fassung fehlt.')+
+    funde.map(s=>'<div>„'+esc(s)+'“</div>').join('')+'</div>';
+}
 function planZeigen(p){
   if (planBasis === null) planBasis = entwurf();
   testBasis = null; offeneTabellen.clear();
@@ -2125,20 +2132,20 @@ function planZeigen(p){
   $('sprachSperre').hidden = !p.clips_anzeige.some(c=>c.sprachfehler?.length);
   $('clipTab').innerHTML = p.clips_anzeige.map((c,i) => {
     const rot = c.sprachfehler?.length || c.warnungen?.some(w=>w.stufe==='rot');
-    const status = rot ? '🔴' : c.anschluss || c.warnungen?.length ? '🟡' : '✓';
+    const status = rot ? '🔴' : c.anschluss || !c.ende || c.warnungen?.length ? '🟡' : '✓';
     return '<tr data-nr="'+Number(c.nr)+'"><td><details class="clipKarte" '+(i===0?'open':'')+'>'
       + '<summary>'+status+' Clip '+Number(c.nr)+' · '+esc(c.zeit)+' · '+esc(c.label||c.abschnitt)
       +' <span class="hinweis">'+(c.dialoge?.length?' 💬 '+c.dialoge.length:'')+'</span></summary>'
       + '<div class="clipDaten">'+esc([c.abschnitt,c.energie].filter(Boolean).join(' · '))
       + '<p>'+uiText('Im Prompt erkannte Figuren','Characters found in prompt')+' · '+esc(c.figuren?.join(', ')||'–')
       + '<br>'+uiText('Requisiten','Props')+' · '+esc(c.requisiten?.join(', ')||'–')
-      + '<br>'+uiText('Endzustand','Final state')+' · '+esc(c.ende||'–')+'</p>'
+      + '<br>'+uiText('Endzustand','Final state')+' · '+esc(c.ende||uiText('Fehlt im letzten Shot. Bitte „Final state“ ergänzen.','Missing in the last shot. Add a final state.'))+'</p>'
       + (c.anschluss ? '<p class="w-gelb">'+uiText('Übergang prüfen. Der vorige Endzustand fehlt oder weicht im ersten Shot ab.','Check continuity. The previous final state is missing or different in the first shot.')+'</p>' : '')
       + '</div><label>'+uiText('Titel','Title')+'</label>'+`<input data-feld="label" value="${esc(c.label)}">
       <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div>
-      ${c.sprachfehler?.includes('video_prompt') ? '<div class="w-rot">'+t('Englische Fassung fehlt.')+'</div>' : ''}
+      ${sprachHinweis(c,'video_prompt')}
       ${c.image_prompt ? '<label>'+t('Bildprompt')+'</label><textarea data-feld="image_prompt">'+esc(c.image_prompt)+'</textarea>' : ''}
-      ${c.sprachfehler?.includes('image_prompt') ? '<div class="w-rot">'+t('Englische Fassung fehlt.')+'</div>' : ''}</div>
+      ${sprachHinweis(c,'image_prompt')}</div>
       <div class="de"><label>Deutsch</label><div class="volltext" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(c.prompt_de || t('Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.'))}${c.image_prompt ? '<br><br><b>'+t('Bildprompt')+'</b><br>'+esc(c.image_de || t('Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.')) : ''}</div>${c.zeilen && c.zeilen.length ? '<br><br>🎤 <i>' + esc(c.zeilen.join(' / ')) + '</i>' : ''}${c.idee ? '<br><br>💡 ' + esc(c.idee) : ''}${c.dialoge && c.dialoge.length ? '<br><br>💬 ' + c.dialoge.map(esc).join('<br>💬 ') : ''}</div></div>
       <div class="korrlog hinweis"></div><button class="knopf zweit" data-probe>`+uiText('Als Testclip auswählen','Select as test clip')+'</button></details></td></tr>';
   }).join('');
@@ -2162,6 +2169,19 @@ function planZeigen(p){
     const w = (p.clips_anzeige[i] || {}).warnungen || [];
     ta._w = w; markieren(ta, w); warnBinden(ta);
   });
+  document.querySelectorAll('#clipTab tr[data-nr]').forEach((row,i)=>{
+    const c = p.clips_anzeige[i];
+    for (const feld of c.sprachfehler || []){
+      if (!['video_prompt','image_prompt'].includes(feld)) continue;
+      const ta = row.querySelector('[data-feld="'+feld+'"]');
+      const stellen = c.sprachstellen?.[feld] || [];
+      if (ta && stellen.length) {
+        ta._sprache = stellen;
+        markieren(ta, ta._w || []);
+        if (feld === 'image_prompt') ta.addEventListener('input',()=>markieren(ta,[]));
+      }
+    }
+  });
   const dialogAnzahl = p.clips_anzeige.reduce((n,c)=>n+(c.dialoge||[]).length,0);
   const abweichung = p.clips_anzeige.some(c=>(c.warnungen||[]).some(w=>w.regel==='dialog_abgleich'));
   $('dialogSumme').textContent = abweichung ? t('🔴 Dialogabweichung – Hinweise unter den Prompts prüfen.') :
@@ -2175,7 +2195,12 @@ function planZeigen(p){
     if (db.fremde.length) $('dialogSumme').textContent += ' ⚠ '+db.fremde.join(', ')+' '+t('spricht, hat aber kein Referenzbild.');
   }
   const summe = p.clips_anzeige.reduce((a, c) => { (c.warnungen || []).forEach(w => a[w.stufe]++); return a; }, {rot:0, gelb:0});
-  $('warnSumme').innerHTML = summe.rot + summe.gelb ? `Prompt-Check: ${summe.rot ? `<span class="w-rot">${summe.rot} × rot</span> ` : ''}${summe.gelb ? `<span class="w-gelb">${summe.gelb} × gelb</span>` : ''} – Details unter den Prompts. Du kannst die Stellen ändern und „Änderungen prüfen lassen“ oder trotzdem rendern.` : '✅ Prompt-Check: keine bekannten Risiken gefunden.';
+  $('warnSumme').innerHTML = !$('sprachSperre').hidden
+    ? uiText('Freigabe gesperrt. Rot markierte Stellen prüfen und „Änderungen prüfen lassen“ wählen.',
+             'Approval blocked. Review the red passages and check changes again.')
+    : p.clips_anzeige.some(c=>!c.ende || c.anschluss)
+    ? uiText('Endzustände und Übergänge in den Clipkarten prüfen.','Review final states and continuity in the clip cards.')
+    : summe.rot + summe.gelb ? `Prompt-Check: ${summe.rot ? `<span class="w-rot">${summe.rot} × rot</span> ` : ''}${summe.gelb ? `<span class="w-gelb">${summe.gelb} × gelb</span>` : ''} · ${uiText('Details unter den Prompts.','See details below the prompts.')}` : '✅ Prompt-Check: keine bekannten Risiken gefunden.';
   $('okHaken').checked = false;
   if ((p.prepared_id || '') !== (window.PREPARED_ID || '')) $('okHaken').checked = false; // neue Fassung = neu bestätigen
   window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen();
@@ -2281,7 +2306,16 @@ function markieren(ta, warnungen){
     const muster = new RegExp((wort ? '(?<![\\p{L}\\d])' : '') + st.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (wort ? '(?![\\p{L}\\d])' : ''), 'giu');
     for (const m of text.matchAll(muster)) bereiche.push({a: m.index, e: m.index + m[0].length, rot: w.stufe === 'rot'});
   }));
-  bereiche.sort((x, y) => x.a - y.a || y.e - x.e);
+  if (ta._sprache) {
+    const sichtbar = text.replace(/<d>[\s\S]*?<\/d>/gi,m=>' '.repeat(m.length));
+    for (const s of ta._sprache) {
+      if (!s) continue;
+      for (let i=sichtbar.indexOf(s);i>=0;i=sichtbar.indexOf(s,i+s.length)){
+        bereiche.push({a:i,e:i+s.length,rot:true});
+      }
+    }
+  }
+  bereiche.sort((x, y) => x.a - y.a || Number(y.rot)-Number(x.rot) || y.e - x.e);
   let html = '', pos = 0;
   for (const r of bereiche) {
     if (r.a < pos) continue;
@@ -2363,7 +2397,11 @@ function pruefHinweis(){
   if (basisAnders()) return uiText('Projekt geändert. Bitte das Konzept neu erstellen.','Project changed. Create the concept again.');
   if (offeneTabellen.size) return uiText('Bitte zuerst die geänderten Tabellen speichern.','Save edited tables first.');
   if (korrekturOffen || document.querySelector('#clipTab tr[data-geaendert]'))
-    return uiText('Änderungen speichern und erneut prüfen lassen.','Save changes and check again.');
+    return uiText('Bitte „Änderungen prüfen lassen“ wählen.','Please check changes again.');
+  if (window.PLAN_DA && !$('sprachSperre').hidden)
+    return uiText('Englische Regieanweisungen prüfen. Dialoge dürfen deutsch bleiben.','Check English directions. Dialogue can stay in German.');
+  if (window.PLAN_DA && (!window.PLAN_OK || !window.PREPARED_ID))
+    return uiText('Keine aktuelle Freigabe. Bitte den Plan erneut prüfen.','No current approval. Check the plan again.');
   if (!window.PLAN_OK || !window.PREPARED_ID) return uiText('Erst das Konzept übernehmen und die Prompts prüfen.','Accept the concept and check the prompts first.');
   return '';
 }
@@ -2382,7 +2420,7 @@ function renderKnopfPruefen(){
   $('renderKnopf').disabled = !!grund || !$('okHaken').checked;
   $('zurFreigabe').disabled = !!grund;
   $('testPruefen').disabled = !!grund;
-  $('pruefKnopf').disabled = basisAnders() || !window.PLAN_DA || $('planKnopf').disabled;
+  $('pruefKnopf').disabled = offeneTabellen.size > 0 || basisAnders() || !window.PLAN_DA || $('planKnopf').disabled;
   if (grund || testBasis !== testStand()) {
     testBasis = null;
     window.TEST_PREPARED_ID = '';

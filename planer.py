@@ -292,7 +292,8 @@ H3_REGELN = """How MiniMax H3 prompts work (official Maestro guide, condensed):
 - Each clip is generated on its own: describe recurring props and costumes the SAME way every time
   (e.g. "a red-and-white striped candy cane"), otherwise they change between clips.
 - Max. one or two story beats per shot. Prefer fewer, clearer actions over many small ones.
-- WRITE EVERYTHING IN ENGLISH (beschreibung, soundscape, image_prompt), even if the user writes German.
+- End each shot with "Final state: ..." stating each character position and who holds each prop.
+- WRITE EVERYTHING IN ENGLISH (beschreibung, soundscape), even if the user writes German.
 - Economical: enough detail to stage the clip, no padding, no repeated rules."""
 
 SYSTEM_PROMPT = """You are an experienced music video director writing shots for MiniMax H3 in Maestro.
@@ -303,7 +304,6 @@ Music video specifics:
   hold longer shots in calm parts.
 Answer fields (JSON):
 - shots: 1-3 entries, each with start_sek (seconds from clip start) and beschreibung (English).
-- image_prompt: one English line for the opening still frame.
 - label: short German title (2-5 words). prompt_de: short German summary of the whole clip."""
 
 SYSTEM_KURZFILM = """You are an experienced film director writing shots for a short film rendered by MiniMax H3
@@ -323,7 +323,7 @@ Short film specifics:
   profile or over-the-shoulder framing), never into the camera.
 Answer fields (JSON):
 - shots: 1-3 entries with start_sek, beschreibung (English), no dialogue fields.
-- soundscape, image_prompt (one English line, opening still frame),
+- soundscape,
   label (German, 2-5 words), prompt_de (short German summary)."""
 
 
@@ -440,7 +440,7 @@ def _clip_dauer(fenster: dict) -> float:
     return float(fenster.get("duration_frames") or 120) / 24.0
 
 
-DEUTSCH_MUSTER = re.compile(r"[äöüß]|\b(der|die|das|und|ist|nicht|mit|sich|ihre?|seine?|wird|eine?n?|auf|zu|im)\b", re.I)
+DEUTSCH_MUSTER = re.compile(r"\b(der|die|das|und|ist|nicht|mit|sich|ihre?|seine?|wird|eine?n?|auf|zu|im)\b", re.I)
 
 
 def _ist_deutsch(text: str) -> bool:
@@ -457,6 +457,33 @@ UEBERSETZ_SCHEMA = {"type": "object", "properties": {
     "required": ["beschreibungen", "soundscape", "image_prompt"]}
 
 
+def bild_noetig(kontext):
+    schema = ((kontext.get("timeline") or {}).get("plan_schema") or {})
+    return bool(schema.get("image_prompt_required"))
+
+
+def bildfelder_anpassen(p, kontext):
+    if not bild_noetig(kontext):
+        for key in ("image_prompt", "image_de", "_quelle_image_prompt"):
+            p.pop(key, None)
+
+
+def _ohne_bildfeld(schema):
+    return {**schema, "properties": {k: v for k, v in schema["properties"].items() if k != "image_prompt"},
+            "required": [k for k in schema["required"] if k != "image_prompt"]}
+
+
+def _regie_antwort(ollama, kontext, system, nutzer):
+    schema = PROMPT_SCHEMA
+    if bild_noetig(kontext):
+        system += "\n- image_prompt: one English line for the opening still frame."
+    else:
+        schema = _ohne_bildfeld(schema)
+    ergebnis = ollama.json_chat(system, nutzer, schema, max_ausgabe=1500)
+    bildfelder_anpassen(ergebnis, kontext)
+    return englisch_sichern(ollama, ergebnis)
+
+
 def englisch_sichern(ollama, ergebnis: dict, melden=None) -> dict:
     """qwen3:8b antwortet bei deutschen Eingaben gern auf Deutsch. H3 braucht Englisch: nachuebersetzen."""
     shots = [x for x in (ergebnis.get("shots") or []) if isinstance(x, dict)]
@@ -466,12 +493,16 @@ def englisch_sichern(ollama, ergebnis: dict, melden=None) -> dict:
         return ergebnis
     if melden:
         melden("Prompt war auf Deutsch – lasse ihn ins Englische übersetzen ...")
+    daten = {"beschreibungen": texte, "soundscape": ergebnis.get("soundscape") or ""}
+    schema = _ohne_bildfeld(UEBERSETZ_SCHEMA)
+    if "image_prompt" in ergebnis:
+        daten["image_prompt"] = ergebnis["image_prompt"]
+        schema = UEBERSETZ_SCHEMA
     nutzer = ("Translate into natural English for a video model. Keep names, meaning and order exactly. "
               "Return one translated string per item in 'beschreibungen'.\n\n"
-              + json.dumps({"beschreibungen": texte, "soundscape": ergebnis.get("soundscape") or "",
-                            "image_prompt": ergebnis.get("image_prompt") or ""}, ensure_ascii=False))
+              + json.dumps(daten, ensure_ascii=False))
     try:
-        neu = ollama.json_chat("You are a precise German-to-English translator.", nutzer, UEBERSETZ_SCHEMA,
+        neu = ollama.json_chat("You are a precise German-to-English translator.", nutzer, schema,
                                temperatur=0.2, max_ausgabe=1500)
     except Exception:
         return ergebnis
@@ -479,7 +510,7 @@ def englisch_sichern(ollama, ergebnis: dict, melden=None) -> dict:
         if eine_zeile(t):
             x["beschreibung"] = t
     for feld in ("soundscape", "image_prompt"):
-        if eine_zeile(neu.get(feld)):
+        if feld in daten and eine_zeile(neu.get(feld)):
             ergebnis[feld] = neu[feld]
     return ergebnis
 
@@ -488,7 +519,7 @@ def _antwort_aufbereiten(antwort: dict, fenster: dict, mit_ton: bool, format_: s
     return {
         "label": eine_zeile(antwort.get("label")),
         "video_prompt": h3_prompt_bauen(antwort, _clip_dauer(fenster), mit_ton, format_),
-        "image_prompt": eine_zeile(antwort.get("image_prompt")),
+        **({"image_prompt": eine_zeile(antwort["image_prompt"])} if antwort.get("image_prompt") else {}),
         "prompt_de": eine_zeile(antwort.get("prompt_de")),
     }
 
@@ -581,7 +612,7 @@ PREVIOUS CLIP (continue from its final state): {vorher or '- (first clip)'}
 MODEL GUIDE EXCERPT:
 {_modell_hinweise(kontext)}
 """
-    ergebnis = englisch_sichern(ollama, ollama.json_chat(SYSTEM_PROMPT, nutzer, PROMPT_SCHEMA, max_ausgabe=1500))
+    ergebnis = _regie_antwort(ollama, kontext, SYSTEM_PROMPT, nutzer)
     ergebnis["_figuren"] = namen(projekt)
     return _antwort_aufbereiten(ergebnis, fenster, mit_ton=False, format_=projekt.get("format", ""))
 
@@ -629,7 +660,7 @@ PREVIOUS CLIP (continue from its final state): {vorher or '- (first clip, establ
 MODEL GUIDE EXCERPT:
 {_modell_hinweise(kontext)}
 """
-    ergebnis = englisch_sichern(ollama, ollama.json_chat(SYSTEM_KURZFILM, nutzer, PROMPT_SCHEMA, max_ausgabe=1500))
+    ergebnis = _regie_antwort(ollama, kontext, SYSTEM_KURZFILM, nutzer)
     return kurzfilm_nachbearbeiten(ergebnis, projekt, fenster)
 
 
@@ -674,7 +705,7 @@ def fenster_aus_kontext(kontext: dict) -> list[dict]:
 def plan_bauen(kontext: dict, fenster: list[dict], prompts: list[dict]) -> dict:
     tl = kontext.get("timeline") or {}
     schema = tl.get("plan_schema") or {}
-    bild_noetig = bool(schema.get("image_prompt_required"))
+    mit_bild = bild_noetig(kontext)
     durchgehend = (tl.get("continuity_mode") or "continuous") == "continuous"
     mit_timeline_id = "timeline_id" in (schema.get("clip_fields") or ["timeline_id"])
     clips, vorher = [], None
@@ -692,7 +723,7 @@ def plan_bauen(kontext: dict, fenster: list[dict], prompts: list[dict]) -> dict:
             clip["timeline_id"] = f["id"]
         if f.get("reference_ids"):
             clip["reference_ids"] = list(f["reference_ids"])
-        if bild_noetig:
+        if mit_bild:
             clip["image_prompt"] = eine_zeile(p.get("image_prompt") or p["video_prompt"])
         clips.append(clip)
         vorher = f["id"]

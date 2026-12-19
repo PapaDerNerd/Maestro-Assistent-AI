@@ -43,7 +43,8 @@ REQUISITEN_REGELN = """PROPS, LOCATION & SCENE HANDOVER (each clip is rendered a
 - In "konzept.motive", list every prop with its fixed description and its position history,
   e.g. "one black smartphone: coffee table (clips 1–3), Tom's hand (4), couch cushion (5–9),
   under the left cushion (13–19)".
-- image_prompt shows the props visible at the start of shot 1 in their inherited positions."""
+"""
+BILD_REGEL = "- image_prompt shows the props visible at the start of shot 1 in their inherited positions."
 
 ANTWORT_BEISPIEL = {
     "konzept": {"grundidee": "…", "story_bogen": "…", "look": "…", "orte": ["…"], "figuren": ["Name: kurze Beschreibung"],
@@ -85,6 +86,10 @@ def auftrag_bauen(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
     beispiel = json.loads(json.dumps(ANTWORT_BEISPIEL))
     if not film:
         beispiel["clips"][0].pop("soundscape")
+    mit_bild = planer.bild_noetig(kontext)
+    if not mit_bild:
+        beispiel["clips"][0].pop("image_prompt", None)
+    regeln = REQUISITEN_REGELN + (BILD_REGEL if mit_bild else "")
     return f"""Hallo Claude! Ich nutze das Tool „Maestro Assistent AI“, das aus deiner Antwort automatisch Prompts für das
 Videomodell MiniMax H3 (in der App Maestro) baut. Bitte schreib Regie-Konzept und Shot-Beschreibungen für mein
 {'Kurzfilm' if film else 'Musikvideo'}-Projekt. Antworte NUR mit einem einzigen JSON-Codeblock im unten gezeigten Format.
@@ -114,11 +119,11 @@ Maestros Referenz-Zuordnung:
 - HALTUNG: Jeder Clip beginnt in genau der Haltung, in der der letzte „Final state“ des vorigen Clips endet (sitzt bleibt sitzend). Sollen sie stehen oder gehen, zuerst das Aufstehen zeigen ("rise from the table, then …"). Haltungssprünge nur bei Ortswechsel.
 - FEHLERVORBEUGUNG (aus gerenderten Videos): Jede Figur am Ort in Shot 1 nennen (auch im Hintergrund) · kleine Spuren klein halten („only on his soles, the floor stays clean“) · keine Spiegelbilder von Personen · Sitzplätze genau angeben (gleiche Bank/gleiche Seite oder gegenüber) · Wege um Möbel herum („around the table end, never through it“) · Möbel, an denen gespielt wird, bleiben „visible at the side of the frame“ · Ablegen: „holds it until it touches the floor, then lets go“ · bei Umarmungen sagen, wer den Gegenstand „the whole time“ hält · Nahaufnahmen von Gegenständen nennen die Fläche („on the floor, no table“) · Einzelstücke: „exactly one candelabra in the whole scene“ · Sitzen am Tisch: „knees under the tabletop, bodies fully behind the table edge, never passing through the table“ · FESTE MÖBEL: Bank oder Stühle am Tisch stehen in JEDEM Clip mit diesem Tisch (auch leer), nicht nur dort, wo jemand sitzt · GESANG: In jedem Clip mit gesungenen Zeilen singt der Sänger sichtbar („Michael sings …“), auch beim Gehen – sonst kein Lippensync · LEBENSGROSSE FIGUREN/STATUEN immer mit Material und Sockel („carved wooden statue on a round wooden base, visible wood grain“), sonst werden sie zu echten Menschen und verdoppeln sich · keine verneinten Personen („not a person“, „no people“) – positiv beschreiben · Lage von GEGENSTÄNDEN immer nach Bildseite („on the right side of the frame“), nie „on his right“ · Gruppen POSITIV beschreiben („spread out in small clusters of two or three at different depths, chatting with each other, turned partly away from the camera“), nie „not in a line“/„not looking at the camera“ – H3 setzt sonst genau das ins Bild · Einzelne Möbel mit fester FORM in jedem Clip („one round high wooden standing table on a single central post“), im Ortstext Einzahl · Statuen/Figuren mit festem Aussehen (Gesicht, Bart, Farben, Hände) und fester Bildseite, wortgleich in jedem Clip · Tageszeit und Licht in jedem Clip gleich („it is night in every shot and the sky stays dark“) · FESTE GEGENSTÄNDE (Statuen, Figuren) pro Shot nur EINMAL vorstellen – kurzer Name („the Santa statue“) oder volle Beschreibung, nie beides; Lage genau und in jedem Clip gleich („at the stall's right front corner“), nie „at its corner“/„nearby“; Haltung ändert sich nie · ORTSPLAN: große feste Elemente (Buden, Karussell, Bäume, Bühne) stehen in jedem Clip auf der Seite wie im Ortsbild, nie die Gegenseite schreiben · NEBENFIGUREN tun, was die Szene nahelegt (an Bar/Markt halten und trinken sie), mit Requisiten, die deutlich anders aussehen als die der Hauptfigur · BERÜHRUNG (Arm um die Schulter, Arm in Arm, Umarmung, Tanzen) nur mit einer Person mit NAMEN und festem Aussehen („Jonas, the man in the navy parka“), nie mit „one friend“/„a guest“ – jeder Clip wird allein gerendert, im nächsten Clip wäre es eine andere Person; den Namen in allen folgenden Clips weiterverwenden · FLUSS: Die Clips sind eine durchgehende Aufnahme, solange kein Schnitt gewollt ist – Shot 1 beginnt im gleichen Bildausschnitt und in der gleichen Kamerarichtung, in denen der vorige Clip endete; eine unfertige Bewegung („Final state: … walking left“) läuft im nächsten Clip weiter („still walking left, …“); neue Totalen nur beim Wechsel des Liedabschnitts, dann Shot 1 mit „Cut:“ beginnen · BILDSEITEN: jeder „Final state“ nennt, wer links/rechts im Bild steht („Viktor on the left side of the frame, Raven on the right“); der nächste Clip behält die Seiten, Seitenwechsel nur durch sichtbares Hinübergehen.
 - HÄNDE: Hält eine Figur einen Gegenstand UND die Hand einer anderen Figur, liegt der Gegenstand in der Außenhand; nenne beide Hände und wer links im Bild steht (z. B. "Raven stands on the left of the frame, the rose in her right hand (outer hand); her left hand holds Tom's right hand"). Nie eine Hand für beides.
-- "beschreibung", "soundscape" und "image_prompt" auf ENGLISCH; "label", "idee" und "prompt_de" auf Deutsch.
+- "beschreibung", "soundscape"{' und "image_prompt"' if mit_bild else ''} auf ENGLISCH; "label", "idee" und "prompt_de" auf Deutsch.
 - Keine Format-Sätze, keine Dialoge und keine <d>-Tags schreiben – das ergänzt das Tool selbst.
 - KEINE Zeitangaben in "beschreibung" (nicht „At 7.0s“, „at 12 seconds“, „[Shot 2]“) – die Zeit steht nur in "start_sek".
 
-{REQUISITEN_REGELN}
+{regeln}
 
 === ANTWORTFORMAT (nur dieser JSON-Block, keine Erklärungen) ===
 ```json
@@ -173,6 +178,10 @@ def auftrag_gemini(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
         beispiel["clips"][0]["soundscape"] = "English room tone and physical SFX only, no voices or music."
     else:
         beispiel["clips"][0].pop("soundscape", None)
+    mit_bild = planer.bild_noetig(kontext)
+    if not mit_bild:
+        beispiel["clips"][0].pop("image_prompt", None)
+    regeln = REQUISITEN_REGELN + (BILD_REGEL if mit_bild else "")
     return f"""Du bist der Regie- und Prompt-Architekt für das lokale KI-Videostudio **Blizaine/Maestro (Director Mode)** und erzeugst strukturierte JSON-Produktionspläne für **MiniMax H3**.
 
 ### AUFGABE
@@ -197,7 +206,7 @@ Erstelle auf Basis der untenstehenden Projektdaten das Regie-Konzept und die Cli
 ---
 
 ### STRIKTE REGELN FÜR MINIMAX H3 & MAESTRO
-1. **Sprache:** `beschreibung`, `soundscape`, `image_prompt` und `look` zwingend auf **ENGLISCH**; `grundidee`, `story_bogen`, `orte`, `figuren`, `motive`, `label`, `idee` und `prompt_de` auf **DEUTSCH**.
+1. **Sprache:** `beschreibung`, `soundscape`{', `image_prompt`' if mit_bild else ''} und `look` zwingend auf **ENGLISCH**; `grundidee`, `story_bogen`, `orte`, `figuren`, `motive`, `label`, `idee` und `prompt_de` auf **DEUTSCH**.
 2. **Aufbau & Zeit:** Präsens, chronologisch, inklusive klarem Endzustand (`FINAL STATE`). 1–3 Shots pro Clip; erster Shot hat immer `start_sek: 0.0`. Genug Zeit pro Aktion lassen.
 3. **Kontinuität (Blocking):** Neue Shots setzen physisch exakt am Endzustand des vorherigen Shots an (kein erneutes Betreten/Hinsetzen). Wiederkehrende Requisiten und Outfits in jedem Clip identisch benennen (z. B. immer `"a red-and-white striped candy cane"`). Keine Duplikate derselben Figur im Bild.
 4. **Bildkomposition{' (HOCHFORMAT 9:16!)' if hoch else ''}:** Zwei Personen NIEMALS nebeneinander („side by side“ / „next to each other“) platzieren, sondern in der Tiefe gestaffelt (Over-the-Shoulder, eine Figur näher an der Kamera, Dreiviertelprofil) oder im engen Medium Close-Up.
@@ -210,7 +219,7 @@ Erstelle auf Basis der untenstehenden Projektdaten das Regie-Konzept und die Cli
 11. **Geräte ausrichten:** Bei Keyboard, Synthesizer, Klavier, DJ-Pult, Mischpult oder Schlagzeug immer sagen, wohin die Vorderseite zeigt (z. B. `"the keys face MrMcRap2, who stands behind it; the camera sees its back panel"`). Nie kopfüber.
 12. **Hand-Requisiten** (Mikro, Glas, Handy) möglichst nicht weitergeben – höchstens einmal im ganzen Video wechseln sie den Besitzer; die Mikrofon-Regel jeder Figur gilt immer.
 
-{REQUISITEN_REGELN}
+{regeln}
 
 ---
 

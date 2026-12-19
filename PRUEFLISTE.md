@@ -26,3 +26,11 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 3. Einen Clip für den Test auswählen. Auswahl ändern und erneut prüfen. Kein Render ohne separates OK. Zum Überspringen direkt zur Freigabe gehen.
 4. Nach dem Häkchen das Briefing ändern und speichern. Der alte Plan muss gesperrt bleiben. Bei geänderten Prompts und Requisiten erst erneut prüfen.
 5. In Profi frei zwischen allen vier Seiten wechseln. Promptprüfung und Testclip bleiben auf Seite 2, Renderfreigabe auf Seite 3. Deutsch und Englisch vergleichen.
+
+## 1.40.1 – Sprachprüfung am Glühweinstand
+
+1. Einen alten Plan öffnen und in der Promptprüfung „Änderungen prüfen lassen“ wählen. Ohne Bildpflicht im Workflow darf kein Bildprompt die Freigabe blockieren. Referenzbilder müssen erhalten bleiben.
+2. „A wooden Glühwein stall“ und Bernds deutsche Dialogzeile prüfen. Im Regietext muss „mulled wine stall“ stehen. Die Rede muss unverändert bleiben.
+3. Bei gescheiterter Übersetzung die rot markierte Stelle korrigieren und erneut prüfen. Kein Hinweis auf ein fehlendes Konzept, solange die Sprachprüfung blockiert.
+4. „Cheerful holiday music“ soll keine Stimmenwarnung auslösen. „People cheering“ muss weiterhin erkannt werden.
+5. „A single red mulled wine cup“ und den letzten „Final state“ kontrollieren. Die Anzeige liest Prompttext. Eine tatsächliche Übergabe kann nur am Video überprüft werden.

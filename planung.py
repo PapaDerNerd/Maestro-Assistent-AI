@@ -138,11 +138,26 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
     erster = re.split(r"\[Shot\s+2\]", text, maxsplit=1, flags=re.I)[0]
     start = re.split(r"Final state:", erster, maxsplit=1, flags=re.I)[0]
     ende = steckbrief.letzter_endzustand(vorher)
+    # Nur sichtbare Erwähnungen zählen. Aus einem Griff folgt noch keine Übergabe.
+    szene = re.split(r"\bSoundscape\s*:", re.sub(r"<d>.*?</d>", "", text, flags=re.I | re.S), flags=re.I)[0]
+    objekte = [g for g in steckbrief.gegenstaende(projekt) if genannt(g["name"]) or genannt(g["aussehen"])]
+    requisiten = [g["name"] for g in objekte]
+    bekannt = " ".join(g["name"] + " " + g["aussehen"] for g in objekte)
+    becher = re.compile(r"\b(?:cup|mug|becher|glühweinbecher|tasse)\b", re.I)
+    for m in re.finditer(r"\b(?:cup|mug|goblet|wineglass|bottle|phone|smartphone|microphone|guitar|book|bag|"
+                         r"umbrella|lantern|suitcase|bouquet|camera bag|candle|key|teapot|plate|sword|ball|"
+                         r"becher|glühweinbecher|tasse|flasche|handy|mikrofon|gitarre)\b", szene, re.I):
+        if re.search(r"\b(?:no|without|never show|no other) (?:a |any )?$", szene[:m.start()], re.I):
+            continue
+        wort = m.group().lower()
+        if becher.fullmatch(wort) and becher.search(bekannt):
+            continue
+        if not re.search(r"\b" + re.escape(wort) + r"\b", bekannt, re.I) and wort not in requisiten:
+            requisiten.append(wort)
     vergleich = not vorher or not ende or steckbrief.uebergabe_satz(vorher, text, projekt)
     return {
         "figuren": [n for n in dict.fromkeys(namen) if genannt(n)],
-        "requisiten": [g["name"] for g in steckbrief.gegenstaende(projekt)
-                       if genannt(g["name"]) or genannt(g["aussehen"])],
+        "requisiten": requisiten,
         "ende": steckbrief.letzter_endzustand(text),
         "anschluss": bool(vorher and vergleich and (not ende or ende not in start)),
     }
@@ -158,6 +173,7 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
         "label": p.get("label", ""), "video_prompt": p["video_prompt"],
         "image_prompt": p.get("image_prompt", ""), "prompt_de": p.get("prompt_de", ""),
         "image_de": p.get("image_de", ""), "sprachfehler": p.get("sprachfehler", []),
+        "sprachstellen": p.get("sprachstellen", {}),
         "zeilen": (AKTUELL.get("_shot_infos", {}).get(f["index"]) or {}).get("zeilen") or [],
         "idee": konzept.shot_idee(AKTUELL.get("konzept") or {}, f["index"]),
         "dialoge": [d["name"] + ": " + d["text"] for d in (AKTUELL.get("dialog_plan") or {}).get(str(f["index"]), [])],
@@ -193,6 +209,8 @@ def titelkarten(projekt: dict) -> list:
 
 def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> None:
     projekt["prepared_id"] = None
+    for p in prompts:
+        planer.bildfelder_anpassen(p, kontext)
     offen = steckbrief.orte_ohne_steckbrief(projekt)
     if offen:    # Ort aus dem Konzept (oft deutsch) einmal uebersetzen und merken
         auto = dict(projekt.get("orte_auto") or {})

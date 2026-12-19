@@ -538,6 +538,11 @@ def post(h, url, body):
         p = planer.projekt_laden(body.get("name", ""))
         if not p:
             return h._json({"fehler": "Projekt nicht gefunden."}, 404)
+        # Auch vor 1.40.1 gespeicherte, optionale Bildtexte aus der Prüfung entfernen.
+        if p.get("_kontext") and not planer.bild_noetig(p["_kontext"]):
+            for clip in (p.get("prompts") or []) + (p.get("clips_anzeige") or []):
+                planer.bildfelder_anpassen(clip, p["_kontext"])
+                clip["sprachfehler"] = [f for f in clip.get("sprachfehler", []) if f != "image_prompt"]
         AKTUELL.clear()
         AKTUELL.update(p)
         return h._json(oeffentliches_projekt())

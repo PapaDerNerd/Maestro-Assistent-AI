@@ -194,6 +194,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     kontext = kontext_holen(test)
     tf = planer.fenster_aus_kontext(kontext)
     p = dict(prompts[idx])
+    planer.bildfelder_anpassen(p, kontext)
     # v1.21.3: wie beim Nachdreh Steckbriefe, Ort und Nebenfiguren (mit Gruppen-Unschaerfe) frisch einsetzen –
     # sonst testet der Testlauf aeltere Projekte ohne die festen Beschreibungen
     if steckbrief.nebenfiguren_ohne_steckbrief(haupt):

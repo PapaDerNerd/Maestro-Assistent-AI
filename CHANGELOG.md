@@ -2,6 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.40.1 (19.12.2026)
+
+- Ein Bildprompt wird nur angefordert, angezeigt und geprüft, wenn der Maestro-Workflow ihn verlangt. Figurenbilder bleiben zugeordnet.
+- Die Sprachprüfung schützt Dialoge, übersetzt Glühwein in Regieanweisungen und wiederholt fehlgeschlagene Übersetzungen gezielt. Problemstellen werden rot markiert.
+- Klare Hinweise bei gesperrter Freigabe. „Cheerful“ gilt nicht mehr als Stimme. Clipkarten erkennen häufige Requisiten und melden einen fehlenden Endzustand im letzten Shot.
+
 ## 1.40.0 (19.12.2026)
 
 - Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene Seite vor der Freigabe. Aufklappbare Clipkarten zeigen den englischen Prompt, die Übersetzung, Dialoge und Hinweise zum Übergang. Der Textvergleich erkennt keine Bildfehler.

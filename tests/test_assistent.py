@@ -428,7 +428,7 @@ class PromptSpracheTest(Basis):
         for feld in ("video_prompt","image_prompt"):
             clip = {"video_prompt":"[Shot 1] Dino walks.",feld:"Dino steht hinter der Theke."}
             p = self.projekt(fenster=[f],prompts=[clip],prepared_id="alt")
-            planung.vorbereiten(p, {}, [f], [clip])
+            planung.vorbereiten(p, {"timeline":{"plan_schema":{"image_prompt_required":True}}}, [f], [clip])
             self.assertIsNone(p["prepared_id"])
             self.assertIn(feld,p["clips_anzeige"][0]["sprachfehler"])
             self.assertNotIn("prepare_authored_generation",self.maestro.namen())
@@ -439,6 +439,85 @@ class PromptSpracheTest(Basis):
         self.assertTrue(ps.deutsch("The sun sets. Kamera fährt auf die Theke zu."))
         self.ollama.antwort = {"texte":["A cup. <d>Extra</d>"]}
         self.senden("/api/prompt_sprache", {"prompt":"Ein Becher."}, 400)
+
+
+class Prompt141Test(Basis):
+    def test_bild_nur_nach_schema(self):
+        import planer, claude_bruecke
+        for aktiv in (False, True, False):
+            k = {"timeline": {"plan_schema": {"image_prompt_required": aktiv}}}
+            for system in (planer.SYSTEM_PROMPT, planer.SYSTEM_KURZFILM):
+                def chat(auftrag, nutzer, schema, **options):
+                    self.assertEqual("image_prompt" in auftrag, aktiv)
+                    self.assertEqual("image_prompt" in schema["properties"], aktiv)
+                    self.assertEqual("image_prompt" in schema["required"], aktiv)
+                    return {"image_prompt":"A cup.", "shots":[{"beschreibung":"A cup."}]}
+                self.ollama.json_chat = chat
+                self.assertEqual("image_prompt" in planer._regie_antwort(self.ollama,k,system,""), aktiv)
+            for funktion in (claude_bruecke.auftrag_bauen, claude_bruecke.auftrag_gemini):
+                auftrag = funktion({"art":"kurzfilm","name":"Dino","briefing":"Test","dauer":10},k,[])
+                self.assertEqual("image_prompt" in auftrag, aktiv)
+
+    def test_altes_bild_blockiert_nicht(self):
+        import planung
+        f = dict(index=1,id="c1",start_seconds=0,end_seconds=10,start_frame=0,end_frame=239,
+                 duration_frames=240,reference_ids=["dino"])
+        clip = {"video_prompt":"[Shot 1] Dino walks.", "image_prompt":"Er steht hinter der Theke."}
+        p = self.projekt(fenster=[f],prompts=[clip],bilder=[])
+        self.maestro.antworten["prepare_authored_generation"] = {"prepared_id":"geprueft"}
+        planung.vorbereiten(p, {"context_id":"K"}, [f], [clip])
+        self.assertEqual(p["prepared_id"],"geprueft")
+        self.assertEqual(p["plan"]["clips"][0]["reference_ids"],["dino"])
+        self.assertNotIn("image_prompt",p["plan"]["clips"][0])
+        self.assertFalse(p["clips_anzeige"][0]["image_prompt"])
+        self.assertNotIn("submit_authored_generation",self.maestro.namen())
+
+    def test_gluehwein_und_dialog(self):
+        import prompt_sprache as ps
+        dialog = "<d>[German] Einen Glühwein, kleiner Dino?</d>"
+        p = {"video_prompt":"[Shot 1] A wooden Glühwein stall in München. Bernd (S1) says, "+dialog}
+        self.assertFalse(ps.pruefen(self.ollama,p,["Bernd","Dino"]))
+        self.assertIn("A wooden mulled wine stall in München.",p["video_prompt"])
+        self.assertIn(dialog,p["video_prompt"])
+        self.assertTrue(ps.deutsch("Die Tür öffnet sich."))
+
+    def test_gezielter_neuversuch(self):
+        import prompt_sprache as ps
+        anfragen = []
+        def chat(system, nutzer, schema, **options):
+            if "into English" in system:
+                anfragen.append(json.loads(nutzer))
+                if len(anfragen)==1:
+                    return {"texte":["lifts the cup.","steht hinter der Theke."]}
+                return {"texte":["stands behind the counter."]}
+            return {}
+        self.ollama.json_chat = chat
+        p = {"video_prompt":"Bernd hebt den Becher. Dino steht hinter der Theke. <d>[German] Klein?</d>"}
+        self.assertFalse(ps.pruefen(self.ollama,p,["Dino","Bernd"]))
+        self.assertEqual(anfragen[1],["steht hinter der Theke."])
+        self.assertIn("Bernd lifts the cup. Dino stands behind the counter.",p["video_prompt"])
+
+    def test_sprachstelle_ohne_rede(self):
+        import prompt_sprache as ps
+        p = {"video_prompt":"Dino steht hinter der Theke. <d>[German] Klein?</d>"}
+        self.assertEqual(ps.pruefen(self.ollama,p,["Dino"]),["video_prompt"])
+        self.assertEqual(p["sprachstellen"]["video_prompt"],["steht hinter der Theke"])
+
+    def test_cheerful_ist_keine_stimme(self):
+        import pruefung
+        text = "[Shot 1] A cheerful scene. Soundscape: cheerful holiday music and a single bell."
+        self.assertFalse(any(w["regel"]=="lachen" for w in pruefung.pruefen(text)))
+        self.assertIn("cheerful holiday music",pruefung.korrigieren(text,["lachen"])["prompt"])
+        self.assertTrue(any(w["regel"]=="lachen" for w in pruefung.pruefen(text+" People cheering.")))
+
+    def test_becher_und_letzter_shot(self):
+        import planung
+        text = "[Shot 1] Bernd lifts a single red mulled wine cup. FINAL STATE: Dino holds the cup, Bernd has empty hands"
+        c = planung.clip_details({},text,"")
+        self.assertEqual(c["requisiten"],["cup"])
+        self.assertEqual(c["ende"],"Dino holds the cup, Bernd has empty hands")
+        self.assertFalse(planung.clip_details({}, text+". [Shot 2] Dino smiles.","")["ende"])
+        self.assertFalse(planung.clip_details({}, "<d>Final state: a mug.</d> Soundscape: a cup clinks.","")["requisiten"])
 
 
 class RegieTest(Basis):
