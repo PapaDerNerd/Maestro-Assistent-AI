@@ -304,7 +304,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 .easy-schritte button{min-width:0;overflow-wrap:anywhere}
 .easy-schritte .offen{color:var(--warn)}
 @media(max-width:630px){.easy-schritte{display:flex;flex-wrap:nowrap;overflow-x:auto}.easy-schritte button{min-width:110px}}
-#regieCheck{display:grid;gap:12px;margin:12px 0;overflow-wrap:anywhere}
+#regieCheck,#regieDetails{display:grid;gap:12px;margin:12px 0;overflow-wrap:anywhere}
 #regieCheck fieldset,#regieCheck details,#regieCheck .zeitplan{min-width:0;margin:0;padding:12px 16px;border:1px solid var(--rand);border-radius:10px;background:var(--feld)}
 #regieCheck legend,#regieCheck summary{font-weight:600;color:var(--akzent);cursor:pointer}
 #regieCheck label{display:flex;align-items:center;gap:10px;margin:9px 0;color:var(--text);cursor:pointer}
@@ -534,7 +534,15 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p class="hinweis">Ollama liest Songtext, Stil und Briefing lokal. Für Zeitangaben zuerst „Abschnitte erkennen“ nutzen. Die Audiodatei wird hier nicht ausgewertet.</p>
     <label><input type="checkbox" id="regieVision" style="width:auto"> Ausgewählte Bilder mit dem lokalen Bildmodell untersuchen</label>
     <div id="regieResultat" hidden>
-      <div id="regieCheck"></div>
+      <div id="regieCheck">
+        <div class="zeitplan" id="regieZeitplan" hidden>
+          <strong id="regieRede"></strong>
+          <label><span id="regieLaenge"></span><input id="regieSekunden" type="number" min="5" max="300" step="1" required></label>
+          <div id="regieRest"></div>
+          <small id="regieFaustregel"></small>
+        </div>
+        <div id="regieDetails"></div>
+      </div>
       <button id="regieFertig" hidden class="knopf zweit">Antworten in den Entwurf einarbeiten</button>
       <div id="regieOffen" role="status" class="hinweis"></div>
       <div id="regieBefund" style="white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0"></div>
@@ -1932,7 +1940,7 @@ function regieAuswahl(){
 }
 function regieZeit(){
   const feld=$('regieSekunden');
-  if(!feld) return '';
+  if($('regieZeitplan').hidden) return '';
   const frei=Number(feld.value)-Number(feld.dataset.rede);
   const knapp=frei < Number(feld.dataset.anzahl)*0.8;
   feld.closest('.zeitplan').classList.toggle('knapp',knapp);
@@ -1946,23 +1954,21 @@ function regieStatus(){
   const liste=regieAuswahl(), offen=liste.filter(x=>!x).length, zeit=regieZeit();
   const geaendert=JSON.stringify([liste,zeit])!==regieAntwortStand;
   $('regieFertig').hidden=!geaendert;
-  $('regieFertig').disabled=!!offen || $('regieSekunden')?.validity.valid===false;
+  $('regieFertig').disabled=!!offen || (!$('regieZeitplan').hidden && !$('regieSekunden').validity.valid);
   $('regieOk').disabled=geaendert || $('regieFertig').disabled || !$('regieExtern').hidden;
   $('regieOffen').textContent=offen ? offen+uiText(' offene Rückfragen. Bitte einzeln beantworten.',' unanswered questions. Answer each one.') :
     geaendert ? uiText('Antworten einarbeiten und den Entwurf prüfen.','Apply your answers and review the draft.') : '';
 }
 function regiePruefung(r,d){
-  const root=$('regieCheck');root.replaceChildren();
+  const root=$('regieDetails');root.replaceChildren();
+  $('regieZeitplan').hidden=!(r.takte && d.dauer);
   const tx=uiText, el=regieElement;
   if(r.takte && d.dauer){
-    const block=el(root,'div','','zeitplan');
-    el(block,'strong',tx('Geschätzte Sprechzeit','Estimated speech time')+' · '+r.sprechzeit+' s');
-    const label=el(block,'label',tx('Filmlänge im Entwurf (s)','Draft duration (s)'));
-    const feld=el(label,'input');
-    Object.assign(feld,{id:'regieSekunden',type:'number',min:5,max:300,step:1,required:true,value:d.dauer});
+    $('regieRede').textContent=tx('Geschätzte Sprechzeit','Estimated speech time')+' · '+r.sprechzeit+' s';
+    $('regieLaenge').textContent=tx('Filmlänge im Entwurf (s)','Draft duration (s)');
+    const feld=$('regieSekunden'); feld.value=d.dauer;
     feld.dataset.rede=r.sprechzeit;feld.dataset.anzahl=r.takte.length;
-    el(block,'div').id='regieRest';
-    el(block,'small',tx('Schätzung mit 2,8 Wörtern/s. Die Länge ändert sich erst mit der Übernahme.','Estimate at 2.8 words/s. Duration changes only when you accept the draft.'));
+    $('regieFaustregel').textContent=tx('Schätzung mit 2,8 Wörtern/s. Die Länge ändert sich erst mit der Übernahme.','Estimate at 2.8 words/s. Duration changes only when you accept the draft.');
   }
   const labels={logik:tx('Handlungslogik','Story logic'),figuren:tx('Figuren und Körperbau','Characters and anatomy'),
     groesse:tx('Größe und Reichweite','Scale and reach'),requisiten:tx('Requisiten und Übergaben','Props and handoffs'),
@@ -1999,7 +2005,7 @@ function regiePruefung(r,d){
     input.oninput=()=>{eigen.checked=true;};
     if(!q.optionen.length)eigen.checked=true;
   });
-  root.oninput=regieStatus;
+  $('regieCheck').oninput=regieStatus;
   regieAntwortStand=JSON.stringify([[],regieZeit()]);
   regieStatus();
 }
@@ -2018,7 +2024,7 @@ $('regieFertig').onclick=()=>{
 };
 function regieZuruecksetzen(){
   regieProjekt++;
-  $('regieCheck').replaceChildren(); $('regieOffen').textContent=''; $('regieFertig').hidden=true;
+  $('regieZeitplan').hidden=true; $('regieDetails').replaceChildren(); $('regieOffen').textContent=''; $('regieFertig').hidden=true;
   regieAntwortStand=''; regieZusatz=''; regieVerlauf='';
   regieStand = ''; regieLeeren(); delete $('regieBefund').dataset.vision;
   $('regieResultat').hidden = true;
@@ -2063,7 +2069,7 @@ async function regieAuswerten(importieren) {
     }
     const verlauf=[...entscheidungen.values()].join('\n');
     const daten = {...d,ziel,entwurf:gleich ? entwurf.value : '',antworten:[verlauf,antworten.value].filter(Boolean).join('\n')};
-    if(gleich && $('regieSekunden')){
+    if(gleich && !$('regieZeitplan').hidden){
       if(!Number.isInteger(+$('regieSekunden').value) || +$('regieSekunden').value<5 || +$('regieSekunden').value>300) throw Error(uiText('Bitte die Filmlänge prüfen.','Check duration.'));
 
       daten.dauer=$('regieSekunden').value;
@@ -2110,7 +2116,7 @@ $('regieOk').onclick = () => {
   }
   if (!$('regieText').value.trim()) return;
   regieStatus(); if ($('regieOk').disabled) return;
-  if ($('regieSekunden')) $('dauer').value=$('regieSekunden').value;
+  if (!$('regieZeitplan').hidden) $('dauer').value=$('regieSekunden').value;
   $('briefing').value = $('regieText').value.trim();
   $('briefing').dispatchEvent(new Event('input',{bubbles:true}));
   projGeaendert();
