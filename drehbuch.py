@@ -1,0 +1,268 @@
+"""Drehbuch fuer Kurzfilme: Szenen mit Dialogzeilen.
+
+Eingabeformat (eine Zeile pro Eintrag):
+    1. Hafenkneipe am Abend, Anna sitzt allein an der Bar
+    Tom: Ist hier noch frei?
+    Anna: "Fuer dich vielleicht."
+    2. Beide lachen, die Kamera faehrt zurueck
+
+Dialoge werden NICHT von der KI geschrieben, sondern woertlich vom Code in den
+passenden Clip gesetzt (Maestros Format: Name says, <d>[German] ...</d>).
+"""
+from __future__ import annotations
+
+import re
+
+SPRECHTEMPO = 2.8  # Woerter pro Sekunde (Maestro-Leitfaden fuer H3)
+NUMMER = re.compile(r"^\s*(szene\s*)?\d+\s*[:.)-]\s*", re.I)
+DIALOG = re.compile(r"^\s*([^\W\d][\w .'\-]{0,30}?)\s*(?:\b(?:sagt|fragt|ruft|fluestert|flüstert|says|asks|shouts)\b)?\s*:\s*(.+)$", re.I)
+ANFUEHRUNG = '"„“”»«\''
+EINBLENDUNG = re.compile(r"^\s*(text|einblendung|titel|schrift)\s*:\s*(.+)$", re.I)
+
+
+def texte(text: str) -> list[str]:
+    """Zeilen wie 'Text: schoene Tage euch allen' - werden NICHT von H3 gerendert, sondern spaeter eingeblendet."""
+    return [m.group(2).strip().strip(ANFUEHRUNG).strip() for z in (text or "").splitlines()
+            if (m := EINBLENDUNG.match(NUMMER.sub("", z.strip())))]
+
+
+def _ist_dialog(name: str, text: str, namen: set[str]) -> bool:
+    n = name.strip().lower()
+    if n in namen:
+        return True
+    # unbekannter Name: nur als Dialog werten, wenn die Rede in Anfuehrungszeichen steht
+    return text.strip()[:1] in ANFUEHRUNG and len(name.split()) <= 2
+
+
+def im_szenentext(name: str, szene: str) -> bool:
+    """Auch Figuren ohne Bild erkennen, wenn die Szene sie beim Namen nennt."""
+    n = name.strip()
+    if not n or not n[0].isupper() or len(n.split()) > 2:
+        return False
+    if n.lower() in {"kamera", "ort", "szene", "ton", "licht", "musik", "zeit", "aktion",
+                     "regie", "stimmung", "dialog", "beschreibung", "camera", "sound", "scene"}:
+        return False
+    return n in re.findall(r"[\w'-]+", szene) if " " not in n else bool(
+        re.search(rf"(?<![\w'-]){re.escape(n)}(?![\w'-])", szene))
+
+
+def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
+    """Gibt [{'text': Szenenbeschreibung, 'dialoge': [{'name','text'}]}] zurueck."""
+    bekannte = {n.strip().lower() for n in (namen or []) if n and n.strip()}
+    szenen: list[dict] = []
+    for roh in (text or "").splitlines():
+        zeile = roh.strip()
+        if not zeile:
+            continue
+        hat_nummer = bool(NUMMER.match(zeile))
+        inhalt = NUMMER.sub("", zeile).strip()
+        if EINBLENDUNG.match(inhalt):
+            continue  # Texteinblendung: kommt nach dem Render per ffmpeg ins Video
+        m = DIALOG.match(inhalt)
+        if not hat_nummer and m and (_ist_dialog(m.group(1), m.group(2), bekannte)
+                                       or (szenen and im_szenentext(m.group(1), szenen[-1]["text"]))):
+            rede = m.group(2).strip().strip(ANFUEHRUNG).strip()
+            if rede:
+                if not szenen:
+                    szenen.append({"text": "", "dialoge": []})
+                szenen[-1]["dialoge"].append({"name": m.group(1).strip(), "text": rede})
+            continue
+        if inhalt:
+            szenen.append({"text": inhalt, "dialoge": []})
+    return szenen
+
+
+def woerter(text: str) -> int:
+    return len([w for w in text.split() if any(c.isalnum() for c in w)])
+
+
+def sprechdauer(dialoge: list[dict]) -> float:
+    return sum(woerter(d["text"]) for d in dialoge) / SPRECHTEMPO
+
+
+def verteilen(szenen: list[dict], fenster: list[dict]) -> tuple[dict[int, list[dict]], list[str]]:
+    """Setzt die Dialoge jeder Szene in deren Clips, mit Blick auf die Sprechzeit.
+    Rueckgabe: {clip_nr: [dialog, ...]}, Warnungen."""
+    n, m = len(fenster), len(szenen)
+    plan: dict[int, list[dict]] = {f["index"]: [] for f in fenster}
+    warnungen: list[str] = []
+    if not n or not m:
+        return plan, warnungen
+    # gleiche Zuordnung wie planer.szenen_fuer_shot: Clip -> Szenen
+    clips_je_szene: dict[int, list[int]] = {k: [] for k in range(m)}
+    for f in fenster:
+        nr = f["index"]
+        von = (nr - 1) * m // n
+        bis = max(von + 1, nr * m // n)
+        for k in range(von, min(bis, m)):
+            clips_je_szene[k].append(nr)
+    dauer = {f["index"]: max(1.0, float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0))) for f in fenster}
+    for k, szene in enumerate(szenen):
+        clips = clips_je_szene.get(k) or [min(n, k * n // m + 1)]
+        i = 0
+        for d in szene["dialoge"]:
+            # naechster Clip dieser Szene, in dem noch Sprechzeit frei ist (85 % der Clip-Laenge)
+            while i < len(clips) - 1 and sprechdauer(plan[clips[i]] + [d]) > dauer[clips[i]] * 0.85:
+                i += 1
+            plan[clips[i]].append(d)
+    for nr, ds in plan.items():
+        if ds and sprechdauer(ds) > dauer[nr] * 0.85:
+            warnungen.append(f"Clip {nr}: {sum(woerter(d['text']) for d in ds)} Woerter Dialog brauchen ca. "
+                             f"{sprechdauer(ds):.0f} s, der Clip ist nur {dauer[nr]:.0f} s lang. "
+                             "Dialog kuerzen oder den Film laenger machen.")
+    return plan, warnungen
+
+
+def erkennen(text: str) -> str:
+    de = len(re.findall(r"[äöüß]|\b(ich|du|nicht|und|ist|der|die|das|hier|noch|ja|nein|wir|mir|dich|"
+                        r"hallo|klein|guten|morgen|abend|danke|bitte|tschüss|wie|geht|wer|wo|bin|ein|eine|einen|mein|dein|komm|hilfe|warum|gut|sehr|auch)\b", text.lower()))
+    en = len(re.findall(r"\b(i|you|we|the|is|it|a|an|are|and|my|hello|small|little|yes|no|thanks|please|"
+                        r"how|what|where|why|good|morning|evening|bye|come|here|help|your|am|this|that)\b", text.lower()))
+    if re.fullmatch(r"was[?!., ]*", text.strip(), re.I):
+        return "German"
+    return "German" if de > en else "English" if en > de else ""
+
+
+def sprache(text: str) -> str:
+    return erkennen(text) or "English"
+
+
+def auswahl(projekt: dict) -> str:
+    return {"de": "German", "en": "English"}.get(str(projekt.get("dialogsprache")), "")
+
+
+def sprachwarnungen(projekt, prompt):
+    ergebnis = []
+    for m in re.finditer(r"<d>\s*(?:\[([^]]+)\])?\s*(.*?)</d>", prompt, re.S | re.I):
+        tag, text = m.groups()
+        erkannt = erkennen(text)
+        fest = auswahl(projekt)
+        if not tag or (fest and tag != fest) or (erkannt and erkannt != tag):
+            hinweis = "Dialogsprache passt möglicherweise nicht zum Text oder zur Auswahl."
+        elif not fest and not erkannt:
+            hinweis = "Dialogsprache unsicher. Bitte die Sprachmarke prüfen."
+        else:
+            continue
+        ergebnis.append(dict(regel="dialogsprache", stufe="gelb", text=hinweis,
+                              fund=m.group(), stellen=[m.group()]))
+    return ergebnis
+
+
+def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int = 0) -> str:
+    """Maestros Dialog-Format (minimax_h3_ref2va_video.md): nur die gesprochenen Worte in <d>."""
+    worte = d["text"].strip()
+    if worte and worte[-1] not in ".!?…":
+        worte += "."
+    sid = f" ({sprecher_id})" if sprecher_id else ""
+    stimme = f" in the voice referenced from <Audio {audio_nr}>" if audio_nr else ""
+    return f"{d['name']}{sid} says{stimme}, <d>[{sprache_fest or sprache(worte)}] {worte}</d>"
+
+
+def dialog_check(projekt: dict, nr, prompt: str) -> list:
+    """H3-Dialoge inklusive Wiederholungen in der vorgesehenen Reihenfolge vergleichen."""
+    if projekt.get("art") != "kurzfilm" or nr is None:
+        return []
+    soll = (projekt.get("dialog_plan") or {}).get(str(nr), [])
+    teile = re.split(r"(<d>.*?</d>)", prompt, flags=re.S | re.I)
+    warnungen = sprachwarnungen(projekt, prompt)
+    def rot(text, fund):
+        warnungen.append(dict(regel="dialog_abgleich", stufe="rot", text=text, fund=fund))
+    if len(re.findall(r"</?d>", prompt, re.I)) != len(teile) - 1:
+        rot("Dialogmarken sind unvollständig.", "")
+    sprecher = {}
+    for i in range(max(len(soll), len(teile)//2)):
+        tag = teile[2*i+1] if 2*i+1 < len(teile) else ""
+        if i >= len(soll):
+            rot("Zusätzlicher Dialog im Prompt.", tag)
+            continue
+        d = soll[i]
+        name = d["name"].strip()
+        fund = f"{name}: {d['text']}"
+        if not tag:
+            rot("Dialog fehlt im Prompt.", fund)
+            continue
+        rede = re.sub(r"^\s*\[[^]]+\]\s*", "", tag[3:-4])
+        erwartet = als_h3(d, sprache_fest="German").split("[German] ", 1)[1][:-4]
+        if " ".join(rede.split()) != " ".join(erwartet.split()):
+            rot("Dialogtext oder Reihenfolge weicht vom Drehbuch ab.", fund)
+        sid = sprecher.setdefault(name.lower(), len(sprecher) + 1)
+        prefix = rf"(?<![\w'-]){re.escape(name)}\s+\(S{sid}\)\s+says(?: in the voice referenced from <Audio \d+>)?,\s*$"
+        if not re.search(prefix, teile[2*i], re.I):
+            rot("Sprecher im Prompt prüfen.", fund)
+    return warnungen
+
+
+# ------------------------------------------------------------ Umschreiben (seit 0.9.5)
+UMSCHREIB_SCHEMA = {
+    "type": "object",
+    "properties": {
+        "szenen": {"type": "array", "items": {"type": "object", "properties": {
+            "beschreibung": {"type": "string"},
+            "dialoge": {"type": "array", "items": {"type": "object", "properties": {
+                "name": {"type": "string"}, "text": {"type": "string"}},
+                "required": ["name", "text"]}},
+        }, "required": ["beschreibung", "dialoge"]}},
+        "hinweis": {"type": "string"},
+    },
+    "required": ["szenen"],
+}
+
+UMSCHREIB_SYSTEM = """Du bist Drehbuchautor fuer sehr kurze KI-Filme (Clips von 5-10 Sekunden).
+Du wandelst den Text des Nutzers (Geschichte, Notizen, Fliesstext oder ein Drehbuch in
+beliebigem Format) in eine knappe Szenenliste um.
+
+Regeln:
+- Jede Szene = EIN sichtbarer Moment: wer, wo, was passiert, Kamera. Ein Satz, Deutsch, konkret
+  und filmbar (keine Gedanken, keine Rueckblenden, keine Erklaerungen).
+- Reihenfolge der Handlung beibehalten. Nichts Wichtiges weglassen, nichts Neues erfinden.
+- Figurennamen GENAU wie in der Besetzungsliste schreiben. Figuren, die dort nicht stehen,
+  nur wenn sie im Text vorkommen.
+- Dialoge: woertliche Rede aus dem Text uebernehmen (darf gekuerzt werden, Sinn bleibt).
+  Jede Dialogzeile hoechstens ein kurzer Satz. Der Sprecher gehoert in 'name'.
+- Erfinde nur dann Dialoge, wenn DIALOGE ERFINDEN = ja. Sonst bleibt 'dialoge' leer,
+  wenn der Text keine woertliche Rede enthaelt.
+- Keine Szenen mit eingeblendetem Text, Titeln oder Logos (das Videomodell kann keine Schrift).
+  Wuenscht der Nutzer eine Texteinblendung, lass die Szene weg und schreib in den hinweis:
+  'Texteinblendung als Zeile Text: ... ergänzen'.
+- Kamera einfach halten (ranfahren, zurueckfahren, schwenken), nie kippen oder drehen.
+- Halte dich an das Budget (Anzahl Szenen und Woerter Dialog). Lieber kuerzen.
+- hinweis: ein kurzer deutscher Satz, was du gekuerzt oder zusammengefasst hast (oder leer)."""
+
+
+def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfinden: bool = False) -> dict:
+    """Freien Text per LLM ins Feldformat bringen. Rueckgabe {'text', 'hinweis', 'warnungen'}."""
+    dauer = max(5.0, float(dauer or 30))
+    shots = max(1, round(dauer / 8))
+    max_szenen = max(1, min(shots * 2, 12))
+    max_woerter = int(dauer * SPRECHTEMPO * 0.6)
+    nutzer = (f"BESETZUNG: {', '.join(n for n in namen if n) or 'keine (Namen aus dem Text nehmen)'}\n"
+              f"FILMLAENGE: {dauer:.0f} s (ca. {shots} Clips)\n"
+              f"BUDGET: hoechstens {max_szenen} Szenen, Dialog insgesamt hoechstens {max_woerter} Woerter\n"
+              f"DIALOGE ERFINDEN: {'ja (kurz, natuerlich, passend zur Handlung)' if dialoge_erfinden else 'nein'}\n\n"
+              f"TEXT DES NUTZERS:\n{text.strip()[:6000]}")
+    antwort = ollama.json_chat(UMSCHREIB_SYSTEM, nutzer, UMSCHREIB_SCHEMA, temperatur=0.4, max_ausgabe=2000)
+    zeilen, woerter_ges = [], 0
+    for i, sz in enumerate([s for s in antwort.get("szenen") or [] if isinstance(s, dict)][:max_szenen], start=1):
+        besch = " ".join(str(sz.get("beschreibung") or "").split()).rstrip(".") or "Szene"
+        zeilen.append(f"{i}. {besch}")
+        for d in sz.get("dialoge") or []:
+            name = " ".join(str(d.get("name") or "").split()).strip(" :")
+            rede = " ".join(str(d.get("text") or "").split()).strip(ANFUEHRUNG + " ")
+            if not name or not rede:
+                continue
+            treffer = [n for n in namen if n and n.lower() == name.lower()]
+            name = treffer[0] if treffer else name
+            woerter_ges += woerter(rede)
+            # Figuren ohne Referenzbild in Anfuehrungszeichen, damit sie als Dialog erkannt werden
+            zeilen.append(f"{name}: {rede}" if treffer else f'{name}: "{rede}"')
+    zeilen += [f"Text: {t}" for t in texte(text)]  # vorhandene Einblendungen behalten
+    if not zeilen:
+        raise ValueError("Ollama hat keine Szenen geliefert. Bitte noch einmal versuchen oder den Text ausführlicher schreiben.")
+    warnungen = []
+    if woerter_ges > dauer * SPRECHTEMPO * 0.85:
+        warnungen.append(f"{woerter_ges} Wörter Dialog sind für {dauer:.0f} s zu viel – bitte kürzen.")
+    fremde = sorted({z.split(":")[0] for z in zeilen if ': "' in z})
+    if fremde:
+        warnungen.append("Ohne Referenzbild: " + ", ".join(fremde) + " (Maestro erfindet das Aussehen).")
+    return {"text": "\n".join(zeilen), "hinweis": str(antwort.get("hinweis") or "").strip(), "warnungen": warnungen}
+

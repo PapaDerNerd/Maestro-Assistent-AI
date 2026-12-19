@@ -1,0 +1,36 @@
+# Prüfliste für Maestro Assistent AI 1.37.0
+
+| Prüfung | So testest du sie | Erwartetes Ergebnis |
+|---|---|---|
+| 1. Online-Update | Bei einem Verbindungsabbruch erneut prüfen. | Der Assistent versucht den Abruf bei vorübergehenden Fehlern bis zu dreimal. Bei falscher Prüfsumme wird nichts installiert. |
+| 2. Sprecher ersetzen | Dino als Figur wählen. Unter eine nummerierte Szene „Dnio: Hallo!“ schreiben. In der Warnung Dino auswählen und „Sprecher ersetzen“ anklicken. | Nur die Sprecherangaben von Dnio ändern sich. Gesprochene Wörter und Szenenbeschreibungen bleiben gleich. |
+| 3. Dialog im Prompt | Nach der Übernahme eine Dialogzeile aus dem englischen Prompt entfernen oder den Sprecher ändern. | Eine rote Meldung erscheint unter dem Prompt. Nach der Korrektur „Änderungen prüfen lassen“ wählen. Geprüft wird der Prompt vor dem Rendern. Die Tonspur muss separat angehört werden. |
+| 4. Konzept | Konzept erstellen und vor Übernahme die Freigabe öffnen. | „Konzept noch nicht übernommen“ erscheint. Erst nach der Übernahme werden die Prompts erstellt. |
+| 5. Referenzbild | Nur Dino als Bild wählen. „1. Bernd winkt Dino zu.“ eingeben und darunter „Bernd: Hallo!“ | Der Assistent meldet, dass Bernd spricht und kein Bild hat. Wenn Bernd eine eigene Figur ist, sein eigenes Bild hinzufügen. Bei einem Tippfehler stattdessen den Sprecher ersetzen. |
+| 6. Werkstatt | Unter „Bild erzeugen“ Name und Beschreibung eingeben, prüfen lassen und den Text ändern. | Prompt und Übersetzung erscheinen vor der Freigabe. Nach Änderungen erneut prüfen. Erst „OK – erzeugen“ startet das Bild. Das Ergebnis wird unter Bilder im Medienordner gespeichert. |
+
+Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text“ eingeben, falls der Name nicht in der Szene vorkommt. Nach Änderungen am Drehbuch das Konzept neu erstellen. Während eines Renders kein Update einspielen.
+
+## 1.38.0 – Sprache
+
+1. Im Kurzfilm unter „Dialogsprache“ Deutsch wählen und die Oberfläche auf Englisch stellen. „Hallo!“ bleibt im englischen Prompt mit der Marke [German] erhalten.
+2. Unter „Automatisch je Dialogzeile“ einen deutschen und einen englischen Satz ausprobieren. Die Marken bei kurzen oder mehrdeutigen Zeilen kontrollieren.
+3. In der Shotliste eine deutsche Regieanweisung ergänzen und erneut prüfen. Der englische Prompt behält Shot-Marken, Zeitangaben und die gesprochenen Sätze.
+4. Eine falsche Dialogmarke eintragen und den Warnhinweis prüfen. Änderungen vor dem Rendern erneut freigeben.
+5. Die deutsche Fassung mit allen Shots, dem Endzustand und der Geräuschkulisse vergleichen. Fehlt die Übersetzung, Ollama prüfen und „Änderungen prüfen lassen“ wählen.
+
+## 1.40.0 – Ablauf in Easy und Profi
+
+1. Im Easy-Modus zwischen Musikvideo und Kurzfilm wechseln. Songabschnitte nur im Musikvideo anzeigen. 4 und 301 Sekunden sowie Sprünge über fehlende Angaben abweisen.
+2. In Schritt 7 die Clipkarten öffnen. Figuren und Requisiten mit dem Drehbuch vergleichen. Bei Bernd und Dino den Endzustand des ersten Clips in der nächsten Eröffnung prüfen.
+3. Einen Clip für den Test auswählen. Auswahl ändern und erneut prüfen. Kein Render ohne separates OK. Zum Überspringen direkt zur Freigabe gehen.
+4. Nach dem Häkchen das Briefing ändern und speichern. Der alte Plan muss gesperrt bleiben. Bei geänderten Prompts und Requisiten erst erneut prüfen.
+5. In Profi frei zwischen allen vier Seiten wechseln. Promptprüfung und Testclip bleiben auf Seite 2, Renderfreigabe auf Seite 3. Deutsch und Englisch vergleichen.
+
+## 1.40.1 – Sprachprüfung am Glühweinstand
+
+1. Einen alten Plan öffnen und in der Promptprüfung „Änderungen prüfen lassen“ wählen. Ohne Bildpflicht im Workflow darf kein Bildprompt die Freigabe blockieren. Referenzbilder müssen erhalten bleiben.
+2. „A wooden Glühwein stall“ und Bernds deutsche Dialogzeile prüfen. Im Regietext muss „mulled wine stall“ stehen. Die Rede muss unverändert bleiben.
+3. Bei gescheiterter Übersetzung die rot markierte Stelle korrigieren und erneut prüfen. Kein Hinweis auf ein fehlendes Konzept, solange die Sprachprüfung blockiert.
+4. „Cheerful holiday music“ soll keine Stimmenwarnung auslösen. „People cheering“ muss weiterhin erkannt werden.
+5. „A single red mulled wine cup“ und den letzten „Final state“ kontrollieren. Die Anzeige liest Prompttext. Eine tatsächliche Übergabe kann nur am Video überprüft werden.

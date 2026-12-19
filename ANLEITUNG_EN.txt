@@ -1,0 +1,91 @@
+MAESTRO ASSISTENT AI 1.40.1 - Quick guide (English)
+================================================
+
+Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
+settings and prompts, shows everything in a table, and only renders after your explicit OK.
+It controls Maestro exclusively via Maestro's built-in Agent Access (Local MCP) - no click automation.
+
+INSTALLATION
+1. Unpack the folder "MaestroAssistentAI" anywhere (e.g. C:\MaestroAssistentAI).
+2. Double-click Desktop-Verknuepfung.bat (puts "Maestro Assistent AI" on the desktop).
+3. Start Maestro in Pinokio and open the web UI via localhost:
+   Settings -> Agent Access -> "Approve on this PC"
+   -> switch on Local MCP -> create a local client
+   -> permissions: observe, generate, manage (NO admin)
+   -> under "Advanced / manual setup" copy the string after --client.
+4. Start Maestro Assistent AI -> Settings -> paste the client ID -> Save -> "Test connection".
+   Green dot at the top right = ready.
+
+Requirements: Windows, Python 3.10+, Ollama with qwen3:8b, Pinokio with Maestro 4.1 or newer.
+No extra packages needed. Lyric timing (Whisper) uses Maestro's own Python. For Whisper on the
+graphics card run Whisper-GPU-einrichten.bat once (approx. 1 GB).
+
+LANGUAGE
+Settings -> "Assistant language": automatic (by Windows language), Deutsch or English.
+In English mode the interface is English and the AI writes concept, shot ideas, titles and summaries
+in English. Prompts for Maestro are always English; lyrics and dialogue keep their language.
+Requests copied to Claude/Gemini keep their (carefully tuned) German instructions, with an English
+note at the top asking the AI to answer in English.
+Try English without changing the setting: http://127.0.0.1:8766/?lang=en
+
+WORKFLOW
+- Easy mode (far left in the bar): 10 steps from project to result.
+- Pro view: 1 · Project -> 2 · Prompts & test clip -> 3 · Approval -> 4 · Render & Export.
+- Nothing is rendered until you tick "I have checked everything" and click "Start rendering".
+- Test run: render one clip quickly at a small resolution before the whole film.
+- Reshoot single clips, re-edit the video, export for YouTube or Shorts (optionally upscaled with FlashVSR).
+- Settings -> Benchmark measures your PC (approx. 30-40 min) and improves the time estimates.
+
+UPDATE
+Settings -> Update & self-test -> Check for updates (PapaDerNerd/Maestro-Assistent-AI).
+Alternatively choose update-X.Y.Z.zip, click "Install update". A backup of the program
+AND your projects/settings is made first (folder "sicherungen"); your data is never overwritten.
+
+PROBLEMS
+Logs: logs\mcp.log and logs\fehler.log. The project log (page 3 -> Log) can be saved as a text file.
+More help: the "Help" tab inside the assistant.
+
+The folder and file names (Stimmen, Charaktere, projekte, sicherungen ...) stay German.
+All rights reserved - see README.md.
+
+MODELS FOR STRONGER PCs (since version 1.25.0)
+----------------------------------------------
+Settings -> "Hardware & recommendation": detects graphics card and memory, suggests the matching
+tier (qwen3:8b / qwen3:14b / qwen3:30b, Whisper medium / large-v3, resolution, Self Refiner)
+and downloads the Ollama model with one click. Nothing changes until you confirm.
+
+AI direction (1.36.0)
+Under Characters & Location, select references and click Analyse project. Image analysis is optional. Review the draft, answer questions and analyse again. Apply the proposal before saving. Unapplied drafts are temporary.
+
+## Check list 1.37.0
+
+1. Online updates retry interrupted or incomplete downloads up to three attempts.
+2. Identify unmatched speakers and replace speaker labels from the cast list.
+3. Compare H3 prompts with the planned dialogue for exact lines, order, repeats and speakers.
+4. Show when a concept has not yet been accepted.
+5. Flag speakers without a reference image separately.
+6. Workshop → Generate image. Enter a description and name, review the prompt and translation and confirm. Changes require another check.
+
+## Languages 1.38.0
+
+1. Video and image prompts are checked before approval. Ollama translates detected German directions into English. If German directions remain, correct the prompt and check again.
+2. The complete German translation appears beside the English prompt. Missing translations are flagged. Recheck after editing.
+3. Short film → Dialogue language. Detect each line automatically or choose German or English independently of the interface. Uncertain or conflicting tags get a warning. Spoken words remain unchanged.
+
+## 1.38.1
+
+Project, prompt and test selection changes invalidate outdated approvals. Short films accept 5 to 300 whole seconds.
+
+## 1.39.0
+
+Easy guides you through ten steps including song sections, style and settings. The test clip is optional.
+
+## 1.40.0
+
+Pro has four freely accessible steps. Prompts and the optional test clip precede approval. Expandable cards show English prompts, translations, dialogue and continuity hints. Text checks cannot detect visual errors.
+
+## 1.40.1
+
+- An image prompt is requested, displayed and checked only when the Maestro workflow requires one. Character references are preserved.
+- Language checks protect dialogue, translate Glühwein in stage directions and retry failed translations selectively. Problem passages are highlighted in red.
+- Clearer approval messages. “Cheerful” no longer counts as a voice. Clip cards identify common props and flag missing final states in the last shot.
