@@ -2,6 +2,15 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.40.2 (19.12.2026)
+
+- Im Kurzfilm erhält jede Dialogzeile einen eigenen Shot mit Endzustand. Die Regie trennt die Handlung vor und nach der Rede. Kurze Geräuschkulisse ohne ungefragte Musik oder Gläserklirren.
+- Das Konzept zeigt die Positionen der Requisiten im Verlauf. Verneinte Mikrofone und die Hochformatregel lösen keine falschen Hinweise auf Gegenstände oder Gruppen mehr aus.
+- Unter Projekt duplizieren einen neuen Namen eingeben. Die Kopie behält Eingaben, Besetzung, Konzept und Prompts und verweist auf dieselben Medien. Bei geänderten Eingaben zuerst neu planen. Für einen reinen Look-Wechsel unter Stil & Technik „Nur Bild-Look ändern“ wählen. Danach Änderungen prüfen lassen und neu freigeben.
+- Bei realistischem Look weist der Assistent auf Comic- oder 3D-Merkmale in Dateinamen und Beschreibungen hin. Die Renderbestätigung ist größer. Der Director von Maestro 4.6.0 nutzt den Zufallsseed −1.
+- Einzelne deutsche Wörter wie Becher und stolz werden in englischen Regieanweisungen ersetzt. Wortgenaue Markierungen und ein zweiter Versuch bei fehlender deutscher Anzeigeübersetzung helfen bei der Prüfung.
+- KI-Regie mit Claude, Gemini oder ChatGPT per Kopieren. Anbieter wählen, Auftrag kopieren, Bilder selbst im Chat anhängen und JSON-Antwort einfügen. ChatGPT steht auch in den weiteren Kopierfunktionen bereit. Die lokale Bildanalyse versucht ungültiges JSON erneut und zeigt bei erneutem Fehler die ganze Modellantwort.
+
 ## 1.40.1 (19.12.2026)
 
 - Ein Bildprompt wird nur angefordert, angezeigt und geprüft, wenn der Maestro-Workflow ihn verlangt. Figurenbilder bleiben zugeordnet.

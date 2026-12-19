@@ -140,14 +140,22 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
     ende = steckbrief.letzter_endzustand(vorher)
     # Nur sichtbare Erwähnungen zählen. Aus einem Griff folgt noch keine Übergabe.
     szene = re.split(r"\bSoundscape\s*:", re.sub(r"<d>.*?</d>", "", text, flags=re.I | re.S), flags=re.I)[0]
-    objekte = [g for g in steckbrief.gegenstaende(projekt) if genannt(g["name"]) or genannt(g["aussehen"])]
+    def verneint(pos):
+        return re.search(r"\b(?:no|without|never|not|doesn't|don't|kein\w*|ohne)\b"
+                         r"(?:\s+(?!(?:and|but|und|aber)\b)[\w'-]+){0,6}\s*$",
+                         szene[max(0, pos-70):pos], re.I)
+
+    def sichtbar(wort):
+        return wort and any(not verneint(m.start()) for m in re.finditer(r"(?<!\w)" + re.escape(wort) + r"(?!\w)", szene, re.I))
+
+    objekte = [g for g in steckbrief.gegenstaende(projekt) if sichtbar(g["name"]) or sichtbar(g["aussehen"])]
     requisiten = [g["name"] for g in objekte]
     bekannt = " ".join(g["name"] + " " + g["aussehen"] for g in objekte)
     becher = re.compile(r"\b(?:cup|mug|becher|glühweinbecher|tasse)\b", re.I)
     for m in re.finditer(r"\b(?:cup|mug|goblet|wineglass|bottle|phone|smartphone|microphone|guitar|book|bag|"
                          r"umbrella|lantern|suitcase|bouquet|camera bag|candle|key|teapot|plate|sword|ball|"
                          r"becher|glühweinbecher|tasse|flasche|handy|mikrofon|gitarre)\b", szene, re.I):
-        if re.search(r"\b(?:no|without|never show|no other) (?:a |any )?$", szene[:m.start()], re.I):
+        if verneint(m.start()):
             continue
         wort = m.group().lower()
         if becher.fullmatch(wort) and becher.search(bekannt):
@@ -211,6 +219,8 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
     projekt["prepared_id"] = None
     for p in prompts:
         planer.bildfelder_anpassen(p, kontext)
+    if projekt.get("_wortgetreu"):
+        return _fertig_pruefen(projekt, kontext, fenster, prompts)
     offen = steckbrief.orte_ohne_steckbrief(projekt)
     if offen:    # Ort aus dem Konzept (oft deutsch) einmal uebersetzen und merken
         auto = dict(projekt.get("orte_auto") or {})
@@ -308,7 +318,11 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
         if sauber != p.get("video_prompt"):
             p["video_prompt"] = sauber
             melden(f"Clip {p.get('nr', '?')}: falsche Zeitangabe aus dem Prompt entfernt.")
-    namen = planer.namen(projekt) + list(neben)
+    _fertig_pruefen(projekt, kontext, fenster, prompts)
+
+
+def _fertig_pruefen(projekt, kontext, fenster, prompts):
+    namen = planer.namen(projekt) + list(steckbrief.nebenfiguren(projekt))
     for i, p in enumerate(prompts, 1):
         melden(f"Sprachprüfung und Übersetzung für Clip {i}/{len(prompts)}")
         prompt_sprache.pruefen(ollama(), p, namen)
@@ -339,7 +353,7 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
         raise MaestroFehler("Maestro hat den Plan abgelehnt:\n" + planer.entwurfsfehler(mcp(), str(e)))
     tabelle = [z for z in planer.einstellungen_tabelle(vorbereitet) if z[0] != "seed"] + [
         ["Self Refiner", f"an ({zeiten.refiner_text()})" if projekt.get("self_refiner") else "aus"],
-        ["seed", "zufällig je Clip (Maestros Director)"]]
+        ["seed", planer.director_seed(vorbereitet)]]
     neben = steckbrief.nebenfiguren(projekt)
     mit_gruppe = [i + 1 for i, p in enumerate(projekt.get("prompts") or [])
                   if steckbrief.gruppe_im_prompt((p or {}).get("video_prompt", ""), neben)]
@@ -356,6 +370,7 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
     if aufl and "resolution" not in einstellungen:
         tabelle.append(["resolution", aufl])
     farbe, text = aufloesung.ampel(aufl, modell, float(CONFIG["vram_gb"]), float(CONFIG["ram_gb"]))
+    projekt.pop("_wortgetreu", None)
     projekt.update(
         plan=plan, vorbereitet=vorbereitet, prepared_id=vorbereitet.get("prepared_id"),
         tabelle=tabelle, einstellungen=einstellungen, ampel=[farbe, text],
@@ -488,6 +503,8 @@ def plan_erstellen(eingabe: dict) -> None:
     if projekt.get("planer") in claude_bruecke.ZIELE:
         ziel = projekt["planer"]
         projekt["claude_auftrag"] = (claude_bruecke.auftrag_gemini if ziel == "gemini" else claude_bruecke.auftrag_bauen)(projekt, kontext, fenster)
+        if ziel == "chatgpt":
+            projekt["claude_auftrag"] = projekt["claude_auftrag"].replace("Hallo Claude!", "Hallo ChatGPT!", 1)
         projekt["ki_ziel"] = ziel
         projekt["status"] = "claude_wartet"
         planer.projekt_speichern(projekt)
@@ -569,6 +586,13 @@ def konzept_neu() -> None:
 def prompts_schreiben(konzept_neu_daten) -> None:
     projekt = AKTUELL
     fenster = projekt["fenster"]
+    if not projekt.get("_kontext"):
+        kontext = kontext_holen(projekt)
+        neu = planer.fenster_aus_kontext(kontext)
+        if len(neu) != len(fenster):
+            raise MaestroFehler("Maestro liefert jetzt eine andere Shot-Anzahl. Bitte Plan neu erstellen.")
+        fenster = neu
+        projekt.update(_kontext=kontext, fenster=fenster, context_id=kontext["context_id"])
     if konzept_neu_daten:
         projekt["konzept"] = konzept.bereinigen(konzept_neu_daten, len(fenster))
     projekt["_shot_infos"] = {i["nr"]: i for i in projekt.get("shot_infos") or []}
@@ -615,3 +639,80 @@ def erneut_pruefen(geaendert: list) -> None:
             if k in neu:
                 prompts[i][k] = planer.eine_zeile(neu[k])
     _vorbereiten_sicher(projekt, prompts)
+
+
+def variante(body, kopie):
+    """Eigenständiger Entwurf ohne übertragbare Renderfreigabe."""
+    from copy import deepcopy
+    import shutil
+    import stil
+    daten = dict(body["daten"])
+    basis = body.get("basis")
+    if not kopie and not (basis and AKTUELL.get("prompts")):
+        raise ValueError("Keine Prompts vorhanden.")
+    if basis:
+        alt = json.loads(basis)
+        if (AKTUELL.get("formularstand") and basis != AKTUELL["formularstand"]) or (
+                alt.get("name") and alt["name"] != AKTUELL.get("name")):
+            raise ValueError("Projekt geändert. Bitte erneut öffnen.")
+        if not kopie and stil.auswahl(alt)[0] == stil.auswahl(daten)[0]:
+            alt["stil"] = daten.get("stil")
+        if alt != daten:
+            raise ValueError("Bitte zuerst die geänderten Eingaben neu planen.")
+    name = str((body.get("name") or "") if kopie else AKTUELL["name"]).strip()
+    if not name or (kopie and planer.sicherer_name(name).lower() == planer.sicherer_name(daten.get("name","")).lower()):
+        raise ValueError("Bitte einen neuen Projektnamen wählen.")
+    ziel = planer.PROJEKTE / planer.sicherer_name(name)
+    daten["name"] = name
+    p = deepcopy(AKTUELL) if basis else {}
+    for key in list(p):
+        if key.startswith(("job_", "nachdreh", "render_", "polish_")) or key in (
+                "prepared_id","vorbereitet","tabelle","einstellungen","ampel","renderzeit","_kontext",
+                "context_id","request_id","request_submit","verwaist","pid","abgebrochen","ergebnis","ausgabe","claude_auftrag",
+                "pipeline_id","video","datei","fehler","review","budget_id","projekt_id"):
+            p.pop(key)
+    p.update(name=name, formularstand=json.dumps(daten, ensure_ascii=False, separators=(",",":")))
+    if kopie:
+        p.pop("testlaeufe", None)
+    if isinstance(p.get("plan"), dict):
+        p["plan"].pop("context_id", None)
+    if body.get("konzept") and p.get("status") == "konzept_wartet":
+        p["konzept"] = body["konzept"]
+    if p.get("prompts"):
+        p.update(status="ungeprueft", _wortgetreu=True)
+        for neu in body.get("clips", []):
+            i = int(neu["nr"]) - 1
+            for k in ("video_prompt", "image_prompt", "label"):
+                if k in neu:
+                    p["prompts"][i][k] = str(neu[k])
+                    p["clips_anzeige"][i][k] = str(neu[k])
+                    if i < len((p.get("plan") or {}).get("clips", [])):
+                        p["plan"]["clips"][i][k] = str(neu[k])
+        if not kopie:
+            genres, look = stil.auswahl(daten)
+            p["stil"] = dict(genres=genres, look=look)
+            for clip in p["prompts"] + p["clips_anzeige"] + (p.get("plan") or {}).get("clips", []):
+                for key in ("video_prompt","image_prompt"):
+                    if clip.get(key) and (key == "video_prompt" or stil.MARKE_STIL in clip[key]):
+                        clip[key] = stil.nur_look(clip[key], p)
+                for key in ("prompt_de","image_de","_quelle_video_prompt","_quelle_image_prompt"):
+                    clip.pop(key, None)
+    else:
+        p["status"] = "konzept_wartet" if p.get("konzept") else "neu"
+    if kopie:
+        try:
+            ziel.mkdir(parents=True, exist_ok=False)
+        except FileExistsError:
+            raise ValueError("Dieser Projektname ist bereits vergeben.")
+    try:
+        if basis:
+            planer.projekt_speichern(p)
+        planer.eingaben_speichern(name, daten)
+    except Exception:
+        if kopie:
+            shutil.rmtree(ziel, ignore_errors=True)
+        raise
+    AKTUELL.clear()
+    AKTUELL.update(p)
+    import render
+    render.TEST.clear()

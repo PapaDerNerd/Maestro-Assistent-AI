@@ -40,17 +40,17 @@ REQUISITEN_REGELN = """PROPS, LOCATION & SCENE HANDOVER (each clip is rendered a
   action (e.g. tossed out of frame). After removal, never mention them again.
 - Place props where they make sense in real life; add the needed preconditions instead of
   letting objects appear from nowhere.
-- In "konzept.motive", list every prop with its fixed description and its position history,
-  e.g. "one black smartphone: coffee table (clips 1–3), Tom's hand (4), couch cushion (5–9),
+- In "konzept.motive", list every prop with its fixed description and its position history using arrows (→) between positions,
+  e.g. "one black smartphone: coffee table (clips 1–3) → Tom's hand (4) → couch cushion (5–9),
   under the left cushion (13–19)".
 """
 BILD_REGEL = "- image_prompt shows the props visible at the start of shot 1 in their inherited positions."
 
 ANTWORT_BEISPIEL = {
     "konzept": {"grundidee": "…", "story_bogen": "…", "look": "…", "orte": ["…"], "figuren": ["Name: kurze Beschreibung"],
-                "motive": ["one black smartphone: coffee table (clips 1–3), Tom's hand (4), …"]},
+                "motive": ["one black smartphone: coffee table (clips 1–3) → Tom's hand (4) → …"]},
     "clips": [{"nr": 1, "label": "kurzer deutscher Titel", "idee": "deutsche Idee in einem Satz",
-               "shots": [{"start_sek": 0, "beschreibung": "English: inherited prop state, action … Final state: …"},
+               "shots": [{"start_sek": 0, "beschreibung": "English: inherited prop state, action …", "danach": "", "endzustand": "positions"},
                          {"start_sek": 4.5, "beschreibung": "English: continues from the previous final state … Final state: …"}],
                "soundscape": "English ambience and physical sound effects (Kurzfilm only)",
                "image_prompt": "English one-line opening still frame",
@@ -111,7 +111,7 @@ Maestros Referenz-Zuordnung:
 === REGELN FÜR H3 (bitte strikt einhalten) ===
 {planer.H3_REGELN}
 {regeln_film.strip()}
-- Pro Clip 1–3 Shots; der erste Shot hat start_sek 0.
+- Ohne Dialog pro Clip 1–3 Shots. Bei Dialog genau ein Shot je Zeile, in Reihenfolge. "beschreibung" nur vor der Rede, "danach" für folgende Aktion, "endzustand" für alle Positionen (Englisch); der erste Shot hat start_sek 0.
 - Figuren mit FESTEM AUSSEHEN (Steckbrief): Kleidung, Haare und Accessoires NICHT beschreiben – das Tool setzt
   den Steckbrief wortgleich in jeden Clip ein. Nur Handlung und Position schreiben.
 - Jeder Clip wird einzeln gerendert: Figuren, Kostüme und Requisiten in jedem Clip gleich beschreiben;
@@ -132,7 +132,8 @@ Maestros Referenz-Zuordnung:
 """
 
 
-ZIELE = {"claude": {"name": "Claude", "url": "https://claude.ai/new"},
+ZIELE = {"chatgpt": {"name": "ChatGPT", "url": "https://chatgpt.com/"},
+         "claude": {"name": "Claude", "url": "https://claude.ai/new"},
          "gemini": {"name": "Gemini", "url": "https://gemini.google.com/app"}}
 
 
@@ -207,7 +208,7 @@ Erstelle auf Basis der untenstehenden Projektdaten das Regie-Konzept und die Cli
 
 ### STRIKTE REGELN FÜR MINIMAX H3 & MAESTRO
 1. **Sprache:** `beschreibung`, `soundscape`{', `image_prompt`' if mit_bild else ''} und `look` zwingend auf **ENGLISCH**; `grundidee`, `story_bogen`, `orte`, `figuren`, `motive`, `label`, `idee` und `prompt_de` auf **DEUTSCH**.
-2. **Aufbau & Zeit:** Präsens, chronologisch, inklusive klarem Endzustand (`FINAL STATE`). 1–3 Shots pro Clip; erster Shot hat immer `start_sek: 0.0`. Genug Zeit pro Aktion lassen.
+2. **Aufbau & Zeit:** Präsens, chronologisch, inklusive klarem Endzustand (`FINAL STATE`). Ohne Dialog 1–3 Shots pro Clip. Sonst genau ein Shot je Dialogzeile, Aktion davor in beschreibung, danach in danach, Positionen in endzustand, alles Englisch; erster Shot hat immer `start_sek: 0.0`. Genug Zeit pro Aktion lassen.
 3. **Kontinuität (Blocking):** Neue Shots setzen physisch exakt am Endzustand des vorherigen Shots an (kein erneutes Betreten/Hinsetzen). Wiederkehrende Requisiten und Outfits in jedem Clip identisch benennen (z. B. immer `"a red-and-white striped candy cane"`). Keine Duplikate derselben Figur im Bild.
 4. **Bildkomposition{' (HOCHFORMAT 9:16!)' if hoch else ''}:** Zwei Personen NIEMALS nebeneinander („side by side“ / „next to each other“) platzieren, sondern in der Tiefe gestaffelt (Over-the-Shoulder, eine Figur näher an der Kamera, Dreiviertelprofil) oder im engen Medium Close-Up.
 5. **Kamera:** Kamera bleibt immer waagerecht (`LEVEL`) – kein Dutch Angle, kein Rollen, Kippen oder Drehen. Nur ruhige, motivierte Bewegungen (slow push-in, pull-back, pan, steady follow).
@@ -293,7 +294,7 @@ def uebernehmen(projekt: dict, fenster: list[dict], daten: dict) -> tuple[list[d
                          "Bitte die KI bitten: „Bitte alle Clips vollständig liefern.“")
     k = dict(daten.get("konzept") or {})
     k["shots"] = [{"nr": n, "idee": planer.eine_zeile(nach_nr[n].get("idee"))} for n in sorted(nach_nr)]
-    projekt["konzept"] = _konzept.bereinigen(k, len(fenster))
+    projekt["konzept"] = _konzept.requisiten(_konzept.bereinigen(k, len(fenster)), projekt)
     projekt["_shot_infos"] = {i["nr"]: i for i in projekt.get("shot_infos") or []}
     film = projekt.get("art") == "kurzfilm"
     prompts = []

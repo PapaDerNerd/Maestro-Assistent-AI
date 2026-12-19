@@ -342,6 +342,10 @@ def ist_gruppe(name: str, text: str = "") -> bool:
 def gruppe_im_prompt(prompt: str, liste: dict[str, str]) -> bool:
     """Kommt im Prompt eine Gruppe vor (benannte Gruppen-Nebenfigur oder Gruppenwort)?"""
     text = _alten_satz_weg(re.sub(r"<d>.*?</d>", " ", prompt or "", flags=re.S))
+    text = eigene_weg(text).split("Soundscape:", 1)[0]
+    text = re.sub(r"\b(?:both|the two|two|2|pair of)\s+(?:\w+\s+)?(?:people|friends|dancers|guests|fans)\b"
+                  r"|\b(?:no|without|never|exclude)\s+(?:(?:any|more|other|additional|extra|visible|background)\s+)*"
+                  r"(?:people|guests|crowds?|extras|dancers|friends|onlookers|bystanders)\b", " ", text, flags=re.I)
     if any(ist_gruppe(n, t) and _kommt_vor(n, text) for n, t in liste.items()):
         return True
     return any(not re.search(r"\b(no|without|any|never)\s+(other\s+|more\s+)?$", text[max(0, w.start() - 25):w.start()], re.I)
@@ -355,7 +359,7 @@ def scharfe_totale(prompt: str, liste: dict[str, str]) -> str:
     for shot in re.split(r"(?=\[Shot \d+\])", text):
         if not TOTALE.search(shot) or UNSCHARF.search(shot):
             continue
-        if any(_kommt_vor(n, shot) for n in gruppen) or GRUPPE.search(shot):
+        if gruppe_im_prompt(shot, liste):
             m = TOTALE.search(shot)
             return shot[max(0, m.start() - 10):m.end() + 30].strip()
     return ""

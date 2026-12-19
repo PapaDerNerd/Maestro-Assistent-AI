@@ -185,7 +185,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     dauer = round(min(voll, 5.0) if kurz else voll, 2)
     aufl = aufl_wahl or aufloesung.test_aufloesung(haupt.get("format", "16:9"))
     refiner = bool(haupt.get("self_refiner")) if self_refiner is None else bool(self_refiner)
-    seed = None   # Maestro 4.3.1: der Director setzt seed=-1 fest (director_pipeline.py) – ein fester Seed wirkt nicht
+    seed = None   # Maestro 4.6.0: der Director setzt seed=-1 fest (director_pipeline.py) – ein fester Seed wirkt nicht
     melden(f"Testlauf: Clip {idx + 1}, {dauer:.1f} s, Auflösung {aufl} ...")
     schutz.maestro_pruefen(mcp(), melden, modell_warnen=False)
     test = {"art": "kurzfilm", "briefing": haupt.get("briefing") or "", "szenen": haupt.get("szenen") or "",
@@ -223,7 +223,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     tabelle = [["Testlauf", f"Clip {idx + 1} von {len(fenster)}"], ["Länge", f"{dauer:.1f} s (Original {voll:.1f} s)"],
                ["Auflösung", f"{aufl} (Original {haupt.get('aufloesung') or 'Standard'})"],
                ["Self Refiner", "an" if refiner else "aus"],
-               ["Seed", "zufällig – Maestros Director würfelt ihn bei jedem Clip neu (fest -1), steht danach im Dateinamen"]] + [
+               ["Seed", planer.director_seed(vorbereitet)]] + [
                    z for z in planer.einstellungen_tabelle(vorbereitet) if z[0] != "seed"]
     tabelle.extend([["Prompt (EN)", p["video_prompt"]], ["Deutsch", p["prompt_de"] or prompt_sprache.KEIN_DE]])
     if weg:

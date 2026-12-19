@@ -315,7 +315,7 @@ Short film specifics:
   quotes yourself and leave dialog fields empty. If DIALOGUE IN THIS CLIP is given, stage it: the
   speaker is clearly visible (face and mouth unobstructed), the listener reacts, and the shot
   leaves enough time for the words. If there is none, nobody speaks.
-- soundscape: target-scene ambience and synchronized physical effects in English (glasses clinking,
+- soundscape: target-scene ambience and synchronized physical effects in English (quiet wind,
   door, footsteps, quiet room tone). NO voices, chatter, murmuring or talking in the soundscape -
   H3 turns that into unintelligible speech. No music unless asked.
 - Lip movement only for the character who is currently speaking a dialogue line. Nobody else talks.
@@ -350,7 +350,9 @@ FORMAT_SATZ = {
 
 def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "") -> str:
     """Setzt die Shots im offiziellen H3-Stil zusammen: [Shot 1] ... [Shot 2] At MM:SS.mmm, ..."""
-    shots = [s for s in (antwort.get("shots") or []) if eine_zeile(s.get("beschreibung")) or s.get("dialoge")][:3]
+    shots = [s for s in (antwort.get("shots") or []) if eine_zeile(s.get("beschreibung")) or s.get("dialoge")]
+    if not any(s.get("dialoge") for s in shots):
+        shots = shots[:3]
     if not shots:
         shots = [{"start_sek": 0, "beschreibung": antwort.get("video_prompt") or "A cinematic shot."}]
     teile, letzte = [], 0.0
@@ -373,6 +375,8 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
                     stuecke.append(f"Only {x['name']} moves their mouth for this line. All listeners keep their mouths closed.")
                 tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
                 stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
+            if s.get("danach"):
+                stuecke.append(zeiten_saeubern(_ohne_rede(s["danach"])).rstrip(".") + ".")
             ende = re.search(r"\bFinal state:", text, re.I)
             pos = ende.start() if ende else len(text)
             text = " ".join(filter(None, [text[:pos].strip(), *stuecke, text[pos:]]))
@@ -388,7 +392,9 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             start = float(s.get("start_sek") or 0)
         except (TypeError, ValueError):
             start = 0
-        if start <= letzte + 0.8 or start >= grenze:
+        if antwort.get("_dialogtakt"):
+            grenze = dauer
+        if start <= letzte + (0 if antwort.get("_dialogtakt") else 0.8) or start >= grenze:
             start = letzte + (grenze - letzte) / (len(shots) - i + 1)
         if start >= grenze:
             teile[-1] += " " + text  # passt nicht mehr: an den vorherigen Shot anhaengen
@@ -473,8 +479,18 @@ def _ohne_bildfeld(schema):
             "required": [k for k in schema["required"] if k != "image_prompt"]}
 
 
-def _regie_antwort(ollama, kontext, system, nutzer):
+def _regie_antwort(ollama, kontext, system, nutzer, dialogzahl=0):
     schema = PROMPT_SCHEMA
+    if dialogzahl:
+        system = system.replace("1-3 entries with start_sek, beschreibung (English)", f"exactly {dialogzahl} entries with beschreibung, danach and endzustand")
+        system += ("\nOne shot per supplied dialogue line, in order. Never write the speech yourself. "
+                   "beschreibung: framing and actions BEFORE the line only. danach: action AFTER that line, "
+                   "or empty. endzustand: exact final positions and prop ownership AFTER the action, "
+                   "without the Final state label. All three fields in English. Reaching is not taking.")
+        item = {"type":"object", "properties":{key: {"type":"string"} for key in
+                ("beschreibung","danach","endzustand")}, "required":["beschreibung","danach","endzustand"]}
+        schema = {**schema, "properties": {**schema["properties"], "shots": {
+            "type":"array", "items":item, "minItems":dialogzahl, "maxItems":dialogzahl}}}
     if bild_noetig(kontext):
         system += "\n- image_prompt: one English line for the opening still frame."
     else:
@@ -660,8 +676,72 @@ PREVIOUS CLIP (continue from its final state): {vorher or '- (first clip, establ
 MODEL GUIDE EXCERPT:
 {_modell_hinweise(kontext)}
 """
-    ergebnis = _regie_antwort(ollama, kontext, SYSTEM_KURZFILM, nutzer)
+    ergebnis = _regie_antwort(ollama, kontext, SYSTEM_KURZFILM, nutzer, len(dialoge))
     return kurzfilm_nachbearbeiten(ergebnis, projekt, fenster)
+
+
+def _dialogshots(shots, dialoge, dauer):
+    """Sprechreihenfolge und Zeitfenster bleiben unter Kontrolle des Assistenten."""
+    import drehbuch
+    gewichte = [max(1.0, drehbuch.sprechdauer([d])) for d in dialoge]
+    quelle = list(shots)
+    # Ältere Kopierantworten können mehrere Figuren in einer Beschreibung bündeln.
+    if len(quelle) == 1 and len(dialoge) > 1:
+        teile = re.split(r"(?<=[.!?])\s+(?=" + "|".join(re.escape(d["name"])+r"\b" for d in dialoge[1:]) + ")",
+                         eine_zeile(quelle[0].get("beschreibung")))
+        if len(teile) == len(dialoge):
+            quelle = [{"beschreibung": t} for t in teile]
+            for key in ("danach", "endzustand"):
+                quelle[-1][key] = shots[0].get(key)
+    aus = []
+    for i, d in enumerate(dialoge):
+        x = quelle[i] if i < len(quelle) else {}
+        name = d["name"]
+        beschreibung = re.sub(r"\bfinal state\s*:", "Final state:", _ohne_rede(x.get("beschreibung")), flags=re.I)
+        vor, _, ende = beschreibung.partition("Final state:")
+        nach = _ohne_rede(x.get("danach"))
+        # Auch eine freie Antwort mit explizitem "then" chronologisch einordnen.
+        if not nach:
+            teile = re.split(r"\s*,?\s+(?:and\s+)?then\s+|\s+after (?:speaking|replying),?\s+", vor, maxsplit=1, flags=re.I)
+            if len(teile) == 2:
+                vor, nach = teile
+                vor = re.sub(r",?\s+(?:answers|replies|responds),?$", "", vor, flags=re.I)
+                if re.match(r"(?:reaches|takes|picks|hands|lifts|turns|moves|puts|gives|smiles)\b", nach, re.I):
+                    nach = name + " " + nach
+        if i == len(dialoge)-1:
+            for extra in quelle[len(dialoge):]:
+                zusatz, _, schluss = _ohne_rede(extra.get("beschreibung")).partition("Final state:")
+                nach = " ".join(filter(None,[nach, zusatz.strip(), _ohne_rede(extra.get("danach"))]))
+                ende = schluss or extra.get("endzustand") or ende
+        ende = _ohne_rede(ende or x.get("endzustand"))
+        ende = re.sub(r"^Final state:\s*", "", ende, flags=re.I).strip(" .")
+        if not ende:
+            ende = f"{name} remains in the last visible position, all props stay where last shown"
+        vor = vor.strip(" ,.") or f"The camera frames {name}"
+        aus.append(dict(start_sek=dauer*sum(gewichte[:i])/sum(gewichte), dialoge=[d],
+                        beschreibung=vor + ". Final state: " + ende + ".", danach=nach))
+    return aus
+
+
+def _kurzer_ton(text, projekt):
+    vorgabe = " ".join(str(projekt.get(k) or "") for k in ("briefing","szenen"))
+    def gewollt(muster):
+        return re.search(muster, vorgabe, re.I) and not re.search(
+            r"\b(?:kein\w*|ohne|no|without|avoid)\b[^.!?\n]{0,40}(?:" + muster + ")", vorgabe, re.I)
+    musik = gewollt(r"\b(?:mus(?:ik|ic)|hintergrundmusik|soundtrack|lied|song|melod\w*)\b")
+    glas = gewollt(r"(?:klirr|gl[a\u00e4]serkling|anst[o\u00f6][\u00dfs]|clink|tinkl|clank)")
+    aus = []
+    for t in re.split(r"[,.;\n]+|\s+and\s+", _ohne_stimmen(text)):
+        t = t.strip()
+        if not t or len(t)>100 or re.search(r"\b(?:no|never|unless|avoid|without|should|must|soundscape)\b",t,re.I):
+            continue
+        if not musik and re.search(r"music|melod|song|soundtrack|orchestr|jingle|carol|piano|guitar|violin|score",t,re.I):
+            continue
+        if not glas and re.search(r"glass|clink|clank|tinkl|klirr|chink|rattl|clatter",t,re.I):
+            continue
+        if t.casefold() not in [a.casefold() for a in aus]:
+            aus.append(t)
+    return ", ".join(aus[:2]) or "Quiet ambient room tone"
 
 
 def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dict:
@@ -672,7 +752,7 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
     ergebnis["_figuren"] = list(dict.fromkeys(namen(projekt) + [d["name"] for d in dialoge]))
     # Dialoge nie von der KI: deren Felder leeren und die echten Zeilen auf die Shots verteilen
-    shots = [x for x in (ergebnis.get("shots") or []) if isinstance(x, dict)][:3] or [{"start_sek": 0, "beschreibung": ""}]
+    shots = [x for x in (ergebnis.get("shots") or []) if isinstance(x, dict)] or [{"start_sek": 0, "beschreibung": ""}]
     for x in shots:
         x.pop("dialog_name", None)
         x.pop("dialog_text", None)
@@ -681,8 +761,10 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     for feld in ("video_prompt", "image_prompt", "soundscape"):
         if ergebnis.get(feld):
             ergebnis[feld] = _ohne_rede(ergebnis[feld])
-    for j, d in enumerate(dialoge):
-        shots[min(len(shots) - 1, j * len(shots) // max(1, len(dialoge)))]["dialoge"].append(d)
+    if dialoge:
+        shots = _dialogshots(shots, dialoge, _clip_dauer(fenster))
+        ergebnis["_dialogtakt"] = True
+    ergebnis["soundscape"] = _kurzer_ton(ergebnis.get("soundscape"), projekt)
     ergebnis["shots"] = shots
     import drehbuch
     ergebnis["_dialogsprache"] = drehbuch.auswahl(projekt)
@@ -775,6 +857,11 @@ def einstellungen_tabelle(vorbereitet: dict) -> list[list]:
             gesehen.add(k)
             ergebnis.append([k, v])
     return ergebnis
+
+
+def director_seed(vorbereitet):
+    seed = dict(einstellungen_tabelle(vorbereitet)).get("seed")
+    return seed if seed not in (None, "", "-1") else "Director −1 · zufällig je Clip, kein fester Seed"
 
 
 def renderzeit_schaetzen(fenster: list[dict], faktor: float = 1.0) -> str:

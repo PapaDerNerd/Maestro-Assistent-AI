@@ -38,7 +38,9 @@ SYSTEM_FILM = """Du bist ein erfahrener Kurzfilm-Regisseur. Entwickle ein Regie-
 Klarer Anfang, Mitte und Ende; wenige feste Orte; einheitlicher Look; Figuren bleiben im Aussehen gleich.
 Verteile die Szenen des Nutzers sinnvoll auf die Shots. Dialoge stehen fest (vom Nutzer) und werden automatisch
 eingesetzt: plane die Shot-Idee so, dass der Sprecher gut zu sehen ist; erfinde keine Dialoge.
-Figuren sind nur Personen oder Wesen; Orte und Motive als kurze Stichworte.
+Figuren sind nur Personen oder Wesen; Orte als kurze Stichworte.
+In motive nur ausdrücklich genannte Requisiten. Je Objekt eine Zeile "Gegenstand: Anfangsposition → nächste Position → Endposition".
+Nur sichtbare Bewegungen, keine Körpermerkmale. Nach etwas greifen ist keine Übernahme.
 Bei Hochformat (9:16): Bildideen fuer ein hohes Bild – wenige aufrechte Figuren, Tiefe statt breiter Reihen.
 Schreibe auf Deutsch, knapp und bildhaft. Fuer JEDEN Shot genau eine Idee (1-2 Saetze)."""
 
@@ -100,7 +102,48 @@ def erstellen(ollama, projekt: dict, infos: list[dict]) -> dict:
     teile.append(f"Gib fuer alle {len(infos)} Shots je eine Idee zurueck (nr 1 bis {len(infos)}).")
     ergebnis = ollama.json_chat(SYSTEM_FILM if film else SYSTEM_MUSIK, "\n\n".join(teile), KONZEPT_SCHEMA,
                                 temperatur=0.8, max_ausgabe=4096)
-    return bereinigen(ergebnis, len(infos))
+    return requisiten(bereinigen(ergebnis, len(infos)), projekt)
+
+
+def requisiten(k, projekt):
+    """Filmrequisiten mit Textbeleg, explizite Verläufe haben Vorrang."""
+    import re
+    if projekt.get("art") != "kurzfilm":
+        return k
+    quelle = "\n".join(projekt.get(key) or "" for key in ("szenen", "briefing"))
+    quelle = re.sub(r"(?im)^(?![^\n]*(?:→|->))[ \t]*[\w-]+:.*?$", "", quelle)
+    liste = {}
+    for zeile in quelle.splitlines() + k.get("motive", []):
+        ding, _, verlauf = zeile.partition(":")
+        ding = ding.strip()
+        if not ding or len(ding.split()) > 6 or not re.search(r"→|->", verlauf):
+            continue
+        wort = ding.lower().split()[-1]
+        if (len(wort) < 3 or wort not in quelle.lower() or re.search(
+                r"\b(mit|with|arm\w*|muskeln|hands?|hände|augen|eyes|hair|haare|beine)\b", ding, re.I)):
+            continue
+        if re.search(r"\b(?:kein\w*|ohne|no|never|without)\s+(?:\w+ ){0,3}" + re.escape(wort), quelle, re.I):
+            continue
+        teile = [t.strip() for t in re.split("→|->", verlauf) if t.strip()]
+        if len(teile) >= 2:
+            liste.setdefault(wort, ding + ": " + " → ".join(teile))
+    # Bei einer einzelnen Tasse die belegten Stationen aus dem Drehbuch übernehmen.
+    becher = r"(?:glühweinbecher|becher|tasse)"
+    hebt = re.search(r"\b([A-ZÄÖÜ]\w*)\s+(?:steht [^.!?\n]*?\b)?hebt\s+([^.!?\n]*?\b(?i:" + becher + r"))\b", quelle)
+    if hebt and re.search(r"\b(?:Theke|Tisch)\b", quelle) and re.search(r"einzig|einzel", quelle, re.I):
+        start = re.search(r"\b(?:Theke|Tisch)\b", quelle)[0]
+        stationen = [start, hebt[1] + "s Hand"]
+        nimmt = re.search(r"\b([A-ZÄÖÜ]\w*) (?:übernimmt|nimmt|erhält)\b[^.!?\n]*?\b(?i:" + becher + r")\b", quelle[hebt.end():])
+        if nimmt and nimmt[1] != hebt[1]:
+            stationen.append(nimmt[1] + "s Hände")
+        typ = "Tasse" if hebt[2].lower().endswith("tasse") else "Becher"
+        if re.search(r"\brot\w*\b", hebt[2]):
+            typ = ("rote " if typ == "Tasse" else "roter ") + typ
+        for key in list(liste):
+            if re.fullmatch(becher, key):
+                del liste[key]
+        liste["becher"] = typ + ": " + " → ".join(stationen)
+    return dict(k, motive=list(liste.values()))
 
 
 def _figur(f) -> dict:
@@ -140,7 +183,7 @@ def als_text(k: dict) -> str:
         f"Look (colors, light, camera, editing): {k.get('look', '')}",
         f"Locations: {', '.join(k.get('orte', []))}" if k.get("orte") else "",
         f"Characters: {figuren}" if figuren else "",
-        f"Recurring motifs: {', '.join(k.get('motive', []))}" if k.get("motive") else "",
+        f"Recurring motifs / prop positions in order (move only through visible action): {', '.join(k.get('motive', []))}" if k.get("motive") else "",
     ] if x)
 
 

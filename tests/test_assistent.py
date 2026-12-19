@@ -501,7 +501,7 @@ class Prompt141Test(Basis):
         import prompt_sprache as ps
         p = {"video_prompt":"Dino steht hinter der Theke. <d>[German] Klein?</d>"}
         self.assertEqual(ps.pruefen(self.ollama,p,["Dino"]),["video_prompt"])
-        self.assertEqual(p["sprachstellen"]["video_prompt"],["steht hinter der Theke"])
+        self.assertEqual(p["sprachstellen"]["video_prompt"],["steht","hinter","der","Theke"])
 
     def test_cheerful_ist_keine_stimme(self):
         import pruefung
@@ -520,7 +520,106 @@ class Prompt141Test(Basis):
         self.assertFalse(planung.clip_details({}, "<d>Final state: a mug.</d> Soundscape: a cup clinks.","")["requisiten"])
 
 
+class Release142Test(Basis):
+    def test_dialogtakt(self):
+        p = dict(format="9:16", dialog_plan={"1":[dict(name="Bernd",text="Einen Glühwein?"),
+                                                  dict(name="Dino",text="Ich bin ein T-Rex!")]})
+        r = dict(shots=[dict(beschreibung="Bernd smiles.", endzustand="Bernd holds the cup"),
+                        dict(beschreibung="Dino puffs up.", danach="Dino takes the cup.",
+                             endzustand="Dino holds the cup and Bernd has empty hands")],
+                 soundscape="Soft wind, carousel music, glasses clinking.")
+        t = planer.kurzfilm_nachbearbeiten(r,p,dict(index=1,duration_frames=240))["video_prompt"]
+        self.assertRegex(t,r"^\[Shot 1\].*Bernd \(S1\).*Einen Glühwein\?.*Final state: Bernd.*\[Shot 2\] At 00:\d\d\.\d{3},.*Dino \(S2\).*T-Rex!.*Dino takes.*Final state: Dino")
+        self.assertEqual(t.count("Final state:"),2)
+        self.assertNotRegex(t,"music|clink")
+        import steckbrief
+        self.assertFalse(steckbrief.gruppe_im_prompt(t,{}))
+        self.assertTrue(steckbrief.gruppe_im_prompt("A crowd of dancers.",{}))
+
+    def test_position(self):
+        import konzept, planung
+        p = dict(art="kurzfilm",szenen="1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher.\n2. Dino greift nach dem Becher.")
+        k = dict(motive=["Dino mit Armmuskeln","Glas: Tisch → Bar"])
+        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Becher: Theke → Bernds Hand"])
+        p["briefing"]="Dino übernimmt den Becher sichtbar, Bernds Hände sind danach leer."
+        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Becher: Theke → Bernds Hand → Dinos Hände"])
+        for t in ("never holds a microphone", "no microphone", "without a microphone"):
+            self.assertEqual(planung.clip_details({},t+" and lifts a cup.","")["requisiten"],["cup"])
+
+    def test_kopie_look(self):
+        import stil
+        form = dict(name="A",stil='{"look":"anime"}',besetzung={"a":{"label":"Dino"}})
+        basis = json.dumps(form)
+        rest = "Dino. <d>[German] Hallo!</d> Final state: here. [Shot 2] At 00:04.500, Dino smiles."
+        text = "[Shot 1] "+stil.satz(form)+rest
+        p = self.projekt(name="A",formularstand=basis,konzept={"look":"Test"},job_id="alt",prepared_id="alt",
+                         plan={"context_id":"alt","clips":[dict(video_prompt=text)]},
+                         prompts=[dict(video_prompt=text)],clips_anzeige=[dict(video_prompt=text,nr=1)])
+        planer.projekt_speichern(p)
+        d = self.senden("/api/duplizieren",dict(name="B",basis=basis,daten=form))
+        self.assertEqual(d["status"],"ungeprueft")
+        self.assertFalse({"job_id","prepared_id"} & set(d))
+        self.assertNotIn("context_id",planer.projekt_laden("B")["plan"])
+        self.assertEqual(planer.projekt_laden("A")["prepared_id"],"alt")
+        self.assertEqual(planer.eingaben_laden("B")["besetzung"],form["besetzung"])
+        self.assertEqual(d["konzept"],{"look":"Test"})
+        neu = dict(form,name="B",stil='{"look":"retro"}')
+        r = self.senden("/api/look",dict(basis=d["formularstand"],daten=neu))
+        self.assertEqual(r["prompts"][0]["video_prompt"],"[Shot 1] "+stil.satz(neu)+rest)
+        self.senden("/api/duplizieren",dict(name="A",basis=r["formularstand"],daten=neu),400)
+        self.senden("/api/look",dict(basis=r["formularstand"],daten=dict(neu,format="9:16")),400)
+        self.assertFalse(self.maestro.aufrufe)
+
+    def test_neue_pruefung(self):
+        import planung
+        from unittest.mock import patch
+        text = "[Shot 1] Dino walks. Final state: Dino stands."
+        f = dict(id="c1", index=1, start_frame=0, end_frame=240, duration_frames=240)
+        p = self.projekt(_wortgetreu=True, prompts=[dict(video_prompt=text)], fenster=[f], status="ungeprueft")
+        self.maestro.antworten["prepare_authored_generation"] = {"prepared_id":"neu"}
+        with patch.object(planung, "kontext_holen",return_value=dict(context_id="neu",timeline={"windows":[f]})):
+            planung.erneut_pruefen([])
+        self.assertEqual(p["status"],"wartet_auf_ok")
+        self.assertEqual(p["plan"]["clips"][0]["video_prompt"],text)
+        self.assertEqual(self.maestro.namen(),["prepare_authored_generation"])
+
+    def test_extern(self):
+        for ziel in ("chatgpt","claude","gemini"):
+            d = dict(ziel=ziel,art="kurzfilm",szenen="1. Dino winkt.\nDino: Hallo!",bildanalyse=True,
+                     bilder=[dict(label="Dino",rolle="character",pfad="privat.png")])
+            r = self.senden("/api/ki_regie",d)
+            self.assertNotIn("privat.png",r["auftrag"])
+            d["extern"] = '{"fragen":"","widersprueche":"","kamera":[],"drehbuch":"Ersatz"}'
+            r = self.senden("/api/ki_regie",d)
+            self.assertIn(d["szenen"],r["drehbuch"])
+            self.assertNotIn("Ersatz",r["drehbuch"])
+
+    def test_sprache_seed(self):
+        import prompt_sprache
+        from unittest.mock import patch
+        self.assertIn("−1",planer.director_seed({"seed":-1}))
+        self.assertEqual("7",planer.director_seed({"seed":7}))
+        p = dict(video_prompt="He lifts the Becher stolz. <d>[German] Becher stolz.</d>")
+        with patch.object(prompt_sprache,"uebersetzen",side_effect=[ValueError(), "OK"]) as f:
+            prompt_sprache.pruefen(None,p)
+            self.assertEqual(f.call_count,2)
+            self.assertEqual(p["prompt_de"],"OK")
+        self.assertEqual(p["video_prompt"],"He lifts the cup proudly. <d>[German] Becher stolz.</d>")
+
+
 class RegieTest(Basis):
+    def test_bild_retry(self):
+        from unittest.mock import patch
+        from ollama_client import OllamaFehler
+        vision = FakeBildOllama()
+        e = OllamaFehler("x"*400+"ENDE")
+        with patch("routen_projekt.ollama_bild",return_value=vision), patch.object(
+                vision,"bild_json_chat",side_effect=[e,dict(sichtbar="Tom",requisiten="",unsicher=""),e,e]) as f:
+            d = dict(self.daten,bildanalyse=True)
+            self.assertEqual(self.senden("/api/ki_regie",d)["bilder"][0]["sichtbar"],"Tom")
+            self.assertIn("ENDE",self.senden("/api/ki_regie",d,400)["fehler"])
+            self.assertEqual(f.call_count,4)
+
     def setUp(self):
         super().setUp()
         self.ollama.antwort = dict(stimmung="ruhig", handlung="Tom sitzt", regieplan="Totale",

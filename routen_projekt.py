@@ -258,7 +258,7 @@ def post(h, url, body):
         eigen = AKTUELL.setdefault("nebenfiguren", {})
         text = planer.eine_zeile(body.get("aussehen"))
         konzept = dict(steckbrief.nebenfiguren_konzept(AKTUELL))
-        if body.get("vorschlag") and body.get("ziel") in ("claude", "gemini"):   # v1.27.3: Kopierbruecke
+        if body.get("vorschlag") and body.get("ziel") in claude_bruecke.ZIELE:   # v1.27.3: Kopierbruecke
 
             besch = body.get("beschreibung") or konzept.get(name) or name
             system, nutzer = steckbrief.nebenfigur_anweisung(
@@ -368,6 +368,8 @@ def post(h, url, body):
         if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
             return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
         try:
+            if body.get("ziel") in claude_bruecke.ZIELE:
+                return h._json(ki_regie.kopieren(body))
             return h._json(ki_regie.analysieren(body, ollama(), ollama_bild(), CONFIG))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
@@ -457,6 +459,17 @@ def post(h, url, body):
     if url.path == "/api/konzept_neu":
         ok = im_hintergrund("konzept", konzept_neu)
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
+    if url.path in ("/api/duplizieren", "/api/look"):
+        import planung
+        if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
+            return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
+        try:
+            planung.variante(body, url.path == "/api/duplizieren")
+            return h._json(oeffentliches_projekt())
+        except (ValueError, KeyError, TypeError, IndexError, OSError) as e:
+            return h._json({"fehler": str(e)}, 400)
+        finally:
+            ARBEIT.release()
     if url.path == "/api/pruefen":
         if isinstance(body.get("self_refiner"), bool):
             AKTUELL["self_refiner"] = body["self_refiner"]     # nachtraeglich ein-/ausschalten, ohne neu zu planen

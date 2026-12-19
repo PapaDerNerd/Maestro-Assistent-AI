@@ -34,3 +34,12 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 3. Bei gescheiterter Übersetzung die rot markierte Stelle korrigieren und erneut prüfen. Kein Hinweis auf ein fehlendes Konzept, solange die Sprachprüfung blockiert.
 4. „Cheerful holiday music“ soll keine Stimmenwarnung auslösen. „People cheering“ muss weiterhin erkannt werden.
 5. „A single red mulled wine cup“ und den letzten „Final state“ kontrollieren. Die Anzeige liest Prompttext. Eine tatsächliche Übergabe kann nur am Video überprüft werden.
+
+## 1.40.2 – Bernd und Dino
+
+- [ ] Zwei Dialogzeilen ergeben zwei Shots mit je einem Final state. Bernd hebt erst den einzigen Becher von der Theke. Dino antwortet vor dem Griff. Nur bei ausdrücklicher Übernahme hält ihn danach Dino, Bernds Hände sind leer.
+- [ ] Keine erfundenen Requisiten, Mikrofone, Stimmen, Musik oder Gläsergeräusche. Kein Gruppenhinweis für zwei Figuren in 9:16.
+- [ ] Projekt duplizieren, erneut öffnen und prüfen. Original bleibt erhalten. Kopie braucht neue Freigabe. Look ändern und übrigen Prompt exakt vergleichen.
+- [ ] Realistisch mit 3D-Bildbeschreibung wählen. Hinweistexte, Wortmarkierung, Übersetzungswiederholung, Seed-Anzeige und große Freigabe in beiden Sprachen kontrollieren.
+- [ ] KI-Regie und alle Kopierwege mit Claude, Gemini und ChatGPT prüfen. Keine Dateien automatisch übertragen. Bei defektem Bild-JSON zweiten Versuch und vollständige Fehlermeldung prüfen.
+- [ ] Auf dem Ziel-PC nach Freigabe die tatsächliche Sprecherfolge, Handbewegungen, Filmton und Kameraschnitte prüfen.

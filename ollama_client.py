@@ -77,10 +77,14 @@ class Ollama:
         try:
             return json.loads(text)
         except json.JSONDecodeError:
-            m = re.search(r"\{.*\}", text, flags=re.S)
-            if m:
-                return json.loads(m.group(0))
-            raise OllamaFehler("Das Bildmodell hat kein gueltiges JSON geliefert: " + text[:300])
+            # Einleitung oder Markdown-Zaun tolerieren, unvollständiges JSON nie erraten.
+            start = text.find("{")
+            if start >= 0:
+                try:
+                    return json.JSONDecoder().raw_decode(text[start:])[0]
+                except json.JSONDecodeError:
+                    pass
+            raise OllamaFehler("Das Bildmodell hat kein gueltiges JSON geliefert: " + text)
 
     def modell_info(self) -> dict:
         """{'installiert': bool, 'sehen': bool|None} fuer self.modell."""

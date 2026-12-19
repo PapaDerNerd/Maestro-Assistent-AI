@@ -154,3 +154,17 @@ def entfernen(prompt: str) -> str:
     m = re.search(r"\.\s", rest)
     ende = i + (m.end() if m else len(rest))
     return (prompt[:i] + prompt[ende:]).replace("  ", " ")
+
+
+def nur_look(text, projekt):
+    """Ersetze ausschließlich die feste Stilvorgabe außerhalb der Rede."""
+    teile = re.split(r"(<d>.*?</d>)", text, flags=re.I | re.S)
+    regel = re.compile(re.escape(MARKE_STIL) + r"[^.<>]*\.")
+    neu = satz(projekt).rstrip()
+    if any(regel.search(t) for t in teile[::2]):
+        teile[::2] = [regel.sub(lambda m: neu, t) for t in teile[::2]]
+    elif neu:
+        start = re.match(r"\s*\[Shot 1\]\s*", teile[0], re.I)
+        i = start.end() if start else 0
+        teile[0] = teile[0][:i] + neu + " " + teile[0][i:]
+    return "".join(teile)

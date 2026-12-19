@@ -632,5 +632,17 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "2 · Prompts & Testclip": "2 · Prompts & test clip",
 "Weiter zur Freigabe →": "Continue to approval →",
 "<b>★ Easy-Modus</b> · Projekt → Song oder Drehbuch → Figuren & Ort → Stil & Technik → KI-Regie → Konzept → Promptprüfung → Testclip (optional) → Freigabe → Ergebnis.": "<b>★ Easy mode</b> · Project → Song or script → Characters & location → Style & settings → AI director → Concept → Prompts → Optional test clip → Approval → Result.",
-"<b>Profi</b> · Prompts in Schritt 2 prüfen. In Schritt 3 die Einstellungen bestätigen und den Render starten.": "<b>Pro</b> · Check prompts in step 2. Confirm settings and start rendering in step 3."
+"<b>Profi</b> · Prompts in Schritt 2 prüfen. In Schritt 3 die Einstellungen bestätigen und den Render starten.": "<b>Pro</b> · Check prompts in step 2. Confirm settings and start rendering in step 3.",
+"Teste einen Clip vor dem ganzen Film. Für Vergleiche jeweils nur eine Einstellung ändern. Auch bei gleichen Einstellungen kann das Bild variieren.": "Test one clip before the full film. Change one setting per comparison. Even identical settings can produce different images.",
+"Der Director von Maestro 4.6.0 wählt den Seed zufällig (−1). Ein erkannter Seed erscheint nach dem Rendern im Testverlauf.": "Maestro 4.6.0 Director selects a random seed (−1). A detected seed appears in the test history after rendering.",
+"Antwort prüfen": "Check answer",
+"Projekt duplizieren": "Duplicate project",
+"Nur Bild-Look ändern": "Change visual look only",
+"ChatGPT": "ChatGPT",
+"Claude": "Claude",
+"Gemini": "Gemini",
+"Ollama": "Ollama",
+"KI": "AI",
+"Antwort von Claude, Gemini oder ChatGPT hier einfügen": "Paste the response from Claude, Gemini or ChatGPT here",
+"Claude, Gemini und ChatGPT per Kopieren nutzen. Du entscheidest, welche Texte und Bilder du im Chat einfügst.": "Use Claude, Gemini and ChatGPT via copy and paste. You decide which text and images to share in chat."
 });

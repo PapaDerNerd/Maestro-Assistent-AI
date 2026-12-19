@@ -29,7 +29,12 @@ def muster(namen):
 # Ein einzelner Umlaut in einem Eigennamen ist kein Sprachnachweis.
 STARK = re.compile(r"\b(kamera|steht|sitzt|hebt|hinter|theke|winkt|becher|licht|schnee|hintergrund|spricht|"
                     r"stimme|dreht|greift|lächelt|hält|öffnet|schließt|läuft|schaut|tür|mädchen|männer|"
-                    r"fröhlich|glühweinbecher|rötlich|über|für|trägt|näher|grün|grüne|mütze)\b", re.I)
+                    r"stolz|fröhlich|glühweinbecher|rötlich|über|für|trägt|näher|grün|grüne|mütze)\b", re.I)
+
+
+WORT = re.compile(r"\b(?:becher|glühweinbecher|stolz|lächelt|theke|schnee|empört|fröhlich|hebt|greift)\b", re.I)
+EN_WORT = dict(becher="cup", glühweinbecher="mulled wine cup", stolz="proudly", lächelt="smiles",
+               theke="counter", schnee="snow", empört="indignantly", fröhlich="cheerfully", hebt="lifts", greift="reaches")
 
 
 def fundstellen(text, namen=()):
@@ -48,12 +53,39 @@ def deutsch(text, namen=()):
     return bool(fundstellen(text, namen))
 
 
+def markierungen(text, namen):
+    stellen = []
+    for satz in fundstellen(text, namen):
+        stellen.extend(w for w in re.findall(r"\b[\wäöüß]+\b", satz, re.I)
+                       if DE.fullmatch(w) or STARK.fullmatch(w) or WORT.fullmatch(w))
+    return list(dict.fromkeys(stellen))
+
+
 def getraenk(text, namen):
     teile = re.split("(" + muster(namen).pattern + ")", text, flags=re.I)
     for i in range(0, len(teile), 2):
         teile[i] = re.sub(r"\bGlühwein(?:stand)?\b",
                           lambda m: "mulled wine stall" if m[0].lower().endswith("stand") else "mulled wine",
                           teile[i], flags=re.I)
+        # Gemischte Regieanweisungen lokal reparieren, ganze deutsche Sätze an Ollama geben.
+        def lokal(m):
+            s = m[0]
+            treffer = list(WORT.finditer(s))
+            if not treffer:
+                return s
+            rest = WORT.sub(" ", s)
+            if DE.search(rest) or STARK.search(rest):
+                return s
+            if re.search(r"\w", rest) and not re.search(
+                    r"\b(the|a|an|in|is|it|looks|smiles|red|holds|stands|reaches|lifts|takes|with|for|and|at|his|her|walks|behind|on|to|towards|grins|raises|picks|tiny|arms|wears)\b", rest, re.I):
+                return s
+            for wort in reversed(treffer):
+                ersatz = EN_WORT[wort[0].lower()]
+                if ersatz == "proudly" and re.search(r"\b(?:is|looks|seems|feels)\s*$", s[:wort.start()], re.I):
+                    ersatz = "proud"
+                s = s[:wort.start()] + ersatz + s[wort.end():]
+            return s
+        teile[i] = re.sub(r"[^.!?;\n]+", lokal, teile[i])
     return "".join(teile)
 
 
@@ -124,15 +156,19 @@ def pruefen(client, p, namen=()):
                         break
             else:
                 fehler.append(feld)
-                p["sprachstellen"][feld] = fundstellen(text, namen)
+                p["sprachstellen"][feld] = markierungen(text, namen)
                 p[anzeige] = ""
                 continue
         if p.get(anzeige) and p.get("_quelle_" + feld) == text:
             continue
-        try:
-            p[anzeige] = uebersetzen(client, text, "German", namen) or ""
-        except (OllamaFehler, OSError, ValueError):
-            p[anzeige] = ""
+        p[anzeige] = ""
+        for versuch in range(2):
+            try:
+                p[anzeige] = uebersetzen(client, text, "German", namen) or ""
+            except (OllamaFehler, OSError, ValueError):
+                continue
+            if p[anzeige]:
+                break
         p["_quelle_" + feld] = text
     p["sprachfehler"] = fehler
     return fehler

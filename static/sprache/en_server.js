@@ -417,7 +417,14 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen.": "German translation unavailable. Check Ollama and retry.",
 "Geräuschkulisse:": "=",
 "Dialogsprache passt möglicherweise nicht zum Text oder zur Auswahl.": "Dialogue language may not match the text or selection.",
-"Dialogsprache unsicher. Bitte die Sprachmarke prüfen.": "Dialogue language uncertain. Please check the language tag."
+"Dialogsprache unsicher. Bitte die Sprachmarke prüfen.": "Dialogue language uncertain. Please check the language tag.",
+"Director −1 · zufällig je Clip, kein fester Seed": "Director −1 · random per clip, no fixed seed",
+"Bitte einen neuen Projektnamen wählen.": "Choose a new project name.",
+"Projekt geändert. Bitte erneut öffnen.": "Project changed. Please reopen it.",
+"Bitte zuerst die geänderten Eingaben neu planen.": "Replan the changed inputs first.",
+"Dieser Projektname ist bereits vergeben.": "This project name is taken.",
+"Keine Prompts vorhanden.": "No prompts available.",
+"Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.": "One shot per line with Final state. Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -619,6 +626,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "GEWÜNSCHTER STIL \\(Genre/Stimmung und Bild\\-Look, bitte im Briefing umsetzen\\): (.*)",
 "REQUESTED STYLE (genre/mood and visual look, please apply in the briefing): $1"
+],
+[
+"Plan one shot per spoken line, preserving action order and final positions\\.\\s*(.*)",
+"Plan one shot per spoken line, preserving action order and final positions. $1"
 ],
 [
 "Hinweis: Maestro teilt den Test in (.+?) Clips – alle bekommen denselben Prompt\\.",

@@ -304,6 +304,10 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 .easy-schritte button{min-width:0;overflow-wrap:anywhere}
 .easy-schritte .offen{color:var(--warn)}
 @media(max-width:630px){.easy-schritte{display:flex;flex-wrap:nowrap;overflow-x:auto}.easy-schritte button{min-width:110px}}
+#regieInfo{display:block;max-height:310px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+#goBox .freigabeOK{display:flex;align-items:center;gap:14px;padding:15px 20px;margin:6px 0;border:2px solid var(--akzent);background:var(--jetzt-bg);border-radius:12px;font-size:17px;font-weight:700;color:var(--text);cursor:pointer}
+#goBox .freigabeOK:has(:checked){background:var(--ok-bg);border-color:var(--ok)}
+#goBox #okHaken{width:28px;height:28px;flex-shrink:0;accent-color:var(--akzent)}
 </style>
 </head>
 <body>
@@ -356,6 +360,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <b>📁 Projekt:</b>
     <select id="eingabenListe" style="width:auto;min-width:240px"></select>
     <button class="knopf zweit" style="margin:0" id="oeffnenKnopf">📂 Öffnen</button>
+    <button class="knopf zweit" id="duplizieren">Projekt duplizieren</button>
     <button class="knopf zweit" style="margin:0" id="neuKnopf">✚ Neu</button>
     <span class="hinweis">Speichern geht jederzeit unten in der Leiste (oder Strg+S).</span>
   </div>
@@ -461,6 +466,8 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p class="hinweis" style="margin:8px 0 4px">Bild-Look – einen wählen:</p>
     <div class="stilknoepfe" id="stilLooks" role="group" aria-label="Bild-Look"></div>
     <p class="hinweis" id="stilInfo" role="status" aria-live="polite"></p>
+    <p id="lookWarn" style="color:#ffcb60" role="status"></p>
+    <button id="lookOnly" hidden class="knopf">Nur Bild-Look ändern</button>
     <input type="hidden" id="stil" value="">
     </div><!-- /feldStil -->
     <div class="zeile">
@@ -498,6 +505,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <button class="knopf zweit" data-briefing="ollama" title="Lokal mit Ollama (dauert je nach Grafikspeicher 20 s bis wenige Minuten)">🤖 Ollama</button>
       <button class="knopf zweit" data-briefing="claude" title="Auftrag wird kopiert und claude.ai geöffnet">✨ Claude</button>
       <button class="knopf zweit" data-briefing="gemini" title="Auftrag wird kopiert und Gemini geöffnet">✨ Gemini</button>
+        <button class="knopf zweit" data-briefing="chatgpt">ChatGPT</button>
       <span class="hinweis" id="briefingStatus"></span>
     </div>
     <div id="briefingBruecke" style="display:none;margin-bottom:10px;padding:10px;border:1px solid var(--rand2);border-radius:10px">
@@ -511,6 +519,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   </div>
   <div class="karte" id="kRegie">
     <h2>KI-Regie</h2>
+    <p class="hinweis">Claude, Gemini und ChatGPT per Kopieren nutzen. Du entscheidest, welche Texte und Bilder du im Chat einfügst.</p>
     <p class="hinweis">Ollama liest Songtext, Stil und Briefing lokal. Für Zeitangaben zuerst „Abschnitte erkennen“ nutzen. Die Audiodatei wird hier nicht ausgewertet.</p>
     <label><input type="checkbox" id="regieVision" style="width:auto"> Ausgewählte Bilder mit dem lokalen Bildmodell untersuchen</label>
     <div id="regieResultat" hidden>
@@ -521,6 +530,10 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     </div>
     <label for="regieAntwort">Wünsche oder Antworten für die nächste Analyse</label>
     <textarea id="regieAntwort" rows="2"></textarea>
+    <select id="regieZiel" aria-label="KI"><option value="ollama">Ollama</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select>
+    <div hidden id="regieExtern"><p id="regieHinweis"></p><textarea id="regieAuftrag" readonly></textarea>
+    <a target="_blank" rel="noopener noreferrer" id="regieLink"></a>
+    <textarea id="regieExternText"></textarea><button class="knopf" id="regieImport">Antwort prüfen</button></div>
     <button class="knopf zweit" id="regieStart">Projekt analysieren</button>
     <span class="hinweis" id="regieInfo" role="status"></span>
   </div>
@@ -571,7 +584,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <div class="rechts">
       <span class="hinweis">Es wird noch nichts gerendert.</span>
       <span id="kPlaner" class="planer-wahl"><label class="hinweis" for="planerWahl">Planen mit</label>
-      <select id="planerWahl" style="width:auto"><option value="ollama">Ollama (lokal, automatisch)</option><option value="claude">Claude (claude.ai, kostenlos per Kopieren)</option><option value="gemini">Gemini (gemini.google.com, kostenlos per Kopieren)</option></select></span>
+      <select id="planerWahl" style="width:auto"><option value="ollama">Ollama (lokal, automatisch)</option><option value="claude">Claude (claude.ai, kostenlos per Kopieren)</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini (gemini.google.com, kostenlos per Kopieren)</option></select></span>
       <button class="knopf" id="planKnopf">Plan erstellen lassen →</button>
     </div>
   </div>
@@ -609,6 +622,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <button class="knopf zweit klein" data-planvon="ollama" title="Lokales Bildmodell (Ollama) liest den Plan aus dem Ortsbild">✨ Aus dem Bild (Ollama)</button>
       <button class="knopf zweit klein" data-planvon="claude">✨ Claude</button>
       <button class="knopf zweit klein" data-planvon="gemini">✨ Gemini</button>
+        <button class="knopf zweit klein" data-planvon="chatgpt">ChatGPT</button>
       <button class="knopf klein" id="planSpeichern">💾 Speichern</button>
     </div>
     <div id="planBruecke" style="display:none;margin-top:8px">
@@ -645,7 +659,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   </div>
   <div class="karte" id="testKarte">
     <h2>🧪 Testlauf (Probeclip)</h2>
-    <p class="hinweis">Rendert <b>einen</b> Clip – zum schnellen Prüfen von Gesichtern, Stimmen, Hochformat und Dialog, bevor der ganze Film läuft. Der Hauptplan bleibt unverändert. Für <b>A/B-Vergleiche</b> denselben Clip mit festem Seed und je einer geänderten Einstellung rendern.</p>
+    <p class="hinweis">Teste einen Clip vor dem ganzen Film. Für Vergleiche jeweils nur eine Einstellung ändern. Auch bei gleichen Einstellungen kann das Bild variieren.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label style="margin:0">Clip</label><select id="testClip" style="width:auto;min-width:200px"></select>
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="testKurz" style="width:auto"> auf 5 s kürzen (noch schneller, spätere Shots/Dialoge entfallen)</label>
@@ -654,7 +668,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
       <label style="margin:0">Auflösung</label><select id="testAufl" style="width:auto"><option value="">klein (schnellster Test)</option></select>
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="testRefiner" style="width:auto"> ✨ Self Refiner</label>
-      <span class="hinweis">Seed: wählt Maestros Director bei jedem Clip selbst (ein fester Seed ist dort nicht möglich) – der benutzte steht unten in der Tabelle.</span>
+      <span class="hinweis">Der Director von Maestro 4.6.0 wählt den Seed zufällig (−1). Ein erkannter Seed erscheint nach dem Rendern im Testverlauf.</span>
     </div>
     <div id="testVerlauf"></div>
     <div id="testBereich" style="display:none">
@@ -690,7 +704,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <span class="hinweis" id="leisteFreigabe">Noch kein Plan.</span>
     <div class="fehler" id="fehler2" role="alert" aria-live="polite"></div>
     <div class="rechts" id="goBox">
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="okHaken" style="width:auto"> Ich habe alles geprüft. OK, so rendern.</label>
+      <label class="freigabeOK"><input type="checkbox" id="okHaken"> Ich habe alles geprüft. OK, so rendern.</label>
       <button class="knopf gross" id="renderKnopf" disabled>▶ Rendern starten</button>
       <div class="hinweis" id="renderInfo" role="status" aria-live="polite" style="flex-basis:100%;text-align:right"></div>
     </div>
@@ -819,6 +833,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <button class="knopf zweit" id="ndKi">🤖 KI passt den Prompt an (Ollama)</button>
       <button class="knopf zweit" id="ndKiClaude" data-ziel="claude">✨ mit Claude</button>
       <button class="knopf zweit" id="ndKiGemini" data-ziel="gemini">✨ mit Gemini</button>
+        <button class="knopf zweit" id="ndKiChatGPT" data-ziel="chatgpt">ChatGPT</button>
       <span class="hinweis" id="ndAenderung"></span>
       <div id="ndBruecke" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--rand2);border-radius:10px">
         <p class="hinweis" id="ndBrueckeInfo"></p>
@@ -1586,10 +1601,11 @@ function besetzungZeigen(){
         <button class="knopf" style="margin:2px 0;padding:4px 10px;font-size:12px" data-sbbild="ollama" title="Ollama-Bildmodell schaut sich das Referenzbild an und schreibt den Steckbrief">👁 Aus Bild beschreiben</button>
         <button class="knopf zweit" style="margin:2px 0;padding:4px 10px;font-size:12px" data-sbbild="claude" title="Auftrag kopieren, Claude öffnen – das Bild hängst du dort an">✨ Claude</button>
         <button class="knopf zweit" style="margin:2px 0;padding:4px 10px;font-size:12px" data-sbbild="gemini" title="Auftrag kopieren, Gemini öffnen – das Bild hängst du dort an">✨ Gemini</button>
+        <button class="knopf zweit" style="margin:2px 0;padding:4px 10px;font-size:12px" data-sbbild="chatgpt">ChatGPT</button>
         <button class="knopf zweit" style="margin:2px 0;padding:4px 10px;font-size:12px" data-sbuebers="1">🌐 Ins Englische übersetzen &amp; ordnen</button></div>
         <div data-sbbruecke style="display:none;margin-top:6px;padding:8px;border:1px dashed var(--rand);border-radius:8px">
           <div class="hinweis" data-sbbrinfo></div>
-          <textarea data-sbantwort style="min-height:44px;margin-top:4px" placeholder="Antwort von Claude/Gemini hier einfügen"></textarea>
+          <textarea data-sbantwort style="min-height:44px;margin-top:4px" placeholder="Antwort von Claude, Gemini oder ChatGPT hier einfügen"></textarea>
           <button class="knopf" style="margin:2px 0;padding:4px 10px;font-size:12px" data-sbnehmen="1">Übernehmen</button>
           <button class="knopf zweit" style="margin:2px 0;padding:4px 10px;font-size:12px" data-sbordner="1">📂 Bild im Ordner zeigen</button>
           <button class="knopf zweit" style="margin:2px 0;padding:4px 10px;font-size:12px" data-sbzu="1">✖</button>
@@ -1694,7 +1710,7 @@ $('bildfilter').oninput = bilderZeigen;
 $('song').onchange = () => { if (!$('name').value) $('name').value = name($('song').value).replace(/\.[^.]+$/,''); };
 
 // --- Claude-Bruecke
-const KI = {claude: {name: 'Claude', url: 'https://claude.ai/new', seite: 'claude.ai'}, gemini: {name: 'Gemini', url: 'https://gemini.google.com/app', seite: 'Gemini'}};
+const KI = {chatgpt:{name:'ChatGPT',url:'https://chatgpt.com/',seite:'chatgpt.com'},claude: {name: 'Claude', url: 'https://claude.ai/new', seite: 'claude.ai'}, gemini: {name: 'Gemini', url: 'https://gemini.google.com/app', seite: 'Gemini'}};
 let KI_ZIEL = 'claude';
 function claudeZeigen(p){
   KI_ZIEL = KI[p.ki_ziel] ? p.ki_ziel : 'claude';
@@ -1816,7 +1832,7 @@ async function formularSetzen(d){
   ABSCHNITTE = d.abschnitte || []; AUSWAHL = new Set(d.auswahl || []); abschnitteZeigen();
   const fehlen = Object.keys(GEWAEHLT).filter(p => !BILDER.includes(p));
   bilderZeigen(); szenenInfo(); if (typeof sunoInfo === 'function') sunoInfo();
-  if (d.stil === undefined) $('stil').value = ''; stilZeigen();
+  if (d.stil === undefined) $('stil').value = ''; stilZeigen(); lookInfo();
   return fehlen;
 }
 function ausAltemProjekt(p){
@@ -1862,10 +1878,10 @@ $('oeffnenKnopf').onclick = async () => {
     const fehlen = await formularSetzen(d);
     $('speicherInfo').textContent = `📂 „${n}“ geöffnet` + (d.gespeichert ? ` (Stand ${d.gespeichert})` : ' (aus dem letzten Plan übernommen)') +
       (fehlen.length ? ` ⚠️ ${fehlen.length} Bild(er) nicht mehr im Medienordner: ` + fehlen.map(name).join(', ') : '');
-    if (window.EASY && EASY.aktiv) {   // v1.18.0: im Easy-Modus auch den Plan/Render-Stand dieses Projekts holen
+    {   // In beiden Modi den zugehörigen Plan öffnen
       await projekteLaden().catch(() => {});
       if ([...$('projektListe').options].some(o => o.value === n)) { $('projektListe').value = n; await $('ladenKnopf').onclick(); }
-      await standHolen(); easyZeigen(easyStartSchritt()); return;
+      await standHolen(); if (EASY.aktiv) { easyZeigen(easyStartSchritt()); return; }
     }
     zuSeite('projekt');
   } catch(e) { $('speicherInfo').textContent = '❌ ' + e.message; }
@@ -1891,10 +1907,10 @@ function briefingDaten(){
 let regieStand = '', regieProjekt = 0;
 function regieZuruecksetzen(){
   regieProjekt++;
-  regieStand = '';
+  regieStand = ''; regieLeeren(); delete $('regieBefund').dataset.vision;
   $('regieResultat').hidden = true;
   $('regieText').value = $('regieAntwort').value = $('regieInfo').textContent = $('regieBefund').textContent = '';
-  $('regieVision').checked = false;
+  $('regieVision').checked = false; $('regieZiel').value = 'ollama'; $('regieZiel').onchange();
 }
 function regieDaten(){
   const d = briefingDaten(), film = d.art === 'kurzfilm';
@@ -1904,16 +1920,47 @@ function regieDaten(){
     bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad,rolle:g.rolle,label:g.label||name(pfad),
       beschreibung:g.beschreibung||"",mikro:g.mikro||"",steckbrief:g.steckbrief||''}))};
 }
-$('regieStart').onclick = async () => {
+let kopieStand = '';
+function regieLeeren(){
+  kopieStand = ''; $('regieExternText').value = $('regieAuftrag').value = '';
+  $('regieExtern').hidden = true;
+}
+$('regieZiel').onchange = () => {
+  regieLeeren();
+  const lokal = $('regieZiel').value === 'ollama';
+  $('regieVision').checked = false; $('regieVision').disabled = !lokal;
+  $('regieStart').textContent = lokal ? t('Projekt analysieren') : uiText('Auftrag kopieren','Copy request');
+};
+$('regieImport').onclick = () => regieAuswerten(true);
+$('regieStart').onclick = () => regieAuswerten(false);
+async function regieAuswerten(importieren) {
+  const ziel = $('regieZiel').value;
   const d = regieDaten(), stand = JSON.stringify(d), projekt = regieProjekt;
   const info = $('regieInfo'), entwurf = $('regieText'), antworten = $('regieAntwort');
-  const controls = [$('regieStart'),$('regieOk'),entwurf,antworten,$('regieVision')];
+  const controls = [$('regieStart'),$('regieOk'),entwurf,antworten,$('regieImport'),$('regieZiel')];
+  if (!KI[ziel]) controls.push($('regieVision'));
   controls.forEach(e => e.disabled = true);
-  info.textContent = t('Ollama analysiert das Projekt. Das kann einige Minuten dauern.');
+  info.textContent = KI[ziel] ? '' : t('Ollama analysiert das Projekt. Das kann einige Minuten dauern.');
   try {
-    const r = await api('/api/ki_regie', {...d,entwurf:regieStand===stand ? entwurf.value : '',antworten:antworten.value});
+    const daten = {...d,ziel,entwurf:regieStand===stand ? entwurf.value : '',antworten:antworten.value};
+    if (importieren && kopieStand !== JSON.stringify(daten)) throw Error(t('Projekt geändert. Bitte erneut analysieren.'));
+    const extern = importieren ? $('regieExternText').value.trim() : '';
+    if (importieren && !extern) throw Error(uiText('Bitte die Antwort einfügen.','Paste the response.'));
+    const r = await api('/api/ki_regie', {...daten,extern});
     if (projekt !== regieProjekt) return;
     if (stand !== JSON.stringify(regieDaten())) throw Error(t('Projekt geändert. Bitte erneut analysieren.'));
+    regieLeeren();
+    if (r.auftrag) {
+      kopieStand = JSON.stringify(daten);
+      $('regieExtern').hidden = false; $('regieAuftrag').value = r.auftrag;
+      $('regieExternText').placeholder = uiText('JSON-Antwort hier einfügen','Paste JSON response here');
+      $('regieLink').href = KI[ziel].url; $('regieLink').textContent = KI[ziel].name + ' ↗';
+      $('regieHinweis').textContent = uiText('Auftrag im Chat einfügen, Bilder selbst anhängen und die JSON-Antwort unten einfügen.','Paste the request into chat, attach images manually and paste the JSON response below.');
+      try { await navigator.clipboard.writeText(r.auftrag); }
+      catch { $('regieAuftrag').select(); info.textContent = 'Ctrl+C'; }
+      return;
+    }
+    lookInfo(r.bilder);
     const bilder = r.bilder.filter(b=>b.sichtbar).map(b=>[b.label,b.sichtbar,b.requisiten,b.unsicher].filter(Boolean).join(' · '));
     $('regieBefund').textContent = [...bilder,r.widersprueche && t('Widersprüche')+'\n'+r.widersprueche,
       r.fragen && t('Rückfragen')+'\n'+r.fragen].filter(Boolean).join('\n\n');
@@ -1965,7 +2012,7 @@ function stilZeigen(){
     else if (w.genres.length >= 3) { $('stilInfo').textContent = t('Höchstens drei Genres – erst eins abwählen.'); return; }
     else w.genres.push(id);
     $('stil').value = (w.genres.length || w.look) ? JSON.stringify(w) : '';
-    stilZeigen();
+    stilZeigen(); lookInfo();
   });
 }
 stilZeigen();
@@ -2002,6 +2049,7 @@ $('briefingAntwortNehmen').onclick = async () => {
 $('briefingBrueckeZu').onclick = () => { $('briefingBruecke').style.display = 'none'; };
 
 $('planKnopf').onclick = async () => {
+  if (nurLook()) return variante(false);
   $('fehler').textContent = '';
   eingabenSpeichern(true).catch(() => {});
   const film = projektArt() === 'kurzfilm';
@@ -2310,8 +2358,8 @@ function markieren(ta, warnungen){
     const sichtbar = text.replace(/<d>[\s\S]*?<\/d>/gi,m=>' '.repeat(m.length));
     for (const s of ta._sprache) {
       if (!s) continue;
-      for (let i=sichtbar.indexOf(s);i>=0;i=sichtbar.indexOf(s,i+s.length)){
-        bereiche.push({a:i,e:i+s.length,rot:true});
+      for (const m of sichtbar.matchAll(/[\p{L}\d_]+/gu)){
+        if (m[0]===s) bereiche.push({a:m.index,e:m.index+s.length,rot:true});
       }
     }
   }
@@ -3018,6 +3066,8 @@ artUmschalten();
 
 // --- Regie-Konzept
 function konzeptZeigen(p){
+  $('k_motive').previousElementSibling.textContent = p.art === 'kurzfilm' ?
+    uiText('Requisiten und Positionen im Verlauf','Props and positions over time') : t('Wiederkehrende Motive (eins pro Zeile)');
   const k = p.konzept || {}; const infos = p.shot_infos || [];
   $('k_grundidee').value = k.grundidee || ''; $('k_story_bogen').value = k.story_bogen || ''; $('k_look').value = k.look || '';
   $('k_orte').value = (k.orte || []).join('\n'); $('k_motive').value = (k.motive || []).join('\n');
@@ -3128,6 +3178,7 @@ async function ndBruecke(ziel){
   } catch(e) { $('ndFehler').textContent = e.message; }
 }
 $('ndKiClaude').onclick = () => ndBruecke('claude');
+$('ndKiChatGPT').onclick = () => ndBruecke('chatgpt');
 $('ndKiGemini').onclick = () => ndBruecke('gemini');
 $('ndBrueckeZu').onclick = () => { $('ndBruecke').style.display = 'none'; };
 $('ndAntwortNehmen').onclick = async () => {
@@ -3321,18 +3372,19 @@ function nebenZeigen(liste){
       <td><textarea data-neben="aussehen" style="min-height:54px" placeholder="wird beim nächsten Prüfen automatisch vorgeschlagen">${esc(n.aussehen)}</textarea>
         <span class="hinweis">${n.quelle === 'eigen' ? '✏ eigener Text' : n.quelle === 'auto' ? '🤖 Vorschlag von Ollama' : 'noch leer'}</span>
         <div data-neben="bruecke" style="display:none;margin-top:6px"><span class="hinweis" data-neben="brueckeInfo"></span>
-          <textarea data-neben="antwort" style="min-height:44px" placeholder="Antwort von Claude/Gemini hier einfügen"></textarea>
+          <textarea data-neben="antwort" style="min-height:44px" placeholder="Antwort von Claude, Gemini oder ChatGPT hier einfügen"></textarea>
           <button class="knopf zweit klein" data-neben-akt="antwort">Antwort übernehmen</button></div></td>
       <td style="white-space:nowrap"><button class="knopf zweit klein" data-neben-akt="speichern">💾</button>
         <button class="knopf zweit klein" data-neben-akt="vorschlag" title="Neuen Vorschlag von Ollama holen">🤖</button>
         <button class="knopf zweit klein" data-neben-akt="claude" title="Vorschlag von Claude (kostenlos per Kopieren)">✨ Claude</button>
-        <button class="knopf zweit klein" data-neben-akt="gemini" title="Vorschlag von Gemini (kostenlos per Kopieren)">✨ Gemini</button></td></tr>`).join('');
+        <button class="knopf zweit klein" data-neben-akt="gemini" title="Vorschlag von Gemini (kostenlos per Kopieren)">✨ Gemini</button>
+        <button class="knopf zweit klein" data-neben-akt="chatgpt">ChatGPT</button></td></tr>`).join('');
   document.querySelectorAll('[data-neben-akt]').forEach(b => b.onclick = async () => {
     const tr = b.closest('tr'), name = tr.dataset.name, feld = tr.querySelector('[data-neben="aussehen"]');
     $('nebenFehler').textContent = '';
     try {
       if (b.dataset.nebenAkt === 'vorschlag') { b.disabled = true; const r = await api('/api/nebenfiguren', {name, vorschlag: true}); feld.value = r.aussehen || ''; b.disabled = false; return; }
-      if (['claude', 'gemini'].includes(b.dataset.nebenAkt)) {   // v1.27.3: Kopierbruecke wie beim Briefing
+      if (['claude', 'gemini', 'chatgpt'].includes(b.dataset.nebenAkt)) {   // v1.27.3: Kopierbruecke wie beim Briefing
         const r = await api('/api/nebenfiguren', {name, vorschlag: true, ziel: b.dataset.nebenAkt});
         let ok = false; try { await navigator.clipboard.writeText(r.auftrag); ok = true; } catch(e) {}
         window.open(r.url, '_blank');
@@ -3962,13 +4014,13 @@ function easyErreichbar(){
   if (!Object.values(GEWAEHLT).some(x => x.rolle === 'character')) return 3;
   if (basisAnders() || EASY_SCHRITTE[4].pruefen()) return 5;
   if (!pruefHinweis()) return 9;
-  if (window.PLAN_DA && (korrekturOffen || window.PLAN_OK || STAND.status === 'abgelehnt')) return 7;
+  if (window.PLAN_DA && (korrekturOffen || window.PLAN_OK || ['abgelehnt','ungeprueft'].includes(STAND.status))) return 7;
   return $('planKnopf').disabled || ['neu','konzept_wartet','claude_wartet'].includes(STAND.status) ? 6 : 5;
 }
 function easyStartSchritt(){
   if (basisAnders() || planBasis === null) return 1;
   if (['rendert','fertig','fehler'].includes(STAND.status)) return 10;
-  if (window.PLAN_OK || STAND.status === 'abgelehnt') return 7;
+  if (window.PLAN_OK || ['abgelehnt','ungeprueft'].includes(STAND.status)) return 7;
   return ['neu','konzept_wartet','claude_wartet'].includes(STAND.status) ? 6 : 1;
 }
 function easyStatus(){
@@ -4009,6 +4061,7 @@ function easyZurueckLegen(){
 }
 const easyWert = v => typeof v === 'function' ? v() : v;
 function easyZeigen(n){
+  if (n===4) lookInfo();
   n = Math.min(10, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
   const st = EASY_SCHRITTE[n - 1];
   easyZurueckLegen(); st.teile.forEach(easyHolen);
@@ -4073,6 +4126,7 @@ $('easyProfi').onclick = () => { const z = EASY.schritt <= 6 ? 'projekt' : EASY.
   easyVerlassen(); try { localStorage.setItem('uiModus', 'profi'); } catch(e) {} zuSeite(z); };
 $('easyZurueck').onclick = () => easyZeigen(EASY.schritt - 1);
 $('easyWeiter').onclick = async () => {
+  if ([4,5].includes(EASY.schritt) && nurLook()) return variante(false);
   const st = EASY_SCHRITTE[EASY.schritt - 1];
   if (EASY.schritt === 6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none') return easyZeigen(7);
   if (easyFehlerText(st.pruefen ? st.pruefen() : '')) return;
@@ -4088,6 +4142,52 @@ new MutationObserver(() => { if (EASY.aktiv && EASY.schritt === 6) easySpiegeln(
   .observe($('konzeptKarte'), {attributes:true, attributeFilter:['style']});
 
 
+function nurLook(){
+  if (!planBasis || !window.PLAN_DA) return false;
+  let alt;
+  try { alt = JSON.parse(planBasis); } catch { return false; }
+  const neu = formularDaten();
+  const a = JSON.parse(alt.stil || '{}'), b = stilWert();
+  return (a.look||'') !== b.look && JSON.stringify(a.genres||[]) === JSON.stringify(b.genres)
+      && JSON.stringify({...alt,stil:neu.stil}) === JSON.stringify(neu);
+}
+function lookInfo(bilder=[]){
+  if (bilder.length) $('regieBefund').dataset.vision = JSON.stringify(bilder);
+  else bilder=JSON.parse($('regieBefund').dataset.vision || '[]');
+  $('lookOnly').hidden = !nurLook();
+  const refs = Object.entries(GEWAEHLT).filter(([pfad,g])=>g.rolle === 'character' &&
+    /\b(comic\w*|3d|cartoon\w*|anime|trickfilm\w*|cgi|zeichentrick\w*)\b/i.test(
+      [name(pfad),g.beschreibung,g.steckbrief,bilder.find(x=>x.label===g.label)?.sichtbar].join(' ')));
+  $('lookWarn').textContent = stilWert().look==='realistisch' && refs.length ?
+    uiText('⚠ Dateiname oder Beschreibung deutet auf Comic/3D hin. Das Bild kann den realistischen Look überlagern. ',
+           '⚠ File name or description suggests cartoon/3D. The image may override the realistic look. ') +
+    refs.map(([pfad,g])=>g.label||name(pfad)).join(', ') : '';
+}
+$('duplizieren').onclick = () => variante(true);
+$('lookOnly').onclick = () => variante(false);
+async function variante(kopie){
+  const daten = formularDaten();
+  const neu = kopie ? prompt(uiText('Neuer Projektname','New project name'),daten.name+uiText(' Kopie',' copy')) : daten.name;
+  if ((kopie && !neu?.trim()) || (!kopie && !nurLook())) return;
+  if (offeneTabellen.size) return alert(uiText('Bitte zuerst die Shot-Tabelle übernehmen.','Apply the shot table first.'));
+  const clips = [...document.querySelectorAll('#clipTab tr[data-geaendert]')].map(tr=>{
+    const d = {nr:+tr.dataset.nr}; tr.querySelectorAll('[data-feld]').forEach(el=>d[el.dataset.feld]=el.value); return d;
+  });
+  try {
+    const p = await api(kopie?'/api/duplizieren':'/api/look',{daten,name:neu.trim(),basis:planBasis,clips,
+      konzept:$('konzeptKarte').style.display==='block' ? konzeptLesen() : null});
+    $('name').value = p.name; $('okHaken').checked = false; window.PREPARED_ID = '';
+    planBasis = p.status==='neu' ? null : p.formularstand; korrekturOffen = !!p.prompts;
+    EASY.testBesucht = false; PROJ_GEAENDERT = false;
+    planZeigen(p); if (p.status==='neu') planBasis=null;
+    if (p.status==='konzept_wartet') konzeptZeigen(p);
+    lookInfo();
+    await eingabenListe(p.name); await projekteLaden(); await standHolen();
+    $('speicherInfo').textContent = '✓ ' + p.name;
+    if (EASY.aktiv) easyZeigen(p.prompts?7:p.konzept?6:1);
+    else zuSeite(p.prompts?'pruefung':'projekt');
+  } catch(e){ alert(e.message); }
+}
 renderKnopfPruefen();
 configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(darstellerLaden)
   .then(standHolen).then(() => { let m = 'easy'; try { m = localStorage.getItem('uiModus') || 'easy'; } catch(e) {}
