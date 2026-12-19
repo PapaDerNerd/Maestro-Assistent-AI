@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.42.1 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.43.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -125,3 +125,9 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - Scripted short films use timed shots, dialogue, mouth rules and final states derived from the script. Recognised positions and handoffs persist. Newly generated drafts with red continuity errors are checked again without free AI descriptions. Remaining red errors block approval.
 - Give new concept props a fixed English name, for example “Candy cane = a single red-and-white striped candy cane: table → Tom → Mallemaus”. Visible scripted actions determine ownership. Matching uses text patterns. Check ambiguous actions and handoffs in the test clip.
 - The scene builder flags clear conflicts with fixed time, weather, lighting and style before planning. Profiles stay intact. The German preview normalises recognised prop names.
+
+## 1.43.0
+
+- Workshop → Maestro features → Check features shows a recommendation and an alternative when available for image generation and editing. Selection uses the detected GPU, VRAM, RAM and current Maestro catalog. Installed models in each tier take priority.
+- NVFP4 and Nunchaku FP4 are reserved for RTX 50 cards. Below 32 GB RAM only INT4 or GGUF Q4 variants of large models are considered. Gated, experimental and unapproved models remain unstarred.
+- Only FLUX.2 Klein 9B on the reported RTX 4060 with 8 GB VRAM and 32 GB RAM is marked as tested. Other recommendations are starting points. No automatic download or model switch.

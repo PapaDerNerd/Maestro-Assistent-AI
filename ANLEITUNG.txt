@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.42.1 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.43.0 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -234,3 +234,9 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 - Der Kurzfilmplaner baut Shot-Marken, Dialoge, Mundregeln und Endzustände aus dem Drehbuch. Erkannte Positionen und Übergaben werden fortgeschrieben. Bei roten Kontinuitätsfehlern wird ein neu erzeugter Entwurf ohne die freien KI-Beschreibungen erneut geprüft. Verbleibende rote Fehler sperren die Freigabe.
 - Neue Gegenstände im Konzept mit einem festen englischen Namen angeben, zum Beispiel „Zuckerstange = a single red-and-white striped candy cane: Tisch → Tom → Mallemaus“. Sichtbare Handlungen im Drehbuch bestimmen den Besitzer. Die Erkennung nutzt Textmuster. Bitte mehrdeutige Aktionen und alle Übergaben im Testclip kontrollieren.
 - Der Szenenbaukasten meldet klare Widersprüche zu Tageszeit, Wetter, Licht und Bildstil vor der Planung. Feste Steckbriefe bleiben erhalten. Die deutsche Anzeige vereinheitlicht erkannte Requisitennamen.
+
+## 1.43.0
+
+- Werkstatt → Maestro-Funktionen → Funktionen prüfen zeigt die Empfehlung und, wenn verfügbar, eine Alternative für Bilderzeugung und Bildbearbeitung. Die Auswahl berücksichtigt die erkannte Grafikkarte, VRAM, RAM und Maestros aktuelles Angebot. Installierte Modelle der jeweiligen Stufe werden bevorzugt.
+- NVFP4 und Nunchaku FP4 sind RTX-50-Karten vorbehalten. Unter 32 GB RAM kommen bei großen Modellen nur INT4 oder GGUF Q4 infrage. Gesperrte, experimentelle und nicht freigegebene Varianten bleiben ohne Stern.
+- Nur FLUX.2 Klein 9B auf der gemeldeten RTX 4060 mit 8 GB VRAM und 32 GB RAM gilt als getestet. Alle weiteren Empfehlungen sind Startwerte. Es gibt keinen automatischen Download oder Modellwechsel.

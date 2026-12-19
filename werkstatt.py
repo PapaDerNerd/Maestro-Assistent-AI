@@ -26,10 +26,8 @@ FUNKTIONEN = [
     {"id": "director.story", "name": "Kurzfilme / Musikvideos (H3)", "nutzen": "Grundfunktion des Assistenten"},
     {"id": "audio.speech", "name": "Stimmen erzeugen (Sprachmodelle)", "nutzen": "Stimmproben per Beschreibung erzeugen",
      "empfohlen": "qwen3_tts_voicedesign"},
-    {"id": "image.edit", "name": "Bilder bearbeiten", "nutzen": "Referenzbilder ändern (Outfit, Hintergrund, Ganzkörper)",
-     "empfohlen": "flux2_klein_9b"},
-    {"id": "image.generate", "name": "Bilder erzeugen", "nutzen": "neue Figuren/Orte als Referenz erzeugen",
-     "empfohlen": "flux2_klein_9b"},
+    {"id": "image.edit", "name": "Bilder bearbeiten", "nutzen": "Referenzbilder ändern (Outfit, Hintergrund, Ganzkörper)"},
+    {"id": "image.generate", "name": "Bilder erzeugen", "nutzen": "neue Figuren/Orte als Referenz erzeugen"},
     {"id": "title.card", "name": "Titelkarten (Vor-/Abspann)", "nutzen": "exakter Text, auf dem Prozessor gerendert"},
 ]
 
@@ -44,6 +42,12 @@ ZUSTAND: dict = {}
 def faehigkeiten(mcp) -> dict:
     d = mcp.aufruf("get_creation_defaults", timeout=60) or {}
     modelle = d.get("models") or []
+    import benchmark
+    import hardware
+    try:
+        hw = benchmark.hardware()
+    except (OSError, ValueError, RuntimeError, IndexError):
+        hw = {}
     zeilen = []
     for f in FUNKTIONEN:
         if f["id"] == "title.card":
@@ -51,8 +55,12 @@ def faehigkeiten(mcp) -> dict:
             continue
         ziel = "video.references" if f["id"] == "director.story" else f["id"]
         passend = [m for m in modelle if ziel in (m.get("workflows") or [])]
+        zeile = dict(f)
+        if ziel in ("image.edit", "image.generate"):
+            tipp = hardware.bildempfehlung(hw, ziel, passend)
+            zeile.update(bildtipp=tipp, empfohlen=tipp.get("empfohlen"), alternative=tipp.get("alternative"))
         zeilen.append({
-            **f,
+            **zeile,
             "installiert": [{"id": m["model_type"], "name": m.get("name") or m["model_type"]} for m in passend if m.get("is_downloaded")],
             "ladbar": [{"id": m["model_type"], "name": m.get("name") or m["model_type"]} for m in passend if not m.get("is_downloaded")],
         })

@@ -1554,6 +1554,93 @@ class SeitenUndTischTest(unittest.TestCase):
         self.assertNotIn("einschub", clips[1])
 
 
+class Bildmodell143Test(Basis):
+    def setUp(self):
+        super().setUp()
+        self.klein = "flux2_klein_9b"
+        self.qwen = "qwen_image_edit_plus2_20B"
+        self.nunchaku = "qwen_image_edit_plus_20B_nunchaku_r128_"
+        self.angebot = [self.klein, "flux2_klein_4b", "z_image", self.nunchaku+"int4",
+                        self.nunchaku+"fp4", "qwen_image_edit_2511_20B_fp8_lightning_4step",
+                        "flux2_dev", "flux2_dev_nvfp4", "qwen_image_2512_20B", "flux_krea",
+                        "flux_dev_kontext", self.qwen, "qwen_image_edit_20B_gguf_q4_k_m"]
+
+    def tipp(self, vram=8, ram=32, gpu="NVIDIA GeForce RTX 4060", ziel="image.generate", ids=None, lokal=()):
+        import hardware
+        modelle = [dict(model_type=k, name=k, workflows=[ziel], is_downloaded=k in lokal)
+                   for k in (self.angebot if ids is None else ids)]
+        return hardware.bildempfehlung(dict(gpu=gpu,ram_gb=ram,vram_gb=vram),ziel,modelle)
+
+    def test_grenzen(self):
+        for vram, stufe, erzeugen, bearbeiten in [
+                (6,"Einstieg",self.klein,self.klein),(9.9,"Einstieg",self.klein,self.klein),
+                (10,"Mittel",self.klein,self.klein),(13.9,"Mittel",self.klein,self.klein),
+                (14,"Stark","qwen_image_2512_20B",self.qwen),(21.9,"Stark","qwen_image_2512_20B",self.qwen),
+                (22,"Sehr stark","flux2_dev",self.qwen)]:
+            for ziel, erwartet in [("image.generate",erzeugen),("image.edit",bearbeiten)]:
+                tipp=self.tipp(vram,ziel=ziel)
+                self.assertEqual((tipp["stufe"],tipp["empfohlen"]),(stufe,erwartet))
+                self.assertNotEqual(tipp["alternative"],erwartet)
+                self.assertFalse(tipp["getestet"])
+
+    def test_hardware(self):
+        self.assertTrue(self.tipp()["getestet"])
+        self.assertTrue(self.tipp()["auslagerung"])
+        for gpu in ("", "unbekannt", "AMD Radeon RX 7900"):
+            self.assertFalse(self.tipp(gpu=gpu))
+        for vram in (0,5.9,None,"defekt"):
+            self.assertFalse(self.tipp(vram))
+        self.assertFalse(self.tipp(gpu="RTX 3060")["getestet"])
+        self.assertFalse(self.tipp(ram=64)["getestet"])
+
+    def test_blackwell(self):
+        for gpu in ("RTX 2080 Ti","RTX 3090","RTX 4090","RTX A5000","RTX 5000 Ada Generation"):
+            self.assertEqual(self.tipp(24,gpu=gpu)["empfohlen"],"flux2_dev")
+            self.assertNotIn("nvfp4",self.tipp(24,gpu=gpu).get("alternative",""))
+            self.assertEqual(self.tipp(gpu=gpu,ziel="image.edit")["alternative"],self.nunchaku+"int4")
+            self.assertNotIn("empfohlen",self.tipp(24,gpu=gpu,ids=["flux2_dev_nvfp4"]))
+        self.assertEqual(self.tipp(32,gpu="NVIDIA GeForce RTX 5090")["empfohlen"],"flux2_dev_nvfp4")
+        self.assertEqual(self.tipp(gpu="RTX 5060 Laptop GPU",ziel="image.edit")["alternative"],self.nunchaku+"fp4")
+
+    def test_ram(self):
+        for ram in (None,16,31.9):
+            for vram in (8,12,16,24):
+                for ziel in ("image.generate","image.edit"):
+                    tipp=self.tipp(vram,ram,"RTX 5090",ziel)
+                    for key in ("empfohlen","alternative"):
+                        mid=tipp.get(key,"")
+                        self.assertFalse(mid.startswith("flux2_dev"))
+                        self.assertTrue("20B" not in mid or "int4" in mid or "gguf_q4" in mid)
+        self.assertEqual(self.tipp(12,ziel="image.edit")["alternative"],"qwen_image_edit_2511_20B_fp8_lightning_4step")
+
+    def test_installation(self):
+        tipp=self.tipp(lokal=["z_image"])
+        self.assertEqual(tipp["empfohlen"],"z_image")
+        self.assertFalse(tipp["getestet"])
+        self.assertTrue(tipp["alternative_getestet"])
+        self.assertEqual(self.tipp(16,ids=[self.klein])["empfohlen"],self.klein)
+        self.assertNotIn("empfohlen",self.tipp(ids=[]))
+        self.assertNotIn("empfohlen",self.tipp(ids=["fibo","krea2","flux3_klein","hidream","ming","neues_modell"]))
+
+    def test_werkstatt(self):
+        from unittest.mock import patch
+        modelle=[dict(model_type=k,name=n,is_downloaded=True,workflows=[w])
+                 for k,n,w in [(self.klein,"Flux (Gated)","image.generate"),
+                               ("z_image","Z-Image Turbo (Experimental)","image.generate"),
+                               ("flux2_klein_4b","Flux 4B","image.generate"),
+                               (self.nunchaku+"int4","Qwen INT4","image.edit")]]
+        self.maestro.antworten["get_creation_defaults"]={"models":modelle}
+        with patch("benchmark.hardware",return_value=dict(gpu="RTX 4060",vram_gb=8,ram_gb=32)):
+            r=self.senden("/api/werkstatt/faehigkeiten")
+        f={x["id"]:x for x in r["funktionen"]}
+        self.assertEqual(f["image.generate"]["empfohlen"],"flux2_klein_4b")
+        self.assertEqual(len(f["image.generate"]["installiert"]),3)
+        self.assertIsNone(f["image.generate"]["alternative"])
+        self.assertEqual(f["image.edit"]["empfohlen"],self.nunchaku+"int4")
+        self.assertEqual(f["audio.speech"]["empfohlen"],"qwen3_tts_voicedesign")
+        self.assertEqual(self.maestro.namen(),["get_creation_defaults"])
+
+
 class HardwareEmpfehlungTest(unittest.TestCase):
     def test_stufen(self):
         import hardware as hwm

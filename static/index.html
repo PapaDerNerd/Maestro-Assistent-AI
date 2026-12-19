@@ -345,6 +345,10 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #kBaukasten button[aria-pressed=true]{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}
 #kBaukasten :focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
 .bkVorschau{padding:12px;border-left:3px solid var(--akzent);background:var(--feld);line-height:1.6;overflow-wrap:anywhere}
+.wsTipp{margin-top:8px;line-height:1.55;border-left:2px solid var(--akzent);padding-left:10px}
+.wsStern{color:var(--akzent)}
+#wsFunktionen{overflow-x:auto}
+#wsFunktionen td{vertical-align:top;overflow-wrap:anywhere;min-width:120px}
 </style>
 </head>
 <body>
@@ -2918,9 +2922,9 @@ $('wsPruefen').onclick = async () => {
   wsFehler(); $('wsFunktionen').textContent = '⏳ frage Maestro …';
   try {
     const d = await api('/api/werkstatt/faehigkeiten', {});
-    $('wsFunktionen').innerHTML = '<table><tr><th>Funktion</th><th>Wofür</th><th>Installiert</th><th>Herunterladbar</th></tr>' + d.funktionen.map(f => `<tr>
-      <td><b>${esc(f.name)}</b></td><td>${esc(f.nutzen)}</td>
-      <td>${f.installiert.length ? '✅ ' + f.installiert.map(m => esc(m.name || m)).join('<br>✅ ') : '❌ keins'}</td>
+    $('wsFunktionen').innerHTML = '<p class="hinweis">'+esc(t('Die Empfehlung ändert keine Modelleinstellungen.'))+'</p><table><tr><th>Funktion</th><th>Wofür</th><th>Installiert</th><th>Herunterladbar</th></tr>' + d.funktionen.map(f => `<tr>
+      <td><b>${esc(t(f.name))}</b></td><td>${esc(t(f.nutzen))}${wsHinweis(f)}</td>
+      <td>${f.installiert.length ? '✅ ' + f.installiert.map(m => wsModell(f,m)).join('<br>✅ ') : '❌ keins'}</td>
       <td>${wsLadbar(f)}</td></tr>`).join('') + '</table><p class="hinweis" id="wsDl"></p>';
     $('wsFunktionen').querySelectorAll('[data-laden]').forEach(b => b.onclick = async () => {
       if (!confirm('Maestro lädt das Modell „' + b.dataset.laden + '“ herunter. Das können mehrere GB sein. Fortfahren?')) return;
@@ -2928,11 +2932,34 @@ $('wsPruefen').onclick = async () => {
     });
   } catch(e) { $('wsFunktionen').textContent = ''; wsFehler(e); }
 };
+function wsModell(f,m){
+  let label=esc(m.name || t(m));
+  if (!m.id) return label;
+  if (m.id===f.empfohlen) label += ' <b class="wsStern">⭐ '+esc(t('empfohlen'))+'</b>';
+  else if (m.id===f.alternative) label += ' <b>('+esc(f.bildtipp?.alternative_getestet?t('Alternative · getestet'):t('Alternative · ungetestet'))+')</b>';
+  return label;
+}
+function wsHinweis(f){
+  const h=f.bildtipp;
+  if (!h) return '';
+  const box=text=>'<div class="hinweis wsTipp">'+text+'</div>';
+  if (!h.stufe) return box(esc(t('Für eine Empfehlung fehlt eine erkannte NVIDIA-Grafikkarte mit mindestens 6 GB VRAM.')));
+  const info=[h.gpu,h.vram_gb+' GB VRAM',h.ram_gb?h.ram_gb+' GB RAM':'',t(h.stufe)].filter(Boolean);
+  if(!f.empfohlen) return box(esc(info.join(' · '))+'<br>'+esc(t('Keine passende Empfehlung im Maestro-Angebot.')));
+  const status=h.getestet?t('Auf dieser Konfiguration getestet'):t('Ungetesteter Startwert');
+  const erzeugen=h.empfohlen.startsWith('flux2_dev')?t('Die 32B-Variante ist für viel Grafikspeicher vorgesehen.'):
+    ['z_image','flux2_klein_4b'].includes(h.empfohlen)?t('Kompaktere Variante für schnelle Referenzbilder.'):t('Für Referenzbilder passend zur Speicherstufe.');
+  const grund=f.id==='image.edit'?t('Beim Bearbeiten hat die Wiedererkennbarkeit der Figur Vorrang. Behalte den Bild-Look des Projekts bei.'):erzeugen;
+  return box('<b>'+esc(t('Empfohlen für deine Grafikkarte'))+'</b><br>'+esc(info.join(' · '))+'<br>'+
+    esc(status)+' · '+esc(h.installiert?t('Bereits installiert'):t('Download erforderlich'))+'<br>'+
+    esc(grund)+(h.auslagerung?'<br>'+esc(t('Bei knappem VRAM kann 9B Daten in den Arbeitsspeicher auslagern und langsamer laufen.')):''));
+}
 function wsLadbar(f){
   if (!f.ladbar.length) return '–';
-  const zeile = m => `<div>${esc(m.name)} ${m.id === f.empfohlen ? '<b>(empfohlen)</b>' : ''} <button class="knopf zweit" style="padding:3px 8px;margin:2px" data-laden="${esc(m.id)}">⬇ laden</button></div>`;
-  const top = f.ladbar.filter(m => m.id === f.empfohlen), rest = f.ladbar.filter(m => m.id !== f.empfohlen);
-  return top.map(zeile).join('') + (rest.length ? `<details><summary class="hinweis" style="cursor:pointer">${rest.length} weitere Modelle</summary>${rest.map(zeile).join('')}</details>` : '');
+  const zeile = m => `<div>${wsModell(f,m)} <button class="knopf zweit" style="padding:3px 8px;margin:2px" data-laden="${esc(m.id)}">⬇ laden</button></div>`;
+  const top = [f.empfohlen,f.alternative].map(id=>f.ladbar.find(m=>m.id===id)).filter(Boolean);
+  const rest = f.ladbar.filter(m=>!top.includes(m));
+  return top.map(zeile).join('') + (rest.length ? `<details><summary class="hinweis" style="cursor:pointer">${esc(t('Weitere Modelle'))} (${rest.length})</summary>${rest.map(zeile).join('')}</details>` : '');
 }
 async function wsDownloads(){
   try {

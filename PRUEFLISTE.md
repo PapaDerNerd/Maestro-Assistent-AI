@@ -72,3 +72,10 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Tom und Mallemaus mit genau einer rot-weiß gestreiften Zuckerstange. Letzte Szene ohne Sprache. Zweites Exemplar, geänderter Name und Wechsel ohne Übergabe sperren die Freigabe.
 - [ ] Nacht am festen Ort mit Tageslicht im Baukasten vergleichen. Widerspruch auflösen und erneut planen.
 - [ ] In Schritt 6 zwischen Claude, Gemini und ChatGPT wechseln, eingefügte Texte prüfen. In Easy und Profi sowie Deutsch und Englisch wiederholen.
+
+## 1.43.0 – Bildmodelle nach Hardware
+
+- [ ] Werkstatt auf Deutsch und Englisch prüfen. Nur die von Maestro für jede Aufgabe angebotenen Modelle dürfen einen Stern erhalten.
+- [ ] Bei 6, 10, 14 und 22 GB VRAM die Stufe und die Reihenfolge der installierten sowie ladbaren Modelle prüfen.
+- [ ] RTX 40 und RTX 50 sowie 16 und 32 GB RAM vergleichen. Unbekannte, experimentelle und zugangsbeschränkte Modelle in der Liste belassen.
+- [ ] Ohne geeignete Grafikkarte oder ohne passende Kandidaten keinen Stern anzeigen. Ohne Bestätigung kein Download.

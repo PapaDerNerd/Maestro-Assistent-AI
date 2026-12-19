@@ -651,3 +651,28 @@ KI	AI
 Antwort von Claude, Gemini oder ChatGPT hier einfügen	Paste the response from Claude, Gemini or ChatGPT here
 Claude, Gemini und ChatGPT per Kopieren nutzen. Du entscheidest, welche Texte und Bilder du im Chat einfügst.	Use Claude, Gemini and ChatGPT via copy and paste. You decide which text and images to share in chat.
 Antworten in den Entwurf einarbeiten	Apply answers to draft
+Empfohlen für deine Grafikkarte	Recommended for your graphics card
+Auf dieser Konfiguration getestet	Tested on this configuration
+Ungetesteter Startwert	Untested starting point
+Alternative	Alternative
+Keine passende Empfehlung im Maestro-Angebot.	No suitable recommendation in Maestro’s catalog.
+Für eine Empfehlung fehlt eine erkannte NVIDIA-Grafikkarte mit mindestens 6 GB VRAM.	A recommendation requires a detected NVIDIA graphics card with at least 6 GB of VRAM.
+Für Referenzbilder passend zur Speicherstufe.	For reference images at this memory tier.
+Beim Bearbeiten hat die Wiedererkennbarkeit der Figur Vorrang. Behalte den Bild-Look des Projekts bei.	Editing prioritises character identity. Keep the project’s visual style.
+Bei knappem VRAM kann 9B Daten in den Arbeitsspeicher auslagern und langsamer laufen.	With limited VRAM, 9B may offload data to system RAM and run more slowly.
+Bereits installiert	Already installed
+Download erforderlich	Download required
+Die Empfehlung ändert keine Modelleinstellungen.	Recommendations do not change model settings.
+Weitere Modelle	More models
+Bilder erzeugen	Generate images
+Bilder bearbeiten	Edit images
+Kurzfilme / Musikvideos (H3)	Short films / music videos (H3)
+Stimmen erzeugen (Sprachmodelle)	Generate voices (speech models)
+Stimmproben per Beschreibung erzeugen	Create voice samples from a description
+neue Figuren/Orte als Referenz erzeugen	Create reference images for characters and locations
+Titelkarten (Vor-/Abspann)	Title cards (opening/end credits)
+eingebaut	Built in
+Kompaktere Variante für schnelle Referenzbilder.	Smaller model for quick reference images.
+Die 32B-Variante ist für viel Grafikspeicher vorgesehen.	The 32B model is intended for high VRAM capacity.
+Alternative · ungetestet	Alternative · untested
+Alternative · getestet	Alternative · tested
