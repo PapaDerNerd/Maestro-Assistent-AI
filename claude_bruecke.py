@@ -307,7 +307,8 @@ def uebernehmen(projekt: dict, fenster: list[dict], daten: dict) -> tuple[list[d
     k["shots"] = [{"nr": n, "idee": planer.eine_zeile(nach_nr[n].get("idee"))} for n in sorted(nach_nr)]
     projekt["konzept"] = _konzept.requisiten(_konzept.bereinigen(k, len(fenster)), projekt)
     projekt["_shot_infos"] = {i["nr"]: i for i in projekt.get("shot_infos") or []}
-    film = projekt.get("art") == "kurzfilm"
+    import requisiten
+    film = projekt.get("art") == "kurzfilm" or requisiten.kompakt(projekt)
     prompts = []
     for f in fenster:
         c = nach_nr[f["index"]]

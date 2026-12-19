@@ -223,3 +223,9 @@ modification only with the author's permission. Unofficial companion tool, not a
 
 - Easy und Profi zeigen bei der Bildanalyse, KI-Regie, Konzeptplanung, Prompterstellung und Prüfung vor dem Rendern den Arbeitsschritt und die verstrichene Zeit. Bei Hintergrundaufgaben erscheint die letzte Meldung.
 - Während der Vorbereitung sind Eingaben im Assistenten gesperrt. Die Anzeige schließt nach Abschluss oder Fehler automatisch. Externe Chat-Antworten, Freigabe und laufende Render bleiben bedienbar.
+
+## 1.44.0
+
+- Dialoge und Übergaben im Drehbuch aktivieren automatisch eine kompakte Regie. Jede Dialogzeile erhält einen Shot mit Zeitmarke ab 00:00.000, Sprecherregel und Endzustand. Stumme Übergaben bleiben im Ablauf. Reine Musikvideos behalten die freie Kamera.
+- Bernd und Dino sowie Tom und Mallemaus dienen als Prüffälle für Startposition, einheitliche englische Requisitennamen und sichtbare Übergaben. Die Prüfung akzeptiert ältere Prompts ohne erste Zeitmarke.
+- Vor Testclip und Freigabe zeigen Easy und Profi mögliche Abweichungen zwischen Bild-Look und Referenzen. Hinweise stammen aus der optionalen lokalen Bildanalyse, dem Steckbrief, der Beschreibung oder dem Dateinamen. Unklare Bilder werden gekennzeichnet.

@@ -164,7 +164,7 @@ def nur_look(text, projekt):
     if any(regel.search(t) for t in teile[::2]):
         teile[::2] = [regel.sub(lambda m: neu, t) for t in teile[::2]]
     elif neu:
-        start = re.match(r"\s*\[Shot 1\]\s*", teile[0], re.I)
+        start = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", teile[0], re.I)
         i = start.end() if start else 0
         teile[0] = teile[0][:i] + neu + " " + teile[0][i:]
     return "".join(teile)

@@ -185,7 +185,7 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
         + dinge_satz(rest + " " + _start_text(prompt), dinge)   # v1.33.0: Stil-Satz hinter dem Ort
     if not satz:
         return neu
-    m = re.match(r"\s*\[Shot 1\]\s*", neu)
+    m = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", neu)
     start = m.end() if m else 0
     i = neu.find(MARKE, start)
     if i == start:     # hinter den Figuren-Satz
@@ -425,7 +425,7 @@ def einfuegen(prompt: str, briefe: dict[str, str]) -> str:
         return ohne
     # Punkte im Steckbrief zu Semikolons, damit der Satz eindeutig am ersten ". " endet (wichtig fuers Ersetzen)
     satz = MARKE + " " + ", ".join(f"{n} ({_satzteile(t.rstrip('. '))})" for n, t in figuren) + ". "
-    m = re.match(r"\s*\[Shot 1\]\s*", ohne)
+    m = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", ohne)
     if m:
         return ohne[:m.end()] + satz + ohne[m.end():]
     return satz + ohne
@@ -742,7 +742,7 @@ def uebergabe_einfuegen(jetzt: str, vorher: str, projekt: dict) -> str:
     satz = uebergabe_satz(vorher, ohne, projekt)
     if not satz:
         return ohne
-    m = re.match(r"\s*\[Shot 1\]\s*", ohne)
+    m = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", ohne)
     start = m.end() if m else 0
     for marke in (MARKE, MARKE_ORT, MARKE_NEBEN, MARKE_DINGE):   # hinter die festen Saetze
         i = ohne.find(marke, start)

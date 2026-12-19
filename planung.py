@@ -531,7 +531,8 @@ def plan_erstellen(eingabe: dict) -> None:
     melden(f"Maestro schlaegt {len(fenster)} Shots vor. Modell: {kontext.get('model_type')}")
     if projekt.get("art") != "kurzfilm":
         ausrichten(projekt)
-    else:
+    import requisiten
+    if projekt.get("art") == "kurzfilm" or requisiten.kompakt(projekt):
         projekt["einblendungen"] = drehbuch.texte(projekt.get("szenen", ""))
         struktur = drehbuch.zerlegen(projekt.get("szenen", ""), planer.namen(projekt))
         verteilung, warnungen = drehbuch.verteilen(struktur, fenster)

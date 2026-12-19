@@ -683,7 +683,7 @@ class Kontinuitaet1411Test(Basis):
         w=ko.bericht(self.p,1,falsch)["hinweise"]
         self.assertTrue(any(x["fund"]=="bench" for x in w))
         self.assertTrue(any(x["fund"]=="glass" for x in w))
-        self.assertIn("<d>[German] glass</d> Final state: Dino holds the cup.",ko.normalisieren(self.p,falsch))
+        self.assertIn("<d>[German] glass</d> Final state: Dino holds the mug.",ko.normalisieren(self.p,falsch))
         self.assertEqual(ko.normalisieren(self.p,"A glass door."),"A glass door.")
         self.p["briefing"]="Eine Bank und ein Glas."
         self.assertEqual(ko.normalisieren(self.p,falsch),falsch)
@@ -749,28 +749,96 @@ class Drehbuch1421Test(Basis):
             konzept=dict(motive=["Zuckerstange = a single "+self.cane+": Tisch → Tom → Mallemaus"]))
         self.p["dialog_plan"]={"1":[dict(name="Tom",text="Für dich!"),dict(name="Mallemaus",text="Danke!")]}
 
+    def _beispiele(self):
+        import drehbuch
+        bernd = ("1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.\n"
+                 "Bernd: Einen Glühwein, kleiner Dino?\n2. Dino plustert sich auf und zeigt auf sich.\n"
+                 "Dino: Klein? Ich bin ein T-Rex!\n3. Bernd reicht ihm den Becher über die Theke. "
+                 "Dino nimmt ihn mit beiden Ärmchen, sein stolzes Grinsen friert ein.\n"
+                 "Bernd: Dann zahlst du auch wie ein Großer!")
+        for s,rollen,ding,motive in [(bernd,["Bernd","Dino"],"red mug",[]),
+                                     (self.s,["Tom","Mallemaus"],self.cane,self.p["konzept"]["motive"])]:
+            ds=[d for z in drehbuch.zerlegen(s,rollen) for d in z["dialoge"]]
+            p=self.projekt(art="kurzfilm",szenen=s,fenster=[self.f],format="9:16",
+                           bilder=[dict(label=n,rolle="character") for n in rollen],
+                           dialog_plan={"1":ds},stimmen_audio={rollen[0].lower():1},
+                           konzept=dict(motive=motive),stil=dict(look="realistisch"))
+            yield p,ds,ding
+
+    def test_referenzpruefung(self):
+        import pruefung
+        for p,ds,ding in self._beispiele():
+            prompt=(Path(__file__).parent / ("bernd_dino.txt" if ding=="red mug" else "tom_mallemaus.txt")).read_text(encoding="utf-8").strip()
+            self.assertEqual(self.senden("/api/prompt_check",dict(nr=1,prompt=prompt,dauer=10)),[])
+            self.assertEqual(pruefung.korrigieren(prompt)["prompt"],prompt)
+            falsch=prompt.replace(ds[0]["text"],"Zusatz!")
+            self.assertTrue(any(w["stufe"]=="rot" for w in self.senden("/api/prompt_check",dict(nr=1,prompt=falsch,dauer=10))))
+
+    def test_ein_block_zu_dialogshots(self):
+        import steckbrief, planung, prompt_sprache, claude_bruecke
+        from unittest.mock import patch
+        from copy import deepcopy
+        for p,ds,ding in self._beispiele():
+            block=dict(shots=[dict(beschreibung="Die Kamera schwenkt. Tom lifts a bottle. A lamp shines. Final state: Two bags.")],
+                       soundscape="A guitar plays.",video_prompt="Falscher Ersatz.")
+            p["briefing"]=p["szenen"]
+            with patch.object(planer,"_regie_antwort",return_value=deepcopy(block)):
+                t=planer.prompt_schreiben(None,{},p,self.f,"",1)["video_prompt"]
+            kopie,_=claude_bruecke.uebernehmen(deepcopy(p),[self.f],dict(konzept=p["konzept"],clips=[dict(block,nr=1)]))
+            self.assertEqual(kopie[0]["video_prompt"],t)
+            t=steckbrief.alles_einfuegen(t,p)
+            self.assertEqual(planer.prompt_zeiten_saeubern(t),t)
+            self.assertTrue(t.startswith("[Shot 1] At 00:00.000, "))
+            teile=re.split(r"\[Shot \d+\] At \d\d:\d\d\.\d{3}, ",t)[1:]
+            self.assertEqual(len(teile),len(ds))
+            for i,(teil,d) in enumerate(zip(teile,ds),1):
+                self.assertIn(f"[Shot {i}] At ",t)
+                self.assertEqual(teil.count("Only "+d["name"]+" moves his mouth"),1)
+                self.assertEqual(teil.count("Final state:"),1)
+                self.assertLess(teil.index(d["text"]+"</d>"),teil.index("Final state:"))
+                self.assertIn("the single "+ding,teil.split("Final state:")[1])
+            self.assertEqual(t.count("everyone else stays quiet"),1)
+            self.assertTrue(t.endswith("everyone else stays quiet."))
+            self.assertFalse(prompt_sprache.deutsch(t,planer.namen(p)))
+            self.assertNotRegex(t.replace("the single "+ding,""),r"\b(cup|glass|mug|cane|bottle|lamp|bags|guitar|Kamera|schwenkt)\b")
+            self.assertEqual(planung.clip_details(p,t,"")["requisiten"],[ding.split()[-1] if ding=="red mug" else ding])
+            self.assertEqual(self.senden("/api/prompt_check",dict(nr=1,prompt=t,dauer=10)),[])
+            self.assertIn("voice referenced from <Audio 1>",t)
+
+    def test_stumme_uebergabe_und_musik(self):
+        import requisiten
+        p=dict(self.p,szenen="1. Tom gibt Mallemaus die Zuckerstange.",dialog_plan={},
+               konzept=dict(motive=["Zuckerstange = a single candy cane: Tom → Mallemaus"]))
+        self.assertTrue(requisiten.kompakt(p))
+        t=planer.kurzfilm_nachbearbeiten(dict(shots=[dict(beschreibung="The camera zooms past a guitar.")]),p,self.f)["video_prompt"]
+        self.assertIn("Tom hands the single candy cane to Mallemaus",t)
+        self.assertNotRegex(t,"guitar|zooms|<d>")
+        self.assertFalse(requisiten.kompakt(dict(art="musikvideo",liedtext="Tom: Für dich!")))
+        self.assertIn("zooms",planer.h3_prompt_bauen(dict(shots=[dict(beschreibung="The camera zooms in.")]),10,False))
+
     def test_zuckerstange(self):
         import kontinuitaet as ko, planung
         falsch = dict(shots=[dict(beschreibung="Tom takes a second candy cane."),
                              dict(beschreibung="Mallemaus prepares to take the candy cane. Final state: Mallemaus holds it.")])
         text = planer.kurzfilm_nachbearbeiten(falsch,self.p,self.f)["video_prompt"]
-        self.assertEqual(text.count("Final state:"),3)
+        self.assertEqual(text.count("Final state:"),2)
+        self.assertLess(text.index("Danke!"),text.index("Tom hands"))
         self.assertEqual(text.count("<d>"),2)
         self.assertNotIn("prepares",text)
-        self.assertIn("Tom hands the "+self.cane+" to Mallemaus",text)
+        self.assertIn("Tom hands the single "+self.cane+" to Mallemaus",text)
         self.assertEqual(ko.bericht(self.p,1,text)["hinweise"],[])
         self.assertIn(self.cane,planung.clip_details(self.p,text,"")["requisiten"])
-        for bad in [text.replace("Tom lifts","Tom lifts a second candy cane and lifts"),
+        for bad in [text.replace("Tom then lifts","Tom lifts a second candy cane and lifts"),
                     text.replace("Tom holds","Mallemaus holds",1),
-                    text.replace("Tom hands the "+self.cane+" to Mallemaus","Tom smiles"),
-                    text.replace("Tom holds the "+self.cane,"Tom holds the candy",1)]:
+                    text.replace("Tom hands the single "+self.cane+" to Mallemaus","Tom smiles"),
+                    text.replace("Tom holds the single "+self.cane,"Tom holds the candy",1)]:
             self.assertTrue(any(w["stufe"]=="rot" for w in ko.bericht(self.p,1,bad)["hinweise"]),bad)
 
     def test_beliebiger_name(self):
         import kontinuitaet as ko
         self.p["szenen"]=self.s.replace("Zuckerstange","Spieluhr")
         self.p["konzept"]["motive"]=["Spieluhr = a single silver music box: Tisch → Tom → Mallemaus"]
-        self.assertEqual(ko.verlauf(self.p,1),[{"silver music box":n} for n in ["Tom","Tom","Mallemaus"]])
+        self.assertEqual(ko.verlauf(self.p,1),[{"silver music box":n} for n in ["Tom","Mallemaus"]])
 
     def test_bernd(self):
         import kontinuitaet as ko
@@ -783,11 +851,11 @@ class Drehbuch1421Test(Basis):
                dialog_plan={"1":[x["dialoge"][0] for x in drehbuch.zerlegen(s)]})
         t=planer.kurzfilm_nachbearbeiten(dict(shots=[{},dict(beschreibung="Dino takes the cup."),{}]),p,self.f)["video_prompt"]
         self.assertEqual(t.count("Final state:"),3)
-        self.assertEqual(t.count("Bernd holds the cup"),2)
-        self.assertIn("lifts a single red cup from the counter",t)
-        self.assertEqual(t.count("moves their mouth for this line"),3)
+        self.assertEqual(t.count("Bernd holds the single red mug"),2)
+        self.assertIn("Initially the single red mug rests on the counter. Bernd pauses with empty hands. Bernd then lifts the single red mug",t)
+        self.assertEqual(t.count("moves his mouth for this line"),3)
         self.assertEqual(t.count("<d>"),3)
-        self.assertIn("Bernd has empty hands, Dino holds the cup",t)
+        self.assertIn("Bernd has empty hands, Dino holds the single red mug",t)
         self.assertNotIn("Dino takes",t)
         self.assertEqual(ko.bericht(p,1,t)["hinweise"],[])
         self.assertEqual(ko.anzeige(p,"Glas <d>Glas</d>"),"Becher <d>Glas</d>")

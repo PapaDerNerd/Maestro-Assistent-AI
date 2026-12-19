@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.43.1 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.44.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -136,3 +136,9 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 
 - Easy and Pro show the current step and elapsed time during image analysis, AI direction, concept planning, prompt creation and pre-render checks. Background tasks show the latest message.
 - Input in the assistant is locked during preparation. The overlay closes automatically on completion or error. External chat replies, approval and ongoing renders remain accessible.
+
+## 1.44.0
+
+- Dialogue and handoffs in the script automatically use compact direction. Every spoken line gets a timed shot starting at 00:00.000, speaker instructions and a final state. Silent handoffs stay in sequence. Music-only videos retain free camera movement.
+- Bernd and Dino plus Tom and Mallemaus are regression cases for initial positions, consistent English prop names and visible transfers. Checks accept earlier prompts without an initial timestamp.
+- Before a test clip or approval, Easy and Pro flag possible reference style mismatches based on optional local image analysis, profile, description or file name. Unknown styles are indicated.

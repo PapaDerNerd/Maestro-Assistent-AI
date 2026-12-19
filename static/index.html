@@ -361,6 +361,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
 #arbeitZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}
 @keyframes arbeiten{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){#arbeitZeit::before{animation:none}}
+.lookHinweis{border-left:4px solid var(--warn);padding:10px 14px;background:var(--feld);color:var(--text);line-height:1.55}
 </style>
 </head>
 <body>
@@ -725,6 +726,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
   </div>
   <div class="karte" id="testKarte">
     <h2>🧪 Testlauf (Probeclip)</h2>
+    <p class="lookHinweis" role="status" hidden></p>
     <p class="hinweis">Teste einen Clip vor dem ganzen Film. Für Vergleiche jeweils nur eine Einstellung ändern. Auch bei gleichen Einstellungen kann das Bild variieren.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label style="margin:0">Clip</label><select id="testClip" style="width:auto;min-width:200px"></select>
@@ -770,6 +772,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <span class="hinweis" id="leisteFreigabe">Noch kein Plan.</span>
     <div class="fehler" id="fehler2" role="alert" aria-live="polite"></div>
     <div class="rechts" id="goBox">
+      <p class="lookHinweis" role="status" hidden></p>
       <label class="freigabeOK"><input type="checkbox" id="okHaken"> Ich habe alles geprüft. OK, so rendern.</label>
       <button class="knopf gross" id="renderKnopf" disabled>▶ Rendern starten</button>
       <div class="hinweis" id="renderInfo" role="status" aria-live="polite" style="flex-basis:100%;text-align:right"></div>
@@ -2390,6 +2393,7 @@ function shotStand(c){
     '<th>'+uiText('Endzustand im Prompt','Final state in prompt')+'</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
 }
 function planZeigen(p){
+  lookInfo();
   if (planBasis === null) planBasis = entwurf();
   testBasis = null; offeneTabellen.clear();
   window.PLAN_OK = false;
@@ -4320,7 +4324,8 @@ function easyZurueckLegen(){
 }
 const easyWert = v => typeof v === 'function' ? v() : v;
 function easyZeigen(n){
-  if (n===4) { lookInfo(); bau?.zeigen(); }
+  if ([4,8,9].includes(n)) lookInfo();
+  if (n===4) bau?.zeigen();
   n = Math.min(10, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
   const st = EASY_SCHRITTE[n - 1];
   easyZurueckLegen(); st.teile.forEach(easyHolen);
@@ -4415,17 +4420,44 @@ function nurLook(){
   return (a.look||'') !== b.look && JSON.stringify(a.genres||[]) === JSON.stringify(b.genres)
       && JSON.stringify({...alt,stil:neu.stil}) === JSON.stringify(neu);
 }
+function bildLook(hinweis){
+  const text = hinweis.toLowerCase().replace(/[_-]/g,' ');
+  if (/\b(?:3d|cgi|pixar|dreidimensional\w*)\b/.test(text)) return 'animation3d';
+  if (/\b(?:pixel art|pixelart|8 bit|16 bit)\b/.test(text)) return 'retro';
+  if (/\b(?:anime|manga|2d|comic\w*|zeichentrick\w*|cartoon\w*)\b/.test(text)) return 'anime';
+  if (/\b(?:photo|photograph\w*|foto|fotograf\w*|photorealistic|fotorealistisch\w*|live action)\b/.test(text)) return 'realistisch';
+  return '';
+}
 function lookInfo(bilder=[]){
-  if (bilder.length) $('regieBefund').dataset.vision = JSON.stringify(bilder);
-  else bilder=JSON.parse($('regieBefund').dataset.vision || '[]');
+  const befund = $('regieBefund').dataset;
+  const refs = Object.entries(GEWAEHLT).filter(([,g])=>['character','scene'].includes(g.rolle));
+  const auswahl = JSON.stringify(refs.map(([pfad,g])=>[pfad,g.label,g.rolle]));
+  if (bilder.length && bilder.some(b=>b.sichtbar)){
+    befund.vision = JSON.stringify(bilder);
+    befund.auswahl = auswahl;
+  }
+  if (befund.auswahl !== auswahl) delete befund.vision;
+  bilder = JSON.parse(befund.vision || '[]');
   $('lookOnly').hidden = !nurLook();
-  const refs = Object.entries(GEWAEHLT).filter(([pfad,g])=>g.rolle === 'character' &&
-    /\b(comic\w*|3d|cartoon\w*|anime|trickfilm\w*|cgi|zeichentrick\w*)\b/i.test(
-      [name(pfad),g.beschreibung,g.steckbrief,bilder.find(x=>x.label===g.label)?.sichtbar].join(' ')));
-  $('lookWarn').textContent = stilWert().look==='realistisch' && refs.length ?
-    uiText('⚠ Dateiname oder Beschreibung deutet auf Comic/3D hin. Das Bild kann den realistischen Look überlagern. ',
-           '⚠ File name or description suggests cartoon/3D. The image may override the realistic look. ') +
-    refs.map(([pfad,g])=>g.label||name(pfad)).join(', ') : '';
+  const ziel=stilWert().look, anders=[], offen=[];
+  const titel=id=>t(STIL_LOOKS.find(x=>x[0]===id)[2]);
+  if (ziel) for (const [pfad,g] of refs){
+    const bezeichnung=g.label||name(pfad);
+    const analyse=bilder.find(b=>b.label===bezeichnung && b.rolle===g.rolle)?.sichtbar;
+    const stil=bildLook(analyse||'') || bildLook([g.beschreibung,g.steckbrief,name(pfad)].join(' '));
+    if (!stil) offen.push(bezeichnung);
+    else if (stil!==ziel) anders.push(bezeichnung+' ('+titel(stil)+')');
+  }
+  const zeilen=[];
+  if (anders.length) zeilen.push(uiText('⚠ Gewählt ist '+titel(ziel)+'. Hinweise auf einen anderen Look bei ',
+    '⚠ Selected style is '+titel(ziel)+'. Possible style mismatch for ')+anders.join(', ')+
+    uiText('. Referenzbilder können den Stil stärker prägen als der Prompt. Bitte Bilder oder Look prüfen.',
+           '. Reference images can outweigh the prompt. Please check the images or style.'));
+  if (offen.length) zeilen.push(uiText('Bildstil unklar bei ','Style unknown for ')+offen.join(', ')+
+    uiText('. Bei Bedarf unter KI-Regie die lokale Bildanalyse aktivieren.','. Optional: run local image analysis under AI director.'));
+  for (const el of document.querySelectorAll('#lookWarn,.lookHinweis')){
+    el.textContent=zeilen.join(' '); el.hidden=!zeilen.length;
+  }
 }
 $('duplizieren').onclick = () => variante(true);
 $('lookOnly').onclick = () => variante(false);

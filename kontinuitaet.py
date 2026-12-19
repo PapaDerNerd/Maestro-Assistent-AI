@@ -74,6 +74,8 @@ VARIANTEN = {"cup": ("glass","mug"), "mug": ("glass","cup"), "glass": ("cup","mu
 def varianten(p, obj):
     for k in obj:
         for alt in VARIANTEN.get(k,()):
+            if obj[k].muster.search(alt):
+                continue
             if alt not in obj and not re.search(r"\b(?:"+DINGE[alt][1]+r")\b",belege(p),re.I):
                 yield k, alt
 
@@ -83,7 +85,7 @@ def normalisieren(p, text):
     obj = requisiten.inventar(p)
     for k,alt in varianten(p,obj):
         for i in range(0,len(teile),2):
-            teile[i] = wort(alt).sub(k, teile[i])
+            teile[i] = wort(alt).sub(obj[k].en.split()[-1], teile[i])
     return "".join(teile)
 
 
@@ -100,12 +102,12 @@ def verlauf(p, nr):
 
 def vorgabe(p, nr):
     zeilen = ["Use only scripted furniture and props. No added seats or changes of posture. "
-              "Keep the camera steady. At most one short camera move per clip unless requested. "
+              "Keep the camera steady unless movement is explicitly requested. "
               "Show every handoff visibly. End every shot with all positions and one owner per prop."]
     obj = requisiten.inventar(p)
     for o in obj.values():
         if o.en:
-            zeilen.append("One instance only: a single "+o.en+".")
+            zeilen.append("One instance only: the single "+o.farbe+o.en+".")
     for i, stand in enumerate(verlauf(p,nr),1):
         for k,n in stand.items():
             zeilen.append(f"Shot {i} final holder or location of {obj[k].en}: {n}.")
@@ -134,13 +136,14 @@ def besitz(k, text, namen, muster=None):
                 if (re.search(r"\b(?:holds?|holding|grips?|gripping|carries|carrying|has|clutches)\s+(?:(?!and\b)[\w-]+\s+){0,12}$",teil,re.I)
                         and not re.search(r"\b(?:not|never|no longer|without|doesn't|no)\b",teil,re.I)):
                     aus.add(name)
-            if re.match(r"\s+(?:is\s+)?in\s+"+n+r"['’]s\s+(?:\w+\s+){0,3}(?:hands?|arms?|paws?)\b",nach,re.I):
+            if re.match(r"\s+(?:is\s+)?(?:still\s+)?in\s+"+n+r"['’]s\s+(?:\w+\s+){0,3}(?:hands?|arms?|paws?)\b",nach,re.I):
                 aus.add(name)
     return aus
 
 
 def bericht(p, nr, text, vorher="", de=""):
     en = sprache.englisch()
+    text = planer.prueftext(text)
     namen, basis = rollen(p), belege(p)
     takte = requisiten.ablauf(p,nr) if nr else []
     soll = [x["nach"] for x in takte]
@@ -159,10 +162,14 @@ def bericht(p, nr, text, vorher="", de=""):
     obj = requisiten.inventar(p)
     muster = {k:o.muster for k,o in obj.items()}
     for k in TRAGBAR:
-        muster.setdefault(k,wort(k))
+        if not any(o.muster.fullmatch(k) for o in obj.values()):
+            muster.setdefault(k,wort(k))
     anzeigen = {k:v[0] for k,v in DINGE.items()}
     anzeigen.update({k:o.de for k,o in obj.items()})
     shots = zerlegen(text)
+    handlung = REDE.sub("",text)
+    if "cup" in obj and obj["cup"].en=="mug" and wort("cup").search(handlung) and wort("mug").search(handlung):
+        hinweis(1,"cup","Einheitlichen Namen verwenden: mug","Use a consistent name: mug",True)
     if len(soll)!=len(shots):
         if obj and soll:
             hinweis(1,"Shot","Shotanzahl weicht vom Drehbuch ab.","Shot count differs from the script.",True)
@@ -182,7 +189,7 @@ def bericht(p, nr, text, vorher="", de=""):
                     hinweis(i,name,name+" → "+position,name+" → "+position,True)
         if not ende and MARKEN.search(text):
             hinweis(i,"","Endzustand fehlt.","Missing final state.")
-        if re.search(r"Fixed look [^.]*\bempty hands\b",roh,re.I):
+        if i != 1 and re.search(r"Fixed look [^.]*\bempty hands\b",roh,re.I):
             hinweis(i,"empty hands","Leere Hände aus dem festen Steckbrief entfernen.",
                     "Remove empty hands from the fixed appearance.")
         for k, altname in varianten(p,obj):
@@ -196,7 +203,8 @@ def bericht(p, nr, text, vorher="", de=""):
             kurzname = o.en.split()[-1]
             if re.search(r"\b(?:two|both|another|second|extra|duplicate|2)\s+(?:[\w-]+ ){0,8}"+re.escape(kurzname)+r"s?\b",teil,re.I):
                 hinweis(i,k,"Mehrere Exemplare: "+o.de,"Multiple copies: "+o.en,True)
-            if k in erwartet and not re.search(r"\b"+re.escape(o.en)+r"\b",ende,re.I):
+            if k in erwartet and not (re.search(r"\b"+re.escape(o.en)+r"\b",ende,re.I)
+                                      or (k=="cup" and o.en=="mug" and wort("cup").search(ende))):
                 hinweis(i,k,"Im Endzustand fehlt: "+o.en,"Missing in final state: "+o.en,True)
         if p.get("szenen"):
             for k in ("bench","chair","stool","table","sofa","bottle","phone","guitar","book","bag","gift","lantern","plate"):

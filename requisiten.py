@@ -78,6 +78,11 @@ def inventar(p):
             obj[en]=ding
         ding.weg=[x.strip() for x in re.split("→|->",pfad) if x.strip()]
         ding.start=ort(ding.weg[0]) if ding.weg else ""
+    # Auch ohne KI-Konzept kann eine gestreifte Zuckerstange aus dem Text stammen.
+    if not any(o.genannt("Zuckerstange") for o in obj.values()) and re.search(r"\bZuckerstange\b",text,re.I):
+        en="red-and-white striped candy cane" if re.search(
+            r"\brot[- ](?:und[- ])?weiß\w* gestreift\w* Zuckerstange\b",text,re.I) else "candy cane"
+        obj[en]=Objekt("Zuckerstange",en,re.compile(r"\b(?:Zuckerstange|candy cane)\b",re.I))
     # Bereits englische Drehbücher benötigen keine Übersetzung im Konzept.
     for m in re.finditer(r"\b(?:a single|one)\s+([\w-]+(?:\s+(?!(?:and|in|to|on|at|from|with|for)\b)[\w-]+){0,6})",text):
         en=m[1].lower()
@@ -92,7 +97,25 @@ def inventar(p):
             if farbe and not o.en.startswith(("red","blue","green","yellow","white","black")):
                 o.farbe={"rot":"red","blau":"blue","grün":"green","gelb":"yellow","weiß":"white","schwarz":"black"}[farbe[1].lower()]+" "
                 break
+    # Becher und Tasse bleiben als Inventarschlüssel unterscheidbar.
+    # Beim Glühwein ist der englische Name für alle Vorkommen gleich.
+    if "cup" in obj and "mug" not in obj and re.search(r"\bglühweinbecher\b",text,re.I):
+        ding = obj["cup"]
+        ding.en = "mug"
+        if re.search(r"\brot\w* (?:glühwein)?becher\b",text,re.I):
+            ding.farbe="red "
+        ding.muster = re.compile(r"\b(?:cup|mug|becher|glühweinbecher)\b",re.I)
     return obj
+
+
+def kompakt(p):
+    # Keine Einstellung im Projekt. Auch kopierte Antworten werden gleich behandelt.
+    if any((p.get("dialog_plan") or {}).values()):
+        return True
+    import planer
+    szenen = drehbuch.zerlegen(p.get("szenen") or "", planer.namen(p))
+    return any(s["dialoge"] or re.search(r"\b(?:"+GEBEN+r"|übernimmt|receives|accepts)\b",s["text"],re.I)
+               for s in szenen)
 
 
 def ablauf(p,nr):
@@ -152,6 +175,9 @@ def ablauf(p,nr):
                     ziel=ort(rest)
                 elif re.fullmatch(GEBEN,m[1],re.I):
                     ziel=next((n for n in re.findall(personen,rest,re.I) if n!=actor),"")
+                    if ziel and (k not in stand or (index==0 and stand[k].startswith("on ") and not o.start)):
+                        # Eine explizite Übergabe benennt auch ohne Auftaktszene den Geber.
+                        start[k]=actor
                 else:
                     ziel=actor
                 if ziel:
@@ -161,25 +187,44 @@ def ablauf(p,nr):
             clip=ziele.pop(0) if d and ziele else ((index+1)*anzahl-1)//len(sz)+1
             if clip==nr:
                 folge.append(dict(vor=dict(start if not j else stand),nach=dict(stand),position=dict(pos),
-                                  dialog=d,szene=t,aktionen=aktionen if not j else {}))
-    return folge
+                                  dialog=d,szene=t,nr=index+1,aktionen=aktionen if not j else {}))
+    # Stumme Aktionen gehören zum benachbarten Dialog. Die einzelnen
+    # Übergänge bleiben erhalten, auch bei mehreren Besitzerwechseln.
+    if not any(x["dialog"] for x in folge):
+        return folge
+    gruppen, vorspiel = [], []
+    for x in folge:
+        if x["dialog"]:
+            gruppen.append(dict(x, kern=x, vorher=vorspiel, nachher=[]))
+            vorspiel = []
+        elif gruppen:
+            gruppen[-1]["nachher"].append(x)
+            gruppen[-1].update(nach=x["nach"], position=x["position"])
+        else:
+            vorspiel.append(x)
+    return gruppen
 
 
 def geruest(p,nr,shots,dauer):
-    import planer
+    import planer, baukasten
     takte=ablauf(p,nr)
     if not takte:
         return shots
     obj=inventar(p)
+    streng = kompakt(p)
+    settings = baukasten.daten(p)
     gewichte=[max(1,drehbuch.sprechdauer([x["dialog"]])) if x["dialog"] else 1 for x in takte]
     aus=[]
-    for i,x in enumerate(takte):
+    for i,gruppe in enumerate(takte):
+        x=gruppe.get("kern",gruppe)
         src=shots[i] if i<len(shots) else {}
         name=(x["dialog"] or {}).get("name","")
         info=planer._ohne_rede(src.get("beschreibung") or "")
         info=re.split(r"Final state:|\[Shot |Only \w+ moves|\(S\d+\)",info,flags=re.I)[0]
         teile=[]
         for s in re.split(r"(?<=[.!?])\s+",info):
+            if streng or re.search(r"\b(?:camera|pan|tracking shot|zoom|dolly|pullback)\b",s,re.I):
+                continue
             if len(s)>160 or any(o.genannt(s) or (o.en and re.search(r"\b"+re.escape(o.en.split()[-1])+r"s?\b",s,re.I)) for o in obj.values()):
                 continue
             if obj and re.search(r"\b(?:reaches|hands over|takes|grabs|passes|receives|holds|empty hands|glass|mug|prepares to|about to)\b",s,re.I):
@@ -190,30 +235,59 @@ def geruest(p,nr,shots,dauer):
                 continue
             if s.strip():
                 teile.append(s.strip(" ."))
+        if streng:
+            # Bei einem einzigen KI-Block keine freie Handlung in Shot 1 übernehmen.
+            # Kurze Mimik anhand der belegten Handlung statt neuer Requisiten.
+            for figur in planer.namen(p):
+                m=re.search(r"\b"+re.escape(figur)+r"\b[^.!?]*?\b(lächelt|smiles|grinst|grins)\b",x["szene"],re.I)
+                if m:
+                    teile=[figur+(" grins" if m[1].lower() in ("grinst","grins") else " smiles")]
+                    break
+            # Requisitenfreie Gesten aus einem passenden Einzelshot zulassen.
+            if not teile and len(shots)==len(takte) and name:
+                geste = re.fullmatch(re.escape(name)+r" (?:nods|waves|smiles|frowns|blinks|grins|shrugs|looks up|looks down|shakes (?:his|her|their) head)\.?",info.strip(),re.I)
+                if geste:
+                    teile=[geste[0].rstrip(".")]
         position=[n+" "+v for n,v in x["position"].items()]
-        aktion,ende=[],[]
-        for k,ziel in x["nach"].items():
-            o=obj[k]
-            if not o.en:
-                continue
-            vorher=x["vor"].get(k,"")
-            ding="the "+o.en
-            if vorher!=ziel:
-                if ziel.startswith("on "):
-                    if vorher and not vorher.startswith("on "):
-                        aktion.append(f"{vorher} places {ding} {ziel} and releases it")
-                elif vorher and not vorher.startswith("on "):
-                    wie=" with both hands" if re.search(r"beiden (?:Ärmchen|Händen)|both hands",x["szene"],re.I) else ""
-                    aktion.append(f"{vorher} hands {ding} to {ziel}, who takes it{wie}")
-                    if vorher not in x["nach"].values():
-                        ende.append(vorher+" has empty hands")
-                elif x["aktionen"].get(k) not in ("hält","holds","trägt","carries"):
-                    platz=" from "+vorher[3:] if vorher else ""
-                    aktion.append(f"{ziel} lifts a single {o.farbe}{o.en}{platz}")
-            ende.append(ding+" rests "+ziel if ziel.startswith("on ") else ziel+" holds "+ding)
+        def zustand(takt):
+            aktion,ende=[],[]
+            for k,ziel in takt["nach"].items():
+                o=obj[k]
+                if not o.en:
+                    continue
+                vorher=takt["vor"].get(k,"")
+                ding="the single "+o.farbe+o.en
+                wie=""
+                if vorher!=ziel:
+                    if ziel.startswith("on "):
+                        if vorher and not vorher.startswith("on "):
+                            aktion.append(f"{vorher} places {ding} {ziel} and releases it")
+                    elif vorher and not vorher.startswith("on "):
+                        if re.search(r"\b(?:beiden Ärmchen|both tiny arms)\b",takt["szene"],re.I):
+                            wie=" with both tiny arms"
+                        elif re.search(r"\b(?:beiden Händen|both hands)\b",takt["szene"],re.I):
+                            wie=" with both hands"
+                        aktion.append(f"{vorher} hands {ding} to {ziel}, who takes it{wie}")
+                        if vorher not in takt["nach"].values():
+                            ende.append(vorher+" has empty hands")
+                    elif takt["aktionen"].get(k) not in ("hält","holds","trägt","carries"):
+                        if vorher:
+                            frei=" with empty hands" if ziel not in takt["vor"].values() else ""
+                            aktion.append(f"Initially {ding} rests {vorher}. {ziel} pauses{frei}. {ziel} then lifts {ding}")
+                        else:
+                            aktion.append(f"{ziel} lifts {ding}")
+                ende.append(ding+" rests "+ziel if ziel.startswith("on ") else ziel+" holds "+ding+wie)
+            return aktion,ende
+
+        aktion,ende=zustand(x)
+        vorlauf=[satz for y in gruppe.get("vorher",[]) for satz in zustand(y)[0]]
+        folge=[]
+        for y in gruppe.get("nachher",[]):
+            bewegung,ende=zustand(y)
+            folge.extend(bewegung)
         if name and not any(re.search(r"\b"+re.escape(name)+r"\b",z,re.I) for z in position+ende) and (obj or position):
             ende.append(name+" remains in place")
-        if not ende and not position and not obj:
+        if not streng and not ende and not position and not obj:
             original=src.get("endzustand") or (src.get("beschreibung") or "").partition("Final state:")[2]
             if original and not re.search(r"\[Shot |<d>|Final state:",original,re.I):
                 ende.append(planer._ohne_rede(original).strip(" ."))
@@ -232,9 +306,19 @@ def geruest(p,nr,shots,dauer):
             empfaenger=[n for k,n in x["nach"].items() if n!=x["vor"].get(k) and not n.startswith("on ")]
             if len(empfaenger)==1:
                 nach=(nach+" "+empfaenger[0]+"'s proud grin freezes.").strip()
-        vor=position+aktion+teile[:1]
+        if folge:
+            nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
+        vor=position+vorlauf+aktion+teile[:1]
+        wahl=baukasten.effektiv(settings,x["nr"])
+        kamera=wahl.get("camera")
+        if kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
+            vor.insert(0,kamera.capitalize())
+        elif i==0 and (streng or p.get("art")=="kurzfilm"):
+            vor.insert(0,"The camera stays steady")
+        if wahl.get("framing") in ("wide shot","medium shot","close-up","extreme close-up"):
+            vor.insert(0,wahl["framing"].capitalize())
         if not vor:
-            vor=["The camera frames "+name if name else "The camera stays steady"]
+            vor=[name+" stays in place" if name else "The camera stays steady"]
         aus.append(dict(start_sek=dauer*sum(gewichte[:i])/sum(gewichte),dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,
                         beschreibung=". ".join(vor)+". Final state: "+", ".join(position+ende)+"."))
     return aus

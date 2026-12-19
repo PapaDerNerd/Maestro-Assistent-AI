@@ -149,7 +149,7 @@ def analysieren(d, text, vision, config):
                     r = None
                     try:
                         r = vision.bild_json_chat(regel + "Return one JSON object. Use at most 50 words per field. "
-                            "Describe only visible people, clothing, visual style, setting and pose in sichtbar, "
+                            "Begin sichtbar with the visible style (3D animation, 2D anime, photo, pixel art or unknown), then describe visible people, clothing, setting and pose, "
                             "unique props and positions in requisiten, uncertainties in unsicher. Do not infer identity.",
                             json.dumps(bild, ensure_ascii=False), [b64], BILD, temperatur=0.1, max_ausgabe=limit)
                         bild.update(pruefen(r, BILD, ["sichtbar"]))
@@ -211,6 +211,8 @@ def mit_drehbuch(text, daten, bilder, regel):
     szenen = drehbuch.zerlegen(original, namen)
     takte = [dict(szene=i, sprecher=d["name"], sekunden=round(drehbuch.sprechdauer([d]), 1) if d["text"] else 0)
              for i, sz in enumerate(szenen,1) for d in sz["dialoge"] or [dict(name="", text="")]]
+    if any(t["sprecher"] for t in takte):
+        takte = [t for t in takte if t["sprecher"]]
     daten["takte"] = takte
     for feld in ("briefing", "entwurf"):
         daten[feld] = bereinigt(daten.get(feld), original)
@@ -226,7 +228,9 @@ def mit_drehbuch(text, daten, bilder, regel):
     auftrag = regel + """The screenplay in szenen is authoritative. Never rewrite it. Select one camera
 code per scene in order, respecting explicit directions. Spoken lines are not separate scenes.
 The kamera array contains one primary code per scene. The shots array follows takte exactly,
-one shot per spoken line or silent scene. sekunden is estimated speech time only.
+one shot per spoken line. Keep silent actions in sequence within adjacent dialogue shots.
+Only for scripts without dialogue use one shot per scene. Keep the camera static unless explicitly requested.
+sekunden is estimated speech time only.
 If the script needs body features not described, ask for clarification instead of assuming they are absent.
 Put only questions about missing decisions into rueckfragen. Flag conflicts with the brief, images,
 appearance, speaker assignments, positions and prop ownership in widersprueche. Distinguish reaching

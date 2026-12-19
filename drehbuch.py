@@ -160,7 +160,9 @@ def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int
 
 def dialog_check(projekt: dict, nr, prompt: str) -> list:
     """H3-Dialoge inklusive Wiederholungen in der vorgesehenen Reihenfolge vergleichen."""
-    if projekt.get("art") != "kurzfilm" or nr is None:
+    import planer
+    prompt = planer.prueftext(prompt)
+    if (projekt.get("art") != "kurzfilm" and not projekt.get("dialog_plan")) or nr is None:
         return []
     soll = (projekt.get("dialog_plan") or {}).get(str(nr), [])
     teile = re.split(r"(<d>.*?</d>)", prompt, flags=re.S | re.I)

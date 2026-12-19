@@ -132,6 +132,22 @@ def zeiten_saeubern(text: str) -> str:
     return eine_zeile("".join(teile))
 
 
+def prueftext(prompt):
+    """In Maestro-Exporten wiederholen die Referenzdaten Shot-Nummern.
+    Nur die Regie lesen. Der Export selbst wird nie umgeschrieben."""
+    if not (prompt or "").lstrip().startswith("subject_definitions:"):
+        return prompt
+    _, trenner, detail = prompt.partition("detailed_description:")
+    if not trenner or "[Shot 1]" not in detail:
+        return prompt
+    shot = detail.partition("[Shot 1]")[2].partition("overall_soundscape:")[0]
+    # Maestro setzt die technischen Subject-Zuordnungen vor den festen Look.
+    intro, marke, rest = shot.partition("Fixed look (identical in every clip):")
+    if marke and "<Subject " in intro and "[Shot " not in intro and "<d>" not in intro:
+        shot = marke + rest
+    return "[Shot 1] " + shot.strip()
+
+
 def prompt_zeiten_saeubern(prompt: str) -> str:
     """Kompletten H3-Prompt saeubern, aber die eigenen Marken "[Shot N] At MM:SS.mmm," behalten."""
     stuecke, letzte, aus = list(EIGENE_MARKE.finditer(prompt or "")), 0, []
@@ -375,7 +391,7 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             for x in s["dialoge"]:
                 sid = sprecher.setdefault(x["name"].lower(), f"S{len(sprecher) + 1}")
                 if antwort.get("_kurzfilm"):
-                    stuecke.append(f"Only {x['name']} moves their mouth for this line. All listeners keep their mouths closed.")
+                    stuecke.append(f"Only {x['name']} moves his mouth for this line. All listeners keep their mouths closed.")
                 tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
                 stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
             if s.get("danach"):
@@ -389,7 +405,8 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             worte = eine_zeile(s["dialog_text"]).strip('"„“ ')
             text += f" {name} says, <d>[{_sprache(worte)}] {worte}</d>"
         if i == 0:
-            teile.append(f"[Shot 1] {text}")
+            marke = "At 00:00.000, " if antwort.get("_dialogtakt") else ""
+            teile.append(f"[Shot 1] {marke}{text}")
             continue
         try:
             start = float(s.get("start_sek") or 0)
@@ -405,7 +422,7 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
         letzte = start
         teile.append(f"[Shot {len(teile) + 1}] At {_zeitmarke(start)}, {text}")
     if format_ in HOCHFORMAT and teile:
-        teile[0] = teile[0].replace("[Shot 1] ", "[Shot 1] Upright vertical portrait shot. ", 1)
+        teile[0] = EIGENE_MARKE.sub(lambda m: m[0]+" Upright vertical portrait shot.", teile[0], count=1)
     figuren = [n for n in (antwort.get("_figuren") or []) if n and re.search(rf"\b{re.escape(n)}\b", " ".join(teile))]
     if figuren:
         teile[-1] += (f" {figuren[0]} appears exactly once; no other person joins in the foreground." if len(figuren) == 1 else
@@ -584,7 +601,8 @@ def _modell_hinweise(kontext: dict, max_zeichen: int = 1500) -> str:
 
 
 def prompt_schreiben(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
-    if projekt.get("art") == "kurzfilm":
+    import requisiten
+    if projekt.get("art") == "kurzfilm" or requisiten.kompakt(projekt):
         return _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt)
     figuren = figuren_text(projekt) or "keine"
     musik = {k: fenster.get(k) for k in ("section_label", "energy", "bpm", "music_cues",
@@ -779,7 +797,11 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     elif dialoge:
         shots = _dialogshots(shots, dialoge, _clip_dauer(fenster))
         ergebnis["_dialogtakt"] = True
-    ergebnis["soundscape"] = _kurzer_ton(ergebnis.get("soundscape"), projekt, nummern)
+    ton = ergebnis.get("soundscape")
+    if requisiten.kompakt(projekt):
+        import baukasten
+        ton = baukasten.ton(projekt, nummern)
+    ergebnis["soundscape"] = _kurzer_ton(ton, projekt, nummern)
     ergebnis["shots"] = shots
     import drehbuch
     ergebnis["_dialogsprache"] = drehbuch.auswahl(projekt)

@@ -85,3 +85,11 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Easy und Profi, DE und EN. Bild analysieren und Prompts schreiben lassen. Phase und Laufzeit gut lesbar, Hintergrund gesperrt, auch mit Escape, Tab und Strg+S.
 - [ ] Änderungen prüfen. Bis zum letzten Status gesperrt, nach Erfolg und Fehler wieder bedienbar. Nach F5 laufende Hintergrundaufgabe erkennen.
 - [ ] Beim Tippen, Einfügen einer externen Antwort, Freigeben und Beobachten des Renders keine Sperre.
+
+## 1.44.0 – Dialoge und Übergaben
+
+- [ ] Bernd/Dino, drei Zeilen. Der einzelne rote Becher steht zuerst auf der Theke. Bernd hebt ihn, behält ihn in Shot 2 und übergibt ihn in Shot 3. Dino hält den Becher mit beiden Armen, Bernds Hände sind leer.
+- [ ] Tom/Mallemaus, zwei Zeilen. Die rot-weiß gestreifte Zuckerstange bleibt bis nach „Danke!“ bei Tom. Die Übergabe folgt im selben Shot.
+- [ ] Beide Fälle mit einer einzigen KI-Beschreibung testen. Zeitmarken, Sprecher, Endzustände und das Ende der Geräuschkulisse prüfen. Die beiden Vergleichstexte unter tests/ unverändert prüfen.
+- [ ] Realistisch mit 3D-Referenz und umgekehrt. Warnung in Easy und Profi vor Testclip und Freigabe. Unbekannte Bildstile kennzeichnen. Keine automatische Änderung des Looks.
+- [ ] Nach separater Freigabe die Ergebnisse in Maestro mit Ton prüfen. Bild und Sprache werden durch die automatischen Tests nicht bewertet.
