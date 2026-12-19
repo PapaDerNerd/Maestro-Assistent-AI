@@ -692,6 +692,47 @@ class Kontinuitaet1411Test(Basis):
         self.assertTrue(neu.endswith("Final state: Dino sits."))
 
 
+class Baukasten1420Test(unittest.TestCase):
+    def setUp(self):
+        self.p = dict(art="kurzfilm", szenen="1. Bernd winkt.\n2. Dino lacht.", briefing="Schnee", bilder=[],
+                      baukasten=dict(basis=dict(time="night",camera="static camera",sound="no background sound"),
+                        szenen=[dict(nr=2,text="Dino lacht.",werte=dict(camera="slow pan",sound="background music",time=""))]))
+
+    def test_vererbung(self):
+        import baukasten
+        d = baukasten.daten(self.p)
+        self.assertEqual(baukasten.effektiv(d,1)["time"], "night")
+        self.assertEqual(baukasten.effektiv(d,2)["time"], "")
+        self.assertEqual(baukasten.effektiv(d,2)["camera"], "slow pan")
+        for p in (dict(self.p,art="musikvideo"), dict(self.p,szenen="1. A\n2. B")):
+            self.assertNotIn("slow pan", baukasten.anweisung(p))
+            self.assertIn("night", baukasten.anweisung(p))
+
+    def test_auswahl(self):
+        import baukasten
+        self.assertEqual(baukasten.anweisung({}), "")
+        self.assertEqual(baukasten.daten(dict(baukasten=[1])), {})
+        self.p["baukasten"]["basis"].update(pfad="privat",light="x\n"+"y"*300,positions=[])
+        self.p["baukasten"]["szenen"].extend([None,dict(nr=True),dict(nr=0),{}])
+        d = baukasten.daten(self.p)["defaults"]
+        self.assertNotIn("pfad", d)
+        self.assertNotIn("positions", d)
+        self.assertEqual(d["light"], "x "+"y"*218)
+
+    def test_ton_und_kamera(self):
+        import planer, kontinuitaet
+        self.assertIn("No background sound",planer._kurzer_ton("Music",self.p,"1"))
+        self.assertEqual("Music",planer._kurzer_ton("Music",self.p,"2"))
+        self.assertTrue(kontinuitaet.kamera_geplant(self.p))
+
+    def test_planung(self):
+        import planer, briefing, claude_bruecke
+        for text in [planer.figuren_text(self.p), briefing._daten_text(self.p),
+                     claude_bruecke.auftrag_bauen(self.p,{},[]),claude_bruecke.auftrag_gemini(self.p,{},[])]:
+            self.assertIn("slow pan", text)
+            self.assertIn("static camera", text)
+
+
 class Regie1410Test(Basis):
     def setUp(self):
         super().setUp()
@@ -707,6 +748,22 @@ class Regie1410Test(Basis):
             rueckfragen=[dict(frage="Reichweite?",optionen=["Theke niedriger","Bernd beugt sich"])],
             shots=[dict(kamera=k,bewegung="ruhig",grund="Gestik",endzustand="Position "+str(i))
                    for i,k in enumerate(["close","close","medium"])])
+
+    def test_baukasten(self):
+        self.daten["baukasten"] = dict(basis=dict(time="night"),szenen=[
+            dict(nr=2,text="Dino zeigt auf sich.",werte=dict(light="warm light"))])
+        for ziel in ("chatgpt","gemini","claude"):
+            auftrag = self.senden("/api/ki_regie",dict(self.daten,ziel=ziel))["auftrag"]
+            self.assertIn("warm light",auftrag)
+            self.assertEqual(auftrag.count("Dino zeigt auf sich."),1)
+        self.antwort["rueckfragen"] = [dict(frage=f, optionen=["A","B"], feld=k, szene=n, konflikt=c)
+            for f,k,n,c in [("Wann?","time",0,False),("Licht?","light",2,False),
+                             ("Licht am Anfang?","light",1,False),("Konflikt?","time",1,True)]]
+        self.ollama.antwort = self.antwort
+        lokal = self.senden("/api/ki_regie",self.daten)
+        kopie = self.senden("/api/ki_regie",dict(self.daten,ziel="chatgpt",extern=json.dumps(self.antwort)))
+        self.assertEqual(lokal,kopie)
+        self.assertEqual([q["frage"] for q in lokal["rueckfragen"]],["Licht am Anfang?","Konflikt?"])
 
     def test_auftrag_einmal(self):
         for ziel in ("chatgpt","gemini","claude"):
@@ -2048,6 +2105,8 @@ assert.equal(sprecherErsetzen("Dnio fragt: Dnio?", "Dnio","Dino"),"Dino fragt: D
                   "for (const [k, v] of Object.entries(window.SPR_EN)) if (typeof v !== 'string') throw new Error(k);")
         r = subprocess.run([node, "-e", code], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
+        r = subprocess.run([node, "--check", str(s / "baukasten.js")], capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
         r = subprocess.run([node, "--check", str(s / "sprache.js")], capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
 
@@ -2656,7 +2715,7 @@ class StilTest(Basis):
         for liste, quelle in (("STIL_GENRES", stil.GENRES), ("STIL_LOOKS", stil.LOOKS)):
             zeile = re.search(rf"const {liste} = (\[.*?\]);", html, re.S).group(1)
             self.assertEqual(re.findall(r"\['(\w+)'", zeile), list(quelle), liste)
-        self.assertIn("teile:['kTechnik','titelKlapp']", html)
+        self.assertIn("teile:['kBaukasten','kTechnik','titelKlapp']", html)
         self.assertLess(html.index('id="kTechnik"'), html.index('id="feldStil"'))
         self.assertLess(html.index('id="feldStil"'), html.index('id="kBriefing"'))
         self.assertIn("'stil'", html.split("const FELDER")[1].split("];")[0])   # wird mit dem Projekt gespeichert

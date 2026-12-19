@@ -152,6 +152,7 @@ def auftrag_gemini(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
                + (f"; FESTES AUSSEHEN, wird automatisch eingefügt – Kleidung/Haare NICHT selbst beschreiben: {_sb.voll(b)}"
                   if _sb.voll(b) else '') + ")"
                for b in projekt.get("bilder") or [] if b.get("rolle", "character") == "character"]
+    import baukasten
     orte = [f"{b['label']} ({'location' if b.get('rolle') == 'scene' else b.get('rolle')}"
             + (f"; FESTER ORT, wird automatisch eingefügt – in jedem Clip dort bleiben: {planer.eine_zeile(b['steckbrief'])}"
                if b.get("rolle") == "scene" and planer.eine_zeile(b.get("steckbrief")) else "") + ")"
@@ -204,6 +205,7 @@ Erstelle auf Basis der untenstehenden Projektdaten das Regie-Konzept und die Cli
 - **Art & Format:** {'Kurzfilm' if film else 'Musikvideo'} · **{format_} {'Hochformat' if hoch else 'Querformat' if format_ in ('16:9', '21:9') else ''}**
 - **Story / Idee:** {' '.join((projekt.get('briefing') or '-').split())}
 - **Figuren (Namen EXAKT so verwenden, nie „the couple“, „the pair“, „both of them“ – sonst erfindet H3 ein zusätzliches Paar):** {', '.join(figuren) or 'keine Referenzbilder'}
+{baukasten.anweisung(projekt)}
 - **Orte / Requisiten (EXAKT so verwenden):** {', '.join(orte) or '-'}
 - **Referenz-Logik:** Figuren übernehmen nur Identität/Aussehen (nicht Pose/Hintergrund). Location-Referenzen definieren Architektur, Licht und Materialien (ohne zufällige Hintergrundpersonen).
 - **Maestros Referenz-Zuordnung:** {' '.join((planer._referenz_inventar(kontext) or '-').split())}

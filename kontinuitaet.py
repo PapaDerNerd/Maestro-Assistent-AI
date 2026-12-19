@@ -52,7 +52,11 @@ def wort(k):
 
 def belege(p):
     brief = (p.get("briefing") or "").split("Kameravorschläge\n")[0].split("Camera suggestions\n")[0]
+    import baukasten
+    settings = baukasten.daten(p)
     teile = [p.get("szenen"), brief]
+    for w in [settings.get("defaults", {}), *settings.get("overrides", {}).values()]:
+        teile.extend((w.get("positions"), w.get("camera")))
     teile += [b.get(k) for b in p.get("bilder") or [] for k in ("label","beschreibung","steckbrief")]
     teile += [g.get("name") for g in p.get("gegenstaende") or []]
     return " ".join(str(t or "") for t in teile)
@@ -244,6 +248,8 @@ def bericht(p, nr, text, vorher="", de=""):
 
 
 def kamera_geplant(p):
+    if re.search(r"\b(?:slow (?:pan|zoom|pullback)|tracking shot)\b", belege(p), re.I):
+        return True
     return KAMERA.search(belege(p)) or re.search(r"\b(?:Kamerafahrt|Zoom|Schwenk|Rückfahrt|Kameraschwenk)\w*",belege(p),re.I)
 
 

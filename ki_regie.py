@@ -5,6 +5,7 @@ from ollama_client import OllamaFehler
 from pathlib import Path
 from urllib.parse import urlsplit
 
+import baukasten
 import drehbuch
 import sprache
 import steckbrief
@@ -50,8 +51,14 @@ Never repeat dialogue or invent events. Change ownership only at an explicit scr
 BEREICHE = ("logik", "figuren", "groesse", "requisiten", "dialog", "ton", "zeit", "referenzen")
 
 
-def erweitert(basis, anzahl=None):
+
+
+def erweitert(basis, anzahl=None, settings=None):
     frage = schema("frage")
+    if settings:
+        frage["properties"].update(feld={"type":"string","enum":[*baukasten.FELDER,"other"]},
+                                   szene={"type":"integer","minimum":0}, konflikt={"type":"boolean"})
+        frage["required"].extend(["feld","szene","konflikt"])
     frage["properties"]["optionen"] = {"type":"array", "items":{"type":"string"}, "minItems":2, "maxItems":3}
     frage["required"].append("optionen")
     shot = schema("kamera", "bewegung", "grund", "endzustand")
@@ -64,7 +71,7 @@ def erweitert(basis, anzahl=None):
     return dict(basis, properties={**basis["properties"], **extra}, required=basis["required"] + list(extra))
 
 
-def auswertung(r, result, takte=None):
+def auswertung(r, result, takte=None, settings=None):
     """Übernimmt strukturierte Hinweise und liest weiterhin Antworten aus 1.40.2."""
     fragen, shots, befund = [], [], {}
     if any(k in r for k in ("pruefung", "shots", "rueckfragen")):
@@ -82,6 +89,9 @@ def auswertung(r, result, takte=None):
             optionen = list(dict.fromkeys(s.strip() for s in wahl if s.strip()))
             if not 2 <= len(optionen) <= 3:
                 raise ValueError(FEHLER)
+            if settings and q.get("konflikt") is False and q.get("feld") in baukasten.FELDER:
+                if q["feld"] in baukasten.effektiv(settings, q.get("szene", 0)):
+                    continue
             if not any(q["frage"].casefold() == frage.casefold() for q in fragen):
                 fragen.append(dict(frage=frage, optionen=optionen))
         for i, shot in enumerate(r["shots"]):
@@ -150,6 +160,13 @@ def analysieren(d, text, vision, config):
             vision.entladen()
     daten["referenzen"] = bilder
     regel += PRUEFUNG
+    settings = baukasten.daten(d)
+    if settings:
+        daten["scene_settings"] = settings
+        regel += baukasten.REGEL + (
+            "Do not ask about filled or delegated fields unless there is a real conflict. "
+            "For each question set feld to its setting key or other, szene to its scene number "
+            "(0 for the entire video), and konflikt to true only for incompatible constraints. ")
     if daten["art"] == "kurzfilm" and (daten["szenen"] or "").strip():
         return mit_drehbuch(text, daten, bilder, regel)
     system = regel + """You are a film director. Analyse lyrics, style and emotional arc in stimmung.
@@ -162,7 +179,7 @@ with the story, mood, visual style, cast, locations, continuity and constraints.
 answers and existing requirements. List conflicts between images, lyrics and instructions in widersprueche.
 In rueckfragen ask short, specific questions about conflicts and missing decisions including tempo, duration,
 format, intended use and references. Skip answered questions. Use empty strings if none. No Markdown."""
-    r = text.json_chat(system, json.dumps(daten, ensure_ascii=False), erweitert(PLAN), temperatur=0.35, max_ausgabe=3600)
+    r = text.json_chat(system, json.dumps(daten, ensure_ascii=False), erweitert(PLAN, settings=settings), temperatur=0.35, max_ausgabe=3600)
     plan = pruefen(r, PLAN, ["stimmung", "handlung", "regieplan", "briefing"])
     fragen = []
     if d.get("art") == "musikvideo" and not d.get("song"):
@@ -172,7 +189,7 @@ format, intended use and references. Skip answered questions. Use empty strings 
         fragen.append("Which single image should be used per character?" if sprache.englisch()
                       else "Welches einzelne Bild soll pro Figur verwendet werden?")
     plan["fragen"] = "\n".join(filter(None, fragen + [plan["fragen"]]))
-    return auswertung(r, dict(plan, bilder=bilder))
+    return auswertung(r, dict(plan, bilder=bilder), settings=settings)
 
 
 KAMERA = {
@@ -203,6 +220,7 @@ def mit_drehbuch(text, daten, bilder, regel):
     format_["properties"]["kamera"] = {"type": "array", "items": {"type": "string", "enum": list(KAMERA)}}
     format_["required"].append("kamera")
     format_["properties"]["kamera"].update(minItems=len(szenen), maxItems=len(szenen))
+    settings = daten.get("scene_settings")
     auftrag = regel + """The screenplay in szenen is authoritative. Never rewrite it. Select one camera
 code per scene in order, respecting explicit directions. Spoken lines are not separate scenes.
 The kamera array contains one primary code per scene. The shots array follows takte exactly,
@@ -212,7 +230,7 @@ Put only questions about missing decisions into rueckfragen. Flag conflicts with
 appearance, speaker assignments, positions and prop ownership in widersprueche. Distinguish reaching
 from taking. No invented endings, dialogue, ages or additional people. Use empty strings if clear."""
     r = text.json_chat(auftrag, json.dumps(dict(daten, szenenanzahl=len(szenen)), ensure_ascii=False),
-                       erweitert(format_, len(takte)), temperatur=0.1, max_ausgabe=3600)
+                       erweitert(format_, len(takte), settings), temperatur=0.1, max_ausgabe=3600)
     hinweise = pruefen(r, schema("fragen", "widersprueche"), [])
     winkel = r.get("kamera")
     if not isinstance(winkel, list) or ("shots" in r and (
@@ -239,7 +257,7 @@ from taking. No invented endings, dialogue, ages or additional people. Use empty
              "Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. "
              "Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.")
     entwurf = [original, regie]
-    result = auswertung(r, dict(hinweise, bilder=bilder), takte)
+    result = auswertung(r, dict(hinweise, bilder=bilder), takte, settings)
     if result["shots"]:
         plan = [f"{i}. " + " · ".join(filter(None, (s["sprecher"], s["kamera"], s["bewegung"], s["endzustand"])))
                 for i, s in enumerate(result["shots"],1)]

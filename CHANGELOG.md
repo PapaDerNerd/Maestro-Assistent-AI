@@ -2,6 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.42.0 (19.12.2026)
+
+- Der optionale Szenenbaukasten steht in Easy bei Schritt 4 „Stil & Technik“ und in Profi im Projekt. Wähle Tageszeit, Licht, Wetter, Kamerabewegung, Bildausschnitt, Perspektive, Übergang, Stimmung, Bewegung der Figuren, Geräusche und Positionen. Eigene Angaben und „KI entscheidet“ sind in jedem Bereich möglich.
+- Die Vorschau zeigt Vorgaben für das gesamte Video. Bei Kurzfilmen kannst du einzelne Szenen auswählen und mit „Wie Video“ wieder die allgemeinen Vorgaben verwenden. Nach Änderungen am Szenentext bitte die Zuordnung erneut prüfen. Übergänge sind Regievorgaben. Der Schnitt bleibt beim Export einstellbar.
+- Vorschläge aus Drehbuch, Briefing, Stil, Steckbriefen und vorhandenen lokalen Bildanalysen zeigen ihre Quelle. Nur ausgewählte Angaben werden gespeichert. Die KI-Regie, die Kopieraufträge und der Planer erhalten diese Vorgaben. Die KI-Regie soll nur offene Punkte und Konflikte nachfragen. Änderungen erfordern eine neue Prüfung vor dem Rendern.
+
 ## 1.41.1 (19.12.2026)
 
 - Die Promptprüfung zeigt Figuren, Requisiten und die Endzustände pro Shot in Easy und Profi. Bei eindeutiger Dialogzuordnung erscheint der erwartete Besitzer aus dem Drehbuch. Die deutsche Ansicht nutzt die vorhandene Übersetzung und zeigt das englische Original auf Wunsch.

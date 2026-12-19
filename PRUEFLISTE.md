@@ -57,3 +57,11 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Wechsel ohne Übergabe, falsche Besitzer, Glas statt Becher, freie Hände im festen Steckbrief, zusätzliche Bank und Kamerafahrten prüfen. Drehbuch mit ausdrücklich erlaubter Bank zum Vergleich.
 - [ ] Clipkarten auf Deutsch und Englisch samt Wiederöffnen prüfen. Bei Rot keine Freigabe. Nach Korrektur neu prüfen.
 - [ ] Beim Kürzen alle Dialoge, Zeitmarken und Endzustände vergleichen. Erst nach OK den Testclip prüfen.
+
+## 1.42.0 – Szenenbaukasten
+
+- [ ] Easy Schritt 4 und Profi auf Deutsch und Englisch öffnen. Ohne Vorgaben alte Projekte unverändert laden.
+- [ ] Bernd hinter der Theke, Dino davor, Nacht, warmes Licht, Schnee. Quellen und abweichende Angaben prüfen. Vorschläge einzeln und gemeinsam übernehmen.
+- [ ] Schwenk nur für Szene 2, eigene Geräusche, „KI entscheidet“ und „Wie Video“ testen. Speichern und neu öffnen. Szenentext ändern und Zuordnung kontrollieren.
+- [ ] Angaben mit lokalem Modell und in den drei Kopieraufträgen prüfen. Konflikte erhalten, bereits beantwortete Fragen auslassen. Dialoge und Endzustände im Prompt vergleichen.
+- [ ] Musikvideo mit Song und ohne Szenenwechsel prüfen. Geänderte Vorgaben müssen die Renderfreigabe zurücksetzen.

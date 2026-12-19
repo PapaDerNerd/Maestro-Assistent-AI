@@ -103,6 +103,9 @@ def kontext_holen(projekt: dict, _neuversuch: bool = False) -> dict:
     # Getrennte Clips statt "Seamless": unser Plan schneidet ohnehin zwischen den Shots. Ausserdem
     # lehnt Maestro das Nachdrehen einzelner Clips ab, wenn Seamless im Projekt gespeichert ist und
     # das Modell (z. B. H3 Fused 4-Step) es nicht kann.
+    import baukasten
+    if vorgabe := baukasten.anweisung(projekt):
+        body["brief"] += "\n\n" + vorgabe
     body["params"] = {"seamless": False}
     if projekt.get("self_refiner"):
         # Maestro 4.3: optionaler Self Refiner fuer H3 Fused Frames/References (Director-Parameter)

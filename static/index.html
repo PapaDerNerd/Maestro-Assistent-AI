@@ -326,6 +326,25 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #goBox .freigabeOK{display:flex;align-items:center;gap:14px;padding:15px 20px;margin:6px 0;border:2px solid var(--akzent);background:var(--jetzt-bg);border-radius:12px;font-size:17px;font-weight:700;color:var(--text);cursor:pointer}
 #goBox .freigabeOK:has(:checked){background:var(--ok-bg);border-color:var(--ok)}
 #goBox #okHaken{width:28px;height:28px;flex-shrink:0;accent-color:var(--akzent)}
+#kBaukasten .bkKopf,#kBaukasten .bkBar,.bkTabs,.bkWahl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#kBaukasten button{font-family:inherit;font-size:.94rem;background:var(--zweit);color:var(--text);border:1px solid var(--rand2);border-radius:8px;cursor:pointer;padding:9px 13px}
+#kBaukasten button:hover:not(:disabled){border-color:var(--akzent)}
+#kBaukasten button:disabled{cursor:not-allowed}
+#kBaukasten .bkTipp{color:var(--akzent);background:var(--feld)}
+#kBaukasten .bkKopf button{font-weight:600;font-size:1.04rem;color:var(--akzent)}
+.bkBar,.bkTabs,.bkVorschau{margin-top:14px}
+.bkBar select{flex:1 1 16rem;min-width:0;max-width:100%}
+.bkTabs button{flex:1 1 9rem}
+.bkPanel{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:10px;margin-top:14px}
+.bkPanel fieldset{margin:0;padding:12px;min-width:0;border:1px solid var(--rand);border-radius:10px}
+.bkPanel legend{font-weight:bold;padding:0 6px}
+.bkPanel input,.bkTipp{width:100%;margin-top:9px}
+.bkPanel button{padding:9px;white-space:normal;overflow-wrap:anywhere}
+.bkWahl button{flex:1 1 auto;min-height:42px}
+.bkTipp{text-align:left;color:var(--akzent)}
+#kBaukasten button[aria-pressed=true]{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}
+#kBaukasten :focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+.bkVorschau{padding:12px;border-left:3px solid var(--akzent);background:var(--feld);line-height:1.6;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -476,6 +495,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     </div>
     <div class="bilder" id="bilder"></div>
   </div>
+  <div class="karte" id="kBaukasten"></div>
   <div class="karte" id="kTechnik">
     <div id="feldStil"><!-- v1.33.0: Stil-Auswahl -->
     <label>Stil (optional – ohne Auswahl bleibt der Standard-Look)</label>
@@ -1226,8 +1246,10 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 <script src="/static/sprache/en_seite.js"></script>
 <script src="/static/sprache/en_skript.js"></script>
 <script src="/static/sprache/en_server.js"></script>
+<script src="/static/baukasten.js"></script>
 <script src="/static/sprache.js"></script>
 <script>
+let bau=null;
 const $ = id => document.getElementById(id);
 // v1.31.0: Token dieses Starts bei jedem POST mitschicken; nach einem Neustart des Assistenten neu holen
 (() => {
@@ -1606,6 +1628,7 @@ function stimmepruefen(tr){
   a.onerror = () => { info.textContent = '⚠️ Datei kann nicht gelesen werden'; };
 }
 function besetzungZeigen(){
+  bau?.zeigen();
   const eintraege = Object.entries(GEWAEHLT), nr = nummern();
   if (!eintraege.length) { $('besetzung').innerHTML = ''; return; }
   $('besetzung').innerHTML = `<table style="margin-bottom:12px"><tr><th></th><th>Nr.</th><th>Name (so heißt die Figur im Video)</th><th>Art</th><th>Wer ist das? (optional)</th><th class="nur-film">Stimme (Kurzfilm, optional)</th><th></th></tr>` +
@@ -1841,7 +1864,7 @@ $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); a
 const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner',
   'tk_vorspann','tk_vorspann_unter','tk_abspann','tk_abspann_unter','tk_stil','tk_hintergrund','tk_textfarbe','tk_dauer'];
 function formularDaten(){
-  const d = {art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
+  const d = {...bau?.daten(), art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
   FELDER.forEach(f => { const el = $(f); if (el) d[f] = el.type === 'checkbox' ? el.checked : el.value; });
   return d;
 }
@@ -1862,12 +1885,14 @@ async function formularSetzen(d){
   const fehlen = Object.keys(GEWAEHLT).filter(p => !BILDER.includes(p));
   bilderZeigen(); szenenInfo(); if (typeof sunoInfo === 'function') sunoInfo();
   if (d.stil === undefined) $('stil').value = ''; stilZeigen(); lookInfo();
+  bau.laden(d.baukasten);
   return fehlen;
 }
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
   ['song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
   const tk = p.titelkarten || {};
@@ -1931,7 +1956,7 @@ function briefingDaten(){
     name: $('name').value || (film ? '' : name($('song').value || '').replace(/\.[^.]+$/,'')),
     liedtext: film ? '' : $('liedtext').value, style: film ? '' : $('style').value, szenen: film ? $('szenen').value : '',
     figuren: bilder.filter(b => b.rolle === 'character'), orte: bilder.filter(b => !['character','object'].includes(b.rolle)),
-    stil: stilWert() };
+    ...bau.daten(), stil: stilWert() };
 }
 let regieStand = '', regieProjekt = 0, regieAntwortStand='', regieZusatz='', regieVerlauf='';
 function regieElement(parent,tag,text='',klasse=''){
@@ -2098,7 +2123,7 @@ async function regieAuswerten(importieren) {
       catch { $('regieAuftrag').select(); info.textContent = 'Ctrl+C'; }
       return;
     }
-    lookInfo(r.bilder);
+    lookInfo(r.bilder); bau.zeigen();
     const bilder = r.bilder.filter(b=>b.sichtbar).map(b=>[b.label,b.sichtbar,b.requisiten,b.unsicher].filter(Boolean).join(' · '));
     $('regieBefund').textContent = [...bilder,r.widersprueche && uiText('Hinweise und Widersprüche','Notes and conflicts')+'\n'+r.widersprueche].filter(Boolean).join('\n\n');
     regieVerlauf=verlauf; regieZusatz='';
@@ -2158,7 +2183,7 @@ function stilZeigen(){
     else if (w.genres.length >= 3) { $('stilInfo').textContent = t('Höchstens drei Genres – erst eins abwählen.'); return; }
     else w.genres.push(id);
     $('stil').value = (w.genres.length || w.look) ? JSON.stringify(w) : '';
-    stilZeigen(); lookInfo();
+    stilZeigen(); lookInfo(); bau?.zeigen();
   });
 }
 stilZeigen();
@@ -2201,7 +2226,7 @@ $('planKnopf').onclick = async () => {
   const film = projektArt() === 'kurzfilm';
   const daten = { art: projektArt(), format:$('format').value, modell:$('modell').value, aufloesung:$('aufloesung').value,
     self_refiner: $('selfRefiner').checked,
-    briefing:$('briefing').value, stil: stilWert(),
+    briefing:$('briefing').value, ...bau.daten(), stil: stilWert(),
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},
@@ -4143,7 +4168,7 @@ const EASY_SCHRITTE = [
   },
   { titel:()=>uiText('Stil & Technik','Style & settings'), frage:()=>uiText('Wie soll das Video aussehen?','How should the video look?'),
     text:()=>uiText('Wähle Stil, Modell und Auflösung. Beachte die VRAM-Ampel.','Choose style, model and resolution. Check the VRAM indicator.'),
-    teile:['kTechnik','titelKlapp'] },
+    teile:['kBaukasten','kTechnik','titelKlapp'] },
   { titel:()=>uiText('KI-Regie','AI director'), frage:'Worum geht es im Video?',
     text:()=>uiText('Beschreibe deine Idee oder nutze die optionale Analyse. Prüfe das Briefing vor der Konzeptplanung.','Describe your idea or use the optional analysis. Review the brief before planning.'),
     teile:['kBriefing','kRegie','kPlaner'], weiterText:'Konzept erstellen lassen →',
@@ -4230,7 +4255,7 @@ function easyZurueckLegen(){
 }
 const easyWert = v => typeof v === 'function' ? v() : v;
 function easyZeigen(n){
-  if (n===4) lookInfo();
+  if (n===4) { lookInfo(); bau?.zeigen(); }
   n = Math.min(10, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
   const st = EASY_SCHRITTE[n - 1];
   easyZurueckLegen(); st.teile.forEach(easyHolen);
@@ -4357,6 +4382,22 @@ async function variante(kopie){
     else zuSeite(p.prompts?'pruefung':'projekt');
   } catch(e){ alert(e.message); }
 }
+bau=szenenBaukasten($('kBaukasten'),()=>{
+  const refs=Object.values(GEWAEHLT), film=projektArt()==='kurzfilm';
+  const bilder=JSON.parse($('regieBefund').dataset.vision||'[]');
+  return {szenen:film?drehbuchZerlegen($('szenen').value).szenen:[],
+    brief:$('briefing').value.split(/(?:Kameravorschläge|Camera suggestions)\n/)[0],
+    refs:refs.map(g=>[g.beschreibung,g.steckbrief].filter(Boolean).join(' ')).join('\n'),
+    vision:bilder.filter(b=>refs.some(g=>g.label===b.label&&g.rolle===b.rolle)).map(b=>b.sichtbar).join('\n'),
+    stil:stilWert().genres.join(' '),format:$('format').value,musik:!film};
+},()=>{
+  projGeaendert();$('okHaken').checked=false;renderKnopfPruefen();lookInfo();
+  if(EASY.aktiv)easyStatus();
+},uiText);
+bau.zeigen();
+document.addEventListener('input',e=>{
+  if(e.target.closest('#szenen,#briefing,#besetzung,#format,[name=art]'))bau.zeigen();
+});
 renderKnopfPruefen();
 configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(darstellerLaden)
   .then(standHolen).then(() => { let m = 'easy'; try { m = localStorage.getItem('uiModus') || 'easy'; } catch(e) {}

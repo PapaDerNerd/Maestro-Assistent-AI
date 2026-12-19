@@ -92,6 +92,9 @@ def figuren_text(projekt: dict) -> str:
     import steckbrief as sb
     if sb.ohne_mikro(projekt):
         teile.append("NO MICROPHONES anywhere in this video (no handheld mics, no stands, never a prop)")
+    import baukasten
+    if vorgabe := baukasten.anweisung(projekt):
+        teile.append(vorgabe)
     import stil
     if stil.aktiv(projekt):   # v1.33.0: gewaehlter Stil als Vorgabe fuer Konzept und Prompts
         teile.append(stil.anweisung(projekt))
@@ -725,8 +728,13 @@ def _dialogshots(shots, dialoge, dauer):
     return aus
 
 
-def _kurzer_ton(text, projekt):
+def _kurzer_ton(text, projekt, nummern=""):
+    import baukasten
+    ton = baukasten.ton(projekt, nummern)
+    if ton == "no background sound":
+        return "No background sound"
     vorgabe = " ".join(str(projekt.get(k) or "") for k in ("briefing","szenen"))
+    vorgabe += " " + ton
     def gewollt(muster):
         return re.search(muster, vorgabe, re.I) and not re.search(
             r"\b(?:kein\w*|ohne|no|without|avoid)\b[^.!?\n]{0,40}(?:" + muster + ")", vorgabe, re.I)
@@ -766,7 +774,7 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     if dialoge:
         shots = _dialogshots(shots, dialoge, _clip_dauer(fenster))
         ergebnis["_dialogtakt"] = True
-    ergebnis["soundscape"] = _kurzer_ton(ergebnis.get("soundscape"), projekt)
+    ergebnis["soundscape"] = _kurzer_ton(ergebnis.get("soundscape"), projekt, nummern)
     ergebnis["shots"] = shots
     import drehbuch
     ergebnis["_dialogsprache"] = drehbuch.auswahl(projekt)

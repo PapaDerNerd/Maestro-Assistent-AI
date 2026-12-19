@@ -194,6 +194,8 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     test = {"art": "kurzfilm", "briefing": haupt.get("briefing") or "", "szenen": haupt.get("szenen") or "",
             "bilder": haupt.get("bilder") or [], "modell": haupt.get("modell") or "", "aufloesung": aufl,
             "dauer": dauer, "format": haupt.get("format", "16:9"), "self_refiner": refiner, "seed": seed}
+    if haupt.get("baukasten"):
+        test["baukasten"] = haupt["baukasten"]
     kontext = kontext_holen(test)
     tf = planer.fenster_aus_kontext(kontext)
     p = dict(prompts[idx])

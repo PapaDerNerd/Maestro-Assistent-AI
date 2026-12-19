@@ -1,6 +1,6 @@
 # Maestro Assistent AI
 
-**1.41.1 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
+**1.42.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
 ZIP in einen eigenen Ordner entpacken und START.bat doppelklicken. Die Adresse ist http://127.0.0.1:8766.
 Unter Einstellungen den Maestro-App-Ordner prüfen und die lokale Client-ID eintragen. Speichern und Verbindung testen.
 Das Programm speichert die Einstellungen in config.json im eigenen Ordner. Diese Datei privat halten.
@@ -233,3 +233,9 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 - Ein klarer Widerspruch bei der Becherart, dem Besitzer oder leeren Händen blockiert die Freigabe. Unklare Übergaben, fehlende Endzustände, zusätzliche Möbel und mögliche weitere Gegenstände erscheinen als Hinweise. Das sind Textvergleiche für häufige Formulierungen. Bitte den Verlauf vor dem Rendern prüfen.
 - „Kein Mikro“ lässt die Hände frei für Requisiten. Bei neu geplanten Kurzfilmen mit einem einzigen Becher wird die Bezeichnung vereinheitlicht. Zusätzliche reine Kamerafahrten werden reduziert. Beim Kürzen erhält Ollama nur freie Textabschnitte. Dialog, Zeitmarken und Endzustände bleiben geschützt.
 - Bestehende Projekte zuerst duplizieren. Für die neuen Regieanweisungen die Prompts neu erstellen. Änderungen am Text erneut prüfen lassen und ausdrücklich freigeben.
+
+## 1.42.0
+
+- Der optionale Szenenbaukasten steht in Easy bei Schritt 4 „Stil & Technik“ und in Profi im Projekt. Wähle Tageszeit, Licht, Wetter, Kamerabewegung, Bildausschnitt, Perspektive, Übergang, Stimmung, Bewegung der Figuren, Geräusche und Positionen. Eigene Angaben und „KI entscheidet“ sind in jedem Bereich möglich.
+- Die Vorschau zeigt Vorgaben für das gesamte Video. Bei Kurzfilmen kannst du einzelne Szenen auswählen und mit „Wie Video“ wieder die allgemeinen Vorgaben verwenden. Nach Änderungen am Szenentext bitte die Zuordnung erneut prüfen. Übergänge sind Regievorgaben. Der Schnitt bleibt beim Export einstellbar.
+- Vorschläge aus Drehbuch, Briefing, Stil, Steckbriefen und vorhandenen lokalen Bildanalysen zeigen ihre Quelle. Nur ausgewählte Angaben werden gespeichert. Die KI-Regie, die Kopieraufträge und der Planer erhalten diese Vorgaben. Die KI-Regie soll nur offene Punkte und Konflikte nachfragen. Änderungen erfordern eine neue Prüfung vor dem Rendern.

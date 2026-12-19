@@ -42,6 +42,9 @@ def _daten_text(d: dict) -> str:
         teile.append(f"TITEL: {d['name']}")
     if d.get("style"):
         teile.append(f"MUSIKSTIL (Suno): {d['style']}")
+    import baukasten
+    if vorgabe := baukasten.anweisung(d):
+        teile.append(vorgabe)
     import stil
     if stil.briefing_text(d):   # v1.33.0
         teile.append(stil.briefing_text(d))
