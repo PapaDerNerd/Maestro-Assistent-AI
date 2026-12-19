@@ -16,4 +16,4 @@ Bei älteren Projekten nach dem Neustart neu prüfen. Für neue Projekte merkt s
 Maestro und Ollama wurden in den Tests simuliert.
 
 SHA-256
-2ab0e7dc09c5c239a16d28ee1fd2c231d566a31c9da94c57175b3afbf3bb3467
+f7148ea3df5587e6b054e78ace5db6f64e1264b507c2d7c8a8223050d526ff0f

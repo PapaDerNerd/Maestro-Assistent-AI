@@ -16,5 +16,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo '2ab0e7dc09c5c239a16d28ee1fd2c231d566a31c9da94c57175b3afbf3bb3467  update-1.40.0.zip' | sha256sum --check
-          gh release create v1.40.0 update-1.40.0.zip --target 33be47d2622cac6dddb005204c4817737593050d --title 'Maestro Assistent AI 1.40.0' --notes-file RELEASE.md --latest
+          echo 'f7148ea3df5587e6b054e78ace5db6f64e1264b507c2d7c8a8223050d526ff0f  update-1.40.0.zip' | sha256sum --check
+          gh release create v1.40.0 update-1.40.0.zip --target 415771a65087415de06f14c5159c4fe98adbf65a --title 'Maestro Assistent AI 1.40.0' --notes-file RELEASE.md --latest
