@@ -4,6 +4,7 @@ Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
 import steckbrief
+import kontinuitaet
 
 import briefing
 import ki_regie
@@ -514,8 +515,8 @@ def post(h, url, body):
             d = o.json_chat("You shorten video prompts for the MiniMax H3 video model. You keep facts and never invent new ones.",
                             f"This clip is {dauer:.0f} seconds long. Rewrite the text so it has at most two clear action moments: "
                             "drop repeated or decorative sentences and filler about atmosphere, keep concrete actions, positions, "
-                            "camera and light. Keep every placeholder like \u27e6S0\u27e7 or \u27e6D0\u27e7 exactly once, unchanged "
-                            "and in the same order. Keep all names exactly. English only, present tense.\n\n" + text,
+                            "camera and light. This is only one action fragment. Keep names and object transfers exactly. "
+                            "No headings, dialogue or tags. English only, present tense.\n\n" + text,
                             {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
                             temperatur=0.2, max_ausgabe=2000)
             return (d.get("text") or "").strip()
@@ -523,8 +524,14 @@ def post(h, url, body):
                                       planer.namen(AKTUELL), look=stil.look(AKTUELL),
                                       nebenfiguren=steckbrief.nebenfiguren(AKTUELL), dauer=float(body.get("dauer") or 10),
                                       vorher=str(body.get("vorher") or ""), kuerzer=kuerzen)
+        if not body.get("regeln") or "kontinuitaet" in body["regeln"]:
+            ruhig = kontinuitaet.kamera_beruhigen(AKTUELL,erg["prompt"])
+            if ruhig != erg["prompt"]:
+                erg["aenderungen"].append(dict(regel="kontinuitaet",alt="Camera",neu="−"))
+                erg["prompt"] = ruhig
         erg["warnungen"] = drehbuch.dialog_check(AKTUELL, body.get("nr"), erg["prompt"]) + promptcheck.pruefen(erg["prompt"], float(body.get("dauer") or 10),
                                                AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL))
+        erg["warnungen"] += kontinuitaet.bericht(AKTUELL,body.get("nr"),erg["prompt"],body.get("vorher"))["hinweise"]
         return h._json(erg)
     if url.path == "/api/prompt_sprache":
         import prompt_sprache
@@ -539,7 +546,8 @@ def post(h, url, body):
         finally:
             ARBEIT.release()
     if url.path == "/api/prompt_check":
-        return h._json(drehbuch.dialog_check(AKTUELL, body.get("nr"), body.get("prompt", "")) + promptcheck.pruefen(body.get("prompt", ""), float(body.get("dauer") or 10),
+        return h._json(kontinuitaet.bericht(AKTUELL,body.get("nr"),body.get("prompt",""),body.get("vorher"))["hinweise"] +
+                       drehbuch.dialog_check(AKTUELL, body.get("nr"), body.get("prompt", "")) + promptcheck.pruefen(body.get("prompt", ""), float(body.get("dauer") or 10),
                                            AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)))
     if url.path == "/api/eingaben_speichern":
         daten = body.get("daten") or {}
@@ -558,5 +566,13 @@ def post(h, url, body):
                 clip["sprachfehler"] = [f for f in clip.get("sprachfehler", []) if f != "image_prompt"]
         AKTUELL.clear()
         AKTUELL.update(p)
+        from planung import aktualisiere_zustaende, clip_details
+        clips = AKTUELL.get("clips_anzeige") or []
+        for i,c in enumerate(clips):
+            if c.get("video_prompt"):
+                c.update(clip_details(AKTUELL,c["video_prompt"],clips[i-1].get("video_prompt","") if i else ""))
+        aktualisiere_zustaende(AKTUELL,clips)
+        if any(w["regel"]=="kontinuitaet" and w["stufe"]=="rot" for c in clips for w in c["warnungen"]) and AKTUELL.get("status")=="wartet_auf_ok":
+            AKTUELL.update(status="abgelehnt",prepared_id=None,vorbereitet=None)
         return h._json(oeffentliches_projekt())
     return NICHT

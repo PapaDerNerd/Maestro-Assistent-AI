@@ -304,6 +304,13 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 .easy-schritte button{min-width:0;overflow-wrap:anywhere}
 .easy-schritte .offen{color:var(--warn)}
 @media(max-width:630px){.easy-schritte{display:flex;flex-wrap:nowrap;overflow-x:auto}.easy-schritte button{min-width:110px}}
+.shotStand{margin:8px 0 16px;overflow:auto}
+.shotStand table{width:100%;font-size:13px;border-collapse:collapse}
+.shotStand th,.shotStand td{vertical-align:top;padding:7px 10px;text-align:left;border-bottom:1px solid var(--rand);overflow-wrap:anywhere}
+.shotStand th{color:var(--akzent)}
+.shotStand td:first-child{width:64px;white-space:nowrap}
+.shotStand td:nth-child(2){min-width:100px}
+.shotStand details{color:var(--leise);margin-top:4px}
 #regieCheck,#regieDetails{display:grid;gap:12px;margin:12px 0;overflow-wrap:anywhere}
 #regieCheck fieldset,#regieCheck details,#regieCheck .zeitplan{min-width:0;margin:0;padding:12px 16px;border:1px solid var(--rand);border-radius:10px;background:var(--feld)}
 #regieCheck legend,#regieCheck summary{font-weight:600;color:var(--akzent);cursor:pointer}
@@ -2292,6 +2299,23 @@ function sprachHinweis(clip, feld){
   return '<div class="w-rot sprachFund">'+titel+' · '+t('Englische Fassung fehlt.')+
     funde.map(s=>'<div>„'+esc(s)+'“</div>').join('')+'</div>';
 }
+function shotStand(c){
+  const en=SPR.aktiv==='en';
+  const props=(!en && c.requisiten_de?.length?c.requisiten_de:c.requisiten)||[];
+  const titel='<br>'+uiText('Requisiten','Props')+' · '+esc(props.join(', ')||'–')+'</p>';
+  const fehlt=uiText('Endzustand fehlt.','Missing final state.');
+  if(!c.zustaende?.length) return titel+esc(c.ende||fehlt);
+  const soll=c.zustaende.some(s=>s.soll);
+  const zeilen=c.zustaende.map(s=>{
+    const inhalt=en ? s.ende : s.de || s.kurz;
+    const englisch=!en && s.ende ? '<details><summary>English</summary>'+esc(s.ende)+'</details>' : '';
+    return '<tr><td>Shot '+Number(s.nr)+'</td>'+(soll?'<td>'+esc((en?s.soll:s.soll_de)||'–')+'</td>':'')+
+      '<td>'+esc(!s.ende?fehlt:inhalt||uiText('Übersetzung fehlt.','Translation unavailable.'))+englisch+'</td></tr>';
+  });
+  return titel+'<div class="shotStand"><table><thead><tr><th>Shot</th>'+
+    (soll?'<th>'+uiText('Laut Drehbuch','Script')+'</th>':'')+
+    '<th>'+uiText('Endzustand im Prompt','Final state in prompt')+'</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
+}
 function planZeigen(p){
   if (planBasis === null) planBasis = entwurf();
   testBasis = null; offeneTabellen.clear();
@@ -2325,8 +2349,7 @@ function planZeigen(p){
       +' <span class="hinweis">'+(c.dialoge?.length?' 💬 '+c.dialoge.length:'')+'</span></summary>'
       + '<div class="clipDaten">'+esc([c.abschnitt,c.energie].filter(Boolean).join(' · '))
       + '<p>'+uiText('Im Prompt erkannte Figuren','Characters found in prompt')+' · '+esc(c.figuren?.join(', ')||'–')
-      + '<br>'+uiText('Requisiten','Props')+' · '+esc(c.requisiten?.join(', ')||'–')
-      + '<br>'+uiText('Endzustand','Final state')+' · '+esc(c.ende||uiText('Fehlt im letzten Shot. Bitte „Final state“ ergänzen.','Missing in the last shot. Add a final state.'))+'</p>'
+      + shotStand(c)
       + (c.anschluss ? '<p class="w-gelb">'+uiText('Übergang prüfen. Der vorige Endzustand fehlt oder weicht im ersten Shot ab.','Check continuity. The previous final state is missing or different in the first shot.')+'</p>' : '')
       + '</div><label>'+uiText('Titel','Title')+'</label>'+`<input data-feld="label" value="${esc(c.label)}">
       <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div>
@@ -2345,8 +2368,9 @@ function planZeigen(p){
     $('testClip').focus();
   });
   document.querySelectorAll('#clipTab [data-feld]').forEach(el => el.oninput = () => { el.closest('tr').dataset.geaendert = '1'; $('okHaken').checked = false; renderKnopfPruefen();
-    if (el.dataset.feld === 'video_prompt') { if (el._w) markieren(el, el._w); clearTimeout(el._t); el._t = setTimeout(async () => {
-      try { const prompt = el.value, w = await api('/api/prompt_check', {nr:el.closest('tr').dataset.nr, prompt, dauer: +el.dataset.dauer});
+    if (el.dataset.feld === 'video_prompt') { standGeaendert(el); if (el._w) markieren(el, el._w); clearTimeout(el._t); el._t = setTimeout(async () => {
+      try { const prompt = el.value, alle=[...document.querySelectorAll('#clipTab textarea[data-feld="video_prompt"]')];
+        const w = await api('/api/prompt_check', {nr:el.closest('tr').dataset.nr, prompt, dauer: +el.dataset.dauer, vorher:alle[alle.indexOf(el)-1]?.value||''});
         if (el.value !== prompt) return;
         const liste = el.closest('td').querySelector('.warnliste'); liste.innerHTML = warnHtml(w); el._w = w; markieren(el, w);
         warnBinden(el); } catch(e) {}
@@ -2382,7 +2406,9 @@ function planZeigen(p){
     if (db.fremde.length) $('dialogSumme').textContent += ' ⚠ '+db.fremde.join(', ')+' '+t('spricht, hat aber kein Referenzbild.');
   }
   const summe = p.clips_anzeige.reduce((a, c) => { (c.warnungen || []).forEach(w => a[w.stufe]++); return a; }, {rot:0, gelb:0});
-  $('warnSumme').innerHTML = !$('sprachSperre').hidden
+  $('warnSumme').innerHTML = p.clips_anzeige.some(c=>c.warnungen?.some(w=>w.regel==='kontinuitaet' && w.stufe==='rot'))
+    ? uiText('Freigabe gesperrt. Bitte Requisiten und Endzustände korrigieren und erneut prüfen.','Approval blocked. Correct prop continuity and final states, then recheck.')
+    : !$('sprachSperre').hidden
     ? uiText('Freigabe gesperrt. Rot markierte Stellen prüfen und „Änderungen prüfen lassen“ wählen.',
              'Approval blocked. Review the red passages and check changes again.')
     : p.clips_anzeige.some(c=>!c.ende || c.anschluss)
@@ -2516,6 +2542,10 @@ function warnBinden(ta){
   td.querySelectorAll('.warnliste [data-stelle]').forEach(d => d.onclick = ev => { if (ev.target.tagName !== 'BUTTON') zurStelle(d); });
   td.querySelectorAll('.warnliste [data-fix]').forEach(b => b.onclick = ev => { ev.stopPropagation(); promptKorrigieren(ta, b.dataset.fix === 'alle' ? null : [b.dataset.fix]); });
 }
+function standGeaendert(ta){
+  const stand=ta.closest('td').querySelector('.shotStand');
+  if(stand) stand.textContent=uiText('Zum Aktualisieren der Endzustände „Änderungen prüfen lassen“ wählen.','Recheck changes to refresh final states.');
+}
 async function promptKorrigieren(ta, regeln){
   const td = ta.closest('td'), log = td.querySelector('.korrlog') || td.appendChild(Object.assign(document.createElement('div'), {className: 'korrlog hinweis'}));
   log.textContent = '⏳ korrigiere …';
@@ -2524,7 +2554,7 @@ async function promptKorrigieren(ta, regeln){
   try {
     const r = await api('/api/prompt_fix', {nr:ta.closest('tr').dataset.nr, prompt: ta.value, dauer: +ta.dataset.dauer, regeln, vorher});
     if (r.prompt !== ta.value) {
-      ta._vorher = ta.value; ta.value = r.prompt;
+      ta._vorher = ta.value; ta.value = r.prompt; standGeaendert(ta);
       ta.closest('tr').dataset.geaendert = '1'; $('okHaken').checked = false; renderKnopfPruefen();
     }
     ta._w = r.warnungen; markieren(ta, r.warnungen);

@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.41.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.41.1 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -105,3 +105,10 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - Each shot shows framing, movement, rationale and final state. One shot per scripted line. Estimated speech uses 2.8 words per second. A warning appears below 0.8 seconds of spare time per shot.
 - Choose an answer or write your own for each question. Apply answers to the draft and review. For a fresh analysis run again or copy a new request. Only accepting the brief changes project text and duration. Save and replan afterwards. No automatic rendering.
 - Repeated scripts at the start of the brief and previous automatic camera suggestions are filtered out. Responses from 1.40.2 remain readable.
+
+## 1.41.1
+
+- Review characters, props and final states for each shot in Easy and Pro. Where dialogue alignment is clear, the expected holder appears alongside the final state. German mode uses the existing translation with an expandable English original.
+- Clear contradictions about cup type, prop ownership or empty hands block approval. Ambiguous transfers, missing final states and possible extra furniture or objects produce warnings. These checks cover common wording. Review before rendering.
+- No microphone no longer implies empty hands. A single scripted cup keeps a consistent name in newly planned shorts. Redundant camera moves are reduced. Ollama only receives editable fragments for shortening. Dialogue, timestamps and final states remain protected.
+- Duplicate existing projects before regenerating prompts with the new instructions. Recheck changes and explicitly approve them.

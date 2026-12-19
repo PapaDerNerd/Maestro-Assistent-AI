@@ -607,6 +607,91 @@ class Release142Test(Basis):
         self.assertEqual(p["video_prompt"],"He lifts the cup proudly. <d>[German] Becher stolz.</d>")
 
 
+class Kontinuitaet1411Test(Basis):
+    def setUp(self):
+        super().setUp()
+        import drehbuch
+        self.s = ("1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.\n"
+                  "Bernd: Einen Glühwein, kleiner Dino?\n2. Dino zeigt auf sich.\nDino: Klein? Ich bin ein T-Rex!\n"
+                  "3. Bernd reicht ihm den Becher über die Theke. Dino nimmt ihn mit beiden Ärmchen.\n"
+                  "Bernd: Dann zahlst du auch wie ein Großer!")
+        self.ds = [s["dialoge"][0] for s in drehbuch.zerlegen(self.s,["Dino","Bernd"])]
+        self.p = self.projekt(art="kurzfilm",szenen=self.s,dialog_plan={"1":self.ds},
+                             bilder=[dict(label=n,rolle="character",mikro="kein") for n in ("Dino","Bernd")])
+        self.text = ("[Shot 1] Bernd lifts the single cup. Final state: Bernd holds the cup. "
+                     "[Shot 2] At 00:02.531, Dino points at himself. Final state: Bernd holds the cup. "
+                     "[Shot 3] At 00:05.695, Dino takes the cup. Final state: Bernd has empty hands, Dino holds the cup.")
+
+    def test_soll(self):
+        import kontinuitaet as ko
+        self.assertEqual(ko.verlauf(self.p,1),[{"cup":"Bernd"},{"cup":"Bernd"},{"cup":"Dino"}])
+        self.assertEqual(ko.bericht(self.p,1,self.text)["hinweise"],[])
+        neu=self.text.replace("Bernd holds the cup","the cup in Dino’s right hand",1)
+        w=ko.bericht(self.p,1,neu)["hinweise"]
+        self.assertTrue(any(x["stufe"]=="rot" and "Bernd" in x["text"] for x in w))
+        self.assertTrue(any("Shot 2" in x["text"] for x in w))
+
+    def test_glass_und_bank(self):
+        import kontinuitaet as ko, planung
+        falsch="[Shot 1] Dino sits on a bench. <d>[German] glass</d> Final state: Dino holds the glass."
+        self.assertEqual(planung.clip_details({},falsch,"")["requisiten"],["glass"])
+        self.assertEqual(planung.clip_details({},"A glass door. Blue glasses.","")["requisiten"],[])
+        w=ko.bericht(self.p,1,falsch)["hinweise"]
+        self.assertTrue(any(x["fund"]=="bench" for x in w))
+        self.assertTrue(any(x["fund"]=="glass" for x in w))
+        self.assertIn("<d>[German] glass</d> Final state: Dino holds the cup.",ko.normalisieren(self.p,falsch))
+        self.assertEqual(ko.normalisieren(self.p,"A glass door."),"A glass door.")
+        self.p["briefing"]="Eine Bank und ein Glas."
+        self.assertEqual(ko.normalisieren(self.p,falsch),falsch)
+        self.assertFalse(any(x["fund"]=="bench" for x in ko.bericht(self.p,1,falsch)["hinweise"]))
+
+    def test_freigabe(self):
+        import planung, render
+        self.p.update(status="wartet_auf_ok",prepared_id="alt",prompts=[dict(video_prompt=self.text.replace("Bernd holds","Dino holds",1))])
+        with self.assertRaises(MaestroFehler):
+            render.rendern("alt")
+        with self.assertRaises(MaestroFehler):
+            render.testlauf_vorbereiten(1,False)
+        planung._fertig_pruefen(self.p,{},[dict(index=1,id="c1")],self.p["prompts"])
+        self.assertFalse(self.p["prepared_id"])
+        self.assertEqual(self.p["status"],"abgelehnt")
+        self.assertFalse(self.maestro.aufrufe)
+
+    def test_zwei_clips(self):
+        import kontinuitaet as ko
+        self.p["dialog_plan"]={"1":self.ds[:2],"2":self.ds[2:]}
+        self.assertEqual(ko.verlauf(self.p,2),[dict(cup="Dino")])
+        w=ko.bericht(self.p,2,"[Shot 1] Dino holds the cup. Final state: Dino holds the cup.",
+                     "[Shot 1] Final state: Bernd holds the cup.")["hinweise"]
+        self.assertTrue(w)
+
+    def test_kamera(self):
+        import kontinuitaet as ko
+        t="[Shot 1] The camera pans left. Dino waves. [Shot 2] At 00:03.123, The camera zooms in. Dino smiles. Final state: Dino sits."
+        neu=ko.kamera_beruhigen(self.p,t)
+        self.assertEqual(neu,t.replace("The camera zooms in. ",""))
+        self.p["briefing"]="Zweite Kamerafahrt und Zoom."
+        self.assertEqual(ko.kamera_beruhigen(self.p,t),t)
+
+    def test_endzustand_de(self):
+        import kontinuitaet as ko
+        r=ko.bericht(self.p,1,self.text,de="[Shot 1] Final state: Bernd hält den Becher.")
+        self.assertEqual(r["zustaende"][0]["de"],"Bernd hält den Becher")
+        self.assertEqual(r["zustaende"][-1]["kurz"],"Becher → Dino")
+
+    def test_dialog_unveraendert(self):
+        import pruefung
+        rede="Dino (S1) says in the voice referenced from <Audio 1>, <d>[German] Hallo!</d>"
+        lang="[Shot 1] "+("Dino waves his tiny arm. "*8)+rede+" Final state: Dino sits."
+        def kurz(t,d):
+            self.assertNotRegex(t,r"Audio|Hallo|Shot|says|Final state|⟦")
+            return "Dino waves."
+        neu,fehler=pruefung.ki_kuerzen(lang,10,kurz)
+        self.assertFalse(fehler)
+        self.assertIn(rede,neu)
+        self.assertTrue(neu.endswith("Final state: Dino sits."))
+
+
 class Regie1410Test(Basis):
     def setUp(self):
         super().setUp()
@@ -825,7 +910,8 @@ class SteckbriefTest(Basis):
         e = steckbrief.alles_einfuegen("[Shot 1] MrMcRap raps. Final state: x.", p)
         self.assertIn(steckbrief.MARKE_ORT + " Halle = monumental abandoned industrial warehouse; raw concrete walls", e)
         self.assertIn("no microphones and no microphone stands anywhere", e)
-        self.assertIn("empty hands", e)
+        self.assertNotIn("empty hands", e)
+        self.assertIn("never holds or sings into a microphone", e)
         self.assertLess(e.index(steckbrief.MARKE), e.index(steckbrief.MARKE_ORT))   # Figuren zuerst, dann Ort
         self.assertEqual(steckbrief.alles_einfuegen(e, p), e)                        # nicht doppelt
         self.assertEqual(steckbrief._alten_satz_weg(e).strip(), "[Shot 1] MrMcRap raps. Final state: x.")
@@ -2864,15 +2950,15 @@ class AutoKorrekturTest(Basis):
                                           + " [Shot 2] At 00:05.000, Dino waves. Final state: Dino stands.", proj)
 
         def gut(text, dauer):
-            teile = re.findall("\u27e6[A-Z]\\d+\u27e7", text)
-            return teile[0] + " " + teile[1] + " Dino does two things. " + " ".join(teile[2:])
+            self.assertNotRegex(text, r"⟦|\[Shot|Style \(|Final state:")
+            return "Dino does two things."
         r = pruefung.korrigieren(lang, ["saetze"], None, ["Dino"], dauer=10, kuerzer=gut)
         self.assertEqual(r["offen"], [])
         self.assertIn("Dino does two things", r["prompt"])
         self.assertIn("[Shot 2] At 00:05.000,", r["prompt"])
         self.assertIn("Style (identical in every clip):", r["prompt"])
         self.assertIn("Final state: Dino stands.", r["prompt"])
-        r = pruefung.korrigieren(lang, ["saetze"], None, ["Dino"], dauer=10, kuerzer=lambda t, d: "Dino waves.")
+        r = pruefung.korrigieren(lang, ["saetze"], None, ["Dino"], dauer=10, kuerzer=lambda t, d: "[Shot 3] Dino waves.")
         self.assertIn("feste Teile", r["offen"][0])                               # verworfen, Prompt unveraendert
         self.assertEqual(r["prompt"], pruefung._aufraeumen(lang))
 

@@ -1,6 +1,6 @@
 # Maestro Assistent AI
 
-**1.41.0 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
+**1.41.1 · Web-Version** auf Grundlage von [Maestro Assistent 1.35.0](https://github.com/PapaDerNerd/maestro-assistent/tree/bccc4cceda98ef0748b98f0999370fd452daa009).
 ZIP in einen eigenen Ordner entpacken und START.bat doppelklicken. Die Adresse ist http://127.0.0.1:8766.
 Unter Einstellungen den Maestro-App-Ordner prüfen und die lokale Client-ID eintragen. Speichern und Verbindung testen.
 Das Programm speichert die Einstellungen in config.json im eigenen Ordner. Diese Datei privat halten.
@@ -226,3 +226,10 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 - Die Kameraübersicht zeigt Einstellung, Bewegung, Begründung und Endzustand pro Shot. Im Drehbuch erhält jede Dialogzeile einen Shot. Die Sprechzeit wird mit 2,8 Wörtern pro Sekunde geschätzt. Unter 0,8 Sekunden Restzeit je Shot erscheint ein Hinweis.
 - Rückfragen einzeln beantworten oder eigene Antwort eingeben. „Antworten in den Entwurf einarbeiten“ wählen und prüfen. Für eine neue Analyse mit den Antworten erneut analysieren oder einen neuen Auftrag kopieren. Erst „Briefing durch diesen Vorschlag ersetzen“ übernimmt Entwurf und Filmlänge. Anschließend speichern und neu planen. Kein automatischer Renderstart.
 - Bereits übernommene Drehbuchkopien am Anfang des Briefings und alte automatische Kameravorschläge werden beim nächsten Auftrag herausgefiltert. Antworten aus 1.40.2 bleiben lesbar.
+
+## 1.41.1
+
+- Die Promptprüfung zeigt Figuren, Requisiten und die Endzustände pro Shot in Easy und Profi. Bei eindeutiger Dialogzuordnung erscheint der erwartete Besitzer aus dem Drehbuch. Die deutsche Ansicht nutzt die vorhandene Übersetzung und zeigt das englische Original auf Wunsch.
+- Ein klarer Widerspruch bei der Becherart, dem Besitzer oder leeren Händen blockiert die Freigabe. Unklare Übergaben, fehlende Endzustände, zusätzliche Möbel und mögliche weitere Gegenstände erscheinen als Hinweise. Das sind Textvergleiche für häufige Formulierungen. Bitte den Verlauf vor dem Rendern prüfen.
+- „Kein Mikro“ lässt die Hände frei für Requisiten. Bei neu geplanten Kurzfilmen mit einem einzigen Becher wird die Bezeichnung vereinheitlicht. Zusätzliche reine Kamerafahrten werden reduziert. Beim Kürzen erhält Ollama nur freie Textabschnitte. Dialog, Zeitmarken und Endzustände bleiben geschützt.
+- Bestehende Projekte zuerst duplizieren. Für die neuen Regieanweisungen die Prompts neu erstellen. Änderungen am Text erneut prüfen lassen und ausdrücklich freigeben.

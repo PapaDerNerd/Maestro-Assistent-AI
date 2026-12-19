@@ -676,6 +676,8 @@ PREVIOUS CLIP (continue from its final state): {vorher or '- (first clip, establ
 MODEL GUIDE EXCERPT:
 {_modell_hinweise(kontext)}
 """
+    import kontinuitaet
+    nutzer += "\n" + kontinuitaet.vorgabe(projekt, fenster["index"])
     ergebnis = _regie_antwort(ollama, kontext, SYSTEM_KURZFILM, nutzer, len(dialoge))
     return kurzfilm_nachbearbeiten(ergebnis, projekt, fenster)
 
@@ -771,6 +773,11 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     ergebnis["_kurzfilm"] = True
     ergebnis["_stimmen"] = projekt.get("stimmen_audio") or {}
     aus = _antwort_aufbereiten(ergebnis, fenster, mit_ton=True, format_=projekt.get("format", ""))
+    import kontinuitaet
+    for feld in ("video_prompt", "image_prompt"):
+        if aus.get(feld):
+            aus[feld] = kontinuitaet.normalisieren(projekt, aus[feld])
+    aus["video_prompt"] = kontinuitaet.kamera_beruhigen(projekt, aus["video_prompt"])
     aus["szene"] = f"Szene {nummern}" if nummern else ""
     return aus
 

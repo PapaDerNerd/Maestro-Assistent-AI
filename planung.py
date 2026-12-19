@@ -4,6 +4,7 @@ Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
 import steckbrief
+import kontinuitaet
 
 import protokoll
 
@@ -152,10 +153,10 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
     requisiten = [g["name"] for g in objekte]
     bekannt = " ".join(g["name"] + " " + g["aussehen"] for g in objekte)
     becher = re.compile(r"\b(?:cup|mug|becher|glühweinbecher|tasse)\b", re.I)
-    for m in re.finditer(r"\b(?:cup|mug|goblet|wineglass|bottle|phone|smartphone|microphone|guitar|book|bag|"
+    for m in re.finditer(r"\b(?:cup|mug|goblet|wineglass|glass|gift|bottle|phone|smartphone|microphone|guitar|book|bag|"
                          r"umbrella|lantern|suitcase|bouquet|camera bag|candle|key|teapot|plate|sword|ball|"
                          r"becher|glühweinbecher|tasse|flasche|handy|mikrofon|gitarre)\b", szene, re.I):
-        if verneint(m.start()):
+        if verneint(m.start()) or (m.group().lower()=="glass" and not kontinuitaet.GLAS.match(szene,m.start())):
             continue
         wort = m.group().lower()
         if becher.fullmatch(wort) and becher.search(bekannt):
@@ -172,7 +173,7 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
 
 
 def _clips_anzeige(fenster: list, prompts: list) -> list:
-    return [{
+    clips = [{
         **clip_details(AKTUELL, p["video_prompt"], prompts[i-1]["video_prompt"] if i else ""),
         "nr": f["index"], "id": f["id"],
         "zeit": f"{f.get('start_seconds', 0):.1f}-{f.get('end_seconds', 0):.1f} s",
@@ -189,6 +190,20 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
         "warnungen": drehbuch.dialog_check(AKTUELL, f["index"], p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
                                       AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)),
     } for i, (f, p) in enumerate(zip(fenster, prompts))]
+    aktualisiere_zustaende(AKTUELL, clips)
+    return clips
+
+
+def aktualisiere_zustaende(projekt, clips):
+    vorher = ""
+    for c in clips:
+        text = c.get("video_prompt","")
+        report = kontinuitaet.bericht(projekt,c.get("nr"),text,vorher,c.get("prompt_de"))
+        c["zustaende"] = report["zustaende"]
+        c["warnungen"] = [w for w in c.get("warnungen") or [] if w["regel"]!="kontinuitaet"] + report["hinweise"]
+        c["requisiten_de"] = [kontinuitaet.DINGE.get(kontinuitaet.ALIAS.get(w), (w,))[0] for w in c.get("requisiten") or []]
+        vorher = text
+
 
 
 def titelkarten(projekt: dict) -> list:
@@ -328,11 +343,13 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
         prompt_sprache.pruefen(ollama(), p, namen)
         if not p.get("sprachfehler") and not p.get("prompt_de"):
             melden(prompt_sprache.KEIN_DE)
-    if any(p.get("sprachfehler") for p in prompts):
+    clips = _clips_anzeige(fenster, prompts)
+    konflikt = any(w.get("regel") == "kontinuitaet" and w["stufe"] == "rot" for c in clips for w in c["warnungen"])
+    if konflikt or any(p.get("sprachfehler") for p in prompts):
         projekt.update(status="abgelehnt", prepared_id=None, vorbereitet=None, plan=None, tabelle=None,
-                       clips_anzeige=_clips_anzeige(fenster, prompts))
+                       clips_anzeige=clips)
         planer.projekt_speichern(projekt)
-        melden(prompt_sprache.FEHLER)
+        melden(kontinuitaet.FEHLER if konflikt else prompt_sprache.FEHLER)
         return
     protokoll.eintragen(projekt, "prompt", f"{len(prompts)} Prompt(s) gehen zur Prüfung an Maestro",
                         prompts=[{"nr": p.get("nr"), "video_prompt": p.get("video_prompt")} for p in prompts])
@@ -340,7 +357,7 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     karten = titelkarten(projekt)
     if karten:
         plan["title_cards"] = karten
-    projekt["clips_anzeige"] = _clips_anzeige(fenster, prompts)
+    projekt["clips_anzeige"] = clips
     melden("Maestro prueft den Plan (es wird noch nichts gerendert) ...")
     try:
         vorbereitet = mcp().aufruf("prepare_authored_generation", {

@@ -645,7 +645,9 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
                                      "Opening state (continues from the previous clip):")]
     import stil as _stil
     marken.append(re.escape(_stil.MARKE_STIL))
-    muster = [r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]
+    muster = [r"Only [^.!?]* moves their mouth for this line\. All listeners keep their mouths closed\.",
+              r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\) says[^.]*?,\s*)?<d>[\s\S]*?</d>",
+              r"Soundscape:[\s\S]*$", r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]
     if mit_final:
         muster.append(r"Final state:[^.\[]*\.?")
     text = re.sub("|".join(f"(?:{m})" for m in muster), merken, text or "", flags=re.I)
@@ -711,18 +713,39 @@ def doppelte_weg(prompt: str, vorher: str = "") -> tuple[str, list[dict]]:
     return _zurueck_s("".join(neu), stuecke), aenderungen
 
 
-def ki_kuerzen(prompt: str, dauer: float, kuerzer) -> tuple[str, str]:
+def ki_kuerzen(prompt: str, dauer: float, kuerzer, figuren=()) -> tuple[str, str]:
     """Mit der KI auf hoechstens zwei Handlungsmomente kuerzen. Rueckgabe (neuer Prompt, Fehlertext)."""
-    text, dialoge = _teile(prompt)
-    text, stuecke = _schuetzen(text)
-    plaetze = re.findall("\u27e6[A-Z]\\d+\u27e7", text)
-    try:
-        neu = (kuerzer(text, dauer) or "").strip()
-    except Exception as e:   # Ollama nicht erreichbar o. ae.
-        return prompt, f"Kürzen mit Ollama nicht möglich ({e})."
-    if re.findall("\u27e6[A-Z]\\d+\u27e7", neu) != plaetze:
+    # Nur die freien Abschnitte gehen an das Modell. Die festen Teile bleiben lokal.
+    if "⟦" in prompt:
         return prompt, "Die KI hat feste Teile verändert – Kürzung verworfen. Bitte selbst kürzen."
-    ergebnis = _zurueck(_zurueck_s(neu, stuecke), dialoge)
+    text, stuecke = _schuetzen(prompt)
+    teile = re.split(r"(⟦S\d+⟧)", text)
+    for i in range(0,len(teile),2):
+        alt = teile[i].strip()
+        if len(alt.split()) < 12:
+            continue
+        try:
+            neu = (kuerzer(alt, dauer) or "").strip()
+        except Exception as e:
+            return prompt, f"Kürzen mit Ollama nicht möglich ({e})."
+        if not neu or len(neu) >= len(alt):
+            continue
+        if re.search(r"[⟦⟧<>]|\[Shot\b|Final state:|Fixed look|Soundscape:|\(S\d+\)", neu, re.I):
+            return prompt, "Die KI hat feste Teile verändert – Kürzung verworfen. Bitte selbst kürzen."
+        # Keine Figur, Requisite oder sichtbare Übergabe beim Straffen verlieren.
+        import kontinuitaet as ko
+        namen = set(re.findall(r"\b[A-Z][a-z]+(?= (?:does|stands|sits|smiles|takes|holds|moves|turns|walks|looks|lifts|reaches|hands|waves|gives)\b)", alt))
+        if any(n and n in neu and n not in alt for n in figuren):
+            continue
+        namen.update(n for n in figuren if n and n in alt)
+        if any(not re.search(r"\b"+re.escape(n)+r"\b",neu) for n in namen):
+            continue
+        if any(bool(ko.wort(k).search(alt)) != bool(ko.wort(k).search(neu)) for k in ko.DINGE):
+            continue
+        if ko.WECHSEL.search(alt) and not ko.WECHSEL.search(neu):
+            continue
+        teile[i] = teile[i].replace(alt,neu)
+    ergebnis = _zurueck_s("".join(teile), stuecke)
     if saetze_zaehlen(sb_eigene(ergebnis)) >= saetze_zaehlen(sb_eigene(prompt)):
         return prompt, "Die KI hat den Text nicht kürzer gemacht – bitte selbst kürzen."
     return ergebnis, ""
@@ -794,6 +817,7 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
                 look: str = "", nebenfiguren: dict | None = None, dauer: float = 10.0, vorher: str = "",
                 kuerzer=None) -> dict:
     """Automatisch behebbare Stellen aendern. Rueckgabe {prompt, aenderungen:[{regel, alt, neu}], offen:[text]}."""
+    original = prompt
     regeln = set(regeln or AUTO)
     aenderungen = []
     if "saetze" in regeln:   # v1.35.0: erst doppelte Saetze, die KI kuerzt spaeter (nach den anderen Regeln)
@@ -841,7 +865,11 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
                 einzahl = re.search(r"\b(couple|pair|duo)\b", wort, re.I)
                 return (beide + ("'s" if wort.endswith("'s") else "") + luecke
                         + (_mehrzahl(verb) if einzahl and verb and not wort.endswith("'s") else verb))
-            text = re.sub(rf"({PAAR})(\s+(?:\w+ly\s+)?)?(\w+)?", tauschen, text, flags=re.I)
+            paar_muster = rf"({PAAR})(\s+(?:\w+ly\s+)?)?(\w+)?"
+            text = re.sub(paar_muster, tauschen, text, flags=re.I)
+            # Die eindeutige Paarauflösung ist auch in der Positionsbeschreibung zulässig.
+            basis, rede = _teile(original)
+            original = _zurueck(re.sub(paar_muster, tauschen, basis, flags=re.I), rede)
 
     def ersetzen(liste, regel):
         nonlocal text
@@ -902,7 +930,7 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
     neu = _aufraeumen(_zurueck(text, dialoge))
     if "saetze" in regeln and saetze_zaehlen(sb_eigene(neu)) > saetze_grenze(dauer):
         if kuerzer:
-            gekuerzt, fehler = ki_kuerzen(neu, dauer, kuerzer)
+            gekuerzt, fehler = ki_kuerzen(neu, dauer, kuerzer, figuren or ())
             if fehler:
                 offen.append(fehler)
             else:
@@ -911,4 +939,8 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
                 neu = _aufraeumen(gekuerzt)
         else:
             offen.append("Immer noch sehr viele Sätze – zum Kürzen wird Ollama gebraucht, oder selbst kürzen.")
+    # Letzte Sicherung auch für regelbasierte Korrekturen und die Übersetzung.
+    schutz = r"\[Shot\s+\d+\](?: At \d+:\d+\.\d+,)?|(?:[\w'-]+ \(S\d+\) says[^.]*?,\s*)?<d>.*?</d>|Final state:[^.\[]*\.?"
+    if re.findall(schutz, original, re.S|re.I) != re.findall(schutz, neu, re.S|re.I):
+        return {"prompt": original, "aenderungen": [], "offen": ["Die KI hat feste Teile verändert – Kürzung verworfen. Bitte selbst kürzen."]}
     return {"prompt": neu, "aenderungen": aenderungen, "offen": offen}

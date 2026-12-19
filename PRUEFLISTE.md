@@ -50,3 +50,10 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Größenverhältnis, Ärmchen und Becherverlauf im Bericht prüfen. Fehlende Angaben von tatsächlichen Widersprüchen unterscheiden. Je Shot Sprecher, Kamera, Bewegung, Begründung und Endzustand überprüfen.
 - [ ] Auswahl und eigene Antwort kombinieren. Dauer im Entwurf von 10 auf 15 s ändern. Erst Übernahme ändert Projektfelder. Danach speichern und neu prüfen.
 - [ ] Bei allen Kopierwegen nach Drehbuchänderung veraltete Antwort abweisen. Lokale Bildanalyse und Referenzabgleich mit echten Bildern separat prüfen.
+
+## 1.41.1 – Kontinuität
+
+- [ ] Bernd und Dino, ein roter Becher. Start auf der Theke, nach Shot 1 und 2 bei Bernd, nach sichtbarer Übergabe bei Dino. Bernds Hände sind dann leer.
+- [ ] Wechsel ohne Übergabe, falsche Besitzer, Glas statt Becher, freie Hände im festen Steckbrief, zusätzliche Bank und Kamerafahrten prüfen. Drehbuch mit ausdrücklich erlaubter Bank zum Vergleich.
+- [ ] Clipkarten auf Deutsch und Englisch samt Wiederöffnen prüfen. Bei Rot keine Freigabe. Nach Korrektur neu prüfen.
+- [ ] Beim Kürzen alle Dialoge, Zeitmarken und Endzustände vergleichen. Erst nach OK den Testclip prüfen.

@@ -31,7 +31,7 @@ GRUPPE = re.compile(r"\b(guests?|friends|crowd|dancers|partygoers|party-goers|au
                     r"neighbou?rs|relatives|family members|fans|people|colleagues|band members|backup singers|extras)\b", re.I)
 # Mikrofon pro Figur (seit v1.12.0): "" = KI entscheidet
 MIKRO = {
-    "kein": "empty hands, never holds or sings into a microphone",
+    "kein": "never holds or sings into a microphone",
     "hand": "always holds own chrome handheld microphone in the right hand, never puts it down or passes it on",
     "staender": "sings into own fixed microphone on a stand in front of them, the stand never moves",
 }
@@ -43,6 +43,7 @@ MIKRO_WORT = re.compile(r"\b(microphones?|mics?|mic stands?)\b", re.I)
 def voll(b: dict) -> str:
     """Steckbrief einer Figur inklusive Mikrofon-Regel."""
     teile = [planer.eine_zeile(b.get("steckbrief")).rstrip(". ")]
+    teile[0] = re.sub(r"(?i)(?:^|[,;]\s*)(?:both\s+)?(?:empty hands|hands (?:are )?empty|leere Hände)(?=\s*[,;]|$)", "", teile[0]).strip(" ,;")
     if MIKRO.get(b.get("mikro") or ""):
         teile.append(MIKRO[b["mikro"]])
     return "; ".join(t for t in teile if t)

@@ -90,6 +90,10 @@ def auftrag_bauen(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
     if not mit_bild:
         beispiel["clips"][0].pop("image_prompt", None)
     regeln = REQUISITEN_REGELN + (BILD_REGEL if mit_bild else "")
+    if film:
+        import kontinuitaet
+        for f in fenster:
+            regeln += f"\nClip {f['index']}\n" + kontinuitaet.vorgabe(projekt, f["index"])
     return f"""Hallo Claude! Ich nutze das Tool „Maestro Assistent AI“, das aus deiner Antwort automatisch Prompts für das
 Videomodell MiniMax H3 (in der App Maestro) baut. Bitte schreib Regie-Konzept und Shot-Beschreibungen für mein
 {'Kurzfilm' if film else 'Musikvideo'}-Projekt. Antworte NUR mit einem einzigen JSON-Codeblock im unten gezeigten Format.
@@ -183,6 +187,10 @@ def auftrag_gemini(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
     if not mit_bild:
         beispiel["clips"][0].pop("image_prompt", None)
     regeln = REQUISITEN_REGELN + (BILD_REGEL if mit_bild else "")
+    if film:
+        import kontinuitaet
+        for f in fenster:
+            regeln += f"\nClip {f['index']}\n" + kontinuitaet.vorgabe(projekt, f["index"])
     return f"""Du bist der Regie- und Prompt-Architekt für das lokale KI-Videostudio **Blizaine/Maestro (Director Mode)** und erzeugst strukturierte JSON-Produktionspläne für **MiniMax H3**.
 
 ### AUFGABE

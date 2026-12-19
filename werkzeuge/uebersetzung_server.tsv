@@ -697,3 +697,23 @@ Dieser Projektname ist bereits vergeben.	This project name is taken.
 Keine Prompts vorhanden.	No prompts available.
 Plan one shot per spoken line, preserving action order and final positions. 	Plan one shot per spoken line, preserving action order and final positions.
 Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.	One shot per line with Final state. Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them.
+Requisitenkonflikt. Bitte die roten Hinweise prüfen und den Plan erneut prüfen lassen.	Prop conflict. Check the red warnings and recheck the plan.
+cup|becher|glühweinbecher	-
+glass|wineglass|goblet|glas|weinglas|glühweinglas	-
+Schlüssel	-
+key|schlüssel	-
+Blumenstrauß	-
+bouquet|blumenstrauß	-
+Endzustand fehlt.	-
+Leere Hände aus dem festen Steckbrief entfernen.	-
+Im Drehbuch gibt es nur einen Becher. Bitte „cup“ verwenden.	-
+Mehrere Kamerafahrten. Ruhigere Einstellung prüfen.	-
+Kameravorschläge\n	-
+ zu Beginn bei einer anderen Figur als im vorigen Endzustand.	-
+ mehreren Figuren zugeordnet. Übergabe prüfen.	-
+{} laut Drehbuch bei {}, im Endzustand bei {}.	-
+ wechselt ohne erkennbare Übergabe die Hände.	-
+ ohne Beleg in Drehbuch oder Referenzen.	-
+{} bei {} im Endzustand prüfen.	-
+ hält etwas und hat zugleich leere Hände.	-
+(?i)(?:^|[,;]\s*)(?:both\s+)?(?:empty hands|hands (?:are )?empty|leere Hände)(?=\s*[,;]|$)	-

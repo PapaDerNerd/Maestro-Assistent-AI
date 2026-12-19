@@ -2,6 +2,13 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.41.1 (19.12.2026)
+
+- Die Promptprüfung zeigt Figuren, Requisiten und die Endzustände pro Shot in Easy und Profi. Bei eindeutiger Dialogzuordnung erscheint der erwartete Besitzer aus dem Drehbuch. Die deutsche Ansicht nutzt die vorhandene Übersetzung und zeigt das englische Original auf Wunsch.
+- Ein klarer Widerspruch bei der Becherart, dem Besitzer oder leeren Händen blockiert die Freigabe. Unklare Übergaben, fehlende Endzustände, zusätzliche Möbel und mögliche weitere Gegenstände erscheinen als Hinweise. Das sind Textvergleiche für häufige Formulierungen. Bitte den Verlauf vor dem Rendern prüfen.
+- „Kein Mikro“ lässt die Hände frei für Requisiten. Bei neu geplanten Kurzfilmen mit einem einzigen Becher wird die Bezeichnung vereinheitlicht. Zusätzliche reine Kamerafahrten werden reduziert. Beim Kürzen erhält Ollama nur freie Textabschnitte. Dialog, Zeitmarken und Endzustände bleiben geschützt.
+- Bestehende Projekte zuerst duplizieren. Für die neuen Regieanweisungen die Prompts neu erstellen. Änderungen am Text erneut prüfen lassen und ausdrücklich freigeben.
+
 ## 1.41.0 (19.12.2026)
 
 - KI-Regie in Easy und Profi mit Ollama oder über die Kopierfunktion für Claude, Gemini und ChatGPT. Die Prüfung umfasst Handlungslogik, Körpermerkmale, Größenverhältnisse, Requisiten, Dialog, Ton, Zeit und Referenzen. Bilder im externen Chat selbst anhängen.

@@ -4,6 +4,7 @@ Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
 import steckbrief
+import kontinuitaet
 
 import protokoll
 
@@ -56,6 +57,7 @@ def rendern(bestaetigte_id: str = "") -> None:
     projekt = AKTUELL
     if not projekt.get("prepared_id") or projekt.get("status") not in ("wartet_auf_ok", "rendert"):
         raise MaestroFehler("Kein freigegebener, gepruefter Plan vorhanden.")
+    kontinuitaet.pruefe_freigabe(projekt)
     if bestaetigte_id != projekt["prepared_id"]:
         raise MaestroFehler("Die Einstellungen haben sich geändert, seit du sie bestätigt hast (anderer Stand als in der "
                             "Tabelle). Bitte Seite „Prüfen & Freigeben“ neu laden, Tabelle ansehen und erneut bestätigen.")
@@ -180,6 +182,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     if not prompts or not fenster:
         raise MaestroFehler("Für einen Testlauf zuerst einen Plan erstellen.")
     idx = max(1, min(int(clip_nr), len(fenster))) - 1
+    kontinuitaet.pruefe_freigabe(haupt,idx+1)
     f = fenster[idx]
     voll = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
     dauer = round(min(voll, 5.0) if kurz else voll, 2)

@@ -424,7 +424,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Bitte zuerst die geänderten Eingaben neu planen.": "Replan the changed inputs first.",
 "Dieser Projektname ist bereits vergeben.": "This project name is taken.",
 "Keine Prompts vorhanden.": "No prompts available.",
-"Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.": "One shot per line with Final state. Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them."
+"Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.": "One shot per line with Final state. Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them.",
+"Requisitenkonflikt. Bitte die roten Hinweise prüfen und den Plan erneut prüfen lassen.": "Prop conflict. Check the red warnings and recheck the plan."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
