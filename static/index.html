@@ -587,6 +587,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <span class="hinweis" id="regieInfo" role="status"></span>
   </div>
   <div class="karte" id="claudeKarte" style="display:none">
+    <div id="konzeptZiele" class="stilknoepfe" role="group"></div>
     <h2 id="kiTitel">✨ Prompts mit Claude schreiben</h2>
     <ol class="hinweis" style="margin:0 0 8px 18px;padding:0">
       <li>„📋 Auftrag kopieren &amp; öffnen“ klicken – der Auftrag liegt dann in der Zwischenablage.</li>
@@ -1765,13 +1766,34 @@ $('song').onchange = () => { if (!$('name').value) $('name').value = name($('son
 const KI = {chatgpt:{name:'ChatGPT',url:'https://chatgpt.com/',seite:'chatgpt.com'},claude: {name: 'Claude', url: 'https://claude.ai/new', seite: 'claude.ai'}, gemini: {name: 'Gemini', url: 'https://gemini.google.com/app', seite: 'Gemini'}};
 let KI_ZIEL = 'claude';
 function claudeZeigen(p){
-  KI_ZIEL = KI[p.ki_ziel] ? p.ki_ziel : 'claude';
+  const start = KI[p.ki_ziel] ? p.ki_ziel : 'claude';
+  const auftraege = p.konzept_auftraege || {[start]:p.claude_auftrag};
+  const leiste=$('konzeptZiele'), antworten={};
+  leiste.replaceChildren();
+  leiste.setAttribute('aria-label',uiText('KI für das Konzept','Concept provider'));
+  $('claudeAntwort').value='';
+  for(const ziel of ['claude','gemini','chatgpt']){
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=KI[ziel].name; b.dataset.ziel=ziel;
+    b.disabled=!auftraege[ziel];
+    b.onclick=()=>{
+      antworten[KI_ZIEL]=$('claudeAntwort').value;
+      $('claudeAntwort').value=antworten[ziel]||'';
+      anzeigen(ziel);
+    };
+    leiste.append(b);
+  }
+  anzeigen(start);
+  function anzeigen(ziel){
+  KI_ZIEL=ziel;
+  for(const b of leiste.children)b.setAttribute('aria-pressed',String(b.dataset.ziel===ziel));
   const k = KI[KI_ZIEL];
   $('kiTitel').textContent = `✨ Prompts mit ${k.name} schreiben`;
   document.querySelectorAll('.kiName').forEach(e => e.textContent = k.name);
   $('claudeKopieren').textContent = `📋 Auftrag kopieren & ${k.seite} öffnen`;
   $('claudeKarte').style.display = 'block'; $('konzeptKarte').style.display = 'none';
-  $('claudeAuftrag').value = p.claude_auftrag || ''; $('claudeFehler').textContent = ''; $('claudeKopierInfo').textContent = '';
+  $('claudeAuftrag').value = auftraege[ziel] || ''; $('claudeFehler').textContent = ''; $('claudeKopierInfo').textContent = '';
+  }
   $('claudeKarte').scrollIntoView({behavior:'smooth'});
 }
 $('claudeKopieren').onclick = async () => {
@@ -1787,7 +1809,7 @@ $('claudeKopieren').onclick = async () => {
 $('claudeUebernehmen').onclick = async () => {
   if (basisAnders()) return $('claudeFehler').textContent = pruefHinweis();
   $('claudeFehler').textContent = '';
-  try { await api('/api/claude_antwort', {text: $('claudeAntwort').value}); $('claudeKarte').style.display = 'none'; verfolgen(); }
+  try { await api('/api/claude_antwort', {ziel:KI_ZIEL,text: $('claudeAntwort').value}); $('claudeKarte').style.display = 'none'; verfolgen(); }
   catch(e) { $('claudeFehler').textContent = '❌ ' + e.message; }
 };
 try { const w = localStorage.getItem('planerWahl'); if (w) $('planerWahl').value = w; } catch(e) {}
@@ -3262,6 +3284,7 @@ artUmschalten();
 function konzeptZeigen(p){
   $('k_motive').previousElementSibling.textContent = p.art === 'kurzfilm' ?
     uiText('Requisiten und Positionen im Verlauf','Props and positions over time') : t('Wiederkehrende Motive (eins pro Zeile)');
+  $('k_motive').placeholder=p.art==='kurzfilm'?uiText('Zuckerstange = a single red-and-white striped candy cane: Tisch → Tom → Mallemaus','Candy cane = a single red-and-white striped candy cane: table → Tom → Mallemaus'):'';
   const k = p.konzept || {}; const infos = p.shot_infos || [];
   $('k_grundidee').value = k.grundidee || ''; $('k_story_bogen').value = k.story_bogen || ''; $('k_look').value = k.look || '';
   $('k_orte').value = (k.orte || []).join('\n'); $('k_motive').value = (k.motive || []).join('\n');
@@ -4276,7 +4299,8 @@ function easySpiegeln(){
   const st = EASY_SCHRITTE[EASY.schritt - 1];
   easyStatus();
   const uebernommen = EASY.schritt===6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none';
-  if (EASY.schritt===6) $('easyWeiter').textContent = uebernommen ? uiText('Zur Promptprüfung →','Check prompts →') : st.weiterText;
+  if (EASY.schritt===6) $('easyWeiter').textContent = $('claudeKarte').style.display!=='none' ?
+    uiText('Antwort übernehmen →','Accept response →') : uebernommen ? uiText('Zur Promptprüfung →','Check prompts →') : st.weiterText;
   const leer = uebernommen ? uiText('Konzept bereits übernommen. Für einen neuen Entwurf zurück zur KI-Regie.','Concept accepted. Return to AI director for a new draft.') : st.leer ? st.leer() : '';
   $('easyLeer').style.display = leer ? 'block' : 'none'; $('easyLeer').textContent = leer;
   const log = ($('log').textContent || '').trim();
@@ -4322,6 +4346,10 @@ $('easyZurueck').onclick = () => easyZeigen(EASY.schritt - 1);
 $('easyWeiter').onclick = async () => {
   if ([4,5].includes(EASY.schritt) && nurLook()) return variante(false);
   const st = EASY_SCHRITTE[EASY.schritt - 1];
+  if (EASY.schritt === 6 && $('claudeKarte').style.display!=='none'){
+    if (!$('claudeAntwort').value.trim()) return $('claudeAntwort').focus();
+    return $('claudeUebernehmen').click();
+  }
   if (EASY.schritt === 6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none') return easyZeigen(7);
   if (easyFehlerText(st.pruefen ? st.pruefen() : '')) return;
   if (st.weiter) { await st.weiter(); return; }

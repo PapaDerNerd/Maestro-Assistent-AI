@@ -692,6 +692,85 @@ class Kontinuitaet1411Test(Basis):
         self.assertTrue(neu.endswith("Final state: Dino sits."))
 
 
+class Drehbuch1421Test(Basis):
+    def setUp(self):
+        super().setUp()
+        self.f = dict(index=1,id="c1",start_seconds=0,end_seconds=10)
+        self.cane = "red-and-white striped candy cane"
+        self.s = ("1. Tom hebt die einzige rot-weiß gestreifte Zuckerstange vom Tisch.\nTom: Für dich!\n"
+                  "2. Mallemaus lächelt.\nMallemaus: Danke!\n"
+                  "3. Tom gibt Mallemaus die Zuckerstange. Mallemaus nimmt sie.")
+        self.p = self.projekt(art="kurzfilm",szenen=self.s,fenster=[self.f],
+            bilder=[dict(label=n,rolle="character") for n in ("Tom","Mallemaus")],
+            konzept=dict(motive=["Zuckerstange = a single "+self.cane+": Tisch → Tom → Mallemaus"]))
+        self.p["dialog_plan"]={"1":[dict(name="Tom",text="Für dich!"),dict(name="Mallemaus",text="Danke!")]}
+
+    def test_zuckerstange(self):
+        import kontinuitaet as ko, planung
+        falsch = dict(shots=[dict(beschreibung="Tom takes a second candy cane."),
+                             dict(beschreibung="Mallemaus prepares to take the candy cane. Final state: Mallemaus holds it.")])
+        text = planer.kurzfilm_nachbearbeiten(falsch,self.p,self.f)["video_prompt"]
+        self.assertEqual(text.count("Final state:"),3)
+        self.assertEqual(text.count("<d>"),2)
+        self.assertNotIn("prepares",text)
+        self.assertIn("Tom hands the "+self.cane+" to Mallemaus",text)
+        self.assertEqual(ko.bericht(self.p,1,text)["hinweise"],[])
+        self.assertIn(self.cane,planung.clip_details(self.p,text,"")["requisiten"])
+        for bad in [text.replace("Tom lifts","Tom lifts a second candy cane and lifts"),
+                    text.replace("Tom holds","Mallemaus holds",1),
+                    text.replace("Tom hands the "+self.cane+" to Mallemaus","Tom smiles"),
+                    text.replace("Tom holds the "+self.cane,"Tom holds the candy",1)]:
+            self.assertTrue(any(w["stufe"]=="rot" for w in ko.bericht(self.p,1,bad)["hinweise"]),bad)
+
+    def test_beliebiger_name(self):
+        import kontinuitaet as ko
+        self.p["szenen"]=self.s.replace("Zuckerstange","Spieluhr")
+        self.p["konzept"]["motive"]=["Spieluhr = a single silver music box: Tisch → Tom → Mallemaus"]
+        self.assertEqual(ko.verlauf(self.p,1),[{"silver music box":n} for n in ["Tom","Tom","Mallemaus"]])
+
+    def test_bernd(self):
+        import kontinuitaet as ko
+        s=("1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.\n"
+           "Bernd: Einen Glühwein, kleiner Dino?\n2. Dino plustert sich auf und zeigt auf sich.\n"
+           "Dino: Klein? Ich bin ein T-Rex!\n3. Bernd reicht ihm den Becher über die Theke. "
+           "Dino nimmt ihn mit beiden Ärmchen.\nBernd: Dann zahlst du auch wie ein Großer!")
+        import drehbuch
+        p=dict(szenen=s,bilder=[dict(label=n,rolle="character") for n in ("Dino","Bernd")],
+               dialog_plan={"1":[x["dialoge"][0] for x in drehbuch.zerlegen(s)]})
+        t=planer.kurzfilm_nachbearbeiten(dict(shots=[{},dict(beschreibung="Dino takes the cup."),{}]),p,self.f)["video_prompt"]
+        self.assertEqual(t.count("Final state:"),3)
+        self.assertEqual(t.count("Bernd holds the cup"),2)
+        self.assertIn("lifts a single red cup from the counter",t)
+        self.assertEqual(t.count("moves their mouth for this line"),3)
+        self.assertEqual(t.count("<d>"),3)
+        self.assertIn("Bernd has empty hands, Dino holds the cup",t)
+        self.assertNotIn("Dino takes",t)
+        self.assertEqual(ko.bericht(p,1,t)["hinweise"],[])
+        self.assertEqual(ko.anzeige(p,"Glas <d>Glas</d>"),"Becher <d>Glas</d>")
+
+    def test_konflikt(self):
+        import baukasten
+        p=dict(art="kurzfilm",bilder=[dict(rolle="scene",label="Ort",steckbrief="it is night in every shot, snowfall")])
+        for feld,wahl in [("time","daytime"),("weather","rain")]:
+            p["baukasten"]=dict(basis={feld:wahl})
+            self.assertIn("Ort",baukasten.konflikt(p))
+            self.assertIn("Ort",self.senden("/api/plan",p,erwarte=400)["fehler"])
+        p["baukasten"]=dict(basis=dict(time="night",weather="snow"))
+        self.assertFalse(baukasten.konflikt(p))
+
+    def test_drei_auftraege(self):
+        import planung
+        from unittest.mock import patch
+        with patch.object(planung,"kontext_holen",return_value=dict(context_id="ctx")), \
+             patch.object(planer,"fenster_aus_kontext",return_value=[self.f]), \
+             patch.object(planung.schutz,"maestro_pruefen"):
+            planung.plan_erstellen(dict(self.p,planer="claude",briefing="Film",dauer=10))
+        a=self.p["konzept_auftraege"]
+        self.assertEqual(set(a),{"gemini","claude","chatgpt"})
+        self.assertIn("Hallo ChatGPT!",a["chatgpt"])
+        self.assertNotEqual(a["gemini"],a["claude"])
+
+
 class Baukasten1420Test(unittest.TestCase):
     def setUp(self):
         self.p = dict(art="kurzfilm", szenen="1. Bernd winkt.\n2. Dino lacht.", briefing="Schnee", bilder=[],

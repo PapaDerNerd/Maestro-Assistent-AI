@@ -717,3 +717,21 @@ Kameravorschläge\n	-
 {} bei {} im Endzustand prüfen.	-
  hält etwas und hat zugleich leere Hände.	-
 (?i)(?:^|[,;]\s*)(?:both\s+)?(?:empty hands|hands (?:are )?empty|leere Hände)(?=\s*[,;]|$)	-
+daytime|daylight|tag|tagsüber|midday|noon|mittag|morning|morgen|sunny	-
+Video	-
+nach	-
+Shotanzahl weicht vom Drehbuch ab.	Shot count differs from the script.
+Im Endzustand fehlt: 	Missing in final state:
+Englischen Namen im Konzept ergänzen: 	Add English name to concept:
+hebt|hält|übernimmt|nimmt|erhält|lifts|holds|takes|receives|accepts|picks up|trägt|carries|greift sich	-
+gibt|übergibt|reicht|hands|passes|gives|übergibt	-
+)\s+(steht|sitzt|stands|sits)\s+(hinter|vor|auf|behind|in front of|on)\s+(?:der |dem |the )?(\w+)	-
+(?:nicht|never|not)\s*$	-
+vor	-
+auf	-
+beiden (?:Ärmchen|Händen)|both hands	-
+hält	-
+trägt	-
+Arm|Ärmchen|Hand|Hände|Kopf|Blick|Bein|Fuß|Stimme|Finger|Augen|Mund|Schultern|Faust|Atem	-
+grün	-
+weiß	-

@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.42.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.42.1 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -118,3 +118,10 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - The optional Scene builder is in Easy step 4 and in the Pro project view. Choose time of day, lighting, weather, camera movement, framing, perspective, transition, mood, character movement, sound and positions. Each field supports custom text and “AI decides”.
 - Preview settings for the entire video. In short films, override individual scenes or use “Inherit” to restore video defaults. Review assignments after editing scene text. Transitions guide direction. Configure the actual edit at export.
 - Suggestions cite the script, brief, style, profiles or available local image analysis. Only accepted settings are saved. AI direction, copy requests and planning use your choices. The director asks about open decisions and conflicts. Check changes again before rendering.
+
+## 1.42.1
+
+- In Easy step 6 and Pro, choose Claude, Gemini or ChatGPT directly for external requests. Pasted replies are kept per provider while switching in the same request. Exchange is manual.
+- Scripted short films use timed shots, dialogue, mouth rules and final states derived from the script. Recognised positions and handoffs persist. Newly generated drafts with red continuity errors are checked again without free AI descriptions. Remaining red errors block approval.
+- Give new concept props a fixed English name, for example “Candy cane = a single red-and-white striped candy cane: table → Tom → Mallemaus”. Visible scripted actions determine ownership. Matching uses text patterns. Check ambiguous actions and handoffs in the test clip.
+- The scene builder flags clear conflicts with fixed time, weather, lighting and style before planning. Profiles stay intact. The German preview normalises recognised prop names.

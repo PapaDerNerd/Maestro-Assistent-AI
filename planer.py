@@ -354,7 +354,7 @@ FORMAT_SATZ = {
 def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "") -> str:
     """Setzt die Shots im offiziellen H3-Stil zusammen: [Shot 1] ... [Shot 2] At MM:SS.mmm, ..."""
     shots = [s for s in (antwort.get("shots") or []) if eine_zeile(s.get("beschreibung")) or s.get("dialoge")]
-    if not any(s.get("dialoge") for s in shots):
+    if not antwort.get("_dialogtakt") and not any(s.get("dialoge") for s in shots):
         shots = shots[:3]
     if not shots:
         shots = [{"start_sek": 0, "beschreibung": antwort.get("video_prompt") or "A cinematic shot."}]
@@ -771,7 +771,12 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     for feld in ("video_prompt", "image_prompt", "soundscape"):
         if ergebnis.get(feld):
             ergebnis[feld] = _ohne_rede(ergebnis[feld])
-    if dialoge:
+    import requisiten
+    geruest = requisiten.ablauf(projekt,fenster["index"])
+    if geruest:
+        shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster))
+        ergebnis["_dialogtakt"] = True
+    elif dialoge:
         shots = _dialogshots(shots, dialoge, _clip_dauer(fenster))
         ergebnis["_dialogtakt"] = True
     ergebnis["soundscape"] = _kurzer_ton(ergebnis.get("soundscape"), projekt, nummern)
@@ -782,6 +787,10 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     ergebnis["_stimmen"] = projekt.get("stimmen_audio") or {}
     aus = _antwort_aufbereiten(ergebnis, fenster, mit_ton=True, format_=projekt.get("format", ""))
     import kontinuitaet
+    if geruest and any(w["stufe"]=="rot" for w in kontinuitaet.bericht(
+            projekt,fenster["index"],aus["video_prompt"])["hinweise"]):
+        ergebnis["shots"] = requisiten.geruest(projekt,fenster["index"],[],_clip_dauer(fenster))
+        aus = _antwort_aufbereiten(ergebnis, fenster, mit_ton=True, format_=projekt.get("format", ""))
     for feld in ("video_prompt", "image_prompt"):
         if aus.get(feld):
             aus[feld] = kontinuitaet.normalisieren(projekt, aus[feld])

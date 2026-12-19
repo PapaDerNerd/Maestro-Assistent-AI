@@ -166,6 +166,12 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
             continue
         if not re.search(r"\b" + re.escape(wort) + r"\b", bekannt, re.I) and wort not in requisiten:
             requisiten.append(wort)
+    import requisiten as register
+    for key,o in register.inventar(projekt).items():
+        if o.en and sichtbar(o.en) and o.en not in requisiten:
+            if key in requisiten:
+                requisiten.remove(key)
+            requisiten.append(o.en)
     vergleich = not vorher or not ende or steckbrief.uebergabe_satz(vorher, text, projekt)
     return {
         "figuren": [n for n in dict.fromkeys(namen) if genannt(n)],
@@ -204,7 +210,9 @@ def aktualisiere_zustaende(projekt, clips):
         report = kontinuitaet.bericht(projekt,c.get("nr"),text,vorher,c.get("prompt_de"))
         c["zustaende"] = report["zustaende"]
         c["warnungen"] = [w for w in c.get("warnungen") or [] if w["regel"]!="kontinuitaet"] + report["hinweise"]
-        c["requisiten_de"] = [kontinuitaet.DINGE.get(kontinuitaet.ALIAS.get(w), (w,))[0] for w in c.get("requisiten") or []]
+        import requisiten
+        de = {o.en:o.de for o in requisiten.inventar(projekt).values()}
+        c["requisiten_de"] = [de.get(w,kontinuitaet.DINGE.get(kontinuitaet.ALIAS.get(w), (w,))[0]) for w in c.get("requisiten") or []]
         vorher = text
 
 
@@ -344,9 +352,13 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     for i, p in enumerate(prompts, 1):
         melden(f"Sprachprüfung und Übersetzung für Clip {i}/{len(prompts)}")
         prompt_sprache.pruefen(ollama(), p, namen)
+        if p.get("prompt_de"):
+            p["prompt_de"] = kontinuitaet.anzeige(projekt, p["prompt_de"])
         if not p.get("sprachfehler") and not p.get("prompt_de"):
             melden(prompt_sprache.KEIN_DE)
     clips = _clips_anzeige(fenster, prompts)
+    if projekt is not AKTUELL:
+        aktualisiere_zustaende(projekt, clips)
     konflikt = any(w.get("regel") == "kontinuitaet" and w["stufe"] == "rot" for c in clips for w in c["warnungen"])
     if konflikt or any(p.get("sprachfehler") for p in prompts):
         projekt.update(status="abgelehnt", prepared_id=None, vorbereitet=None, plan=None, tabelle=None,
@@ -478,6 +490,16 @@ def ausrichten(projekt: dict) -> None:
 
 
 # ------------------------------------------------------------ Planen
+def kopierauftraege(projekt,ziel):
+    kontext,fenster=projekt["_kontext"],projekt["fenster"]
+    standard = claude_bruecke.auftrag_bauen(projekt, kontext, fenster)
+    projekt["konzept_auftraege"] = dict(claude=standard,
+        chatgpt=standard.replace("Hallo Claude!", "Hallo ChatGPT!", 1),
+        gemini=claude_bruecke.auftrag_gemini(projekt, kontext, fenster))
+    projekt["claude_auftrag"] = projekt["konzept_auftraege"][ziel]
+    projekt["ki_ziel"] = ziel
+
+
 def plan_erstellen(eingabe: dict) -> None:
     AKTUELL.clear()
     AKTUELL.update(eingabe)
@@ -522,10 +544,7 @@ def plan_erstellen(eingabe: dict) -> None:
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
     if projekt.get("planer") in claude_bruecke.ZIELE:
         ziel = projekt["planer"]
-        projekt["claude_auftrag"] = (claude_bruecke.auftrag_gemini if ziel == "gemini" else claude_bruecke.auftrag_bauen)(projekt, kontext, fenster)
-        if ziel == "chatgpt":
-            projekt["claude_auftrag"] = projekt["claude_auftrag"].replace("Hallo Claude!", "Hallo ChatGPT!", 1)
-        projekt["ki_ziel"] = ziel
+        kopierauftraege(projekt,ziel)
         projekt["status"] = "claude_wartet"
         planer.projekt_speichern(projekt)
         name = claude_bruecke.ZIELE[ziel]["name"]
@@ -588,8 +607,10 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
     melden(f"{len(abschnitte)} Abschnitte erkannt ({quelle}).")
 
 
-def claude_uebernehmen(text: str) -> None:
+def claude_uebernehmen(text: str, ziel=None) -> None:
     projekt = AKTUELL
+    if ziel in claude_bruecke.ZIELE and ziel in projekt.get("konzept_auftraege", {}):
+        projekt.update(ki_ziel=ziel, planer=ziel, claude_auftrag=projekt["konzept_auftraege"][ziel])
     daten = claude_bruecke.antwort_lesen(text)
     prompts, hinweise = claude_bruecke.uebernehmen(projekt, projekt["fenster"], daten)
     for h in hinweise:
@@ -688,7 +709,7 @@ def variante(body, kopie):
     for key in list(p):
         if key.startswith(("job_", "nachdreh", "render_", "polish_")) or key in (
                 "prepared_id","vorbereitet","tabelle","einstellungen","ampel","renderzeit","_kontext",
-                "context_id","request_id","request_submit","verwaist","pid","abgebrochen","ergebnis","ausgabe","claude_auftrag",
+                "context_id","request_id","request_submit","verwaist","pid","abgebrochen","ergebnis","ausgabe","claude_auftrag","konzept_auftraege",
                 "pipeline_id","video","datei","fehler","review","budget_id","projekt_id"):
             p.pop(key)
     p.update(name=name, formularstand=json.dumps(daten, ensure_ascii=False, separators=(",",":")))

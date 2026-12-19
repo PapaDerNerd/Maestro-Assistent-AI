@@ -403,6 +403,9 @@ def post(h, url, body):
         except (OllamaFehler, ValueError) as e:
             return h._json({"fehler": str(e)}, 500)
     if url.path == "/api/plan":
+        import baukasten
+        if konflikt := baukasten.konflikt(body):
+            return h._json({"fehler": konflikt}, 400)
         if body.get("art") == "kurzfilm":
             try:
                 dauer = float(body.get("dauer") or 0)
@@ -455,7 +458,7 @@ def post(h, url, body):
             claude_bruecke.antwort_lesen(body.get("text", ""))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
-        ok = im_hintergrund("prompts", claude_uebernehmen, body.get("text", ""))
+        ok = im_hintergrund("prompts", claude_uebernehmen, body.get("text", ""), body.get("ziel"))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/konzept_neu":
         ok = im_hintergrund("konzept", konzept_neu)
@@ -559,6 +562,10 @@ def post(h, url, body):
         p = planer.projekt_laden(body.get("name", ""))
         if not p:
             return h._json({"fehler": "Projekt nicht gefunden."}, 404)
+        if (p.get("status")=="claude_wartet" and not p.get("konzept_auftraege")
+                and p.get("_kontext") and p.get("fenster")):
+            from planung import kopierauftraege
+            kopierauftraege(p,p.get("ki_ziel") or "claude")
         # Auch vor 1.40.1 gespeicherte, optionale Bildtexte aus der Prüfung entfernen.
         if p.get("_kontext") and not planer.bild_noetig(p["_kontext"]):
             for clip in (p.get("prompts") or []) + (p.get("clips_anzeige") or []):

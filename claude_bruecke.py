@@ -14,6 +14,7 @@ import re
 
 import konzept as _konzept
 import planer
+import requisiten
 import steckbrief as _sb
 
 # Regeln aus den Projekt-Anweisungen (19.11.2026): Requisiten, Ort und Szenenuebergabe
@@ -89,7 +90,7 @@ def auftrag_bauen(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
     mit_bild = planer.bild_noetig(kontext)
     if not mit_bild:
         beispiel["clips"][0].pop("image_prompt", None)
-    regeln = REQUISITEN_REGELN + (BILD_REGEL if mit_bild else "")
+    regeln = (requisiten.REGEL if film else "") + REQUISITEN_REGELN + (BILD_REGEL if mit_bild else "")
     if film:
         import kontinuitaet
         for f in fenster:
@@ -187,7 +188,7 @@ def auftrag_gemini(projekt: dict, kontext: dict, fenster: list[dict]) -> str:
     mit_bild = planer.bild_noetig(kontext)
     if not mit_bild:
         beispiel["clips"][0].pop("image_prompt", None)
-    regeln = REQUISITEN_REGELN + (BILD_REGEL if mit_bild else "")
+    regeln = (requisiten.REGEL if film else "") + REQUISITEN_REGELN + (BILD_REGEL if mit_bild else "")
     if film:
         import kontinuitaet
         for f in fenster:

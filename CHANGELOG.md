@@ -2,6 +2,13 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.42.1 (19.12.2026)
+
+- Easy Schritt 6 und Profi bieten bei externen Konzeptaufträgen Claude, Gemini und ChatGPT direkt zur Auswahl. Beim Wechsel bleiben eingefügte Antworten je Anbieter bis zum Verlassen des Auftrags erhalten. Der Austausch läuft weiterhin über Kopieren und Einfügen.
+- Der Kurzfilmplaner baut Shot-Marken, Dialoge, Mundregeln und Endzustände aus dem Drehbuch. Erkannte Positionen und Übergaben werden fortgeschrieben. Bei roten Kontinuitätsfehlern wird ein neu erzeugter Entwurf ohne die freien KI-Beschreibungen erneut geprüft. Verbleibende rote Fehler sperren die Freigabe.
+- Neue Gegenstände im Konzept mit einem festen englischen Namen angeben, zum Beispiel „Zuckerstange = a single red-and-white striped candy cane: Tisch → Tom → Mallemaus“. Sichtbare Handlungen im Drehbuch bestimmen den Besitzer. Die Erkennung nutzt Textmuster. Bitte mehrdeutige Aktionen und alle Übergaben im Testclip kontrollieren.
+- Der Szenenbaukasten meldet klare Widersprüche zu Tageszeit, Wetter, Licht und Bildstil vor der Planung. Feste Steckbriefe bleiben erhalten. Die deutsche Anzeige vereinheitlicht erkannte Requisitennamen.
+
 ## 1.42.0 (19.12.2026)
 
 - Der optionale Szenenbaukasten steht in Easy bei Schritt 4 „Stil & Technik“ und in Profi im Projekt. Wähle Tageszeit, Licht, Wetter, Kamerabewegung, Bildausschnitt, Perspektive, Übergang, Stimmung, Bewegung der Figuren, Geräusche und Positionen. Eigene Angaben und „KI entscheidet“ sind in jedem Bereich möglich.

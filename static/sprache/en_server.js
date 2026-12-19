@@ -425,7 +425,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Dieser Projektname ist bereits vergeben.": "This project name is taken.",
 "Keine Prompts vorhanden.": "No prompts available.",
 "Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.": "One shot per line with Final state. Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them.",
-"Requisitenkonflikt. Bitte die roten Hinweise prüfen und den Plan erneut prüfen lassen.": "Prop conflict. Check the red warnings and recheck the plan."
+"Requisitenkonflikt. Bitte die roten Hinweise prüfen und den Plan erneut prüfen lassen.": "Prop conflict. Check the red warnings and recheck the plan.",
+"Shotanzahl weicht vom Drehbuch ab.": "Shot count differs from the script."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -961,6 +962,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Language check and translation for clip $1/$2"
 ],
 [
+"Englischen Namen im Konzept ergänzen:\\s*(.*)",
+"Add English name to concept: $1"
+],
+[
 "(.+?) Clips aus dem Ausgabeordner gefunden\\.",
 "$1 clips found in the output folder."
 ],
@@ -1263,6 +1268,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) ist installiert \\((.+?)\\)\\.",
 "$1 is installed ($2)."
+],
+[
+"Im Endzustand fehlt:\\s*(.*)",
+"Missing in final state: $1"
 ],
 [
 "Video für Clip (.+?) fertig",

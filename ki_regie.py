@@ -125,6 +125,8 @@ def analysieren(d, text, vision, config):
             raise ValueError("Für die KI-Regie bitte lokale Ollama-Modelle wählen.")
         if url.scheme not in ("http", "https") or url.hostname not in ("127.0.0.1", "localhost", "::1"):
             raise ValueError("Für die KI-Regie bitte eine lokale Ollama-Adresse verwenden.")
+    if konflikt := baukasten.konflikt(d):
+        raise ValueError(konflikt)
     refs = d.get("bilder", [])
     if not isinstance(refs, list) or not all(isinstance(b, dict) for b in refs):
         raise ValueError("Ungültige Bildauswahl.")

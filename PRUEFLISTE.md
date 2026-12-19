@@ -65,3 +65,10 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Schwenk nur für Szene 2, eigene Geräusche, „KI entscheidet“ und „Wie Video“ testen. Speichern und neu öffnen. Szenentext ändern und Zuordnung kontrollieren.
 - [ ] Angaben mit lokalem Modell und in den drei Kopieraufträgen prüfen. Konflikte erhalten, bereits beantwortete Fragen auslassen. Dialoge und Endzustände im Prompt vergleichen.
 - [ ] Musikvideo mit Song und ohne Szenenwechsel prüfen. Geänderte Vorgaben müssen die Renderfreigabe zurücksetzen.
+
+## 1.42.1 – Drehbuchtreue und Requisiten
+
+- [ ] Bernd und Dino im Anime-Look ohne Handkorrektur. Drei Sätze, drei Shots. Der rote Becher bleibt bis einschließlich Shot 2 bei Bernd hinter der Theke. Nur in Shot 3 wechselt er sichtbar zu Dino.
+- [ ] Tom und Mallemaus mit genau einer rot-weiß gestreiften Zuckerstange. Letzte Szene ohne Sprache. Zweites Exemplar, geänderter Name und Wechsel ohne Übergabe sperren die Freigabe.
+- [ ] Nacht am festen Ort mit Tageslicht im Baukasten vergleichen. Widerspruch auflösen und erneut planen.
+- [ ] In Schritt 6 zwischen Claude, Gemini und ChatGPT wechseln, eingefügte Texte prüfen. In Easy und Profi sowie Deutsch und Englisch wiederholen.

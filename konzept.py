@@ -39,7 +39,7 @@ Klarer Anfang, Mitte und Ende; wenige feste Orte; einheitlicher Look; Figuren bl
 Verteile die Szenen des Nutzers sinnvoll auf die Shots. Dialoge stehen fest (vom Nutzer) und werden automatisch
 eingesetzt: plane die Shot-Idee so, dass der Sprecher gut zu sehen ist; erfinde keine Dialoge.
 Figuren sind nur Personen oder Wesen; Orte als kurze Stichworte.
-In motive nur ausdrücklich genannte Requisiten. Je Objekt eine Zeile "Gegenstand: Anfangsposition → nächste Position → Endposition".
+In motive nur ausdrücklich genannte Requisiten. Je Objekt eine Zeile "Gegenstand = a single fixed English name: Anfangsposition → nächste Position → Endposition".
 Nur sichtbare Bewegungen, keine Körpermerkmale. Nach etwas greifen ist keine Übernahme.
 Bei Hochformat (9:16): Bildideen fuer ein hohes Bild – wenige aufrechte Figuren, Tiefe statt breiter Reihen.
 Schreibe auf Deutsch, knapp und bildhaft. Fuer JEDEN Shot genau eine Idee (1-2 Saetze)."""
@@ -127,22 +127,31 @@ def requisiten(k, projekt):
         teile = [t.strip() for t in re.split("→|->", verlauf) if t.strip()]
         if len(teile) >= 2:
             liste.setdefault(wort, ding + ": " + " → ".join(teile))
-    # Bei einer einzelnen Tasse die belegten Stationen aus dem Drehbuch übernehmen.
-    becher = r"(?:glühweinbecher|becher|tasse)"
-    hebt = re.search(r"\b([A-ZÄÖÜ]\w*)\s+(?:steht [^.!?\n]*?\b)?hebt\s+([^.!?\n]*?\b(?i:" + becher + r"))\b", quelle)
-    if hebt and re.search(r"\b(?:Theke|Tisch)\b", quelle) and re.search(r"einzig|einzel", quelle, re.I):
-        start = re.search(r"\b(?:Theke|Tisch)\b", quelle)[0]
-        stationen = [start, hebt[1] + "s Hand"]
-        nimmt = re.search(r"\b([A-ZÄÖÜ]\w*) (?:übernimmt|nimmt|erhält)\b[^.!?\n]*?\b(?i:" + becher + r")\b", quelle[hebt.end():])
-        if nimmt and nimmt[1] != hebt[1]:
-            stationen.append(nimmt[1] + "s Hände")
-        typ = "Tasse" if hebt[2].lower().endswith("tasse") else "Becher"
-        if re.search(r"\brot\w*\b", hebt[2]):
-            typ = ("rote " if typ == "Tasse" else "roter ") + typ
-        for key in list(liste):
-            if re.fullmatch(becher, key):
-                del liste[key]
-        liste["becher"] = typ + ": " + " → ".join(stationen)
+    for zeile in k.get("motive",[]):
+        links=zeile.partition(":")[0]
+        if "=" in links or re.match(r"^(?:a single|one) ",links,re.I):
+            liste[links]=zeile
+    # Positionsverlauf aus sichtbaren Handlungen ergänzen.
+    for m in re.finditer(r"\b([A-ZÄÖÜ]\w*)\s+(?:steht [^.!?\n]*?\b)?hebt\s+(?:den|die|das|eine[nm]?)\s+"
+                         r"((?:[a-zäöüß-]+\s+){0,5})([A-ZÄÖÜ][\w-]+)",quelle):
+        import kontinuitaet
+        n=m[3].lower()
+        key=kontinuitaet.ALIAS.get(n,n)
+        typ=kontinuitaet.DINGE.get(key,(m[3],))[0]
+        if any("=" in x and n in x.partition("=")[0].lower() for x in liste.values()):
+            continue
+        if key in liste or n in liste:
+            continue
+        start=re.search(r"\b(Theke|Tisch|Regal|Boden|Bank)\b",quelle)
+        stationen=([start[0]] if start else [])+[m[1]+"s Hand"]
+        for nimmt in re.finditer(r"\b([A-ZÄÖÜ]\w*) (?:übernimmt|nimmt|erhält)\b([^.!?\n]*)",quelle[m.end():]):
+            if (n in nimmt[2].lower() or key in kontinuitaet.DINGE and kontinuitaet.wort(key).search(nimmt[2])
+                    or re.match(r"\s+(?:ihn|sie|es)\b",nimmt[2])) and nimmt[1]!=m[1]:
+                stationen.append(nimmt[1]+"s Hände")
+        if len(stationen)>1:
+            if re.search(r"\brot\w*\b",m[2]):
+                typ=("rote " if m[2].startswith("einzige ") else "roter ")+typ
+            liste[key]=typ+": "+" → ".join(stationen)
     return dict(k, motive=list(liste.values()))
 
 

@@ -1,6 +1,7 @@
 """Shotweise Prüfung der Regie. Unklare Bewegungen brauchen eine Sichtprüfung."""
 import re
 
+import requisiten
 import drehbuch
 import planer
 import sprache
@@ -66,19 +67,23 @@ def quelle(p):
     return " ".join(s["text"] for s in drehbuch.zerlegen(p.get("szenen") or "", planer.namen(p)))
 
 
-def einzelbecher(p):
-    t = quelle(p)
-    return (re.search(r"\b(?:einzig\w*|einzel\w*|single|only)\s+(?:\w+\s+){0,4}(?:glühweinbecher|becher|cup)\b", t, re.I)
-            and not re.search(r"\b(?:glas|weinglas|glühweinglas|glass|mug|tasse|wineglass|goblet)\b", t, re.I))
+# Verwechslungen nur auflösen, wenn die Vorlage eindeutig ist.
+VARIANTEN = {"cup": ("glass","mug"), "mug": ("glass","cup"), "glass": ("cup","mug")}
+
+
+def varianten(p, obj):
+    for k in obj:
+        for alt in VARIANTEN.get(k,()):
+            if alt not in obj and not re.search(r"\b(?:"+DINGE[alt][1]+r")\b",belege(p),re.I):
+                yield k, alt
 
 
 def normalisieren(p, text):
-    """Nur bei der Erzeugung und eindeutiger Vorlage. Rede und Glas als Material auslassen."""
-    if not einzelbecher(p) or re.search(r"\b(?:Glas|glass|wineglass|goblet)\b",belege(p),re.I):
-        return text
     teile = re.split(r"(<d>.*?</d>)", text, flags=re.S | re.I)
-    for i in range(0,len(teile),2):
-        teile[i] = GLAS.sub("cup", teile[i])
+    obj = requisiten.inventar(p)
+    for k,alt in varianten(p,obj):
+        for i in range(0,len(teile),2):
+            teile[i] = wort(alt).sub(k, teile[i])
     return "".join(teile)
 
 
@@ -90,61 +95,20 @@ def rollen(p):
 
 
 def verlauf(p, nr):
-    """Nur explizite Griffe mit Besitzwechsel. 'Greift nach' lässt den Besitzer unverändert."""
-    szenen = drehbuch.zerlegen(p.get("szenen") or "", rollen(p))
-    namen = rollen(p)
-    alle = " ".join(s["text"] for s in szenen)
-    objekte = [k for k in TRAGBAR if wort(k).search(alle)]
-    if not namen or not objekte:
-        return []
-    muster = r"\b(" + "|".join(re.escape(n) for n in sorted(namen,key=len,reverse=True)) + r")\b"
-    if not str(nr).isdigit():
-        return []
-    stand, folge = {}, []
-    for sz in szenen:
-        s = sz["text"]
-        # Bei mehreren Dialogen derselben Szene ist der genaue Zeitpunkt nicht belegt.
-        if len(sz["dialoge"]) > 1:
-            folge.extend({} for _ in sz["dialoge"])
-            stand.clear()
-            continue
-        for m in re.finditer(muster + r"\s+(?:steht [^.!?]{0,60}?\b|steht und |stands [^.!?]{0,60}?\b)?"
-                             r"(hebt|hält|übernimmt|nimmt|erhält|lifts|holds|takes|receives|accepts|picks up)\b([^.!?;]*)",s,re.I):
-            rest = re.split(r"\b(?:und|and|aber|but)\b|,",m[3],maxsplit=1,flags=re.I)[0]
-            if re.match(r"\s+(?:nicht|no\b|keine?\b|nothing\b|a look\b)",rest,re.I):
-                continue
-            for k in objekte:
-                if wort(k).search(rest) or (len(objekte)==1 and re.match(r"\s+(?:ihn|sie|es|it)\b",rest,re.I)):
-                    stand[k] = m[1]
-        for k in list(stand):
-            if re.search(r"\b(?:stellt|legt|places|puts|sets|gibt|reicht|hands|passes|gives)\b[^.!?]{0,60}\b(?:" +
-                         DINGE[k][1] + r"|ihn|sie|es|it)\b",s,re.I):
-                # Die letzte eindeutige Übernahme in derselben Szene hat Vorrang.
-                nach = re.split(r"\b(?:stellt|legt|places|puts|sets|gibt|reicht|hands|passes|gives)\b",s,flags=re.I)[-1]
-                if not re.search(muster + r"\s+(?:nimmt|übernimmt|erhält|takes|receives|accepts)\b",nach,re.I):
-                    stand.pop(k)
-        for k in list(stand):
-            if wort(k).search(s) and re.search(r"\b(?:lässt|wirft|drops|leaves|throws|releases|legt|stellt)\b",s,re.I):
-                stand.pop(k)
-        folge.extend([dict(stand)] * len(sz["dialoge"]))
-    dialoge = p.get("dialog_plan") or {}
-    start = sum(len(ds) for i,ds in dialoge.items() if int(i)<int(nr))
-    original = [(d["name"],d["text"]) for sz in szenen for d in sz["dialoge"]]
-    geordnet = [(d.get("name"),d.get("text")) for i in sorted(dialoge,key=int) for d in dialoge[i]]
-    if original != geordnet:
-        return []
-    return folge[start:start+len(dialoge.get(str(nr),[]))]
+    return [x["nach"] for x in requisiten.ablauf(p,nr)]
 
 
 def vorgabe(p, nr):
     zeilen = ["Use only scripted furniture and props. No added seats or changes of posture. "
               "Keep the camera steady. At most one short camera move per clip unless requested. "
               "Show every handoff visibly. End every shot with all positions and one owner per prop."]
-    if einzelbecher(p):
-        zeilen.append("Use 'cup' consistently for the single cup. Establish its starting place before it is lifted.")
+    obj = requisiten.inventar(p)
+    for o in obj.values():
+        if o.en:
+            zeilen.append("One instance only: a single "+o.en+".")
     for i, stand in enumerate(verlauf(p,nr),1):
         for k,n in stand.items():
-            zeilen.append(f"Shot {i} must end with {n} holding the {k}. No other person holds it.")
+            zeilen.append(f"Shot {i} final holder or location of {obj[k].en}: {n}.")
     return "\n".join(zeilen)
 
 
@@ -154,19 +118,20 @@ def zerlegen(text):
     return [(int(teile[i]),teile[i+1]) for i in range(1,len(teile),2)] or [(1,text)]
 
 
-def besitz(k, text, namen):
+def besitz(k, text, namen, muster=None):
     """Beide englischen Formen, 'Tom holds the cup' und 'cup in Tom’s hands'."""
     aus = set()
-    if not wort(k).search(text):
+    muster = muster or wort(k)
+    if not muster.search(text):
         return aus
     for name in namen:
         n = r"\b"+re.escape(name)+r"\b"
-        for m in wort(k).finditer(text):
+        for m in muster.finditer(text):
             vor, nach = text[:m.start()], text[m.end():]
             zuletzt = [(t.start(),a) for a in namen for t in re.finditer(r"\b"+re.escape(a)+r"\b",vor,re.I)]
             if zuletzt and max(zuletzt)[1] == name:
                 teil = vor[max(zuletzt)[0]:]
-                if (re.search(r"\b(?:holds?|holding|grips?|gripping|carries|carrying|has|clutches)\s+(?:(?!and\b)\w+\s+){0,6}$",teil,re.I)
+                if (re.search(r"\b(?:holds?|holding|grips?|gripping|carries|carrying|has|clutches)\s+(?:(?!and\b)[\w-]+\s+){0,12}$",teil,re.I)
                         and not re.search(r"\b(?:not|never|no longer|without|doesn't|no)\b",teil,re.I)):
                     aus.add(name)
             if re.match(r"\s+(?:is\s+)?in\s+"+n+r"['’]s\s+(?:\w+\s+){0,3}(?:hands?|arms?|paws?)\b",nach,re.I):
@@ -177,7 +142,12 @@ def besitz(k, text, namen):
 def bericht(p, nr, text, vorher="", de=""):
     en = sprache.englisch()
     namen, basis = rollen(p), belege(p)
-    soll = verlauf(p,nr) if nr else []
+    takte = requisiten.ablauf(p,nr) if nr else []
+    soll = [x["nach"] for x in takte]
+    for x in takte:
+        for n in [*x["position"],*x["nach"].values()]:
+            if not n.startswith("on ") and n not in namen:
+                namen.append(n)
     alt = steckbrief.letzter_endzustand(vorher)
     zeilen, warn = [], []
     def hinweis(i, fund, deutsch, englisch, rot=False, fix=False):
@@ -186,9 +156,16 @@ def bericht(p, nr, text, vorher="", de=""):
                          stellen=[fund] if fund else []))
     uebersetzt = dict(zerlegen(de)) if de else {}
     bewegungen = 0
-    becher = einzelbecher(p)
+    obj = requisiten.inventar(p)
+    muster = {k:o.muster for k,o in obj.items()}
+    for k in TRAGBAR:
+        muster.setdefault(k,wort(k))
+    anzeigen = {k:v[0] for k,v in DINGE.items()}
+    anzeigen.update({k:o.de for k,o in obj.items()})
     shots = zerlegen(text)
     if len(soll)!=len(shots):
+        if obj and soll:
+            hinweis(1,"Shot","Shotanzahl weicht vom Drehbuch ab.","Shot count differs from the script.",True)
         soll = []
     for j,(i, roh) in enumerate(shots):
         teil = steckbrief._alten_satz_weg(roh)
@@ -197,14 +174,30 @@ def bericht(p, nr, text, vorher="", de=""):
         aktion = teil[:m.start()] if m else teil
         deutsch = FINAL.search(uebersetzt.get(i,""))
         erwartet = soll[j] if j<len(soll) else {}
+        if j < len(takte):
+            for name,position in takte[j]["position"].items():
+                gegenteil = "in front of" if "behind" in position else "behind" if "in front of" in position else ""
+                if gegenteil and re.search(r"\b"+re.escape(name)+r"\s+(?:stands|is|sits|moves)\s+"+
+                        gegenteil+r" the "+re.escape(position.split()[-1])+r"\b",teil,re.I):
+                    hinweis(i,name,name+" → "+position,name+" → "+position,True)
         if not ende and MARKEN.search(text):
             hinweis(i,"","Endzustand fehlt.","Missing final state.")
         if re.search(r"Fixed look [^.]*\bempty hands\b",roh,re.I):
             hinweis(i,"empty hands","Leere Hände aus dem festen Steckbrief entfernen.",
                     "Remove empty hands from the fixed appearance.")
-        if becher and GLAS.search(teil) and not re.search(r"\b(?:Glas|glass|wineglass|goblet)\b",basis,re.I):
-            hinweis(i,GLAS.search(teil)[0],"Im Drehbuch gibt es nur einen Becher. Bitte „cup“ verwenden.",
-                    "The script specifies a single cup. Check the prop name.",True)
+        for k, altname in varianten(p,obj):
+            if m_alt := wort(altname).search(teil):
+                hinweis(i,m_alt[0],"Fester Name: "+obj[k].en,"Fixed name: "+obj[k].en,True)
+        for k,o in obj.items():
+            if not o.en:
+                hinweis(i,k,"Englischen Namen im Konzept ergänzen: "+k+" = …",
+                        "Add English name to concept: "+k+" = …",True)
+                continue
+            kurzname = o.en.split()[-1]
+            if re.search(r"\b(?:two|both|another|second|extra|duplicate|2)\s+(?:[\w-]+ ){0,8}"+re.escape(kurzname)+r"s?\b",teil,re.I):
+                hinweis(i,k,"Mehrere Exemplare: "+o.de,"Multiple copies: "+o.en,True)
+            if k in erwartet and not re.search(r"\b"+re.escape(o.en)+r"\b",ende,re.I):
+                hinweis(i,k,"Im Endzustand fehlt: "+o.en,"Missing in final state: "+o.en,True)
         if p.get("szenen"):
             for k in ("bench","chair","stool","table","sofa","bottle","phone","guitar","book","bag","gift","lantern","plate"):
                 if wort(k).search(teil) and not wort(k).search(basis):
@@ -214,35 +207,50 @@ def bericht(p, nr, text, vorher="", de=""):
         if bewegungen>1 and KAMERA.search(aktion) and not kamera_geplant(p):
             hinweis(i,KAMERA.search(aktion)[0],"Mehrere Kamerafahrten. Ruhigere Einstellung prüfen.",
                     "Multiple camera moves. Consider a steadier shot.",fix=kamera_beruhigen(p,text)!=text)
-        for k in TRAGBAR:
-            if not wort(k).search(ende+" "+alt) and k not in erwartet:
+        for k,rx in muster.items():
+            if not rx.search(ende+" "+alt) and k not in erwartet:
                 continue
-            vorherige, jetzt = besitz(k,alt,namen), besitz(k,ende,namen)
-            anfang = besitz(k,WECHSEL.split(aktion,1)[0],namen)
-            ding = k if en else DINGE[k][0]
+            vorherige, jetzt = besitz(k,alt,namen,rx), besitz(k,ende,namen,rx)
+            anfang = besitz(k,WECHSEL.split(aktion,1)[0],namen,rx)
+            ding = k if en else anzeigen[k]
+            if erwartet.get(k,"").startswith("on the "):
+                if jetzt or erwartet[k].lower() not in ende.lower():
+                    hinweis(i,k,ding+" → "+erwartet[k],ding+" → "+erwartet[k],True)
+                continue
+            if k in erwartet and not erwartet[k].startswith("on "):
+                for name in namen:
+                    if name.casefold()!=erwartet[k].casefold() and re.search(r"\b"+re.escape(name)+
+                            r"\s+(?:prepares to take|takes|grabs|receives|accepts)\b[^.!?,]{0,60}\b"+
+                            re.escape(obj[k].en or k)+r"\b",aktion,re.I):
+                        hinweis(i,k,ding+" → "+erwartet[k],ding+" → "+erwartet[k],True)
             if vorherige and anfang and vorherige.isdisjoint(anfang):
                 hinweis(i,k,ding+" zu Beginn bei einer anderen Figur als im vorigen Endzustand.",
                         ding+" starts with a different holder than at the previous ending.")
             if len(jetzt)>1:
                 hinweis(i,k,ding+" mehreren Figuren zugeordnet. Übergabe prüfen.",
-                        ding+" has multiple holders. Check the handoff.")
+                        ding+" has multiple holders. Check the handoff.",k in obj)
             elif k in erwartet and jetzt and erwartet[k].casefold() not in {n.casefold() for n in jetzt}:
                 hinweis(i,k,f"{ding} laut Drehbuch bei {erwartet[k]}, im Endzustand bei {next(iter(jetzt))}.",
                         f"Script assigns the {ding} to {erwartet[k]}, final state to {next(iter(jetzt))}.",True)
             elif k in erwartet and ende and not jetzt:
                 hinweis(i,k,f"{ding} bei {erwartet[k]} im Endzustand prüfen.",
-                        f"Check that {erwartet[k]} holds the {ding} in the final state.")
-            if vorherige and jetzt and vorherige.isdisjoint(jetzt) and not WECHSEL.search(aktion):
+                        f"Check that {erwartet[k]} holds the {ding} in the final state.",True)
+            transfer = any(rx.search(s) and re.search(r"\b(?:takes|accepts|receives|grabs|passes|hands|gives|transfers|picks up)\s+(?!are\b|closed\b|empty\b)",s,re.I)
+                           for s in re.split(r"[.!?]",aktion))
+            zuvor = takte[j]["vor"].get(k) if j<len(takte) else None
+            if zuvor and not zuvor.startswith("on ") and jetzt and zuvor not in jetzt:
+                vorherige={zuvor}
+            if vorherige and jetzt and vorherige.isdisjoint(jetzt) and not transfer:
                 hinweis(i,k,ding+" wechselt ohne erkennbare Übergabe die Hände.",
-                        ding+" changes hands without a visible handoff.")
+                        ding+" changes hands without a visible handoff.",k in obj)
             for n in jetzt:
                 if re.search(r"\b"+re.escape(n)+r"\b(?:\s+has|,)?\s+(?:both\s+)?(?:empty hands|hands (?:are )?empty)\b",ende,re.I):
                     hinweis(i,k,n+" hält etwas und hat zugleich leere Hände.",n+" holds a prop and has empty hands.",True)
-        kurz = [DINGE[k][0]+" → "+", ".join(sorted(halter)) for k in TRAGBAR
-                if (halter := besitz(k,ende,namen))]
+        kurz = [anzeigen[k]+" → "+", ".join(sorted(halter)) for k,rx in muster.items()
+                if (halter := besitz(k,ende,namen,rx))]
         zeilen.append(dict(nr=i, ende=ende, de=deutsch[1].strip() if deutsch else "", kurz=" · ".join(kurz),
                             soll=", ".join(k+" → "+n for k,n in erwartet.items()),
-                            soll_de=", ".join(DINGE[k][0]+" → "+n for k,n in erwartet.items())))
+                            soll_de=", ".join(anzeigen[k]+" → "+n for k,n in erwartet.items())))
         alt = ende
     return dict(zustaende=zeilen, hinweise=warn)
 
@@ -279,9 +287,25 @@ def kamera_beruhigen(p, text):
 def pruefe_freigabe(projekt, nur=None):
     from mcp_client import MaestroFehler
     vorher = ""
+    import baukasten
+    if konflikt := baukasten.konflikt(projekt):
+        raise MaestroFehler(konflikt)
     for i,clip in enumerate(projekt.get("prompts") or [],1):
         text = clip.get("video_prompt","")
         if nur is None or nur==i:
             if any(w["stufe"]=="rot" for w in bericht(projekt,i,text,vorher)["hinweise"]):
                 raise MaestroFehler(FEHLER)
         vorher = text
+
+
+def anzeige(p,text):
+    """Objektnamen in der deutschen Lesehilfe vereinheitlichen. Rede unverändert lassen."""
+    teile = re.split(r"(<d>.*?</d>)",text,flags=re.I|re.S)
+    obj=requisiten.inventar(p)
+    for i in range(0,len(teile),2):
+        for k,alt in varianten(p,obj):
+            teile[i]=re.sub(r"\b(?:"+DINGE[alt][1]+r")\b(?![-\w])",obj[k].de,teile[i],flags=re.I)
+        for o in obj.values():
+            if o.en:
+                teile[i]=re.sub(r"\b"+re.escape(o.en)+r"\b",o.de,teile[i],flags=re.I)
+    return "".join(teile)
