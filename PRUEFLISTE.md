@@ -79,3 +79,9 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Bei 6, 10, 14 und 22 GB VRAM die Stufe und die Reihenfolge der installierten sowie ladbaren Modelle prüfen.
 - [ ] RTX 40 und RTX 50 sowie 16 und 32 GB RAM vergleichen. Unbekannte, experimentelle und zugangsbeschränkte Modelle in der Liste belassen.
 - [ ] Ohne geeignete Grafikkarte oder ohne passende Kandidaten keinen Stern anzeigen. Ohne Bestätigung kein Download.
+
+## 1.43.1 – Arbeitsanzeige
+
+- [ ] Easy und Profi, DE und EN. Bild analysieren und Prompts schreiben lassen. Phase und Laufzeit gut lesbar, Hintergrund gesperrt, auch mit Escape, Tab und Strg+S.
+- [ ] Änderungen prüfen. Bis zum letzten Status gesperrt, nach Erfolg und Fehler wieder bedienbar. Nach F5 laufende Hintergrundaufgabe erkennen.
+- [ ] Beim Tippen, Einfügen einer externen Antwort, Freigeben und Beobachten des Renders keine Sperre.

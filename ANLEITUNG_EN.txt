@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.43.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.43.1 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -131,3 +131,8 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - Workshop → Maestro features → Check features shows a recommendation and an alternative when available for image generation and editing. Selection uses the detected GPU, VRAM, RAM and current Maestro catalog. Installed models in each tier take priority.
 - NVFP4 and Nunchaku FP4 are reserved for RTX 50 cards. Below 32 GB RAM only INT4 or GGUF Q4 variants of large models are considered. Gated, experimental and unapproved models remain unstarred.
 - Only FLUX.2 Klein 9B on the reported RTX 4060 with 8 GB VRAM and 32 GB RAM is marked as tested. Other recommendations are starting points. No automatic download or model switch.
+
+## 1.43.1
+
+- Easy and Pro show the current step and elapsed time during image analysis, AI direction, concept planning, prompt creation and pre-render checks. Background tasks show the latest message.
+- Input in the assistant is locked during preparation. The overlay closes automatically on completion or error. External chat replies, approval and ongoing renders remain accessible.

@@ -274,6 +274,50 @@ class OberflaecheTest(Basis):
                          - set(re.findall(r"id=\\?[\"']([A-Za-z0-9_]+)", skript)))
         self.assertEqual(fehlend, [], f"Unbekannte Element-IDs: {fehlend}")
 
+    def test_sperre_bis_zur_letzten_aufgabe(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node nicht installiert")
+        js = (BASIS / "static" / "arbeit.js").read_text(encoding="utf-8")
+        datei = self.tmp / "arbeit.cjs"
+        datei.write_text("""
+const assert = require('node:assert/strict');
+const dialog = {
+  open:false, showModal(){this.open=true}, close(){this.open=false},
+  querySelector(){return {}}, addEventListener(){}
+};
+const document = {getElementById:()=>dialog}, window = dialog, uiText = de=>de;
+const setTimeout = fn=>queueMicrotask(fn);
+let status=0, starts=0;
+async function anfrage(path){
+  if(path==='/api/aufgabe'){
+    assert(dialog.open);
+    if(++status===1) throw Error('offline');
+    return {art:'pruefen',laeuft:status===2,fehler:status===3?'Fehler':''};
+  }
+  if(path==='/api/pruefen') starts++;
+  if(path==='/api/ki_regie') throw Error('Fehler');
+  if(path==='/api/rendern' || path==='/api/prompt_check') assert(!dialog.open);
+}
+""" + js + """
+(async()=>{
+  let end;
+  const first = arbeit.mit('plan',()=>new Promise(ok=>end=ok));
+  await assert.rejects(arbeit.api('/api/ki_regie',{}),/Fehler/);
+  assert(dialog.open);
+  end(); await first;
+  assert(!dialog.open);
+  const a = await arbeit.api('/api/pruefen',{});
+  assert.equal(a.fehler,'Fehler');
+  assert.equal(starts,1);
+  assert(!dialog.open);
+  await arbeit.api('/api/rendern',{});
+  await arbeit.api('/api/prompt_check',{});
+})().catch(e=>{console.error(e);process.exit(1)});
+""", encoding="utf-8")
+        r = subprocess.run([node, str(datei)], capture_output=True, timeout=10)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_javascript_syntax(self):
         node = shutil.which("node")
         if not node:
@@ -1280,6 +1324,16 @@ class Layout115Test(Basis):
         self.assertEqual(sorted(benutzt - set(ids) - dynamisch), [])
         for knopf in ("cfgSpeichernKnopf", "speichernKnopf", "planKnopf", "renderKnopf", "unterreiter", "projektKopf"):
             self.assertIn(f'id="{knopf}"', html)
+
+    def test_arbeitsanzeige_beim_neuladen(self):
+        aufgabe = wert("AUFGABE")
+        vorher = aufgabe.copy()
+        self.addCleanup(aufgabe.update, vorher)
+        for art in ("analyse", "prompts", "plan", "pruefen", "test"):
+            aufgabe.update(art=art, laeuft=True)
+            self.assertEqual(self.holen("/api/stand")["arbeit"], art)
+            aufgabe.update(laeuft=False, fehler="Testfehler")
+            self.assertEqual(self.holen("/api/stand")["arbeit"], "")
 
     def test_stand_fuer_kopfzeile(self):
         self.projekt(name="Shockwave", status="wartet_auf_ok", exporte=[{"video": "a.mp4"}])

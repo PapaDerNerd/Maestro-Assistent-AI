@@ -218,3 +218,8 @@ modification only with the author's permission. Unofficial companion tool, not a
 - Werkstatt → Maestro-Funktionen → Funktionen prüfen zeigt die Empfehlung und, wenn verfügbar, eine Alternative für Bilderzeugung und Bildbearbeitung. Die Auswahl berücksichtigt die erkannte Grafikkarte, VRAM, RAM und Maestros aktuelles Angebot. Installierte Modelle der jeweiligen Stufe werden bevorzugt.
 - NVFP4 und Nunchaku FP4 sind RTX-50-Karten vorbehalten. Unter 32 GB RAM kommen bei großen Modellen nur INT4 oder GGUF Q4 infrage. Gesperrte, experimentelle und nicht freigegebene Varianten bleiben ohne Stern.
 - Nur FLUX.2 Klein 9B auf der gemeldeten RTX 4060 mit 8 GB VRAM und 32 GB RAM gilt als getestet. Alle weiteren Empfehlungen sind Startwerte. Es gibt keinen automatischen Download oder Modellwechsel.
+
+## 1.43.1
+
+- Easy und Profi zeigen bei der Bildanalyse, KI-Regie, Konzeptplanung, Prompterstellung und Prüfung vor dem Rendern den Arbeitsschritt und die verstrichene Zeit. Bei Hintergrundaufgaben erscheint die letzte Meldung.
+- Während der Vorbereitung sind Eingaben im Assistenten gesperrt. Die Anzeige schließt nach Abschluss oder Fehler automatisch. Externe Chat-Antworten, Freigabe und laufende Render bleiben bedienbar.

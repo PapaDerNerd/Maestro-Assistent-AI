@@ -41,6 +41,7 @@ def projekt_stand() -> dict:
     p = AKTUELL
     status = str(p.get("status") or "")
     return {"name": p.get("name") or "", "status": status, "status_de": STATUS_DE.get(status, ""),
+            "arbeit": AUFGABE.get("art") if AUFGABE.get("laeuft") else "",
             "clips": len(p.get("prompts") or p.get("fenster") or []), "verwaist": bool(p.get("verwaist")),
             "schnitte": len(p.get("schnitte") or []), "exporte": len(p.get("exporte") or []),
             "rejoins": len(p.get("maestro_rejoins") or [])}

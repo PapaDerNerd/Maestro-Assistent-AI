@@ -349,6 +349,18 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 .wsStern{color:var(--akzent)}
 #wsFunktionen{overflow-x:auto}
 #wsFunktionen td{vertical-align:top;overflow-wrap:anywhere;min-width:120px}
+html:has(#arbeitDialog[open]){overflow:hidden}
+#arbeitDialog{box-sizing:border-box;width:min(440px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006;cursor:progress}
+#arbeitDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px);cursor:progress}
+#arbeitTitel{margin:14px 0 8px;font-size:1.35rem}
+#arbeitPhase{font-weight:bold;color:var(--akzent)}
+#arbeitInfo,#arbeitDetail{font-size:.94rem;color:var(--leise);line-height:1.5;margin:12px 0 0}
+#arbeitDetail{overflow-wrap:anywhere;max-height:22vh;overflow:auto}
+#arbeitDetail:empty{display:none}
+#arbeitZeit{font:600 1rem monospace;display:inline-flex;align-items:center;gap:12px}
+#arbeitZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}
+@keyframes arbeiten{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#arbeitZeit::before{animation:none}}
 </style>
 </head>
 <body>
@@ -1247,12 +1259,20 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <button class="knopf zweit" style="margin:0" id="gbWeg">🗑 Löschen</button>
     <button class="knopf zweit" style="margin:0" id="gbZu">✖ Schließen (Esc)</button></div>
 </div>
+<dialog id="arbeitDialog" aria-labelledby="arbeitTitel" aria-describedby="arbeitPhase arbeitInfo">
+  <span id="arbeitZeit" role="timer"></span>
+  <h2 id="arbeitTitel"></h2>
+  <div id="arbeitPhase" role="status"></div>
+  <div id="arbeitDetail"></div>
+  <p id="arbeitInfo"></p>
+</dialog>
 <script src="/static/versionen.js"></script>
 <script src="/static/sprache/en_seite.js"></script>
 <script src="/static/sprache/en_skript.js"></script>
 <script src="/static/sprache/en_server.js"></script>
 <script src="/static/baukasten.js"></script>
 <script src="/static/sprache.js"></script>
+<script src="/static/arbeit.js"></script>
 <script>
 let bau=null;
 const $ = id => document.getElementById(id);
@@ -1272,10 +1292,12 @@ const $ = id => document.getElementById(id);
     return r;
   };
 })();
-const api = async (pfad, daten) => {
-  const r = await fetch(pfad, daten === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(daten)});
+const api = arbeit.api;
+const anfrage = async (pfad, daten, signal) => {
+  const r = await fetch(pfad, daten === undefined ? {signal} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(daten)});
   const j = await r.json().catch(()=>({fehler:'Ungültige Antwort'}));
-  if (!r.ok || j.fehler) throw new Error(j.fehler || r.statusText);
+  const status = pfad === '/api/aufgabe' && typeof j.laeuft === 'boolean';
+  if (!r.ok || (j.fehler && !status)) throw new Error(j.fehler || r.statusText);
   return j;
 };
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1813,7 +1835,7 @@ $('claudeKopieren').onclick = async () => {
 $('claudeUebernehmen').onclick = async () => {
   if (basisAnders()) return $('claudeFehler').textContent = pruefHinweis();
   $('claudeFehler').textContent = '';
-  try { await api('/api/claude_antwort', {ziel:KI_ZIEL,text: $('claudeAntwort').value}); $('claudeKarte').style.display = 'none'; verfolgen(); }
+  try { const a = await api('/api/claude_antwort', {ziel:KI_ZIEL,text: $('claudeAntwort').value}); $('claudeKarte').style.display = 'none'; verfolgStand(a); }
   catch(e) { $('claudeFehler').textContent = '❌ ' + e.message; }
 };
 try { const w = localStorage.getItem('planerWahl'); if (w) $('planerWahl').value = w; } catch(e) {}
@@ -1873,15 +1895,12 @@ $('abschnittKnopf').onclick = async () => {
   const song = $('song').value; if (!song) { $('abschnittInfo').textContent = 'Bitte zuerst einen Song wählen.'; return; }
   $('abschnittInfo').textContent = '⏳ Maestro analysiert den Song (beim ersten Mal ca. 1–2 Minuten) …';
   try {
-    await api('/api/song_analyse', {song, liedtext: $('liedtext').value, style: $('style').value, gesang: $('gesang').value});
-    const warte = setInterval(async () => {
-      const a = await api('/api/aufgabe'); if (a.laeuft) return; clearInterval(warte);
-      if (a.fehler) { $('abschnittInfo').textContent = '❌ ' + a.fehler; return; }
-      const r = await api('/api/song_abschnitte', {song});
-      ABSCHNITTE = r.abschnitte || []; AUSWAHL = new Set(); abschnitteZeigen();
-      $('abschnittInfo').textContent = ABSCHNITTE.length ? `${ABSCHNITTE.length} Abschnitte erkannt (Quelle: ${r.quelle || '?'}) – mit ▶ reinhören, gewünschte anhaken.`
-        + (r.quelle && r.quelle.startsWith('Maestro') ? ' Tipp: Mit eingefügtem Suno-Text und eingeschaltetem Whisper werden die Abschnitte viel genauer (Intro, Verse, Chorus …).' : '') : 'Keine Abschnitte erkannt.';
-    }, 1500);
+    const a = await api('/api/song_analyse', {song, liedtext: $('liedtext').value, style: $('style').value, gesang: $('gesang').value});
+    if (a.fehler) { $('abschnittInfo').textContent = '❌ ' + a.fehler; return; }
+    const r = await api('/api/song_abschnitte', {song});
+    ABSCHNITTE = r.abschnitte || []; AUSWAHL = new Set(); abschnitteZeigen();
+    $('abschnittInfo').textContent = ABSCHNITTE.length ? `${ABSCHNITTE.length} Abschnitte erkannt (Quelle: ${r.quelle || '?'}) – mit ▶ reinhören, gewünschte anhaken.`
+      + (r.quelle && r.quelle.startsWith('Maestro') ? ' Tipp: Mit eingefügtem Suno-Text und eingeschaltetem Whisper werden die Abschnitte viel genauer (Intro, Verse, Chorus …).' : '') : 'Keine Abschnitte erkannt.';
   } catch(e) { $('abschnittInfo').textContent = '❌ ' + e.message; }
 };
 $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); abschnitteZeigen(); $('abschnittInfo').textContent = ''; });
@@ -2281,7 +2300,7 @@ $('planKnopf').onclick = async () => {
   $('planKnopf').disabled = true;
   $('konzeptKarte').style.display = 'none';
   renderKnopfPruefen();
-  try { await api('/api/plan', daten); korrekturOffen = false; verfolgen(); } catch(e) { $('planKnopf').disabled = false; planBasis = null; $('fehler').textContent = e.message; }
+  try { const a = await api('/api/plan', daten); korrekturOffen = false; verfolgStand(a); } catch(e) { $('planKnopf').disabled = false; planBasis = null; $('fehler').textContent = e.message; }
 };
 
 let verfolgTimer = null;
@@ -2295,28 +2314,31 @@ function verfolgen(){
       if (++fehlversuche >= 3) $('renderInfo').innerHTML = '⚠️ <span>' + t('Keine Verbindung zum Assistenten – bitte die Seite neu laden (F5).') + '</span>';
       return;
     }
-    $('log').textContent = a.log.join('\n') || '–'; $('log').scrollTop = 1e9;
-    $('fehler').textContent = a.fehler; $('fehler2').textContent = a.fehler;
-    if (a.art === 'rendern' || a.art === 'pruefen') $('renderInfo').innerHTML = a.fehler ? '❌ <span>' + esc(a.fehler) + '</span>' : (a.laeuft ? '⏳ <span>' + esc(((a.log || []).slice(-1)[0] || '').replace(/^\d\d:\d\d:\d\d /, '')) + '</span>' : '');
-    ['planKnopf','pruefKnopf','konzeptOk','konzeptNeu'].forEach(k => $(k).disabled = a.laeuft);
-    if (!a.laeuft) {
-      clearInterval(verfolgTimer);
-      if (a.fertig) {
-        if (a.art === 'pruefen') korrekturOffen = false;
-        planZeigen(a.projekt);
-      }
-      renderKnopfPruefen();
-      if (a.fehler) {
-        $('pruefStatus').textContent = a.fehler;
-        $('pruefInfo').textContent = a.fehler;
-        $('fehler2').textContent = a.fehler;
-      }
-      if (a.fertig && a.projekt && a.projekt.status === 'konzept_wartet') { konzeptZeigen(a.projekt); }
-      else if (a.fertig && a.projekt && a.projekt.status === 'claude_wartet') { claudeZeigen(a.projekt); }
-      else if (a.fertig && ['plan','pruefen','prompts'].includes(a.art)) { $('konzeptKarte').style.display='none'; zuSeite('pruefung'); }
-      if (a.fertig && a.art === 'rendern') { zuSeite('render'); jobVerfolgen(); auslastungStarten(); }
-    }
+    verfolgStand(a);
   }, 1500);
+}
+function verfolgStand(a){
+  $('log').textContent = a.log.join('\n') || '–'; $('log').scrollTop = 1e9;
+  $('fehler').textContent = a.fehler; $('fehler2').textContent = a.fehler;
+  if (a.art === 'rendern' || a.art === 'pruefen') $('renderInfo').innerHTML = a.fehler ? '❌ <span>' + esc(a.fehler) + '</span>' : (a.laeuft ? '⏳ <span>' + esc(((a.log || []).slice(-1)[0] || '').replace(/^\d\d:\d\d:\d\d /, '')) + '</span>' : '');
+  ['planKnopf','pruefKnopf','konzeptOk','konzeptNeu'].forEach(k => $(k).disabled = a.laeuft);
+  if (!a.laeuft) {
+    clearInterval(verfolgTimer);
+    if (a.fertig) {
+      if (a.art === 'pruefen') korrekturOffen = false;
+      planZeigen(a.projekt);
+    }
+    renderKnopfPruefen();
+    if (a.fehler) {
+      $('pruefStatus').textContent = a.fehler;
+      $('pruefInfo').textContent = a.fehler;
+      $('fehler2').textContent = a.fehler;
+    }
+    if (a.fertig && a.projekt && a.projekt.status === 'konzept_wartet') { konzeptZeigen(a.projekt); }
+    else if (a.fertig && a.projekt && a.projekt.status === 'claude_wartet') { claudeZeigen(a.projekt); }
+    else if (a.fertig && ['plan','pruefen','prompts'].includes(a.art)) { $('konzeptKarte').style.display='none'; zuSeite('pruefung'); }
+    if (a.fertig && a.art === 'rendern') { zuSeite('render'); jobVerfolgen(); auslastungStarten(); }
+  }
 }
 
 // v1.31.0: Klartext-Zusammenfassung oben auf der Freigabe-Seite, Technik aufklappbar darunter
@@ -2517,16 +2539,11 @@ $('testPruefen').onclick = async () => {
   testBasis = testStand(); window.TEST_PREPARED_ID = ''; $('testOk').style.display = 'none';
   $('testFehler').textContent = ''; $('testVideo').innerHTML = ''; delete $('testVideo').dataset.v; clearInterval(TEST_TIMER);
   try {
-    await api('/api/test_pruefen', {clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
+    const a = await api('/api/test_pruefen', {clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
       self_refiner: $('testRefiner').checked});
     $('testStatus').textContent = '⏳ Maestro prüft den Testlauf …'; $('testBereich').style.display = 'block'; $('testTabelle').innerHTML = '';
-    const warte = setInterval(async () => {
-      const a = await api('/api/aufgabe');
-      if (a.laeuft) return;
-      clearInterval(warte);
-      if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
-      testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
-    }, 1500);
+    if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
+    testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
 $('testOk').onclick = async () => {
@@ -2639,7 +2656,7 @@ async function alleKorrigieren(){
   if (z) z.onclick = ev => { ev.preventDefault(); liste.forEach((ta, i) => { if (ta.value !== alt[i]) { ta.value = alt[i]; ta._vorher = null; ta.dispatchEvent(new Event('input')); } });
     info.textContent = t('Alle Clips zurückgesetzt.'); };
 }
-$('alleKorrKnopf').onclick = () => alleKorrigieren();
+$('alleKorrKnopf').onclick = () => arbeit.mit('prompt_fix', alleKorrigieren);
 function zurStelle(div){
   const ta = div.closest('td').querySelector('textarea'); if (!ta) return;
   const st = JSON.parse(div.dataset.stelle || '[]')[0]; if (!st) return;
@@ -2713,7 +2730,7 @@ $('pruefKnopf').onclick = async () => {
   neuPruefen();
   const clips = [...document.querySelectorAll('#clipTab tr[data-geaendert]')].map(tr => {
     const d = {nr: +tr.dataset.nr}; tr.querySelectorAll('[data-feld]').forEach(el => d[el.dataset.feld] = el.value); return d; });
-  try { await api('/api/pruefen', {clips, self_refiner: $('frRefiner').checked}); verfolgen(); } catch(e) { $('fehler2').textContent = e.message; }
+  try { const a = await api('/api/pruefen', {clips, self_refiner: $('frRefiner').checked}); verfolgStand(a); } catch(e) { $('fehler2').textContent = e.message; }
 };
 $('abbruchKnopf').onclick = () => { $('abbruchFrage').style.display = ''; $('abbruchKnopf').style.display = 'none'; };
 $('abbruchNein').onclick = () => { $('abbruchFrage').style.display = 'none'; $('abbruchKnopf').style.display = ''; };
@@ -3194,10 +3211,7 @@ $('umschreibKnopf').onclick = async () => {
   const k = $('umschreibKnopf'); k.disabled = true; k.textContent = '⏳ Ollama schreibt um …';
   $('umschreibInfo').textContent = 'Das dauert meist 20–60 Sekunden (länger, wenn Ollama auf dem Prozessor läuft).';
   try {
-    const r = await fetch('/api/drehbuch_umschreiben', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({text, namen: echteNamen(), dauer: +$('dauer').value || 30, erfinden: $('erfinden').checked})});
-    const d = await r.json();
-    if (d.fehler) { $('umschreibInfo').textContent = '❌ ' + d.fehler; return; }
+    const d = await api('/api/drehbuch_umschreiben', {text, namen: echteNamen(), dauer: +$('dauer').value || 30, erfinden: $('erfinden').checked});
     DREHBUCH_VORHER = $('szenen').value; $('rueckKnopf').style.display = '';
     $('szenen').value = d.text;
     $('umschreibInfo').textContent = '✅ Umgeschrieben. Bitte durchlesen und anpassen. ' + (d.hinweis ? 'KI: ' + d.hinweis + ' ' : '') + (d.warnungen || []).map(w => '⚠️ ' + w).join(' ');
@@ -3332,8 +3346,8 @@ function konzeptLesen(){
     figuren:zeilen('k_figuren').map(z => { const i = z.indexOf(':'); return i > 0 ? {name:z.slice(0,i).trim(), beschreibung:z.slice(i+1).trim()} : {name:z, beschreibung:''}; }),
     shots:[...document.querySelectorAll('#k_shots textarea')].map(t => ({nr:+t.dataset.nr, idee:t.value})) };
 }
-$('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis(); try { await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgen(); } catch(e) { $('fehler').textContent = e.message; } };
-$('konzeptNeu').onclick = async () => { try { await api('/api/konzept_neu', {}); verfolgen(); } catch(e) { $('fehler').textContent = e.message; } };
+$('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis(); try { const a = await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgStand(a); } catch(e) { $('fehler').textContent = e.message; } };
+$('konzeptNeu').onclick = async () => { try { const a = await api('/api/konzept_neu', {}); verfolgStand(a); } catch(e) { $('fehler').textContent = e.message; } };
 
 // --- Suno-Text Vorschau
 function sunoInfo(){
@@ -4001,6 +4015,7 @@ let STAND = {}, PROJ_GEAENDERT = false, CFG_GEAENDERT = false, RENDER_REITER_GEW
 function schrittSetzen(id, art, text){ const el = $(id); el.className = 'schritt' + (art ? ' ' + art : ''); el.textContent = text || ''; }
 async function standHolen(){
   let st; try { st = await api('/api/stand'); } catch(e) { return; }
+  arbeit.beobachten(st.arbeit);
   const vorher = STAND.status; STAND = st; const s = st.status || '';
   $('konzeptOffen').hidden = s !== 'konzept_wartet';
   $('kopfName').textContent = st.name || 'kein Projekt';
@@ -4167,7 +4182,7 @@ function benchVerfolgen(){
 }
 $('benchPruefen').onclick = async () => {
   $('benchFehler').textContent = ''; $('benchPlan').innerHTML = '';
-  try { await api('/api/benchmark/pruefen', {bild: $('benchBild').value}); benchVerfolgen(); } catch(e) { $('benchFehler').textContent = e.message; }
+  try { const a = await api('/api/benchmark/pruefen', {bild: $('benchBild').value}); $('benchFehler').textContent = a.fehler || ''; benchLaden(); } catch(e) { $('benchFehler').textContent = e.message; }
 };
 $('benchKopieren').onclick = async () => {
   try { await navigator.clipboard.writeText($('benchText').value); $('benchKopierInfo').textContent = '✅ kopiert'; }
