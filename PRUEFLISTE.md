@@ -108,3 +108,9 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] In der Promptprüfung einen eigenen Satz ergänzen und die Requisite umbenennen. Dialog und eigener Satz bleiben unverändert. Erneut prüfen und freigeben.
 - [ ] Figurenbogen und Regen in Innenräumen ausprobieren. Hinweise auf Deutsch und Englisch lesen.
 - [ ] Nach persönlichem OK einen Testclip rendern und Blickrichtung, Übergabe, Sprache und Schluss überprüfen.
+
+## 1.46.1 – Externe KI-Aufträge
+
+- [ ] Kurzfilm im Hochformat und Musikvideo im Querformat bei allen drei Anbietern vergleichen. Bildaufbau, Ton und Endzustand kontrollieren.
+- [ ] Pronomen in der Darstellerbibliothek speichern, erneut laden und in Regie, Konzept sowie Nachdreh kontrollieren.
+- [ ] Mikrofonwahl bei Instrumentalmusik, Gesang und Handmikro prüfen. Nebenfigurenauftrag je Projektart kopieren.

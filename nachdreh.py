@@ -118,7 +118,9 @@ UEBERARBEITEN_SCHEMA = {
 
 def figuren_info(projekt: dict) -> str:
     """Was ueber die Figuren bekannt ist: Darsteller-Beschreibungen und Regie-Konzept (Aussehen, Kleidung)."""
+    import requisiten
     zeilen = []
+    mit_mikro = planer.mikro_relevant(projekt)
     konzept_figuren = {(f.get("name") or "").lower(): f.get("beschreibung") or ""
                        for f in ((projekt.get("konzept") or {}).get("figuren") or []) if isinstance(f, dict)}
     for b in projekt.get("bilder") or []:
@@ -126,9 +128,10 @@ def figuren_info(projekt: dict) -> str:
             continue
         teile = [t for t in (b.get("beschreibung"), konzept_figuren.get(b["label"].lower())) if t]
         import steckbrief as sb
+        b = b if mit_mikro else dict(b,mikro="")
         if sb.voll(b):   # festes Aussehen (+ Mikro-Regel) hat Vorrang vor allem anderen
             teile = [f"FIXED LOOK (inserted automatically; never change it): {sb.voll(b)}"] + teile
-        zeilen.append(f"- {b['label']}: " + (" / ".join(teile) if teile else "(no written description; the look comes from the reference image)"))
+        zeilen.append(f"- {b['label']} (possessive pronoun: {requisiten.pronomen(projekt,b['label'])}): " + (" / ".join(teile) if teile else "(no written description; the look comes from the reference image)"))
     return "\n".join(zeilen)
 
 
@@ -146,9 +149,9 @@ ERFINDEN_VERBOTEN = (
     "and that she never steps over, under or through it.\n")
 
 
-def _system_text() -> str:
+def _system_text(regeln=planer.H3_REGELN) -> str:
     return ("You revise one MiniMax H3 video prompt for Maestro so that a reported problem disappears.\n"
-            + planer.H3_REGELN + ERFINDEN_VERBOTEN
+            + regeln + "\n" + ERFINDEN_VERBOTEN
             + "\nKeep the [Shot N] markers, their time stamps, the characters' names and everything that was fine. "
               "Change only what is needed to fix the problem; make the fix explicit and visual. "
               "Answer JSON: video_prompt (English, the complete revised prompt) and prompt_de "
@@ -180,7 +183,7 @@ def ki_auftrag(prompt: str, problem: str, format_: str, figuren: str, ziel: str)
     return (f"Hallo {name}! Bitte überarbeite einen einzelnen Video-Prompt für das Modell MiniMax H3 (in Maestro). "
             "Der Clip soll neu gedreht werden, weil etwas nicht stimmt – Beschreibung unten unter PROBLEM. "
             "Antworte bitte NUR mit dem JSON-Block am Ende, ohne weiteren Text.\n\n"
-            "=== TASK ===\n" + _system_text() + "\n\n" + claude_bruecke.REQUISITEN_REGELN + "\n\n"
+            "=== TASK ===\n" + _system_text(claude_bruecke.H3_KURZ + "\n" + claude_bruecke.bildaufbau(format_)) + "\n\n" + claude_bruecke.REQUISITEN_REGELN + "\n\n"
             "=== INPUT ===\n" + _nutzer_text(prompt, problem, format_, figuren) + "\n\n"
             "=== ANSWER FORMAT (JSON only) ===\n"
             "```json\n{\n  \"video_prompt\": \"[Shot 1] ... Final state: ... [Shot 2] At 00:05.000, ... Final state: ...\",\n"

@@ -279,15 +279,15 @@ def nebenfigur_uebersetzen(ollama, name: str, text: str, hauptfiguren: list[str]
     return _einzeln_sichern(name, planer.eine_zeile(d.get("aussehen")))
 
 
-def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = None, anzahl: int = 0) -> tuple[str, str]:
+def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = None, anzahl: int = 0, art: str = "music video") -> tuple[str, str]:
     """(Systemtext, Nutzertext) fuer den Nebenfiguren-Vorschlag – fuer Ollama und fuer die Claude/Gemini-Bruecke.
     v1.27.3: Gruppen bekommen abwechslungsreiche, zum Ort passende Kleidung je Person statt alle Pullover + Jeans."""
     verbot = (" Never give them a costume, uniform, signature outfit, hat or accessory of the main character(s) "
               + ", ".join(hauptfiguren) + ", and say so explicitly (e.g. 'no Santa hats') when the main outfit is a "
               "costume.") if hauptfiguren else ""
     zahl = (f" The group has exactly {anzahl} people – use this number." if anzahl else "")
-    system = ("You turn a German or English description of a supporting character or a group of people in a music "
-              "video into ONE concise English line that fixes their look for a video model. For a group: the exact "
+    system = ("You turn a German or English description of a supporting character or a group of people in a "
+              f"{art} into ONE concise English line that fixes their look for a video model. For a group: the exact "
               "number of people and a concrete split instead of vague words like 'mixed genders' (e.g. 'four men and "
               "four women, aged 25 to 50'), then VARIED individual outfits that fit the place, season and mood: give "
               "the people different garments, colours and styles (e.g. 'a navy parka, a camel wool coat, a red puffer "

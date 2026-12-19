@@ -100,15 +100,17 @@ def verlauf(p, nr):
     return [x["nach"] for x in requisiten.ablauf(p,nr)]
 
 
-def vorgabe(p, nr):
+def vorgabe(p, nr, extern=False):
     zeilen = ["Use only scripted furniture and props. No added seats or changes of posture. "
               "Keep the camera steady unless movement is explicitly requested. "
               "Show every handoff visibly. End every shot with all positions and one owner per prop."]
+    if extern:
+        zeilen = []
     obj = requisiten.inventar(p)
     for o in obj.values():
         if o.en:
             zeilen.append("One instance only: the single "+o.farbe+o.en+".")
-    if requisiten.kompakt(p):
+    if not extern and requisiten.kompakt(p):
         szenen={t["nr"]:t["szene"] for t in requisiten.ablauf(p,nr,einzeln=True) if t["szene"]}
         if szenen:
             zeilen.append("SCRIPT ACTIONS BY SCENE: return aktionen on the clip, one {nr,aktion} per line. "

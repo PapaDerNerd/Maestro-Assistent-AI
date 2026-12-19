@@ -736,6 +736,79 @@ class Kontinuitaet1411Test(Basis):
         self.assertTrue(neu.endswith("Final state: Dino sits."))
 
 
+class Auftraege1461Test(Basis):
+    def setUp(self):
+        super().setUp()
+        self.p=self.projekt(art="kurzfilm",format="9:16",szenen="1. Alex winkt.\nAlex: Hallo!",
+            bilder=[dict(label="Alex",rolle="character",pfad="alex.png",pronomen="her",mikro="kein"),
+                    dict(label="Bar",rolle="scene",steckbrief="warm bar")],
+            baukasten=dict(basis=dict(light="warm light")),fenster=[dict(index=1,start_seconds=0,end_seconds=10)],
+            _kontext={})
+
+    def auftraege(self):
+        import planung
+        planung.kopierauftraege(self.p,"chatgpt")
+        return list(self.p["konzept_auftraege"].values())
+
+    def test_formate(self):
+        import claude_bruecke as cb
+        for format_ in ("16:9","4:3","9:16","3:4","1:1"):
+            self.p["format"]=format_
+            for t in self.auftraege():
+                self.assertEqual("stagger upright" in t,format_ in ("9:16","3:4"))
+                self.assertEqual("next to each other" in t,format_ in ("16:9","4:3"))
+                self.assertLess(len(t),7500)
+                self.assertIn("\nscene_settings:",t)
+                self.assertIn("\nPROPS, LOCATION",t)
+                self.assertEqual(t.count("HANDS:"),1)
+                self.assertEqual(t.count("POSTURE HANDOVER:"),1)
+                self.assertEqual(t.count("ERROR PREVENTION:"),1)
+                self.assertNotRegex(t,r"FEHLERVORBEUGUNG|HALTUNG|HÄNDE|quiet room tone|MICROPHONE RULE|NO MICROPHONES")
+                self.assertEqual(t.count(cb.MOTIV),2)
+                clip=cb.antwort_lesen(t.split("```json")[-1])["clips"][0]
+                self.assertIn("bar",clip["soundscape"])
+                for shot in clip["shots"]:
+                    self.assertIn("endzustand",shot)
+                    self.assertNotIn("Final state",shot["beschreibung"])
+
+    def test_musik(self):
+        import ki_regie
+        self.p.update(art="musikvideo",liedtext="[Instrumental]",szenen="",song="a.wav")
+        for t in self.auftraege():
+            self.assertNotRegex(t.lower(),r"spoken|dialog|\blips\b|soundscape|microphone|endzustand")
+        d=ki_regie.kopieren(self.p)["auftrag"]
+        self.assertNotIn("dialog",d.lower())
+        antwort={k:"OK" for k in ki_regie.PLAN["required"]}
+        antwort.update(pruefung={k:"OK" for k in ki_regie.BEREICHE if k!="dialog"},shots=[],rueckfragen=[])
+        self.assertTrue(ki_regie.kopieren(dict(self.p,extern=json.dumps(antwort)))["pruefung"])
+        self.p.update(liedtext="We sing together")
+        for t in self.auftraege():
+            self.assertIn("NO MICROPHONES",t)
+        self.p.update(liedtext="")
+        self.p["bilder"][0]["mikro"]="hand"
+        for t in self.auftraege():
+            self.assertIn("MICROPHONE RULE",t)
+
+    def test_pronomen(self):
+        import ki_regie,nachdreh
+        d=ki_regie.kopieren(self.p)["auftrag"]
+        self.assertNotIn("tiny arms",d)
+        self.assertIn("every handoff across furniture",d)
+        self.assertEqual(json.loads(d.split("Project data:\n")[1])["referenzen"][0]["pronomen"],"her")
+        for t in self.auftraege()+[nachdreh.ki_auftrag("Test","","9:16",nachdreh.figuren_info(self.p),"chatgpt")]:
+            self.assertIn("possessive pronoun: her",t)
+        self.senden("/api/besetzung_aktualisieren",dict(bilder=[dict(pfad="alex.png",pronomen="their")]))
+        self.assertIn("pronoun: their",self.auftraege()[0])
+        self.senden("/api/darsteller_speichern",dict(bild="alex.png",name="Alex",pronomen="their"))
+        self.assertTrue(any(x.get("pronomen")=="their" for x in planer.darsteller_liste()))
+
+    def test_nebenfigur(self):
+        for art,wort in [("kurzfilm","short film"),("musikvideo","music video")]:
+            self.p["art"]=art
+            t=self.senden("/api/nebenfiguren",dict(name="Lea",vorschlag=True,ziel="chatgpt"))["auftrag"]
+            self.assertEqual(t.count(wort),2)
+
+
 class Dialog146Test(Basis):
     def setUp(self):
         super().setUp()

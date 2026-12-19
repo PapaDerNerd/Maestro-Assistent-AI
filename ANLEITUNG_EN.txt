@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.46.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.46.1 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -154,3 +154,9 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - Dialogue defaults to waist-up framing with characters facing one another. Positions, per-character pronouns, the candy cane handoff and subsequent silent actions are retained in the Tom/Mallemaus case. A separate silent shot is allowed for a matching script scene.
 - Use Prompt check → Rename a prop without replanning to change the English name. Dialogue and other manual edits are preserved. Review and approve the changes again.
 - Ambient sound reflects the location and music preference. Warnings flag possible character sheets and precipitation indoors. The German preview uses Zuckerstange.
+
+## 1.46.1
+
+- Shorter external requests for Claude, Gemini and ChatGPT. Concept planning distinguishes music videos from short films, respects the aspect ratio and uses one prop format. Sound suggestions reflect the location.
+- The AI director checks size and reach for handoffs across furniture. The cast and actor library store pronouns for directing, concept planning and retakes. External requests include microphone rules only when vocals or microphones are relevant.
+- Supporting character requests use the correct project type. Loading a pending project with saved context refreshes the requests.

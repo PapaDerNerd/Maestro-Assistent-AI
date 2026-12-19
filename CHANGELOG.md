@@ -2,6 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.46.1 (19.12.2026)
+
+- Kürzere externe Aufträge für Claude, Gemini und ChatGPT. Die Konzeptplanung trennt Musikvideo und Kurzfilm, berücksichtigt das Bildformat und verwendet eine einheitliche Schreibweise für Requisiten. Der Tonvorschlag richtet sich nach dem Ort.
+- Die KI-Regie prüft Größe und Reichweite bei Übergaben über Möbel. Die Besetzung und Darstellerbibliothek speichern Pronomen für Regie, Konzept und Nachdreh. Mikrofonregeln erscheinen in externen Aufträgen nur bei Gesang oder Mikrofonbezug.
+- Nebenfiguren bekommen den richtigen Projekttyp. Beim Laden eines wartenden Projekts mit vorhandenem Kontext werden die Kopieraufträge aktualisiert.
+
 ## 1.46.0 (19.12.2026)
 
 - Dialoge beginnen standardmäßig im Hüftausschnitt mit Blick zueinander. Positionen, Pronomen pro Figur, die Übergabe der Zuckerstange und stumme Folgehandlungen bleiben im Tom/Mallemaus-Test erhalten. Ein eigener stummer Shot ist bei passender Drehbuchszene zulässig.

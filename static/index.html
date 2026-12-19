@@ -1718,7 +1718,7 @@ function besetzungZeigen(){
         </div>
         <span class="hinweis" data-sbinfo></span></details></td></tr>` : '')).join('') + '</table>';
   $('besetzung').querySelectorAll('[data-feld]').forEach(el => {
-    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
+    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
     if (el.dataset.feld === 'mikro') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].mikro = el.value; besetzungSync(); };
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
     if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); };
@@ -1731,7 +1731,7 @@ function besetzungZeigen(){
   $('besetzung').querySelectorAll('[data-merken]').forEach(b => b.onclick = async () => {
     const p = b.closest('tr').dataset.p, g = GEWAEHLT[p];
     const n = (g.label || '').trim() || name(p).replace(/\.[^.]+$/, '');
-    try { DARSTELLER = await api('/api/darsteller_speichern', {name: n, bild: p, rolle: g.rolle, beschreibung: g.beschreibung || '', stimme: g.stimme || '', steckbrief: g.steckbrief || '', mikro: g.mikro || ''});
+    try { DARSTELLER = await api('/api/darsteller_speichern', {name: n, bild: p, rolle: g.rolle, beschreibung: g.beschreibung || '', stimme: g.stimme || '', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''});
       darstellerZeigen(n); $('darstellerInfo').textContent = `★ „${n}“ in der Bibliothek gespeichert.`; } catch(e) { $('darstellerInfo').textContent = '❌ ' + e.message; }
   });
   $('besetzung').querySelectorAll('[data-weg]').forEach(b => b.onclick = () => { delete GEWAEHLT[b.closest('tr').dataset.p]; bilderZeigen(); });
@@ -1787,7 +1787,7 @@ let SYNC_UHR = null;
 function besetzungSync(){   // Steckbrief/Mikro sofort ins geöffnete Projekt (für den Nachdreh)
   clearTimeout(SYNC_UHR);
   SYNC_UHR = setTimeout(() => api('/api/besetzung_aktualisieren', {bilder: Object.entries(GEWAEHLT).map(([pfad, g]) =>
-    ({pfad, steckbrief: g.steckbrief || '', mikro: g.mikro || ''}))}).catch(() => {}), 800);
+    ({pfad, steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
 }
 function bilderMarken(){
   const nr = nummern();
@@ -1879,7 +1879,7 @@ function darstellerEinsetzen(liste){
   const fehlt = [];
   liste.forEach(d => {
     if (!BILDER.includes(d.bild)) { fehlt.push(d.name); return; }
-    GEWAEHLT[d.bild] = {label: d.name, rolle: d.rolle, beschreibung: d.beschreibung || '', stimme: AUDIOS.includes(d.stimme) ? d.stimme : '', steckbrief: d.steckbrief || '', mikro: d.mikro || ''};
+    GEWAEHLT[d.bild] = {label: d.name, rolle: d.rolle, beschreibung: d.beschreibung || '', stimme: AUDIOS.includes(d.stimme) ? d.stimme : '', steckbrief: d.steckbrief || '', pronomen:d.pronomen||'', mikro: d.mikro || ''};
   });
   bilderZeigen(); szenenInfo();
   $('darstellerInfo').textContent = (liste.length - fehlt.length ? `＋ ${liste.length - fehlt.length} eingesetzt. ` : '') + (fehlt.length ? `⚠️ Bild nicht mehr im Medienordner: ${fehlt.join(', ')}` : '');
@@ -2139,9 +2139,9 @@ function regieDaten(){
   const d = briefingDaten(), film = d.art === 'kurzfilm';
   return {...d, dauer:film ? $('dauer').value : null, song:film ? '' : name($('song').value),
     abschnitte:film ? [] : ABSCHNITTE.filter(a => !AUSWAHL.size || AUSWAHL.has(a.nr)),
-    bildanalyse:$('regieVision').checked,
+    bildanalyse:$('regieVision').checked, gesang:!film && !!$('gesang').value,
     bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad,rolle:g.rolle,label:g.label||name(pfad),
-      beschreibung:g.beschreibung||"",mikro:g.mikro||"",steckbrief:g.steckbrief||''}))};
+      beschreibung:g.beschreibung||"",pronomen:g.pronomen||"",mikro:g.mikro||"",steckbrief:g.steckbrief||''}))};
 }
 let kopieStand = '';
 function regieLeeren(){

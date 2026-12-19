@@ -263,12 +263,13 @@ def post(h, url, body):
         if body.get("vorschlag") and body.get("ziel") in claude_bruecke.ZIELE:   # v1.27.3: Kopierbruecke
 
             besch = body.get("beschreibung") or konzept.get(name) or name
+            art = "short film" if AKTUELL.get("art")=="kurzfilm" else "music video"
             system, nutzer = steckbrief.nebenfigur_anweisung(
                 name, besch, list(steckbrief.steckbriefe(AKTUELL)),
-                steckbrief.gruppen_anzahl(AKTUELL, name, besch) if steckbrief.ist_gruppe(name, besch) else 0)
+                steckbrief.gruppen_anzahl(AKTUELL, name, besch) if steckbrief.ist_gruppe(name, besch) else 0, art=art)
             info = claude_bruecke.ZIELE[body["ziel"]]
             ort = "; ".join(f"{n}: {t}" for n, t in steckbrief.orte(AKTUELL).items())
-            auftrag = (f"Hello {info['name']}! Please describe the look of a supporting character for a music video "
+            auftrag = (f"Hello {info['name']}! Please describe the look of a supporting character for a {art} "
                        "(video model MiniMax H3). Reply ONLY with the JSON block.\n\n=== TASK ===\n" + system
                        + ("\n\n=== LOCATION ===\n" + ort if ort else "")
                        + "\n\n=== CHARACTER ===\n" + nutzer
@@ -340,10 +341,12 @@ def post(h, url, body):
             n = neu.get(str(b.get("pfad")))
             if not n:
                 continue
-            for feld in ("steckbrief", "mikro"):
+            for feld in ("steckbrief", "mikro", "pronomen"):
                 if feld not in n:
                     continue
                 wert_neu = planer.eine_zeile(n.get(feld))
+                if feld == "pronomen" and wert_neu not in ("","his","her","their"):
+                    continue
                 if feld == "mikro" and wert_neu not in ("", "kein", "hand", "staender"):
                     continue
                 if wert_neu != planer.eine_zeile(b.get(feld)):
@@ -568,10 +571,10 @@ def post(h, url, body):
         p = planer.projekt_laden(body.get("name", ""))
         if not p:
             return h._json({"fehler": "Projekt nicht gefunden."}, 404)
-        if (p.get("status")=="claude_wartet" and not p.get("konzept_auftraege")
+        if (p.get("status")=="claude_wartet"
                 and p.get("_kontext") and p.get("fenster")):
             from planung import kopierauftraege
-            kopierauftraege(p,p.get("ki_ziel") or "claude")
+            kopierauftraege(p,p["ki_ziel"] if p.get("ki_ziel") in claude_bruecke.ZIELE else "claude")
         # Auch vor 1.40.1 gespeicherte, optionale Bildtexte aus der Prüfung entfernen.
         if p.get("_kontext") and not planer.bild_noetig(p["_kontext"]):
             for clip in (p.get("prompts") or []) + (p.get("clips_anzeige") or []):

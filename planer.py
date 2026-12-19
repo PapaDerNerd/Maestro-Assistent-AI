@@ -74,8 +74,32 @@ ROLLEN_EN = {"character": "character", "scene": "location/scene reference (not a
              "style": "style/look reference (not a person)", "object": "object/prop reference (exists once, not a person)"}
 
 
-def figuren_text(projekt: dict) -> str:
+def hat_gesang(p):
+    if p.get("gesang") or any(i.get("zeilen") for i in p.get("shot_infos") or []):
+        return True
+    lyrics = re.sub(r"\[[^\]]*\]", "", p.get("liedtext") or "").strip()
+    if lyrics and not re.fullmatch(r"instrumental(?: only)?", lyrics, re.I):
+        return True
+    text = " ".join(str(p.get(k) or "") for k in ("briefing","szenen","style"))+" "+str((p.get("suno") or {}).get("style") or "")
+    text = re.sub(r"\b(?:kein\w*|ohne|no|without)\s+(?:gesang|vocals?|singing)\b","",text,flags=re.I)
+    return bool(re.search(r"\b(?:singt|singen|sings?|singing|rappt|raps|gesang|vocals?)\b",text,re.I))
+
+
+def mikro_relevant(p):
+    if hat_gesang(p) or any(b.get("mikro") in ("hand","staender") for b in p.get("bilder") or []):
+        return True
+    text = [p.get("briefing"),p.get("szenen"),p.get("style")]
+    text.extend(b.get(k) for b in p.get("bilder") or [] for k in ("beschreibung","steckbrief"))
+    text.extend((p.get("konzept") or {}).get("motive") or [])
+    text.extend(g.get("name") for g in p.get("gegenstaende") or [] if isinstance(g,dict))
+    return bool(re.search(r"\b(?:handmikro\w*|mikro(?:fon\w*|ständer)?|microphones?|mics?)\b",
+                          " ".join(str(x or "") for x in text),re.I))
+
+
+def figuren_text(projekt: dict, extern=False) -> str:
     """'Tom (character: Anfuehrer), Anna (character), Hafen (location ...)' - in Besetzungs-Reihenfolge."""
+    import requisiten
+    mit_mikro = not extern or mikro_relevant(projekt)
     teile = []
     for b in projekt.get("bilder") or []:
         rolle = ROLLEN_EN.get(b.get("rolle"), b.get("rolle") or "character")
@@ -84,13 +108,15 @@ def figuren_text(projekt: dict) -> str:
             import steckbrief as sb
             if eine_zeile(b.get("steckbrief")):
                 zusatz += f"; FIXED LOOK (inserted automatically, never describe it differently): {eine_zeile(b['steckbrief'])}"
-            if sb.MIKRO.get(b.get("mikro") or ""):
+            if extern:
+                zusatz += "; possessive pronoun: "+requisiten.pronomen(projekt,b["label"])
+            if mit_mikro and sb.MIKRO.get(b.get("mikro") or ""):
                 zusatz += f"; MICROPHONE RULE: {sb.MIKRO[b['mikro']]}"
         elif eine_zeile(b.get("steckbrief")):
             zusatz += f"; FIXED LOCATION (inserted automatically, stay inside it in every clip): {eine_zeile(b['steckbrief'])}"
         teile.append(f"{b['label']} ({rolle}{zusatz})")
     import steckbrief as sb
-    if sb.ohne_mikro(projekt):
+    if mit_mikro and sb.ohne_mikro(projekt):
         teile.append("NO MICROPHONES anywhere in this video (no handheld mics, no stands, never a prop)")
     import baukasten
     if vorgabe := baukasten.anweisung(projekt):
@@ -104,7 +130,7 @@ def figuren_text(projekt: dict) -> str:
     for g in sb.gegenstaende(projekt):   # v1.29.0: feste Gegenstaende – im Text nur der kurze Name
         teile.append(f"{g['name']} (FIXED OBJECT, described automatically – in the action write only \"{g['name']}\"; "
                      f"it stays {g['lage'] or 'at the same place'} in every clip and never moves)")
-    return ", ".join(teile)
+    return ("\n" if extern else ", ").join(teile)
 
 
 def eine_zeile(text: str) -> str:
@@ -335,7 +361,7 @@ Short film specifics:
   speaker is clearly visible (face and mouth unobstructed), the listener reacts, and the shot
   leaves enough time for the words. If there is none, nobody speaks.
 - soundscape: target-scene ambience and synchronized physical effects in English (quiet wind,
-  door, footsteps, quiet room tone). NO voices, chatter, murmuring or talking in the soundscape -
+  footsteps on the specified surface). NO voices, chatter, murmuring or talking in the soundscape -
   H3 turns that into unintelligible speech. No music unless asked.
 - Lip movement only for the character who is currently speaking a dialogue line. Nobody else talks.
 - In dialogue scenes the characters face each other and look at each other (eye contact, three-quarter
@@ -753,6 +779,19 @@ def _dialogshots(shots, dialoge, dauer):
     return aus
 
 
+def ortston(projekt):
+    ort = " ".join(str(b.get(feld) or "") for b in projekt.get("bilder") or [] if b.get("rolle")=="scene"
+                   for feld in ("label","steckbrief","beschreibung")).strip()
+    if not ort:
+        ort = " ".join(str(projekt.get(k) or "") for k in ("szenen","briefing"))
+    for muster,klang in [(r"\b(?:bar|pub|kneipe)\b","Warm bar room ambience"),
+                         (r"\b(?:markt|weihnachtsmarkt|market|wald|forest|park)\b","Soft outdoor breeze"),
+                         (r"\b(?:beach|strand|ocean|meer)\b","Gentle waves on the shore")]:
+        if re.search(muster,ort,re.I):
+            return klang
+    return "Subtle natural ambience of the specified location"
+
+
 def _kurzer_ton(text, projekt, nummern=""):
     import baukasten
     ton = baukasten.ton(projekt, nummern)
@@ -777,14 +816,7 @@ def _kurzer_ton(text, projekt, nummern=""):
         if t.casefold() not in [a.casefold() for a in aus]:
             aus.append(t)
     if not aus:
-        ort = " ".join(str(b.get(feld) or "") for b in projekt.get("bilder",[]) if b.get("rolle")=="scene"
-                       for feld in ("label","steckbrief","beschreibung")) or projekt.get("szenen","")
-        for muster,klang in [(r"\b(?:bar|pub|kneipe)\b","Warm bar room ambience"),
-                              (r"\b(?:markt|weihnachtsmarkt|market|wald|forest|park)\b","Soft outdoor breeze"),
-                              (r"\b(?:beach|strand|ocean|meer)\b","Gentle waves on the shore")]:
-            if re.search(muster,ort,re.I):
-                aus.append(klang)
-                break
+        aus.append(ortston(projekt))
     return (", ".join(aus[:2]) or "Quiet ambient room tone")+("" if musik else "; no music")
 
 
@@ -975,6 +1007,7 @@ def darsteller_speichern(eintrag: dict) -> list[dict]:
     neu = {"name": name, "bild": str(eintrag["bild"]), "rolle": eintrag.get("rolle") or "character",
            "beschreibung": str(eintrag.get("beschreibung") or "")[:300], "stimme": str(eintrag.get("stimme") or ""),
            "steckbrief": eine_zeile(eintrag.get("steckbrief"))[:1200],
+           "pronomen": eintrag.get("pronomen") if eintrag.get("pronomen") in ("his","her","their") else "",
            "mikro": eintrag.get("mikro") if eintrag.get("mikro") in ("kein", "hand", "staender") else "",
            "gespeichert": datetime.now().strftime("%d.%m.%Y")}
     liste = [d for d in darsteller_liste() if d.get("name", "").lower() != name.lower()]
