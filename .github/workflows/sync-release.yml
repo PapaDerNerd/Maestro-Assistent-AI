@@ -1,0 +1,31 @@
+name: Sync stable release
+on:
+  release:
+    types: [published, released]
+  workflow_dispatch:
+  # Releases created by GITHUB_TOKEN do not trigger another release workflow.
+  schedule:
+    - cron: '17 */6 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-release-ai-web
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.event.repository.default_branch == 'ai-web-v1' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ai-web-v1
+          fetch-depth: 0
+      - name: Merge the latest published version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          bash .github/sync-release.sh "$tag"
