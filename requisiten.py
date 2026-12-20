@@ -312,7 +312,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         import dialogplan
         verortet,barrieren=dialogplan.verankern(p,x["position"])
         position=[n+" "+v for n,v in verortet.items()]
+        stille_vor_rede=False
         def zustand(takt):
+            nonlocal stille_vor_rede
             aktion,ende=[],[]
             sz=takt["szene"]
             ankunft=takt["ankunft"]
@@ -354,7 +356,10 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                     elif takt["aktionen"].get(k) not in ("hält","holds","trägt","carries"):
                         if vorher:
                             frei=" with empty hands" if ziel not in takt["vor"].values() else ""
-                            aktion.append(f"Initially {ding} rests {vorher}. {ziel} pauses{frei}. {ziel} then lifts {ding}")
+                            if takt is x and p.get("hybrid") and x.get("dialog"):
+                                stille_vor_rede=True
+                            ruhig=" in silence" if takt is x and stille_vor_rede else ""
+                            aktion.append(f"Initially {ding} rests {vorher}. {ziel} pauses{frei}. {ziel} then lifts {ding}{ruhig}")
                         else:
                             aktion.append(f"{ziel} lifts {ding}")
                 ende.append(ding+" rests "+ziel if ziel.startswith("on ") else ziel+" holds "+ding+wie)
@@ -443,7 +448,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if not vor:
             vor=[name+" stays in place" if name else "The camera stays steady"]
-        aus.append(dict(dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,
+        aus.append(dict(dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,stille_vor_rede=stille_vor_rede,
                         beschreibung=". ".join(vor)+". Final state: "+", ".join(position+ende)+"."))
     # Erst Sprechzeit sichern. Restzeit nach sichtbaren Handlungsphasen
     # verteilen. Bei knappen Clips die Dialogproportionen beibehalten.

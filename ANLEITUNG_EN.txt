@@ -173,6 +173,8 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 
 ## 1.47.0
 
+- Test build 3 after the first 3D render. Step 6 asks for a missing setting for a barrier. The prompt separates inside and outside, requests a silent lift before the line and a pause afterwards. A repeat of test A is pending.
+
 - Test build 2 links fixed elements to their setting and repeats barrier visibility in each shot. Timing accounts for actions before speech. Red warnings flag unassigned voices, unavailable samples and incorrect audio references. Both 3D renders are pending.
 
 - Candidate awaiting a real render. For dialogue and handovers the planner supplies prop names and landmarks. The assistant builds the shots from the script.

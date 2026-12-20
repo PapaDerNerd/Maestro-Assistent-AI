@@ -438,7 +438,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Bitte Requisitennamen und Positionen prüfen.": "Check prop names and positions.",
 "Bitte Drehbuch und Clipzuordnung prüfen.": "Check script and clip assignment.",
 "der": "the",
-"dem": "the"
+"dem": "the",
+"Bitte den Ort der festen Elemente in Schritt 6 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.": "Complete the setting of fixed elements in step 6. The barrier between the characters has no setting."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

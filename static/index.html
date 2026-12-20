@@ -3441,7 +3441,7 @@ function konzeptZeigen(p){
   $('dialogHilfe').textContent=uiText('Prüfe jede Position. Fehlt ein Ort, entscheide selbst oder gehe zur KI-Regie zurück. Verwende Englisch, z. B. „beside the window“. Die erste Angabe gilt auch für leere Folgefelder derselben Figur.','Review each position. Fill gaps yourself or return to AI direction. Use English, e.g. “beside the window”. The first entry also fills empty later positions for the same character.');
   $('ortBezugLabel').textContent=uiText('Ort der festen Elemente (Englisch). Für die Figur dahinter bei Bedarf „inside the …“ voranstellen.','Setting of fixed elements. Use “inside the …” if the person behind the barrier is inside.');
   $('ortBezug').value=p.konzept?.ortsbezug ?? p.ortsbezug ?? '';
-  $('ortBezug').placeholder=uiText('Bei Bedarf ergänzen, z. B. wooden pavilion','Add if needed, e.g. wooden pavilion');
+  $('ortBezug').placeholder=uiText('Bei einer Barriere den zugehörigen Ort angeben, z. B. inside the wooden pavilion','For a barrier, enter its setting, e.g. inside the wooden pavilion');
   const root=$('positionFelder'); root.replaceChildren();
   for(const z of p.positionsliste||[]){
     const l=document.createElement('label'), e=document.createElement('input');

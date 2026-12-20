@@ -1,6 +1,6 @@
-# Maestro Assistent AI 1.47.0 · Testfassung 2
+# Maestro Assistent AI 1.47.0 · Testfassung 3
 
-**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Die Bildqualität, die Umsetzung durch H3 und die Stimmen wurden mit dieser Fassung noch nicht gerendert oder abgenommen. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
+**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 wurde automatisiert geprüft. Ihre Wirkung im Video ist offen. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
 ## Was sich bei Dialogen und Übergaben ändert
 
@@ -21,7 +21,11 @@ Die Erkennung arbeitet mit deutschen Satzmustern. Ungewöhnliche Formulierungen,
 
 ## Abnahme auf dem Maestro-PC
 
-Die beiden Tests sind offen. Die automatischen Tests verwenden simulierte Planerantworten und eine Testdatei für die Stimmzuordnung. Sie prüfen den Prompt, keine Ton- oder Bildqualität.
+**A1 · echter Render der Testfassung 2 mit Seed 800726865, 10,125 s.** Beide Figuren stehen ab dem ersten Bild vor dem Stand an einem separaten Tisch. Zusätzlich zu den drei richtigen Sätzen ist von etwa 2,0 bis 3,1 s eine unverständliche Äußerung zu hören. Das einzige Weinglas wird sichtbar angehoben und übergeben. Im gesendeten Prompt stehen „red wine glass“ (Rotweinglas), nur „the counter“ (die Theke), beide Audioverweise für Bernd und die richtigen drei Zeitmarken. Der Ortssteckbrief beschreibt den Stand ohne Theke. Die Ursache der zusätzlichen Laute ist offen.
+
+**A2 · Testfassung 3.** Gleiche Figuren, Stimmen, 3D-Einstellung, Ortsbild und Drehbuch beibehalten. In Schritt 6 „inside the wooden mulled wine stall“ (im hölzernen Glühweinstand) und „Glühweinbecher = a single red mug“ (ein einzelner roter Becher) eintragen. Im neuen Prompt muss „built into the front of the wooden mulled wine stall“ (fest in die Front des Glühweinstands eingebaut) in allen drei Shots vorkommen. Vor Dinos Antwort auf eine Pause ohne zusätzliche Sprache achten. B bleibt zurückgestellt.
+
+ Die automatischen Tests verwenden simulierte Planerantworten und eine Testdatei für die Stimmzuordnung. Sie prüfen den Prompt, keine Ton- oder Bildqualität.
 
 Entpacke das ZIP in einen eigenen Ordner und öffne START.bat. Übernimm deine lokalen Einstellungen und prüfe die Medienpfade. Plane neu, damit keine alten Prompts oder Audioverweise wiederverwendet werden. Gib jeden vollständigen Clip erst nach deiner Prüfung einzeln frei. Eine auf fünf Sekunden gekürzte Vorschau reicht für die Abnahme nicht aus.
 

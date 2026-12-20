@@ -669,7 +669,8 @@ def prompts_schreiben(konzept_neu_daten) -> None:
             clip["label"]="#"+str(f["index"])
             if planer.bild_noetig(projekt["_kontext"]):
                 position=projekt["standorte"][str(f["index"])]["1"]
-                clip["image_prompt"]=". ".join(n+" "+pos for n,pos in position.items())
+                position,barrieren=dialogplan.verankern(projekt,position)
+                clip["image_prompt"]=". ".join([n+" "+pos for n,pos in position.items()]+barrieren)
         projekt["prompts"]=prompts
         _vorbereiten_sicher(projekt,prompts)
         return

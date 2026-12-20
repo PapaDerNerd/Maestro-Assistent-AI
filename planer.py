@@ -421,6 +421,9 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
                     stuecke.append(f"Only {x['name']} moves {pronomen} mouth for this line. All listeners keep their mouths closed.")
                 tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
                 stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
+            if (i+1<len(shots) and len(s["dialoge"])==1 and not s.get("danach")
+                    and s.get("stille_vor_rede") and antwort.get("_dialogtakt")):
+                stuecke.append(f"{x['name']} finishes the line once and waits silently.")
             if s.get("danach"):
                 stuecke.append(zeiten_saeubern(_ohne_rede(s["danach"])).rstrip(".") + ".")
             ende = re.search(r"\bFinal state:", text, re.I)

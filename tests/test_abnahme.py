@@ -102,6 +102,34 @@ class Abnahme(unittest.TestCase):
         self.assertIn("the single gingerbread heart",t)
         self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
 
+    def test_a_ortsbild_ohne_theke(self):
+        from test_dialogplan import BECHER,projekt,antwort,formular
+        import dialogplan
+        p=projekt(BECHER)
+        p["briefing"]="Regieentscheidungen\nDino steht vor der Theke."
+        p["bilder"].append(dict(rolle="scene",label="Figur 3",steckbrief=(
+            "A snow-covered Christmas market square at night, featuring a wooden mulled wine stall, "
+            "a lit carousel, and half-timbered buildings with glowing windows.")))
+        p["stimmen_audio"]={"bernd":1}
+        a=antwort(p)
+        a["requisiten"][0]["en"]="red wine glass"
+        dialogplan.entwurf(p,a)
+        k=formular(p)
+        with self.assertRaisesRegex(ValueError,"Barriere|barrier"):
+            dialogplan.pruefen(p,k)
+        k.update(ortsbezug="inside the wooden mulled wine stall",motive=["Glühweinbecher = a single red mug"])
+        p.update(dialogplan.pruefen(p,k))
+        t=planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]
+        t=pruefung.doppelte_weg(t)[0]
+        self.assertEqual(t.count("built into the front of the wooden mulled wine stall"),3)
+        self.assertNotIn("wine glass",t)
+        self.assertIn("lifts the single red mug in silence.",t)
+        self.assertIn("waits silently.",t)
+        self.assertEqual(t.count("<d>"),3)
+        self.assertEqual(t.count("<Audio 1>"),2)
+        self.assertIn("00:03.300",t)
+        self.assertIn("00:06.300",t)
+
     def test_andere_barriere(self):
         import dialogplan
         p=dict(bilder=[dict(label="Gallery",rolle="scene",steckbrief="A modern gallery with a glass partition.")])
