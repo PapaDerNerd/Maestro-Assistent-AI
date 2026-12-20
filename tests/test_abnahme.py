@@ -100,7 +100,20 @@ class Abnahme(unittest.TestCase):
         self.assertEqual(t.count("stays fixed between Bernd and Dino"),3)
         self.assertEqual(t.count("<Audio 1>"),2)
         self.assertIn("the single gingerbread heart",t)
+        self.assertEqual(t.count("hides the lower body of Bernd inside while Dino remains outside"),3)
+        self.assertIn("In silence, Bernd hands the single gingerbread heart",t.split("[Shot 3]")[1])
+        self.assertEqual(t.count("<d>"),3)
         self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
+
+    def test_b_aussenansicht(self):
+        import dialogplan
+        p=dict(bilder=[dict(rolle="scene",label="Ort",steckbrief="A wooden winter market stall with snow-covered roof, decorated with garlands and lights; It has a counter, shelves with jars, and hanging lanterns.")])
+        self.assertEqual(dialogplan.ortsbezug(p,"counter"),("","counter"))
+        p["ortsbezug"]="inside the wooden winter market stall"
+        _,regeln=dialogplan.verankern(p,dict(Lia="stands behind the counter",Kai="is in front of the counter"))
+        self.assertIn("hides the lower body of Lia inside while Kai remains outside",regeln[0])
+        _,glas=dialogplan.verankern(p,dict(Lia="stands behind the glass wall",Kai="is in front of the glass wall"))
+        self.assertNotIn("hides"," ".join(glas))
 
     def test_a_ortsbild_ohne_theke(self):
         from test_dialogplan import BECHER,projekt,antwort,formular

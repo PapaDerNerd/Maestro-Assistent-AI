@@ -623,7 +623,8 @@ def paar_kandidaten(figuren: list[str] | None, nebenfiguren: dict | None) -> lis
 
 # Wiederholte Ortsbindungen gehören zu jedem Shot, auch nach der Auto-Korrektur.
 STANDORT_REGEL = (
-    r"\bThe [^.!?<>\[\]]{1,180} stays fixed between [^.!?<>\[\]]{1,100} and stays visible in every shot\."
+    r"\bFrom outside, the same fixed [^.!?<>\[\]]{1,300} outside\."
+    r"|\bThe [^.!?<>\[\]]{1,180} stays fixed between [^.!?<>\[\]]{1,100} and stays visible in every shot\."
     r"|\bStagger the characters in depth at their assigned positions, never side by side\."
     r"|\b[\w'-]+(?: [\w'-]+){0,2} (?:stands|sits|is) (?:inside|behind|in front of|beside|on|at|by|to the (?:left|right) of) the "
     r"[\w' -]{1,120}(?:, (?:behind|in front of|beside|on|at|by) its [\w' -]{1,100})?\."

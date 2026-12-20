@@ -350,7 +350,11 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                             wie=" with both tiny arms"
                         elif re.search(r"\b(?:beiden Händen|both hands)\b",takt["szene"],re.I):
                             wie=" with both hands"
-                        aktion.append(f"{vorher} hands {ding} to {ziel}, who takes it{wie}")
+                        pause=""
+                        if takt is x and p.get("hybrid") and x.get("dialog") and not re.search(
+                                r"\b(?:während|gleichzeitig|dabei|while|simultaneously)\b",takt["szene"],re.I):
+                            pause="In silence, "
+                        aktion.append(f"{pause}{vorher} hands {ding} to {ziel}, who takes it{wie}")
                         if vorher not in takt["nach"].values():
                             ende.append(vorher+" has empty hands")
                     elif takt["aktionen"].get(k) not in ("hält","holds","trägt","carries"):

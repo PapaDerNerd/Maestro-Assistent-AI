@@ -130,6 +130,7 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 
 - [ ] Testfassung separat starten und den Ablauf in DIALOGPLANUNG.md durchführen.
 - [x] A · Weihnachtsmarkt in 3D mit Bernds Stimmprobe. Zeitmarken 0 / 3,3 / 6,3 s, Theke im Stand, sichtbares Anheben, Übergabe und Sprecher einzeln prüfen.
-- [ ] B · Erst nach A den Parkkiosk mit Lebkuchenherz in 3D prüfen. Figuren, Stimmen und Technik beibehalten.
+- [x] B1 ausgewertet. Bernd steht draußen, Zusatzlaute vor dem letzten Satz.
+- [ ] B2 in 3D prüfen. Bernd innen, Dino außen, eine feste Theke, genau ein Herz und drei Sätze ohne Zusatzlaute.
 - [ ] Für beide Durchläufe den tatsächlich übermittelten Prompt, das MP4 und die Beobachtungen sichern.
 - [ ] Erst nach bestandener Abnahme über die Veröffentlichung entscheiden.

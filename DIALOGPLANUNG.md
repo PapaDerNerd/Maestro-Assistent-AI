@@ -1,6 +1,6 @@
-# Maestro Assistent AI 1.47.0 · Testfassung 3
+# Maestro Assistent AI 1.47.0 · Testfassung 4
 
-**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
+**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
 ## Was sich bei Dialogen und Übergaben ändert
 
@@ -65,6 +65,12 @@ In der KI-Regie „Dino steht vor der Theke.“ als Regieentscheidung übernehme
 Die Zeiten sind Vergleichswerte für dieses Drehbuch. Der Assistent gewichtet Rede und Aktionen vor und nach dem Satz. Die Standtheke muss während des gesamten Clips sichtbar zwischen beiden bleiben, besonders nach 1,5 Sekunden.
 
 ### B · Kiosk im Park
+
+**B1 · echter Render der Testfassung 3, Seed 744945560, 10,125 s.** Bernd steht vom ersten Bild an mit beiden Füßen im Schnee vor dem Stand. Das zusätzliche Brett unter dem Lebkuchenherz verschwindet nach dem Hochheben. Die Übergabe des einzigen Herzens gelingt. Nach Dinos Antwort sind ungefähr von 6,6 bis 7,7 s zusätzliche Laute zu hören. Der Prompt enthält nur drei Dialogzeilen und beide Audioverweise für Bernd. Er platziert Bernd in allen Shots im Kiosk. Der Steckbrief verwendet „wooden winter market stall“ (hölzerner Wintermarktstand), die Positionen verwenden „wooden kiosk“ (Holzkiosk). Ein ursächlicher Zusammenhang ist unbewiesen.
+
+**B2 · Wiederholung mit Testfassung 4.** Für dasselbe Ortsbild und denselben Steckbrief aus B1 in Schritt 6 „inside the wooden winter market stall“ (im hölzernen Wintermarktstand) eintragen. Das ersetzt beim vorhandenen B1-Projekt die allgemeine Beispielangabe aus der Tabelle. „Lebkuchenherz = a single gingerbread heart“ beibehalten. Im Prompt nachsehen, ob die Front Bernds Unterkörper verdeckt und die Übergabe mit „In silence“ (in Stille) beginnt. Keine weiteren Änderungen an Bildern, Stimmen, Stil und Dialogen. Der Bildausschnitt soll die eingebaute Theke zwischen beiden zeigen, ohne zusätzliche Ablage. Die Tonspur insbesondere vor Bernds Schlusssatz prüfen. Diese Änderungen sind bisher nur als Prompt getestet.
+
+**Bei Neuanlage aus A**
 
 Für den Vergleich bleiben drei Shots und dieselben Sprecher erhalten. Lege eine Kopie an, tausche den Ort samt Bild und Steckbrief aus und entferne den alten Becher aus der Requisitenliste. Übernimm wieder „Dino steht vor der Theke.“ und plane neu.
 

@@ -222,7 +222,11 @@ def ortsbezug(p,element):
             gruppen.append(s)
     for i,gruppe in enumerate(gruppen):
         if gruppe.casefold()==element.casefold() or gruppe.casefold().endswith(" "+element.casefold()):
-            return (gruppen[i-1] if i else ""),gruppe
+            ort=gruppen[i-1] if i else ""
+            # "It has a counter" benennt den Besitzer nicht zuverlässig.
+            if ort.lower() in {"it","this","that","which","they"}:
+                ort=""
+            return ort,gruppe
     return "",element
 
 
@@ -254,5 +258,9 @@ def verankern(p,positionen):
                 ortsteil=f" of the {ort}" if ort else ""
                 if ort and links=="behind" and p.get("ortsbezug","").startswith("inside the "):
                     ortsteil=f" built into the front of the {ort}"
+                    if not re.search(r"\b(?:glass|transparent|clear|mesh|openwork)\b",ding,re.I):
+                        regeln.append(f"From outside, the same fixed {ding} hides the lower body of {a} inside while {b} remains outside"
+                                       if len(seiten[links])==len(seiten[rechts])==1 else
+                                       f"From outside, the same fixed {ding} separates {a} inside from {b} outside")
                 regeln.append(f"The {ding}{ortsteil} stays fixed between {a} and {b} and stays visible in every shot")
     return aus,regeln
