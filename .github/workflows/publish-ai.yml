@@ -1,0 +1,22 @@
+name: Publish AI 2.0.0
+on:
+  push:
+    branches: [release/ai-2.0.0]
+    paths: [.github/workflows/publish-ai.yml]
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify the tested package and upload to the approved draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '86df3b4bb98f4517eed755e7ef5feaacdc23e1495b2ecd59291578e19a960f7d  update-2.0.0.zip' | sha256sum --check
+          test "$(gh release view v2.0.0 --json isDraft --jq .isDraft)" = true
+          test "$(gh release view v2.0.0 --json targetCommitish --jq .targetCommitish)" = ed62a8bf0cbb94c9571f7c45f2a54bced3fb801e
+          gh release upload v2.0.0 update-2.0.0.zip DIALOGPLANUNG.md
