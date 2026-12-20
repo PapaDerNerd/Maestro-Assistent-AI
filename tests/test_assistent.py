@@ -855,9 +855,46 @@ class Dialog146Test(Basis):
             self.assertLess(t.index("burst out laughing"),t.index("puts the end"))
         self.assertEqual(kontinuitaet.anzeige(self.p,"Streifenbonbon candy cane <d>candy cane</d>"),"Zuckerstange Zuckerstange <d>candy cane</d>")
 
+    def test_folgezeit_und_haende(self):
+        import requisiten
+        eins,zwei=self.t.split("[Shot 2]")
+        self.assertIn("Mallemaus has empty hands",eins.split("Final state:")[1])
+        self.assertIn("Tom and Mallemaus burst out laughing",zwei)
+        self.assertIn("Tom has empty hands",zwei)
+        self.assertTrue(zwei.startswith(" At 00:04.375,"),zwei)
+        self.p["bilder"][1]["mikro"]="hand"
+        self.assertNotIn("Mallemaus has empty hands",requisiten.geruest(self.p,1,[],10)[0]["beschreibung"])
+        kurz=requisiten.geruest(self.p,1,[],3)
+        self.assertAlmostEqual(kurz[1]["start_sek"],3*7/12)
+        self.p["szenen"]=self.s.rsplit("\n",1)[0]
+        self.assertAlmostEqual(requisiten.geruest(self.p,1,[],10)[1]["start_sek"],10*7/12)
+
+    def test_planer_vergleich(self):
+        import claude_bruecke, zustand
+        from unittest.mock import patch
+        self.p.update(status="claude_wartet")
+        with patch.object(zustand,"AKTUELL",self.p):
+            self.assertTrue(zustand.oeffentliches_projekt()["kompakt_hinweis"])
+        with patch.object(zustand,"AKTUELL",dict(status="claude_wartet",art="musikvideo",fenster=[self.f])):
+            self.assertFalse(zustand.oeffentliches_projekt()["kompakt_hinweis"])
+        for i,ziel in enumerate(("ollama","claude","gemini","chatgpt")):
+            p=dict(self.p,planer=ziel,briefing="")
+            c=dict(nr=1,label=ziel,idee=ziel,prompt_de=ziel,soundscape=ziel,
+                   aktionen=[dict(nr=n,aktion="Tom touches his chin "+ziel+".") for n in range(1,4)],
+                   shots=[dict(start_sek=i,beschreibung="Camera pans toward "+ziel+".",danach=ziel,endzustand=ziel) for _ in range(2)])
+            if i:
+                a=claude_bruecke.uebernehmen(p,[self.f],dict(konzept={},clips=[c]))[0][0]
+            else:
+                with patch.object(planer,"_regie_antwort",return_value=c):
+                    a=planer.prompt_schreiben(None,{},p,self.f,None,1)
+            self.assertEqual(a["video_prompt"].encode(),self.t.encode())
+            self.assertEqual(a["label"],ziel)
+            self.assertEqual(a["prompt_de"],ziel)
+
     def test_stumm(self):
         import kontinuitaet
-        t=self.t.replace("Both burst","Final state: Mallemaus holds the single "+self.ding+". [Shot 3] At 00:08.000, Both burst")
+        t=self.t.replace("Tom and Mallemaus burst","Final state: Mallemaus holds the single "+self.ding+". [Shot 3] At 00:08.000, Tom and Mallemaus burst")
+        self.assertIn("[Shot 3]",t)
         self.assertEqual(kontinuitaet.bericht(self.p,1,t)["hinweise"],[])
         self.p["szenen"]=self.s.rsplit("\n",1)[0]
         self.assertTrue(any(w["stufe"]=="rot" for w in kontinuitaet.bericht(self.p,1,t)["hinweise"]))

@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.46.2 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.46.3 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -274,3 +274,8 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 
 - Die externen Aufträge für Figurenbild, Ortsbild und Ortsplan nennen je nach Projekt „short film“ oder „music video“. Das gilt für Claude, Gemini und ChatGPT.
 - Die Übergabedatei zeigt den Vergleich von Auftrag 05 mit getrennten Tabellenzeilen und erklärt, wie der Assistent die Geräuschkulisse auswählt.
+
+## 1.46.3
+
+- Vor dem Kopieren erklärt ein Hinweis, welche Teile der Dialogshots der Assistent selbst baut. Für die Planung reicht dann auch lokales Ollama. Details stehen in DIALOGPLANUNG.md.
+- Stumme Folgehandlungen bekommen einen Teil der freien Clipzeit. Bei Tom und Mallemaus beginnt Shot 2 früher. Beide werden beim Lachen namentlich genannt. Im ersten Endzustand stehen bei eindeutiger Zuordnung auch die leeren Hände der zweiten Figur.

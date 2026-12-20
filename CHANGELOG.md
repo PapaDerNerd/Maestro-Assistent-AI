@@ -2,6 +2,11 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.46.3 (20.12.2026)
+
+- Vor dem Kopieren erklärt ein Hinweis, welche Teile der Dialogshots der Assistent selbst baut. Für die Planung reicht dann auch lokales Ollama. Details stehen in DIALOGPLANUNG.md.
+- Stumme Folgehandlungen bekommen einen Teil der freien Clipzeit. Bei Tom und Mallemaus beginnt Shot 2 früher. Beide werden beim Lachen namentlich genannt. Im ersten Endzustand stehen bei eindeutiger Zuordnung auch die leeren Hände der zweiten Figur.
+
 ## 1.46.2 (20.12.2026)
 
 - Die externen Aufträge für Figurenbild, Ortsbild und Ortsplan nennen je nach Projekt „short film“ oder „music video“. Das gilt für Claude, Gemini und ChatGPT.

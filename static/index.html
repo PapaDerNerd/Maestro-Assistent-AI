@@ -618,6 +618,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
       <li>Wenn die Antwort fertig ist: auf <b>Kopieren</b> klicken (bei Gemini das Kopier-Symbol unter der Antwort oder am Codeblock).</li>
       <li>Hier unten mit <b>Strg+V</b> einfügen und „Antwort übernehmen“ klicken.</li>
     </ol>
+    <p id="kompaktHinweis" role="note" hidden style="padding:12px;border-left:3px solid currentColor;line-height:1.5"></p>
     <button class="knopf" id="claudeKopieren">📋 Auftrag kopieren &amp; claude.ai öffnen</button>
     <span class="hinweis" id="claudeKopierInfo" role="status" aria-live="polite"></span>
     <details style="margin:6px 0"><summary class="hinweis" style="cursor:pointer">Auftrag ansehen</summary><textarea id="claudeAuftrag" readonly style="min-height:200px;font-size:12px"></textarea></details>
@@ -1819,6 +1820,11 @@ $('song').onchange = () => { if (!$('name').value) $('name').value = name($('son
 const KI = {chatgpt:{name:'ChatGPT',url:'https://chatgpt.com/',seite:'chatgpt.com'},claude: {name: 'Claude', url: 'https://claude.ai/new', seite: 'claude.ai'}, gemini: {name: 'Gemini', url: 'https://gemini.google.com/app', seite: 'Gemini'}};
 let KI_ZIEL = 'claude';
 function claudeZeigen(p){
+  const hinweis=$('kompaktHinweis');
+  hinweis.hidden=!p.kompakt_hinweis;
+  hinweis.textContent=uiText(
+    'Bei Dialogen und Übergaben baut der Assistent die Shots aus dem Drehbuch. Dafür reicht Ollama. Eine externe KI kann das Konzept, Requisitennamen und einzelne Bewegungen ergänzen. Die Video-Prompts können bei allen Anbietern gleich sein.',
+    'For dialogue and handovers, the assistant builds shots from the script. Ollama is enough for this. An external AI can contribute to the concept, prop names and individual actions. All providers may produce identical video prompts.');
   const start = KI[p.ki_ziel] ? p.ki_ziel : 'claude';
   const auftraege = p.konzept_auftraege || {[start]:p.claude_auftrag};
   const leiste=$('konzeptZiele'), antworten={};

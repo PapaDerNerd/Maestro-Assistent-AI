@@ -293,6 +293,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
     texte={a["nr"]:a.get("aktion") for a in (aktionen or []) if isinstance(a,dict) and type(a.get("nr")) is int}
     settings = baukasten.daten(p)
     gewichte=[max(1,drehbuch.sprechdauer([x["dialog"]])) if x["dialog"] else 1 for x in takte]
+    figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
+    folgezeiten=[]
     aus=[]
     for i,gruppe in enumerate(takte):
         x=gruppe.get("kern",gruppe)
@@ -344,7 +346,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                               (" with a sceptical raised eyebrow" if "pikiert" in sz.lower() else "")+
                               (", then grins" if "grinst" in sz.lower() else ""))
             if re.search(r"\b(?:beide lachen|both laugh)\b",sz,re.I):
-                aktion.append("Both burst out laughing, looking at each other")
+                paar=" and ".join(figuren) if len(figuren)==2 else "Both"
+                aktion.append(paar+" burst out laughing, looking at each other")
             for k,ziel in takt["nach"].items():
                 o=obj[k]
                 if not o.en:
@@ -417,6 +420,15 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         vor=vorlauf+([] if x["ankunft"] else position)+aktion+teile[:1]
         if folge:
             ende.extend(e for e in kernende if e.endswith(" has empty hands") and e.split(" has ")[0] not in gruppe["nach"].values())
+        # Beim Beginn einer Übergabe beide Hände nur bei eindeutiger Belegung beschreiben.
+        if i==0 and len(figuren)==2 and len(obj)==1 and len(gruppe["nach"])==1:
+            halter=next(iter(gruppe["nach"].values()))
+            if halter in figuren:
+                frei=next(n for n in figuren if n!=halter)
+                handmikro=any(b.get("label")==frei and b.get("mikro")=="hand" for b in p.get("bilder") or [])
+                if not handmikro and frei+" has empty hands" not in ende:
+                    ende.append(frei+" has empty hands")
+        folgezeiten.append(len(nach.rstrip(".").split(". ")) if nach else 0)
         wahl=baukasten.effektiv(settings,x["nr"])
         kamera=wahl.get("camera")
         if kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
@@ -427,11 +439,18 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,wahl["framing"].capitalize())
         elif i==0 and any(t["dialog"] for t in takte):
             vor.insert(0,"Wide shot" if re.search(r"\b(?:Totale|wide shot)\b",x["szene"],re.I) else "Medium close framing from the waist up")
-        figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
         if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if not vor:
             vor=[name+" stays in place" if name else "The camera stays steady"]
-        aus.append(dict(start_sek=dauer*sum(gewichte[:i])/sum(gewichte),dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,
+        aus.append(dict(dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,
                         beschreibung=". ".join(vor)+". Final state: "+", ".join(position+ende)+"."))
+    # Stumme Folgehandlungen brauchen eigene Zeit. Nur den Spielraum oberhalb
+    # der geschätzten Sprechzeit verwenden, höchstens ein Viertel des Clips.
+    gesamt=sum(gewichte)
+    anzahl=sum(folgezeiten)
+    pro_aktion=min(1.25, dauer*0.25/anzahl, max(0,dauer-gesamt)/anzahl) if anzahl else 0
+    rest=dauer-pro_aktion*anzahl
+    for i,shot in enumerate(aus):
+        shot["start_sek"]=rest*sum(gewichte[:i])/gesamt+pro_aktion*sum(folgezeiten[:i])
     return aus

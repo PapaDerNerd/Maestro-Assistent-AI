@@ -119,3 +119,9 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 
 - [ ] Kurzfilm und Musikvideo abwechselnd öffnen. Vor der ersten Planung die Projektart im Auftrag für Figur und Ort prüfen, nach der Planung im Ortsplan.
 - [ ] Auftrag 05 mit Bar, Weihnachtsmarkt und Strand vergleichen. In der Übergabedatei vier Tabellenzeilen kontrollieren.
+
+## 1.46.3 – Dialogplanung
+
+- [ ] Bei Tom und Mallemaus vor dem Kopieren den Hinweis auf lokales Ollama prüfen. Zwischen allen drei Anbietern wechseln. Bei einem reinen Musikvideo darf kein Hinweis erscheinen.
+- [ ] Im 10-Sekunden-Test mit tests/tom_drehbuch.txt Shot 2 bei 00:04.375, beide Namen beim Lachen und die leeren Hände im jeweiligen Endzustand prüfen.
+- [ ] Mit einem echten Testclip nach Freigabe prüfen, ob der erste Satz genug Zeit hat und das Ende vollständig sichtbar bleibt.
