@@ -126,7 +126,7 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Im 10-Sekunden-Test mit tests/tom_drehbuch.txt Shot 2 bei 00:04.375, beide Namen beim Lachen und die leeren Hände im jeweiligen Endzustand prüfen.
 - [ ] Mit einem echten Testclip nach Freigabe prüfen, ob der erste Satz genug Zeit hat und das Ende vollständig sichtbar bleibt.
 
-## 1.47.0 – Test A bestanden, Test B offen
+## 2.0.0 – Render-Tests A und B4 bestanden
 
 - [ ] Testfassung separat starten und den Ablauf in DIALOGPLANUNG.md durchführen.
 - [x] A · Weihnachtsmarkt in 3D mit Bernds Stimmprobe. Zeitmarken 0 / 3,3 / 6,3 s, Theke im Stand, sichtbares Anheben, Übergabe und Sprecher einzeln prüfen.

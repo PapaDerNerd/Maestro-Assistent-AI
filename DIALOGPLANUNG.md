@@ -1,4 +1,4 @@
-# Maestro Assistent AI 1.47.0 · Testfassung 7
+# Maestro Assistent AI 2.0.0 · Dialogplanung und Render-Tests
 
 **Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 zeigt beide ab Bild 1, verliert aber ab ca. 3,2 Sekunden Bernds Position. B4 hat die Prüfung von Position, Übergabe und Dialog im echten Render bestanden. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 

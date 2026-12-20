@@ -2,23 +2,15 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 1.47.0 (20.12.2026)
+## 2.0.0 (20.12.2026)
 
-- Testfassung 7. KI-Regie und Konzept schlagen Positionen passend zum Drehbuch und Ortssteckbrief vor. Am Verkaufsfenster bleiben Blickwinkel und Bildausschnitt bei Standardkamera erhalten. Die Werkstatt zeigt Fehler bei der jeweiligen Beschreibung, sperrt Eingaben während Prüfung und Erzeugung und lernt auch die Dauer der Stimmerzeugung.
+- Bei Dialogen und Übergaben liefert der Planer englische Requisitennamen und Ortsangaben. Der Assistent setzt Shots, Zeitmarken, Sprecher, Übergaben und Endzustände aus dem Drehbuch zusammen.
+- Die KI-Regie fragt nach fehlenden Startpositionen. In Schritt 6 wählst du Ortselement und Position mit englischer Vorschau. Requisiten lassen sich ohne Neuplanung umbenennen. Prüfe die Änderungen vor der Freigabe.
+- Die Regie berücksichtigt Aktionen vor dem Sprechen und verankert feste Elemente wie Theken am Drehort. Bei Verkaufsfenstern fordert sie einen gleichbleibenden Blickwinkel an.
+- Maestro kann die Stimme wählen. Eigene Stimmproben bleiben optional. Fehlerhafte Dateien und Audioverweise werden rot markiert. Neue Symbole kennzeichnen externe Chats.
+- Die Werkstatt zeigt Fehler direkt bei der Stimm- oder Bildbeschreibung an. Beim Prüfen und Erzeugen sind Eingaben gesperrt. Die Anzeige zeigt die Laufzeit und lernt jetzt auch die Dauer der Stimmerzeugung.
 
-- Testfassung 6. Maestro kann die Stimme wählen. Rot bleibt für Dateifehler und falsche Audioverweise. Neue Symbole für ChatGPT und externe Chats. Schritt 6 bietet deutsche Auswahlfelder für Ort und Position mit englischer Vorschau.
-
-- Testfassung 5 nach B2. Zwei Figuren an einer Barriere sollen vom ersten Bild an gemeinsam in der Szene sein. Bei ausdrücklich genanntem Verkaufsfenster sieht die Kamera die Person im Inneren durch dieses Fenster. B3 steht aus.
-
-- Testfassung 4 nach Kiosktest B1. Die Kamera sieht von außen auf die feste Barriere, die den Unterkörper der Person im Inneren verdeckt. Übergaben vor dem Satz beginnen still. B2 im echten Render steht aus.
-
-- Testfassung 3 nach dem ersten 3D-Render. Bei fehlender Zuordnung einer Barriere zum Ortssteckbrief fragt Schritt 6 nach. Innen und außen werden getrennt. Stilles Anheben vor der Rede und Pause danach werden im Prompt angefordert. Echter Render A mit Seed 26348457 bestanden. Die Kamera zeigt mehr als den gewünschten Ausschnitt. Test B am Parkkiosk steht aus.
-
-- Testfassung 2 bindet feste Elemente an den Ort und hält Barrieren in jedem Shot sichtbar im Prompt. Aktionen vor dem Sprechen erhalten Zeit. Die Stimmprüfung warnt rot bei fehlender Zuordnung, nicht geladener Probe oder falschem Audioverweis. Beide 3D-Render stehen aus.
-
-- Testfassung vor der Render-Abnahme. Bei Dialogen und Übergaben liefert der Planer Requisitennamen und Ortsbezüge. Der Assistent baut die Shots aus dem Drehbuch.
-- Schritt 6 zeigt die Projektliste und jede Figurenposition. Fehlende Positionen werden abgefragt. Namen lassen sich nach der Planung ersetzen und neu prüfen.
-- Die festen Bar-Sätze und Sondernamen entfallen. Vier Drehbücher werden in Hoch- und Querformat mit simulierten Planerantworten geprüft. Ein echter Render mit neuem Ort und neuer Requisite steht aus.
+Echte 3D-Render mit Bernd und Dino bestätigten die Übergabe von Becher und Lebkuchenherz. Beim letzten Test mit zwei Stimmproben blieb Bernd im Stand. Hütte, Bildausschnitt und Zeitpunkt der Übergabe wichen leicht ab. Die automatischen Tests verwenden simulierte Antworten von Maestro und Ollama.
 
 ## 1.46.3 (20.12.2026)
 

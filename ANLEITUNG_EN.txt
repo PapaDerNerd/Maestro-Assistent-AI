@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.47.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 2.0.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -171,20 +171,10 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - Before copying, a note explains how the assistant builds dialogue shots and when local Ollama is enough. See DIALOGPLANUNG.md for details in German.
 - Silent follow-up actions receive part of the spare clip time. Shot 2 starts earlier for Tom and Mallemaus. Both characters are named when laughing. The first final state includes the second character’s empty hands when ownership is clear.
 
-## 1.47.0
+## 2.0.0
 
-- Test build 7. Direction and concept suggest positions from the script and location profile. At a serving window, default camera directions preserve the opening framing. Workshop errors appear next to each description. Input locks during checks and generation, with elapsed time and learned voice timings.
-
-- Test build 6. Maestro can choose voices. Red alerts flag file and audio reference errors. New icons for ChatGPT and external chats. Step 6 offers location and position selectors with an editable English preview.
-
-- Test build 5 after B2. Paired characters at a barrier should appear together from frame one. An explicit serving window frames the person inside. B3 is pending.
-
-- Test build 4 after kiosk test B1. The outside view shows the fixed barrier hiding the lower body of the person inside. Handoffs before speech start silently. A real B2 render is pending.
-
-- Test build 3 after the first 3D render. Step 6 asks for a missing setting for a barrier. The prompt separates inside and outside, requests a silent lift before the line and a pause afterwards. A repeat of test A is pending.
-
-- Test build 2 links fixed elements to their setting and repeats barrier visibility in each shot. Timing accounts for actions before speech. Red warnings flag unassigned voices, unavailable samples and incorrect audio references. Both 3D renders are pending.
-
-- Candidate awaiting a real render. For dialogue and handovers the planner supplies prop names and landmarks. The assistant builds the shots from the script.
-- Step 6 lists props and character positions. Missing positions need confirmation. Replace names and recheck without replanning.
-- Removed fixed bar staging and special prop names. Four scripts are tested in portrait and landscape with simulated planner responses. A real render at a new location with a new prop is pending.
+- For dialogue and handovers the planner supplies English prop names and location details. The assistant builds shots, timing, speaker cues, handovers and final states from the script.
+- AI direction asks about missing starting positions. Step 6 offers scene landmarks and positions with an English preview. Rename props without replanning and check changes before approval.
+- Timing accounts for action before speech. Fixed elements such as counters are tied to the location. At a serving window, directions request a consistent camera angle.
+- Maestro can choose voices. Personal voice samples are optional. Invalid files and audio references are flagged in red. New icons identify external chats.
+- Workshop errors appear next to the voice or image description. Input locks during checks and generation. The timer shows elapsed time and now learns voice generation times.
