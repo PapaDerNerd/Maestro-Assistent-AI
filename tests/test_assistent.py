@@ -584,9 +584,9 @@ class Release142Test(Basis):
         import konzept, planung
         p = dict(art="kurzfilm",szenen="1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher.\n2. Dino greift nach dem Becher.")
         k = dict(motive=["Dino mit Armmuskeln","Glas: Tisch → Bar"])
-        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Becher: Theke → Bernds Hand"])
+        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Glühweinbecher: Theke → Bernds Hand"])
         p["briefing"]="Dino übernimmt den Becher sichtbar, Bernds Hände sind danach leer."
-        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Becher: Theke → Bernds Hand → Dinos Hände"])
+        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Glühweinbecher: Theke → Bernds Hand → Dinos Hände"])
         for t in ("never holds a microphone", "no microphone", "without a microphone"):
             self.assertEqual(planung.clip_details({},t+" and lifts a cup.","")["requisiten"],["cup"])
 
@@ -662,6 +662,7 @@ class Kontinuitaet1411Test(Basis):
         self.ds = [s["dialoge"][0] for s in drehbuch.zerlegen(self.s,["Dino","Bernd"])]
         self.p = self.projekt(art="kurzfilm",szenen=self.s,dialog_plan={"1":self.ds},
                              bilder=[dict(label=n,rolle="character",mikro="kein") for n in ("Dino","Bernd")])
+        self.p["requisit_namen"]={"Glühweinbecher":"cup"}
         self.text = ("[Shot 1] Bernd lifts the single cup. Final state: Bernd holds the cup. "
                      "[Shot 2] At 00:02.531, Dino points at himself. Final state: Bernd holds the cup. "
                      "[Shot 3] At 00:05.695, Dino takes the cup. Final state: Bernd has empty hands, Dino holds the cup.")
@@ -683,7 +684,7 @@ class Kontinuitaet1411Test(Basis):
         w=ko.bericht(self.p,1,falsch)["hinweise"]
         self.assertTrue(any(x["fund"]=="bench" for x in w))
         self.assertTrue(any(x["fund"]=="glass" for x in w))
-        self.assertIn("<d>[German] glass</d> Final state: Dino holds the mug.",ko.normalisieren(self.p,falsch))
+        self.assertIn("<d>[German] glass</d> Final state: Dino holds the cup.",ko.normalisieren(self.p,falsch))
         self.assertEqual(ko.normalisieren(self.p,"A glass door."),"A glass door.")
         self.p["briefing"]="Eine Bank und ein Glas."
         self.assertEqual(ko.normalisieren(self.p,falsch),falsch)
@@ -721,7 +722,7 @@ class Kontinuitaet1411Test(Basis):
         import kontinuitaet as ko
         r=ko.bericht(self.p,1,self.text,de="[Shot 1] Final state: Bernd hält den Becher.")
         self.assertEqual(r["zustaende"][0]["de"],"Bernd hält den Becher")
-        self.assertEqual(r["zustaende"][-1]["kurz"],"Becher → Dino")
+        self.assertEqual(r["zustaende"][-1]["kurz"],"Glühweinbecher → Dino")
 
     def test_dialog_unveraendert(self):
         import pruefung
@@ -828,6 +829,7 @@ class Dialog146Test(Basis):
         self.p=self.projekt(art="kurzfilm",format="9:16",szenen=self.s,fenster=[self.f],
             bilder=[dict(label=n,rolle="character") for n in ("Tom","Mallemaus")]+[dict(label="Bar",rolle="scene")],
             dialog_plan={"1":[d for s in drehbuch.zerlegen(self.s) for d in s["dialoge"]]})
+        self.p["requisit_namen"]={"Zuckerstange":"red-and-white striped candy cane"}
         self.p["konzept"]=konzept.requisiten(dict(motive=["Zuckerstange = a single red-white striped stick: Tom → Mallemaus"]),self.p)
         self.ding="red-and-white striped candy cane"
         self.t=planer.kurzfilm_nachbearbeiten(dict(shots=[dict(beschreibung="Wide shot of a pink stick.")]),self.p,self.f)["video_prompt"]
@@ -846,14 +848,15 @@ class Dialog146Test(Basis):
             self.assertEqual(t.count("Final state:"),2)
             self.assertEqual(t.count("everyone else stays quiet"),1)
             self.assertNotRegex(t.lower(),r"wide shot|stick\b|side by side")
-            for phrase in ("medium close framing from the waist up","Mallemaus leans","Tom steps up",
+            for phrase in ("medium close framing from the waist up","Tom steps up",
                            "look at each other in three-quarter profile, not at the camera","Only Tom moves his mouth",
                            "Tom holds the single "+self.ding,"Only Mallemaus moves her mouth",
                            "Mallemaus holds the single "+self.ding+" with its end in her mouth","bar room ambience","no music"):
                 self.assertIn(phrase.lower(),t.lower())
             self.assertLess(t.rindex("</d>"),t.index("burst out laughing"))
             self.assertLess(t.index("burst out laughing"),t.index("puts the end"))
-        self.assertEqual(kontinuitaet.anzeige(self.p,"Streifenbonbon candy cane <d>candy cane</d>"),"Zuckerstange Zuckerstange <d>candy cane</d>")
+        self.assertNotIn("leans",self.t)
+        self.assertEqual(kontinuitaet.anzeige(self.p,self.ding+" <d>candy cane</d>"),"Zuckerstange <d>candy cane</d>")
 
     def test_folgezeit_und_haende(self):
         import requisiten
@@ -909,6 +912,7 @@ class Dialog146Test(Basis):
     def test_alter_stick(self):
         import planung, requisiten
         alt="red-white striped stick"
+        self.p["requisit_namen"]={"Zuckerstange":alt}
         self.p["prompts"]=[dict(video_prompt=self.t.replace(self.ding,alt))]
         self.assertEqual(requisiten.promptnamen(self.p)["Zuckerstange"],alt)
         planung.umbenennen(self.p,dict(projekt=self.p["name"],de="Zuckerstange",alt=alt,neu=self.ding))
@@ -968,6 +972,8 @@ class Drehbuch1421Test(Basis):
                            bilder=[dict(label=n,rolle="character") for n in rollen],
                            dialog_plan={"1":ds},stimmen_audio={rollen[0].lower():1},
                            konzept=dict(motive=motive),stil=dict(look="realistisch"))
+            if s==bernd:
+                p["requisit_namen"]={"Glühweinbecher":ding}
             yield p,ds,ding
 
     def test_referenzpruefung(self):
@@ -1006,7 +1012,7 @@ class Drehbuch1421Test(Basis):
             self.assertTrue(t.endswith("everyone else stays quiet."))
             self.assertFalse(prompt_sprache.deutsch(t,planer.namen(p)))
             self.assertNotRegex(t.replace("the single "+ding,""),r"\b(cup|glass|mug|cane|bottle|lamp|bags|guitar|Kamera|schwenkt)\b")
-            self.assertEqual(planung.clip_details(p,t,"")["requisiten"],[ding.split()[-1] if ding=="red mug" else ding])
+            self.assertEqual(planung.clip_details(p,t,"")["requisiten"],[ding])
             self.assertEqual(self.senden("/api/prompt_check",dict(nr=1,prompt=t,dauer=10)),[])
             self.assertIn("voice referenced from <Audio 1>",t)
 
@@ -1016,7 +1022,7 @@ class Drehbuch1421Test(Basis):
                konzept=dict(motive=["Zuckerstange = a single candy cane: Tom → Mallemaus"]))
         self.assertTrue(requisiten.kompakt(p))
         t=planer.kurzfilm_nachbearbeiten(dict(shots=[dict(beschreibung="The camera zooms past a guitar.")]),p,self.f)["video_prompt"]
-        self.assertIn("Tom hands the single red-and-white striped candy cane to Mallemaus",t)
+        self.assertIn("Tom hands the single candy cane to Mallemaus",t)
         self.assertNotRegex(t,"guitar|zooms|<d>")
         self.assertFalse(requisiten.kompakt(dict(art="musikvideo",liedtext="Tom: Für dich!")))
         self.assertIn("zooms",planer.h3_prompt_bauen(dict(shots=[dict(beschreibung="The camera zooms in.")]),10,False))
@@ -1054,18 +1060,19 @@ class Drehbuch1421Test(Basis):
         import drehbuch
         p=dict(szenen=s,bilder=[dict(label=n,rolle="character") for n in ("Dino","Bernd")],
                dialog_plan={"1":[x["dialoge"][0] for x in drehbuch.zerlegen(s)]})
+        p["requisit_namen"]={"Glühweinbecher":"red mug"}
         t=planer.kurzfilm_nachbearbeiten(dict(shots=[{},dict(beschreibung="Dino takes the cup."),{}]),p,self.f)["video_prompt"]
         self.assertEqual(t.count("Final state:"),3)
         self.assertEqual(t.count("Bernd holds the single red mug"),2)
         self.assertIn("Initially the single red mug rests on the counter. Bernd pauses with empty hands. Bernd then lifts the single red mug",t)
-        self.assertIn("Dino stands in front of the counter",t)
+        self.assertNotIn("Dino stands in front of the counter",t)
         self.assertIn("Dino points at his own chest",t)
         self.assertEqual(t.count("moves his mouth for this line"),3)
         self.assertEqual(t.count("<d>"),3)
         self.assertIn("Bernd has empty hands, Dino holds the single red mug",t)
         self.assertNotIn("Dino takes",t)
         self.assertEqual(ko.bericht(p,1,t)["hinweise"],[])
-        self.assertEqual(ko.anzeige(p,"Glas <d>Glas</d>"),"Becher <d>Glas</d>")
+        self.assertEqual(ko.anzeige(p,"Glas <d>Glas</d>"),"Glühweinbecher <d>Glas</d>")
 
     def test_konflikt(self):
         import baukasten
@@ -1161,7 +1168,8 @@ class Regie1410Test(Basis):
         lokal = self.senden("/api/ki_regie",self.daten)
         kopie = self.senden("/api/ki_regie",dict(self.daten,ziel="chatgpt",extern=json.dumps(self.antwort)))
         self.assertEqual(lokal,kopie)
-        self.assertEqual([q["frage"] for q in lokal["rueckfragen"]],["Licht am Anfang?","Konflikt?"])
+        self.assertEqual([q["frage"] for q in lokal["rueckfragen"][:2]],["Licht am Anfang?","Konflikt?"])
+        self.assertEqual(len(lokal["rueckfragen"]),4)
 
     def test_auftrag_einmal(self):
         for ziel in ("chatgpt","gemini","claude"):
@@ -1188,7 +1196,7 @@ class Regie1410Test(Basis):
 
     def test_antworten(self):
         self.ollama.antwort = dict(self.antwort, rueckfragen=[])
-        r = self.senden("/api/ki_regie",dict(self.daten,antworten="Bernd beugt sich"))
+        r = self.senden("/api/ki_regie",dict(self.daten,antworten="Bernd beugt sich. Bernd steht hinter der Theke. Dino steht vor der Theke."))
         self.assertIn("Bernd beugt sich",r["drehbuch"])
         self.assertEqual(r["rueckfragen"],[])
 

@@ -1,43 +1,55 @@
-# Dialogplanung in Maestro Assistent AI 1.46.3
+# Maestro Assistent AI 1.47.0 · Testfassung zur Abnahme
 
-**Für Tom und Mallemaus reicht Ollama.** Wer das fertige Drehbuch mit denselben Figuren, Requisiten und Einstellungen umsetzen möchte, kann unter „Planen mit“ direkt Ollama wählen. Der Kopierweg entfällt. Ein Planer wird weiterhin benötigt. Wurde bereits ein externer Auftrag gestartet, erwartet er weiterhin eine Antwort.
+**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Die Bildqualität, die Umsetzung durch H3 und die Stimmen wurden mit dieser Fassung noch nicht gerendert oder abgenommen. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
-## Warum vier Planer denselben Videotext liefern können
+## Was sich bei Dialogen und Übergaben ändert
 
-Der Assistent erkennt Dialoge und bestimmte Übergaben automatisch. Sobald sich die Szenen den Clips zuordnen lassen, baut er die Shots aus dem Drehbuch. Die folgenden Regeln betreffen den englischen Videotext in Auftrag 05. Sie beschreiben auch die gemeinsame Nachbearbeitung der lokalen Planung.
+Der Assistent berechnet Shot-Zahl, Zeitmarken, Mundregeln, Sprecher, Übergaben und Endzustände aus dem Drehbuch. Ollama erhält dieselbe Aufgabe wie Claude, Gemini und ChatGPT. Die externen Chats funktionieren per Kopieren. Das Programm übernimmt ausschließlich englische Requisitennamen und Ortsbezüge aus den beiden Listen. Freie Shot-Texte, Dialoge und Zeiten aus der Antwort werden ignoriert. Die KI-Regie in Schritt 5 kann weiterhin Rückfragen stellen. Reine Musikvideos behalten ihre bisherige Planung.
 
-| Feld der KI-Antwort | Einfluss auf den fertigen Videotext |
+| Schritt | Was du prüfst |
 |---|---|
-| Sprecher, Rede, Shot-Anzahl und Startzeiten | Das Drehbuch, die Dialogverteilung und das Zeitfenster bestimmen diese Angaben. Der Assistent setzt auch die Mundregeln ein. |
-| shots → beschreibung | Freie Beschreibungen entfallen. Bei genau passender Shot-Anzahl kann eine einzelne erlaubte Geste des Sprechers wie „Tom nods.“ erhalten bleiben, sofern die Szene sie nicht ersetzt. |
-| aktionen → nr und aktion | Eine kurze englische Bewegung zur passenden Szenennummer kann eine Lücke füllen. Erkannte Drehbuchhandlungen haben Vorrang. Der Filter verwirft unter anderem Kameraanweisungen, Dialoge und erkannte Requisitenwechsel. |
-| shots → danach und endzustand | Der Assistent ermittelt Folgehandlungen und Endzustand aus dem Drehbuch und dem erkannten Requisitenverlauf. |
-| konzept → motive | Passende Einträge können den englischen Requisitennamen und die Startposition ergänzen. Für die Zuckerstange gilt der festgelegte Name „candy cane“. |
-| soundscape | Im Kompaktmodus bestimmen Szenenbaukasten und Ort die Geräuschkulisse. Die freie Tonbeschreibung der KI entfällt. |
-| Konzept, Clipidee, label, prompt_de, image_prompt | Diese haben eigene Aufgaben für Planung, Anzeige und gegebenenfalls das Startbild. Sie werden nicht direkt als englische Shot-Beschreibung angehängt. |
+| 2 · Drehbuch | Bezeichne jede Figur und das feste Element, an dem sie steht oder sitzt. Beschreibe Übergaben sichtbar. |
+| 3 · Figuren und Ort | Pro Figur ein eindeutiges Bild. Für einen Außenstand einen passenden Ortssteckbrief verwenden. |
+| 5 · KI-Regie | Fehlt eine Startposition, beantworte die Frage und übernimm die Regieentscheidungen ins Briefing. |
+| 6 · Konzept | Prüfe die englischen Namen und Positionen. Fehlende Angaben ergänzen. Auch externe Antworten führen zuerst hierher. |
+| 7 · Promptprüfung | Vergleiche jeden Endzustand mit dem Drehbuch. Bei einer Namensänderung in Schritt 6 oder 7 ersetzt der Assistent den Namen und verlangt eine erneute Prüfung. |
+| 8 und 9 | Den Testclip ausdrücklich freigeben. Die vollständige Produktion bleibt separat freigabepflichtig. |
 
-Die Kamera folgt dem Baukasten und den erkannten Drehbuchvorgaben. Steckbriefe, Stil und Format gelten weiterhin. Bei roten Kontinuitätsfehlern baut der Assistent die Shots nochmals ohne freie KI-Gesten und Aktionsvorschläge auf. Konzept und Projektdaten bleiben dabei erhalten.
+Das Projekt speichert bestätigte Namen. Beim erneuten Planen werden sie mitgegeben. Namen im gesprochenen Text bleiben beim Ersetzen geschützt. Die Positionsfelder erwarten kurze englische Angaben wie „behind the counter“ oder „on the sofa“. Die Haltung kommt aus dem Drehbuch. Der Assistent ergänzt im Hochformat einen Hinweis zur Tiefenstaffelung. Er schreibt keine bestimmte Figur allein wegen des Orts in den Vordergrund.
 
-**Grenzen.** Fehlt ein zuordenbares Drehbuch, kann die Ersatzplanung mit Dialogliste auch Beschreibungen, Folgehandlungen und Endzustände der KI verwenden. In freien Musikvideos gelten andere Regeln. Der Hinweis vor dem Kopieren erscheint, wenn mindestens ein Clip im Kompaktmodus ein Drehbuchgerüst hat. Er garantiert keine identischen Prompts für jedes Projekt.
+Die Erkennung arbeitet mit deutschen Satzmustern. Ungewöhnliche Formulierungen, die Bedeutung englischer Begriffe und die tatsächliche Reichweite der Figuren lassen sich nicht vollständig automatisch prüfen. Fehlende Übersetzungen in Schritt 6 ergänzen. Eigene Requisiten können mit dem exakten Hauptwort aus der Handlung ergänzt werden. Vor der Bestätigung den Prompt prüfen, besonders bei Ortswechseln und mehreren Requisiten. Die alte Reparatur eines beschädigten deutschen Drehbuchexports bleibt für den Import erhalten.
 
-## Vergleich mit Tom und Mallemaus
+## Abnahme auf dem Maestro-PC
 
-Mit dem Drehbuch aus [tests/tom_drehbuch.txt](tests/tom_drehbuch.txt) wurden für Ollama, Claude, Gemini und ChatGPT vier unterschiedliche Antworten simuliert. Variiert wurden unter anderem Beschreibung, Folgeaktion, Endzustand, Zeit, Ton und Anzeige. Der Vergleich erfolgte direkt nach der Prompt-Erstellung, vor der Maestro-Prüfung. Innerhalb jeder Version waren die vier englischen Videotexte bytegleich. Die Titel und Anzeigetexte unterschieden sich. Die vier Originalantworten des Nutzers lagen für diesen Vergleich nicht vor.
+Die Testfassung in einen eigenen Ordner entpacken und START.bat starten. Den bisherigen Assistenten vorher beenden. Im neuen Ordner die lokale Konfiguration kontrollieren. Für den Test ein neues Projekt verwenden. Der offizielle Updater bleibt bis zur Abnahme bei der bisherigen Veröffentlichung.
 
-| Ein Clip mit genau 10 Sekunden | 1.46.2 | 1.46.3 |
-|---|---|---|
-| Beginn von Shot 2 | 00:05.833 | 00:04.375 |
-| Restzeit für Shot 2 | 4,167 s | 5,625 s |
-| Ende von Shot 1 | Tom hält die Zuckerstange | Zusätzlich hat Mallemaus leere Hände |
-| Lachen | Both burst out laughing | Tom and Mallemaus burst out laughing |
+| Einstellung | Vorschlag |
+|---|---|
+| Projekt | Lebkuchenherz am Außenstand, Kurzfilm |
+| Workflow | Director · director.story |
+| Modell | Bereits installiertes H3-Videomodell des letzten funktionierenden Tests |
+| Dauer und Format | 1 Clip, etwa 10 Sekunden, 9:16 |
+| Auflösung und Seed | Vom gewählten Maestro-Workflow unterstützte Hochformatauflösung prüfen, Seed im Director automatisch |
+| Ort | Offener Glühweinstand auf einem verschneiten Weihnachtsmarkt, draußen bei Nacht. Eine feste Holztheke. Keine Bar im Innenraum. |
+| Besetzung | Bernd hinter der Theke, Dino davor. Je ein Referenzbild, keine weiteren Personen. |
+| Stil | Anime, ruhige Kamera, kein Mikrofon, keine Musik |
+| Planer | Ollama oder eine der drei Kopierbrücken |
+| Requisite | Lebkuchenherz = a single gingerbread heart |
 
-Für jede nach der Rede geplante Aktion reserviert der Assistent bis zu 1,25 Sekunden. Zusammen dürfen sie höchstens ein Viertel des Clips und nur den Spielraum über der geschätzten Sprechzeit beanspruchen. Der Rest verteilt sich nach Sprechdauer. Bei anderer Cliplänge verschieben sich die Marken. Die leeren Hände werden bei zwei Figuren und einer eindeutig zugeordneten Requisite ergänzt, sofern die freie Figur kein Handmikrofon zugewiesen hat.
+### Drehbuch zum Einfügen
 
-Die neue Zeitaufteilung ist eine Schätzung. Ein echter Render muss zeigen, ob Tom seinen Satz vollständig beendet und Mallemaus genug Zeit für die letzte Bewegung hat. Bereits gespeicherte Prompts bleiben unverändert. Für einen Vergleich am besten ein Duplikat neu planen und vor der Freigabe prüfen.
+    1. Bernd steht hinter der Theke am Glühweinstand und hebt das Lebkuchenherz. Dino steht vor der Theke.
+    Bernd: Für dich!
+    2. Dino nimmt das Lebkuchenherz.
+    Dino: Danke!
 
-## Technische Prüfstellen
+### Was im Ergebnis zu sehen und zu hören sein muss
 
-- Externe Antwort und Konzept — claude_bruecke.uebernehmen
-- Gemeinsame Nachbearbeitung — planer.kurzfilm_nachbearbeiten und planer.h3_prompt_bauen
-- Auswahl, Szenenfolge und Shot-Aufbau — requisiten.kompakt, ablauf, geruest und zusatzaktion
-- Regressionstests — tests/test_assistent.py, Klasse Dialog146Test
+| Zeitpunkt | Bild und Ton |
+|---|---|
+| Start | Genau ein Herz liegt auf der Theke. Bernd und Dino stehen auf den richtigen Seiten. Der Außenstand ist erkennbar. |
+| Shot 1 | Bernd hebt das Herz sichtbar an und sagt „Für dich!“. Dino spricht noch nicht und hat leere Hände. |
+| Shot 2 | Bernd übergibt dasselbe Herz an Dino. Nur Dino sagt „Danke!“. |
+| Ende | Dino hält das einzige Herz. Bernds Hände sind leer. Keine ungeplante Bewegung, keine weiteren Stimmen. |
+
+**Abnahmeprotokoll** · Bitte den tatsächlich an Maestro übergebenen englischen Prompt und das fertige MP4 aufheben. Vermerke Modell, Auflösung, Dauer, Planer, eventuelle Handkorrekturen und die hörbare Sprecherzuordnung. Eine grüne Promptprüfung allein belegt keine erfolgreiche Videoabnahme.

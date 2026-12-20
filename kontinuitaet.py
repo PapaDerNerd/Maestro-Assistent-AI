@@ -11,7 +11,7 @@ FEHLER = "Requisitenkonflikt. Bitte die roten Hinweise prüfen und den Plan erne
 
 # Kanonischer englischer Name, deutscher Anzeigename und belegende Begriffe.
 DINGE = {
-    "cup": ("Becher", r"cup|becher|glühweinbecher"),
+    "cup": ("Becher", r"cup|becher"),
     "mug": ("Tasse", r"mug|tasse"),
     "glass": ("Glas", r"glass|wineglass|goblet|glas|weinglas|glühweinglas"),
     "bottle": ("Flasche", r"bottle|flasche"),
@@ -73,8 +73,10 @@ VARIANTEN = {"cup": ("glass","mug"), "mug": ("glass","cup"), "glass": ("cup","mu
 
 def varianten(p, obj):
     for k in obj:
+        if not obj[k].en:
+            continue
         for alt in VARIANTEN.get(k,()):
-            if obj[k].muster.search(alt):
+            if obj[k].muster.search(alt) or wort(alt).search(obj[k].en):
                 continue
             if alt not in obj and not re.search(r"\b(?:"+DINGE[alt][1]+r")\b",belege(p),re.I):
                 yield k, alt
@@ -182,8 +184,6 @@ def bericht(p, nr, text, vorher="", de=""):
     anzeigen.update({k:o.de for k,o in obj.items()})
     shots = zerlegen(text)
     handlung = REDE.sub("",text)
-    if "cup" in obj and obj["cup"].en=="mug" and wort("cup").search(handlung) and wort("mug").search(handlung):
-        hinweis(1,"cup","Einheitlichen Namen verwenden: mug","Use a consistent name: mug",True)
     if len(soll)!=len(shots):
         if obj and soll:
             hinweis(1,"Shot","Shotanzahl weicht vom Drehbuch ab.","Shot count differs from the script.",True)
@@ -217,8 +217,7 @@ def bericht(p, nr, text, vorher="", de=""):
             kurzname = o.en.split()[-1]
             if re.search(r"\b(?:two|both|another|second|extra|duplicate|2)\s+(?:[\w-]+ ){0,8}"+re.escape(kurzname)+r"s?\b",teil,re.I):
                 hinweis(i,k,"Mehrere Exemplare: "+o.de,"Multiple copies: "+o.en,True)
-            if k in erwartet and not (re.search(r"\b"+re.escape(o.en)+r"\b",ende,re.I)
-                                      or (k=="cup" and o.en=="mug" and wort("cup").search(ende))):
+            if k in erwartet and not re.search(r"\b"+re.escape(o.en)+r"\b",ende,re.I):
                 hinweis(i,k,"Im Endzustand fehlt: "+o.en,"Missing in final state: "+o.en,True)
         if p.get("szenen"):
             for k in ("bench","chair","stool","table","sofa","bottle","phone","guitar","book","bag","gift","lantern","plate"):
@@ -330,5 +329,4 @@ def anzeige(p,text):
         for o in obj.values():
             if o.en:
                 teile[i]=re.sub(r"\b"+re.escape(o.en)+r"\b",o.de,teile[i],flags=re.I)
-        teile[i]=re.sub(r"\b(?:candy cane|Zuckerstock|Streifenbonbon)\b","Zuckerstange",teile[i],flags=re.I)
     return "".join(teile)

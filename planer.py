@@ -843,6 +843,8 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     if geruest:
         shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster),ergebnis.get("aktionen"))
         ergebnis["_dialogtakt"] = True
+    elif projekt.get("hybrid"):
+        raise ValueError("Script and shots do not match.")
     elif dialoge:
         shots = _dialogshots(shots, dialoge, _clip_dauer(fenster))
         ergebnis["_dialogtakt"] = True

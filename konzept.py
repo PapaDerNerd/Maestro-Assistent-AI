@@ -145,7 +145,8 @@ def requisiten(k, projekt):
         start=re.search(r"\b(Theke|Tisch|Regal|Boden|Bank)\b",quelle)
         stationen=([start[0]] if start else [])+[m[1]+"s Hand"]
         for nimmt in re.finditer(r"\b([A-ZÄÖÜ]\w*) (?:übernimmt|nimmt|erhält)\b([^.!?\n]*)",quelle[m.end():]):
-            if (n in nimmt[2].lower() or key in kontinuitaet.DINGE and kontinuitaet.wort(key).search(nimmt[2])
+            if (n in nimmt[2].lower() or any(n.endswith(w) and re.search(r"\b"+re.escape(w)+r"\b",nimmt[2],re.I)
+                    for w in kontinuitaet.ALIAS) or key in kontinuitaet.DINGE and kontinuitaet.wort(key).search(nimmt[2])
                     or re.match(r"\s+(?:ihn|sie|es)\b",nimmt[2])) and nimmt[1]!=m[1]:
                 stationen.append(nimmt[1]+"s Hände")
         if len(stationen)>1:

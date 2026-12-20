@@ -431,7 +431,14 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Requisitenname nicht im Prompt gefunden.": "Prop name not found in the prompt.",
 "Bitte die roten Hinweise in der Shotliste prüfen.": "Please check the red warnings in the shot list.",
 "lächelt": "smiles",
-"zuckt mit den schultern": "shrugs"
+"zuckt mit den schultern": "shrugs",
+"bei": "by",
+"im": "in",
+"Im JSON fehlen requisiten oder positionen.": "Expected requisiten and positionen.",
+"Bitte Requisitennamen und Positionen prüfen.": "Check prop names and positions.",
+"Bitte Drehbuch und Clipzuordnung prüfen.": "Check script and clip assignment.",
+"der": "the",
+"dem": "the"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -753,6 +760,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Drehbuch: (.+?) Szenen, (.+?) Dialogzeilen auf die Clips verteilt\\.",
 "Script: $1 scenes, $2 dialogue lines spread across the clips."
+],
+[
+"Wo ist (.+?) in Shot 1\\? Bitte ein festes Ortselement nennen\\.",
+"Where is $1 in shot 1? Name a fixed landmark."
 ],
 [
 "Maestro analysiert den Song \\((.+?)\\) – Beat und Länge \\.\\.\\.",

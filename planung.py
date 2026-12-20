@@ -3,6 +3,7 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import dialogplan
 import lernzeit
 
 import steckbrief
@@ -171,8 +172,7 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
     import requisiten as register
     for key,o in register.inventar(projekt).items():
         if o.en and sichtbar(o.en) and o.en not in requisiten:
-            if key in requisiten:
-                requisiten.remove(key)
+            requisiten[:]=[w for w in requisiten if w!=key and not o.en.endswith(" "+w)]
             requisiten.append(o.en)
     vergleich = not vorher or not ende or steckbrief.uebergabe_satz(vorher, text, projekt)
     return {
@@ -498,6 +498,11 @@ def ausrichten(projekt: dict) -> None:
 # ------------------------------------------------------------ Planen
 def kopierauftraege(projekt,ziel):
     kontext,fenster=projekt["_kontext"],projekt["fenster"]
+    if projekt.get("hybrid"):
+        text=dialogplan.auftrag(projekt)
+        auftraege={z:"Hallo "+info["name"]+"!\n"+text for z,info in claude_bruecke.ZIELE.items()}
+        projekt.update(konzept_auftraege=auftraege,claude_auftrag=auftraege[ziel],ki_ziel=ziel)
+        return
     standard = claude_bruecke.auftrag_bauen(projekt, kontext, fenster)
     projekt["konzept_auftraege"] = dict(claude=standard,
         chatgpt=standard.replace("Hallo Claude!", "Hallo ChatGPT!", 1),
@@ -507,6 +512,8 @@ def kopierauftraege(projekt,ziel):
 
 
 def plan_erstellen(eingabe: dict) -> None:
+    if eingabe.get("name") and eingabe.get("name")==AKTUELL.get("name"):
+        eingabe["requisit_namen"]=dict(AKTUELL.get("requisit_namen") or {})
     AKTUELL.clear()
     AKTUELL.update(eingabe)
     projekt = AKTUELL
@@ -548,6 +555,7 @@ def plan_erstellen(eingabe: dict) -> None:
             melden(f"Drehbuch: {len(struktur)} Szenen, {anzahl} Dialogzeilen auf die Clips verteilt.")
         for w in warnungen:
             melden("Achtung: " + w)
+    projekt["hybrid"]=dialogplan.aktiv(projekt)
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
     if projekt.get("planer") in claude_bruecke.ZIELE:
         ziel = projekt["planer"]
@@ -563,6 +571,15 @@ def plan_erstellen(eingabe: dict) -> None:
 
 
 def konzept_entwerfen(projekt: dict) -> None:
+    if projekt.get("hybrid"):
+        if not ollama().erreichbar():
+            raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
+        schutz.ollama_pruefen(ollama(), melden)
+        text=dialogplan.auftrag(projekt)
+        antwort=ollama().json_chat("Follow the response schema.",text,dialogplan.schema(),temperatur=0,max_ausgabe=4000)
+        dialogplan.entwurf(projekt,antwort)
+        planer.projekt_speichern(projekt)
+        return
     if not ollama().erreichbar():
         raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
     schutz.ollama_pruefen(ollama(), melden)
@@ -618,6 +635,10 @@ def claude_uebernehmen(text: str, ziel=None) -> None:
     projekt = AKTUELL
     if ziel in claude_bruecke.ZIELE and ziel in projekt.get("konzept_auftraege", {}):
         projekt.update(ki_ziel=ziel, planer=ziel, claude_auftrag=projekt["konzept_auftraege"][ziel])
+    if projekt.get("hybrid"):
+        dialogplan.entwurf(projekt,claude_bruecke.json_lesen(text))
+        planer.projekt_speichern(projekt)
+        return
     daten = claude_bruecke.antwort_lesen(text)
     prompts, hinweise = claude_bruecke.uebernehmen(projekt, projekt["fenster"], daten)
     for h in hinweise:
@@ -641,6 +662,17 @@ def prompts_schreiben(konzept_neu_daten) -> None:
             raise MaestroFehler("Maestro liefert jetzt eine andere Shot-Anzahl. Bitte Plan neu erstellen.")
         fenster = neu
         projekt.update(_kontext=kontext, fenster=fenster, context_id=kontext["context_id"])
+    if projekt.get("hybrid"):
+        projekt.update(dialogplan.pruefen(projekt,konzept_neu_daten or {}))
+        prompts=[planer.kurzfilm_nachbearbeiten({},projekt,f) for f in fenster]
+        for f,clip in zip(fenster,prompts):
+            clip["label"]="#"+str(f["index"])
+            if planer.bild_noetig(projekt["_kontext"]):
+                position=projekt["standorte"][str(f["index"])]["1"]
+                clip["image_prompt"]=". ".join(n+" "+pos for n,pos in position.items())
+        projekt["prompts"]=prompts
+        _vorbereiten_sicher(projekt,prompts)
+        return
     if konzept_neu_daten:
         projekt["konzept"] = konzept.requisiten(konzept.bereinigen(konzept_neu_daten, len(fenster)), projekt)
     projekt["_shot_infos"] = {i["nr"]: i for i in projekt.get("shot_infos") or []}
@@ -687,6 +719,7 @@ def umbenennen(projekt, wahl):
     objekte = requisiten.promptnamen(projekt)
     if (wahl.get("projekt")!=projekt.get("name") or objekte.get(de)!=alt or not alt
             or not re.fullmatch(r"[a-zA-Z0-9-]+(?: [a-zA-Z0-9-]+){0,10}",neu) or len(neu)>100
+            or (projekt.get("hybrid") and not dialogplan.englisch(neu))
             or neu.casefold() in {v.casefold() for v in objekte.values()}):
         raise ValueError("Bitte einen neuen, eindeutigen englischen Requisitennamen eingeben.")
     rx = re.compile(r"(?<![\w-])"+re.escape(alt)+r"(?![\w-])",re.I)
@@ -775,6 +808,9 @@ def variante(body, kopie):
         p["plan"].pop("context_id", None)
     if body.get("konzept") and p.get("status") == "konzept_wartet":
         p["konzept"] = body["konzept"]
+        if p.get("hybrid"):
+            for z,wert in zip(p["positionsliste"],p["konzept"].get("positionen",[])):
+                z["wert"]=wert
     if p.get("prompts"):
         p.update(status="ungeprueft", _wortgetreu=True)
         for neu in body.get("clips", []):

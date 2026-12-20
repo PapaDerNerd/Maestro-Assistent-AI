@@ -34,23 +34,17 @@ def ort(s):
     return "on the "+ORTE[m[0].lower()] if m else ""
 
 
-ZUCKER = "red-and-white striped candy cane"
-
-
 def motive(p, zeilen):
-    """Den deutschen Schlüssel und den Positionsverlauf bei falschem KI-Namen behalten."""
-    from kontinuitaet import quelle
-    if not re.search(r"\bZuckerstange\b",quelle(p),re.I):
-        return list(zeilen)
-    andere, weg = [], ""
-    for zeile in zeilen:
-        links,_,pfad = zeile.partition(":")
-        if re.search(r"\b(?:Zuckerstange|candy cane|striped stick|striped candy)\b",links,re.I):
-            weg = weg or pfad.strip()
-        else:
-            andere.append(zeile)
-    en = (p.get("requisit_namen") or {}).get("Zuckerstange", ZUCKER)
-    return andere+["Zuckerstange = a single "+en+(": "+weg if weg else "")]
+    """Übernehme bestätigte Projektnamen, ohne den Verlauf neu zu schreiben."""
+    namen=dict(p.get("requisit_namen") or {})
+    aus=[]
+    for z in zeilen:
+        links,sep,weg=z.partition(":")
+        de=links.partition("=")[0].strip()
+        if de in namen:
+            links=de+" = a single "+namen.pop(de)
+        aus.append(links+sep+weg)
+    return aus+[de+" = a single "+en for de,en in namen.items()]
 
 
 def pronomen(p,name):
@@ -76,11 +70,23 @@ def inventar(p):
         if ding.genannt(text):
             obj[key] = ding
     # Neue Begriffe werden über die zweisprachige Konzeptzeile verknüpft.
-    kandidaten = re.findall(r"\b(?:hebt|nimmt|hält|übergibt|trägt|legt|stellt|greift nach)\s+"
+    kandidaten = re.findall(r"\b(?:hebt|nimmt|hält|übergibt|trägt|legt|stellt|greift nach|mit|reicht|gibt)\s+"
         r"(?:den|die|das|eine[nmr]?|dem|der)\s+(?:[a-zäöüß-]+\s+){0,5}([A-ZÄÖÜ][\w-]+)",text)
     kandidaten = [n for n in dict.fromkeys(kandidaten) if not any(o.genannt(n) for o in obj.values())]
     kandidaten = [n for n in kandidaten if not re.fullmatch(
-        r"Arm|Ärmchen|Hand|Hände|Kopf|Blick|Bein|Fuß|Stimme|Finger|Augen|Mund|Schultern|Faust|Atem",n,re.I)]
+        r"Arm|Ärmchen|Hand|Hände|Kopf|Blick|Bein|Fuß|Stimme|Finger|Augen|Mund|Schultern|Faust|Atem",n,re.I) and n.lower() not in ORTE]
+    # Kurzform und Kompositum sind dasselbe Objekt, sofern die Zuordnung eindeutig ist.
+    projektliste=p.get("requisit_namen") or {}
+    langformen=list(dict.fromkeys(kandidaten+list(projektliste)))
+    kurz={}
+    for key,o in list(obj.items()):
+        lang=[de for de in langformen if de!=o.de and de.casefold().endswith(o.de.casefold())]
+        if len(lang)==1 and o.de not in projektliste:
+            de=lang[0]
+            kurz[de]=o.muster.pattern
+            o.muster=re.compile(o.muster.pattern+r"|\b"+re.escape(de)+r"\b",re.I)
+            o.de=de
+            o.en=projektliste.get(de,"")
     for zeile in motive(p,(p.get("konzept") or {}).get("motive",[]) or []):
         links,_,pfad = str(zeile).partition(":")
         de,sep,en = links.partition("=")
@@ -103,8 +109,9 @@ def inventar(p):
             continue
         if alt:
             ding=obj[alt]
-            if re.search(r"\b"+re.escape(alt)+r"$",en):
+            if not ding.en or re.search(r"\b"+re.escape(alt)+r"$",en):
                 ding.en=en
+                ding.muster=re.compile(ding.muster.pattern+"|"+muster.pattern,re.I)
         else:
             obj[en]=ding
         ding.weg=[x.strip() for x in re.split("→|->",pfad) if x.strip()]
@@ -123,31 +130,17 @@ def inventar(p):
             if farbe and not o.en.startswith(("red","blue","green","yellow","white","black")):
                 o.farbe={"rot":"red","blau":"blue","grün":"green","gelb":"yellow","weiß":"white","schwarz":"black"}[farbe[1].lower()]+" "
                 break
-    # Becher und Tasse bleiben als Inventarschlüssel unterscheidbar.
-    # Beim Glühwein ist der englische Name für alle Vorkommen gleich.
-    if "cup" in obj and "mug" not in obj and re.search(r"\bglühweinbecher\b",text,re.I):
-        ding = obj["cup"]
-        ding.en = "mug"
-        if re.search(r"\brot\w* (?:glühwein)?becher\b",text,re.I):
-            ding.farbe="red "
-        ding.muster = re.compile(r"\b(?:cup|mug|becher|glühweinbecher)\b",re.I)
     for o in obj.values():
         neu = (p.get("requisit_namen") or {}).get(o.de)
         if neu:
             o.en, o.farbe = neu, ""
-            o.muster = re.compile(r"\b(?:"+re.escape(o.de.split()[-1])+"|"+re.escape(neu)+r")\b",re.I)
+            o.muster = re.compile(r"\b(?:"+re.escape(o.de)+"|"+re.escape(neu)+"|"+kurz.get(o.de,o.muster.pattern)+r")\b",re.I)
     return obj
 
 
 def promptnamen(p):
-    """Bei älteren Plänen kann der tatsächlich verwendete Name vom Wörterbuch abweichen."""
+    """Dieselbe Namensquelle für Konzept und nachträgliche Korrektur."""
     namen={o.de:o.farbe+o.en for o in inventar(p).values() if o.en}
-    if "Zuckerstange" in namen and not (p.get("requisit_namen") or {}).get("Zuckerstange"):
-        text=" ".join(c.get(f,"") or "" for c in p.get("prompts",[]) for f in ("video_prompt","image_prompt"))
-        text=re.sub(r"<d>.*?</d>","",text,flags=re.I|re.S)
-        alt=re.search(r"\bred-(?:and-)?white striped (?:stick|candy(?! cane))\b",text,re.I)
-        if alt and ZUCKER not in text.lower():
-            namen["Zuckerstange"]=alt[0]
     return namen
 
 
@@ -196,13 +189,9 @@ def ablauf(p,nr,einzeln=False):
         for n in list(pos):
             if re.search(r"\b"+re.escape(n)+r"\s+(?:geht|läuft|verlässt|steht auf|walks|leaves|moves|gets up)\b",t,re.I):
                 del pos[n]
-        if len(namen)==2 and len(pos)==1 and "stands behind the counter" in pos.values():
-            pos[next(n for n in namen if n not in pos)]="stands in front of the counter"
         aktionen={}
-        ankunft = re.search("("+personen+r")\s+stellt sich\b([^.!?]*?)\s+neben ("+personen+r")\s+an (?:die |den )?(?:Bar|Theke|Tresen)\b",t,re.I)
+        ankunft = re.search("("+personen+r")\s+stellt sich\b([^.!?]*?)\s+neben ("+personen+r")\b",t,re.I)
         if ankunft:
-            pos[ankunft[1]] = "stands in the foreground at the bar counter"
-            pos[ankunft[3]] = "leans on the bar counter slightly further back"
             for k,o in obj.items():
                 if o.genannt(ankunft[2]):
                     stand[k]=start[k]=ankunft[1]
@@ -270,17 +259,8 @@ def zusatzaktion(p,takt,texte,obj):
         if m:
             return figur+" "+{"winkt":"waves","nickt":"nods","lacht":"laughs","lächelt":"smiles",
                               "grinst":"grins","zuckt mit den schultern":"shrugs"}[m[1].lower()]
-    s=texte.get(takt["nr"],"")
-    if not isinstance(s,str) or not s or len(s)>220 or planer._ist_deutsch(s):
-        return ""
-    if re.search(r"[<>\[\]:]|\b(?:camera|shot|speaks|says|asks|replies|dialogue|foreground|background|music|hands over|takes|holds|gives)\b",s,re.I):
-        return ""
-    if any(o.genannt(s) for o in obj.values()):
-        return ""
-    for k in kontinuitaet.TRAGBAR:
-        if kontinuitaet.wort(k).search(s) and not kontinuitaet.wort(k).search(sz):
-            return ""
-    return s.strip(" .")
+    m=re.search(r"\b([\w-]+) dreht sich (langsam )?um\b",sz,re.I)
+    return m[1]+(" slowly" if m[2] else "")+" turns around" if m else ""
 
 
 def geruest(p,nr,shots,dauer,aktionen=None):
@@ -324,12 +304,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 if m:
                     teile=[figur+(" grins" if m[1].lower() in ("grinst","grins") else " smiles")]
                     break
-            # Requisitenfreie Gesten aus einem passenden Einzelshot zulassen.
-            if not teile and len(shots)==len(takte) and name:
-                geste = re.fullmatch(re.escape(name)+r" (?:nods|waves|smiles|frowns|blinks|grins|shrugs|looks up|looks down|shakes (?:his|her|their) head)\.?",info.strip(),re.I)
-                if geste:
-                    teile=[geste[0].rstrip(".")]
-        if not x["position"] and len(planer.namen(p))==2 and name and p.get("format")=="9:16":
+        if p.get("hybrid"):
+            x["position"] = dict(p.get("standorte",{}).get(str(nr),{}).get(str(i+1),{}))
+        if not p.get("hybrid") and not x["position"] and len(planer.namen(p))==2 and name and p.get("format")=="9:16":
             a,b=planer.namen(p)
             x["position"]={a:"is in the foreground",b:"is slightly further back"}
         position=[n+" "+v for n,v in x["position"].items()]
@@ -338,7 +315,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             sz=takt["szene"]
             ankunft=takt["ankunft"]
             if ankunft:
-                aktion.append(f"{ankunft[3]} leans on the bar counter, {ankunft[1]} steps up in the foreground at the counter, turned toward {ankunft[3]}")
+                aktion.append(f"{ankunft[1]} steps up beside {ankunft[3]}")
             musterung=re.search(r"\b([\w-]+) mustert (ihn|sie)\b",sz,re.I)
             if musterung:
                 wen="him" if musterung[2].lower()=="ihn" else "her"
@@ -356,7 +333,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 ding="the single "+o.farbe+o.en
                 wie=""
                 if ankunft and ziel==ankunft[1]:
-                    aktion.append(ziel+" holds "+ding+" in "+pronomen(p,ziel)+" right hand")
+                    aktion.append(ziel+" holds "+ding)
                 if not ziel.startswith("on ") and re.search(r"\b"+re.escape(ziel)+r"\s+steckt\b[^.!?]*\bin den Mund\b",sz,re.I) and (o.genannt(sz) or len(obj)==1):
                     wie=" with its end in "+pronomen(p,ziel)+" mouth"
                     aktion.append(ziel+" puts the end of "+ding+" in "+pronomen(p,ziel)+" mouth")
@@ -417,7 +394,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
         if x["ankunft"] or re.search(r"\bmustert\b",x["szene"],re.I):
             teile=[]
-        vor=vorlauf+([] if x["ankunft"] else position)+aktion+teile[:1]
+        vor=vorlauf+position+aktion+teile[:1]
         if folge:
             ende.extend(e for e in kernende if e.endswith(" has empty hands") and e.split(" has ")[0] not in gruppe["nach"].values())
         # Beim Beginn einer Übergabe beide Hände nur bei eindeutiger Belegung beschreiben.
@@ -439,6 +416,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,wahl["framing"].capitalize())
         elif i==0 and any(t["dialog"] for t in takte):
             vor.insert(0,"Wide shot" if re.search(r"\b(?:Totale|wide shot)\b",x["szene"],re.I) else "Medium close framing from the waist up")
+        if p.get("hybrid") and p.get("format") in ("9:16","3:4") and len(position)>1:
+            vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
         if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if not vor:

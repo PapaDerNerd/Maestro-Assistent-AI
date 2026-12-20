@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.46.3 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.47.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -170,3 +170,9 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 
 - Before copying, a note explains how the assistant builds dialogue shots and when local Ollama is enough. See DIALOGPLANUNG.md for details in German.
 - Silent follow-up actions receive part of the spare clip time. Shot 2 starts earlier for Tom and Mallemaus. Both characters are named when laughing. The first final state includes the second character’s empty hands when ownership is clear.
+
+## 1.47.0
+
+- Candidate awaiting a real render. For dialogue and handovers the planner supplies prop names and landmarks. The assistant builds the shots from the script.
+- Step 6 lists props and character positions. Missing positions need confirmation. Replace names and recheck without replanning.
+- Removed fixed bar staging and special prop names. Four scripts are tested in portrait and landscape with simulated planner responses. A real render at a new location with a new prop is pending.

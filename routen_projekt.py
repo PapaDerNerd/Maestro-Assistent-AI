@@ -434,6 +434,12 @@ def post(h, url, body):
     if url.path == "/api/konzept_uebernehmen":
         if AKTUELL.get("status") != "konzept_wartet" and not AKTUELL.get("konzept"):
             return h._json({"fehler": "Kein Konzept vorhanden."}, 400)
+        if AKTUELL.get("hybrid"):
+            import dialogplan
+            try:
+                dialogplan.pruefen(AKTUELL,body.get("konzept") or {})
+            except ValueError as e:
+                return h._json({"fehler":str(e)},400)
         ok = im_hintergrund("prompts", prompts_schreiben, body.get("konzept"))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/song_analyse":
@@ -461,7 +467,11 @@ def post(h, url, body):
         if AKTUELL.get("status") != "claude_wartet" and not AKTUELL.get("claude_auftrag"):
             return h._json({"fehler": "Es gibt keinen offenen Claude-Auftrag. Bitte zuerst „Plan erstellen“ mit Claude."}, 400)
         try:
-            claude_bruecke.antwort_lesen(body.get("text", ""))
+            if AKTUELL.get("hybrid"):
+                import dialogplan
+                dialogplan.entwurf(dict(AKTUELL),claude_bruecke.json_lesen(body.get("text","")))
+            else:
+                claude_bruecke.antwort_lesen(body.get("text", ""))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
         ok = im_hintergrund("prompts", claude_uebernehmen, body.get("text", ""), body.get("ziel"))

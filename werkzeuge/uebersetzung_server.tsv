@@ -740,3 +740,11 @@ Requisitenname nicht im Prompt gefunden.	Prop name not found in the prompt.
 Bitte die roten Hinweise in der Shotliste prüfen.	Please check the red warnings in the shot list.
 lächelt	smiles
 zuckt mit den schultern	shrugs
+bei	by
+im	in
+Wo ist {} in Shot 1? Bitte ein festes Ortselement nennen.	Where is {} in shot 1? Name a fixed landmark.
+Im JSON fehlen requisiten oder positionen.	Expected requisiten and positionen.
+Bitte Requisitennamen und Positionen prüfen.	Check prop names and positions.
+Bitte Drehbuch und Clipzuordnung prüfen.	Check script and clip assignment.
+der	the
+dem	the

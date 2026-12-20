@@ -299,6 +299,8 @@ from taking. No invented endings, dialogue, ages or additional people. Use empty
     antworten = (daten.get("antworten") or "").strip()
     if antworten:
         entwurf.append(("Direction decisions" if en else "Regieentscheidungen") + "\n" + antworten)
+    import dialogplan
+    result["rueckfragen"].extend(dialogplan.fragen(dict(daten,bilder=bilder,szenen=original)))
     result.update(drehbuch="\n\n".join(entwurf), takte=takte,
                   sprechzeit=round(sum(drehbuch.sprechdauer(sz["dialoge"]) for sz in szenen),1))
     return result

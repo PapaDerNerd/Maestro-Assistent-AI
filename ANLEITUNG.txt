@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.46.3 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.47.0 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -279,3 +279,9 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 
 - Vor dem Kopieren erklärt ein Hinweis, welche Teile der Dialogshots der Assistent selbst baut. Für die Planung reicht dann auch lokales Ollama. Details stehen in DIALOGPLANUNG.md.
 - Stumme Folgehandlungen bekommen einen Teil der freien Clipzeit. Bei Tom und Mallemaus beginnt Shot 2 früher. Beide werden beim Lachen namentlich genannt. Im ersten Endzustand stehen bei eindeutiger Zuordnung auch die leeren Hände der zweiten Figur.
+
+## 1.47.0
+
+- Testfassung vor der Render-Abnahme. Bei Dialogen und Übergaben liefert der Planer Requisitennamen und Ortsbezüge. Der Assistent baut die Shots aus dem Drehbuch.
+- Schritt 6 zeigt die Projektliste und jede Figurenposition. Fehlende Positionen werden abgefragt. Namen lassen sich nach der Planung ersetzen und neu prüfen.
+- Die festen Bar-Sätze und Sondernamen entfallen. Vier Drehbücher werden in Hoch- und Querformat mit simulierten Planerantworten geprüft. Ein echter Render mit neuem Ort und neuer Requisite steht aus.
