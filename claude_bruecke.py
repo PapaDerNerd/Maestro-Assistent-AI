@@ -13,6 +13,7 @@ import json
 import re
 
 import konzept as _konzept
+import drehbuch
 import planer
 ZIELE = {"chatgpt": {"name": "ChatGPT", "url": "https://chatgpt.com/"},
          "claude": {"name": "Claude", "url": "https://claude.ai/new"},
@@ -122,7 +123,7 @@ def _auftrag(projekt, kontext, fenster, gemini):
         if film:
             if info.get("szene"):
                 daten.append(f"Szene {info.get('szene_nr') or nr}: {info['szene']}")
-            ds=info.get("dialoge") or [d["name"]+": "+d["text"] for d in (projekt.get("dialog_plan") or {}).get(str(nr),[])]
+            ds=info.get("dialoge") or [drehbuch.zeilentext(d) for d in (projekt.get("dialog_plan") or {}).get(str(nr),[])]
             daten.append("Dialog: "+(" / ".join(ds) or "–"))
         else:
             daten.append("Musik: "+", ".join(str(x) for x in (f.get("section_label"),f.get("energy"),info.get("suno_abschnitt")) if x))
@@ -144,21 +145,6 @@ def auftrag_gemini(projekt, kontext, fenster):
     return _auftrag(projekt, kontext, fenster, True)
 
 
-def _ohne_kommentar(zeile: str) -> str:
-    """// Kommentar am Zeilenende entfernen, aber nicht innerhalb von Strings (z. B. https://)."""
-    in_str, esc = False, False
-    for i, ch in enumerate(zeile):
-        if esc:
-            esc = False
-        elif ch == "\\":
-            esc = True
-        elif ch == '"':
-            in_str = not in_str
-        elif not in_str and zeile.startswith("//", i):
-            return zeile[:i].rstrip()
-    return zeile
-
-
 def antwort_lesen(text: str) -> dict:
     """JSON aus der eingefuegten Claude-Antwort holen (Codeblock oder erstes {...})."""
     daten = json_lesen(text)
@@ -168,28 +154,92 @@ def antwort_lesen(text: str) -> dict:
 
 
 def json_lesen(text: str) -> dict:
-    """Ein JSON-Objekt aus einer eingefuegten KI-Antwort holen (Codeblock, Kommentare, Komma am Ende werden toleriert)."""
-    text = (text or "").strip()
-    if not text:
-        raise ValueError("Bitte zuerst die Antwort von Claude einfügen.")
-    m = re.search(r"```(?:json)?\s*(\{.*\})\s*```", text, re.S)
-    roh = m.group(1) if m else text[text.find("{"): text.rfind("}") + 1]
-    if not roh:
-        raise ValueError("In der Antwort wurde kein JSON-Block gefunden. Bitte die komplette Antwort von Claude kopieren.")
-    ohne_komm = "\n".join(_ohne_kommentar(z) for z in roh.splitlines())
-    for versuch in (roh, re.sub(r",\s*([}\]])", r"\1", roh), re.sub(r",\s*([}\]])", r"\1", ohne_komm),
-                    roh.replace("„", '"').replace("“", '"')):
-        try:
-            daten = json.loads(versuch)
-            break
-        except json.JSONDecodeError as e:
-            fehler = e
-    else:
-        raise ValueError(f"Die Antwort ist kein gültiges JSON (Zeile {fehler.lineno}, Spalte {fehler.colno}). "
-                         "Bitte die Antwort vollständig kopieren – notfalls die KI bitten: „Bitte nur den JSON-Block erneut senden.“")
-    if not isinstance(daten, dict):
-        raise ValueError("Die Antwort enthält kein JSON-Objekt.")
-    return daten
+    """Liest das erste Objekt. Reparaturen behalten Zeilen und Spalten des Originals."""
+    raw = text or ""
+    start = raw.find("{")
+    en = sprache.englisch()
+    if start < 0:
+        raise ValueError("Paste the complete JSON object." if en else "Bitte die vollständige JSON-Antwort einfügen.")
+    # Gültige Nutzdaten einschließlich URLs, Zitate und Kommentarzeichen bleiben unangetastet.
+    try:
+        return json.JSONDecoder().raw_decode(raw, start)[0]
+    except json.JSONDecodeError:
+        pass
+    chars = list(raw)
+    stack, keys = [], []
+    quote = None
+    comma = None
+    i = start
+    def error(pos, cut=False):
+        line = raw.count("\n", 0, pos) + 1
+        col = pos - raw.rfind("\n", 0, pos)
+        field = next((name for offset,name in reversed(keys) if offset<=pos), "")
+        where = (f"Line {line}, column {col}" if en else f"Zeile {line}, Spalte {col}")
+        if field:
+            where += (" · Field " if en else " · Feld ") + field[:80]
+        if cut:
+            msg = ('Incomplete response. Type “continue” in the chat and append the missing part.'
+                   if en else 'Antwort abgeschnitten. Bitte „weiter“ im Chat schreiben und die Fortsetzung unten anhängen.')
+        else:
+            msg = "Invalid JSON." if en else "Ungültiges JSON."
+        raise ValueError(f"{where} · {msg}") from None
+
+    terminator = re.compile(r"\s*(?:[:,}\]]|//|/\*|#|$)")
+    colon = re.compile(r"\s*:")
+    while i < len(raw):
+        c = raw[i]
+        if quote:
+            if c == "\\":
+                i += 2
+                continue
+            if c in quote:
+                # A smart quote inside a value can be punctuation, not a delimiter.
+                if quote != '"' and not terminator.match(raw,i+1):
+                    i += 1
+                    continue
+                chars[i] = '"'
+                if colon.match(raw,i+1):
+                    keys.append((opening, raw[opening+1:i]))
+                quote = None
+        elif raw.startswith(("//","#","/*"),i):
+            if raw.startswith("/*",i):
+                end = raw.find("*/",i+2)
+                if end < 0:
+                    error(i,True)
+                end += 2
+            else:
+                end = raw.find("\n",i)
+                if end < 0:
+                    end = len(raw)
+            for j in range(i,end):
+                if chars[j] not in "\r\n":
+                    chars[j] = " "
+            i = end
+            continue
+        elif not c.isspace():
+            if c in "}]":
+                if not stack or stack.pop()!=c:
+                    error(i)
+                if comma is not None:
+                    chars[comma] = " "
+                if not stack:
+                    break
+            elif c in "{[":
+                stack.append("}" if c=="{" else "]")
+            elif c in '"„“‘«':
+                opening = i
+                quote = {'"':'"', '„':'“”', '“':'”', '‘':'’', '«':'»'}[c]
+                chars[i] = '"'
+            elif c == "," and comma is not None:
+                chars[comma] = " "
+            comma = i if c=="," else None
+        i += 1
+    if stack:
+        error(len(raw), True)
+    try:
+        return json.loads("".join(chars[start:i+1]))
+    except json.JSONDecodeError as exc:
+        error(start+exc.pos)
 
 
 def uebernehmen(projekt: dict, fenster: list[dict], daten: dict) -> tuple[list[dict], list[str]]:

@@ -126,6 +126,12 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Im 10-Sekunden-Test mit tests/tom_drehbuch.txt Shot 2 bei 00:04.375, beide Namen beim Lachen und die leeren Hände im jeweiligen Endzustand prüfen.
 - [ ] Mit einem echten Testclip nach Freigabe prüfen, ob der erste Satz genug Zeit hat und das Ende vollständig sichtbar bleibt.
 
+## 2.1.0 – Vergleich mit Bernd und Dino
+
+- [x] Neutrale Video-Prompts von Bernd/Dino und Tom/Mallemaus gegen die UTF-8-Bytes aus 2.0.0 geprüft.
+- [ ] Zwei echte Render mit unveränderter Besetzung, gleichem Ort, Look, Stimmen und Format vergleichen. Anleitung in DIALOGPLANUNG.md.
+- [ ] Hörbarkeit der letzten Zeile, Sprecherwechsel, Mimik und Übergabe prüfen. Beide Seeds dokumentieren.
+
 ## 2.0.0 – Render-Tests A und B4 bestanden
 
 - [ ] Testfassung separat starten und den Ablauf in DIALOGPLANUNG.md durchführen.

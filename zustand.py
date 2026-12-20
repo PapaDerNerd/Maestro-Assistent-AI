@@ -16,7 +16,7 @@ from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
 
 # Gemeinsame Versionsangabe für Oberfläche, Updater und MCP-Client.
-VERSION = "2.0.0"
+VERSION = "2.1.0"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor
 # Anfragen fremder Webseiten an 127.0.0.1)
@@ -57,6 +57,7 @@ STANDARD_CONFIG = {
     "whisper_modell": "medium",
     "whisper_geraet": "auto",
     "whisper_sprache": "auto",
+    "externe_chats": False,
     "konzept_pruefen": True,
     "update_pruefen_start": False,   # v1.34.0: beim Start hoechstens einmal am Tag still bei GitHub nachsehen
     "vram_gb": 8,

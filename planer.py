@@ -418,9 +418,12 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
                 sid = sprecher.setdefault(x["name"].lower(), f"S{len(sprecher) + 1}")
                 if antwort.get("_kurzfilm"):
                     pronomen = antwort.get("_pronomen",{}).get(x["name"],"their")
-                    stuecke.append(f"Only {x['name']} moves {pronomen} mouth for this line. All listeners keep their mouths closed.")
+                    if pronomen=="their" and x.get("emotion") not in (None,"neutral"):
+                        stuecke.append(f"Only {x['name']}'s mouth moves for this line. All listeners keep their mouths closed.")
+                    else:
+                        stuecke.append(f"Only {x['name']} moves {pronomen} mouth for this line. All listeners keep their mouths closed.")
                 tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
-                stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
+                stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0), antwort.get("_pronomen",{}).get(x["name"])))
             if (i+1<len(shots) and len(s["dialoge"])==1 and not s.get("danach")
                     and s.get("stille_vor_rede") and antwort.get("_dialogtakt")):
                 stuecke.append(f"{x['name']} finishes the line once and waits silently.")
@@ -691,6 +694,7 @@ MODEL GUIDE EXCERPT:
 
 
 def _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
+    import drehbuch
     figuren = figuren_text(projekt) or "none"
     szenen = szenen_liste(projekt.get("szenen", ""), namen(projekt))
     nummern, szene = szenen_fuer_shot(szenen, fenster["index"], gesamt)
@@ -698,7 +702,7 @@ def _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
     dialog_block = ("DIALOGUE IN THIS CLIP (inserted automatically, word for word - do not write it yourself; "
                     "stage it: speaker clearly visible, face and mouth unobstructed, speaker looks at the listener (not into the camera), listener reacts, leave about "
                     f"{sum(len(d['text'].split()) for d in dialoge) / 2.8:.0f} s for speaking):\n"
-                    + "\n".join(f"{d['name']}: {d['text']}" for d in dialoge)) if dialoge else "DIALOGUE IN THIS CLIP: none (nobody speaks)"
+                    + "\n".join(drehbuch.zeilentext(d) for d in dialoge)) if dialoge else "DIALOGUE IN THIS CLIP: none (nobody speaks)"
     uebersicht = "\n".join(f"{i}. {t}" for i, t in enumerate(szenen, start=1)) or "- (no scene list, invent from the story)"
     konzept_block = ""
     if projekt.get("konzept"):

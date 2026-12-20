@@ -156,8 +156,8 @@ def post(h, url, body):
         if body.get("antwort"):
             try:
                 plan = steckbrief.ortsplan({"ortsplan": claude_bruecke.json_lesen(body["antwort"]).get("plan") or []})
-            except ValueError:
-                plan = []
+            except ValueError as e:
+                return h._json({"fehler":str(e)},400)
             if not plan:
                 return h._json({"fehler": "Die Antwort enthält keinen Ortsplan – bitte den JSON-Block einfügen."}, 400)
             return h._json({"plan": plan[:8]})
@@ -281,7 +281,9 @@ def post(h, url, body):
 
             try:
                 text = planer.eine_zeile(claude_bruecke.json_lesen(body["antwort"]).get("aussehen"))
-            except ValueError:
+            except ValueError as e:
+                if "{" in body["antwort"]:
+                    return h._json({"fehler":str(e)},400)
                 text = planer.eine_zeile(re.sub(r"```(?:json)?", "", str(body["antwort"])))
             if len(text) < 20:
                 return h._json({"fehler": "Die Antwort enthält keine brauchbare Beschreibung – bitte den JSON-Block einfügen."}, 400)
@@ -421,6 +423,10 @@ def post(h, url, body):
                 return h._json({"fehler": "Laenge bitte zwischen 5 und 300 Sekunden angeben."}, 400)
             if not (body.get("briefing") or "").strip() and not (body.get("szenen") or "").strip():
                 return h._json({"fehler": "Bitte Story oder Szenen beschreiben."}, 400)
+            try:
+                drehbuch.zerlegen(body.get("szenen",""))
+            except ValueError as exc:
+                return h._json({"fehler":str(exc)},400)
             body["dauer"] = dauer
             body.setdefault("name", "Kurzfilm")
         else:

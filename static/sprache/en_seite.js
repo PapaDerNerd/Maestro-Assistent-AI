@@ -670,5 +670,7 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Kompaktere Variante für schnelle Referenzbilder.": "Smaller model for quick reference images.",
 "Die 32B-Variante ist für viel Grafikspeicher vorgesehen.": "The 32B model is intended for high VRAM capacity.",
 "Alternative · ungetestet": "Alternative · untested",
-"Alternative · getestet": "Alternative · tested"
+"Alternative · getestet": "Alternative · tested",
+"Externe KI-Chats anbieten": "Offer external AI chats",
+"Im Easy-Modus stehen externe Chats bei einem Ollama-Ausfall als Alternative bereit. Im Profi-Modus sind alle Anbieter verfügbar.": "Easy mode offers external chats if Ollama is offline. Pro mode always offers all providers."
 });

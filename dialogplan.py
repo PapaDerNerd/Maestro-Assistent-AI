@@ -150,6 +150,10 @@ def auftrag(p):
     slots=[dict(x,en="") for x in raster(p)]
     daten=dict(script=kontinuitaet.quelle(p),fixed={k:v for k,v in bekannt.items() if v},
                response=dict(requisiten=ziel,positionen=slots))
+    hinweise=[drehbuch.zeilentext(d) for s in drehbuch.zerlegen(p["szenen"],figuren(p))
+              for d in s["dialoge"] if d.get("emotion") not in (None,"neutral")]
+    if hinweise:
+        daten["fixed_dialogue_cues"]=hinweise
     return ("Return only the JSON object under response. Fill en with an English noun phrase without articles. "
             "Translate each missing physical prop once, preserving the type of object, material and explicit colours. Translate the head noun of a compound literally. Never substitute a different container based on its contents. Add missing handled props using their exact German noun. Never add scenery, people or body parts. "
             "For positions translate only the fixed landmark in anker. Leave missing anchors blank. "

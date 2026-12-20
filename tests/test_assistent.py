@@ -369,9 +369,11 @@ async function anfrage(path){
             self.holen(pfad)
 
     def test_config_speichern(self):
-        self.senden("/api/config", {"vram_gb": "8", "ollama_modell": "qwen3:8b"})
+        self.assertFalse(self.holen("/api/config")["externe_chats"])
+        self.senden("/api/config", {"vram_gb": "8", "ollama_modell": "qwen3:8b", "externe_chats": True})
         gespeichert = json.loads((self.tmp / "config.json").read_text(encoding="utf-8"))
         self.assertEqual(gespeichert["vram_gb"], 8)
+        self.assertIs(gespeichert["externe_chats"], True)
 
 
 # ------------------------------------------------------------------ Prompt-Pruefung

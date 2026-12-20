@@ -116,10 +116,15 @@ UEBERARBEITEN_SCHEMA = {
 }
 
 
-def figuren_info(projekt: dict) -> str:
+def figuren_info(projekt: dict, index=None) -> str:
     """Was ueber die Figuren bekannt ist: Darsteller-Beschreibungen und Regie-Konzept (Aussehen, Kleidung)."""
     import requisiten
     zeilen = []
+    import drehbuch
+    if index is not None:
+        for d in (projekt.get("dialog_plan") or {}).get(str(index+1),[]):
+            if d.get("emotion") not in (None,"neutral"):
+                zeilen.append("Fixed performance cue (never spoken): "+drehbuch.zeilentext(d))
     mit_mikro = planer.mikro_relevant(projekt)
     konzept_figuren = {(f.get("name") or "").lower(): f.get("beschreibung") or ""
                        for f in ((projekt.get("konzept") or {}).get("figuren") or []) if isinstance(f, dict)}
@@ -159,7 +164,8 @@ def _system_text(regeln=planer.H3_REGELN) -> str:
 
 
 def _nutzer_text(prompt: str, problem: str, format_: str, figuren: str) -> str:
-    return (f"FORMAT: {format_ or 'unknown'}\nCHARACTERS:\n{figuren or '(none given)'}\n"
+    return ("Preserve speaker IDs, delivery cues, gestures, voice references and tagged dialogue verbatim.\n"
+            f"FORMAT: {format_ or 'unknown'}\nCHARACTERS:\n{figuren or '(none given)'}\n"
             f"PROBLEM (from the user, German): {problem}\n\nCURRENT PROMPT:\n{prompt}")
 
 
@@ -169,6 +175,19 @@ def nachbearbeiten(neu: str, alt: str, format_: str, namen: list[str] | None) ->
     neu = planer.eine_zeile(neu) or alt
     neu, _ = pruefung.namen_reparieren(neu, namen)  # z. B. 'MrMc' -> 'MrMcRap'
     neu = planer.prompt_zeiten_saeubern(neu)
+    import drehbuch
+    def repliken(text):
+        zeilen = []
+        for m in drehbuch.REPLIK.finditer(text):
+            davor = text[:m.start()].rstrip()
+            figur = next((n for n in sorted(namen or [], key=len, reverse=True)
+                          if davor == n or davor.endswith(" " + n)),
+                         davor.rsplit(None, 1)[-1] if davor else "")
+            zeilen.append((figur,m[0]))
+        return zeilen
+    if re.search(r"\(S\d+\) says"+drehbuch.AUSDRUCK,alt) and repliken(alt)!=repliken(neu):
+        raise ValueError("Retake changed delivery or dialogue." if sprache.englisch()
+                         else "Nachdreh hat Emotion oder Dialog geändert. Bitte erneut prüfen.")
     satz = planer.FORMAT_SATZ.get(format_ or "")
     if satz and satz not in neu:
         neu += " " + satz

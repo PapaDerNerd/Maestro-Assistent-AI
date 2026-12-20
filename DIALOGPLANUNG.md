@@ -1,4 +1,62 @@
-# Maestro Assistent AI 2.0.0 · Dialogplanung und Render-Tests
+# Maestro Assistent AI 2.1.0 · Dialogplanung und Render-Tests
+
+## Vergleich mit Bernd und Dino für 2.1.0
+
+**Der echte Rendervergleich steht noch aus.** Die automatischen Tests verwenden simulierte Planerantworten. Sie vergleichen die UTF-8-Bytes der neutralen Prompts für Bernd/Dino und Tom/Mallemaus mit den in 2.0.0 erzeugten Fassungen. Das gilt auch für eine ausdrücklich eingetragene Klammer „(neutral)“.
+
+| Einstellung | Für beide Durchläufe |
+|---|---|
+| Projekt | Kurzfilm, 10 Sekunden, 9:16, 3D-Animation |
+| Ort | Weihnachtsmarkt, Bernd im Glühweinstand hinter der Theke, Dino davor |
+| Besetzung | Dieselben Bilder und dieselbe Stimmzuordnung in beiden Projekten |
+| Shot-Starts im Test | 0,000 / 3,300 / 6,300 Sekunden |
+| Seed | Maestro 4.6.0 Director setzt −1. Die tatsächlichen Seeds beider Videos aufschreiben. |
+
+### A · Neutral
+
+In Easy in Schritt 2 einsetzen. In Schritt 7 Wortlaut, Stimmen und Zeiten prüfen. Erst nach eigener Freigabe rendern.
+
+```text
+1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.
+Bernd: Einen Glühwein, kleiner Dino?
+2. Dino plustert sich auf und zeigt auf sich.
+Dino: Klein? Ich bin ein T-Rex!
+3. Bernd reicht ihm den Becher über die Theke. Dino nimmt ihn mit beiden Ärmchen.
+Bernd: Dann zahlst du auch wie ein Großer!
+```
+
+### B · Mit Emotionen
+
+Projekt A duplizieren. In Schritt 2 nacheinander frech, empört und flüsternd wählen. So sollte das Drehbuch danach aussehen.
+
+```text
+1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.
+Bernd (frech): Einen Glühwein, kleiner Dino?
+2. Dino plustert sich auf und zeigt auf sich.
+Dino (empört): Klein? Ich bin ein T-Rex!
+3. Bernd reicht ihm den Becher über die Theke. Dino nimmt ihn mit beiden Ärmchen.
+Bernd (flüsternd): Dann zahlst du auch wie ein Großer!
+```
+
+Erneut planen und prüfen. Erst nach erneuter Freigabe rendern. Beim Vergleich auf Bernds hochgezogene Augenbraue, Dinos empörte Stimme und Bernds leise, verständliche Pointe achten. Bleiben Sprecher, Übergabe und Endposition korrekt? Bei verschiedenen Seeds kann auch der Zufall Unterschiede verursachen.
+
+### Regie im englischen Prompt
+
+| Klammer | Englisch ohne Stimmreferenz | Bedeutung |
+|---|---|---|
+| neutral oder leer | says | ohne Zusatz |
+| fröhlich | says cheerfully, smiling brightly | spricht fröhlich und lächelt breit |
+| frech | says cheekily, raising one eyebrow | spricht frech und zieht eine Augenbraue hoch |
+| empört | says indignantly, puffing up | spricht empört und plustert sich auf |
+| traurig | says sadly, lowering his/her gaze | spricht traurig und senkt den Blick |
+| wütend | says angrily, frowning | spricht wütend und runzelt die Stirn |
+| ängstlich | says nervously, eyes widening | spricht nervös und reißt die Augen auf |
+| flüsternd | says in a whisper, lips barely parted | flüstert mit kaum geöffneten Lippen |
+| rufend | says in a loud call, chin raised | ruft mit erhobenem Kinn |
+
+Bei „traurig“ steht im Prompt nur die passende Form oder der Figurenname. Der Text zwischen den Dialogmarken bleibt unverändert.
+
+## Frühere Render bis 2.0.0
 
 **Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 zeigt beide ab Bild 1, verliert aber ab ca. 3,2 Sekunden Bernds Position. B4 hat die Prüfung von Position, Übergabe und Dialog im echten Render bestanden. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 

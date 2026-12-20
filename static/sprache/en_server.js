@@ -453,7 +453,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Ollama nicht erreichbar. Bitte Ollama starten.": "Ollama unavailable. Start Ollama.",
 "Die englische Übersetzung ist unvollständig.": "English translation incomplete.",
 "nicht erreichbar": "unavailable",
-"Ollama hat ungültiges JSON geliefert.": "Invalid JSON from Ollama."
+"Ollama hat ungültiges JSON geliefert.": "Invalid JSON from Ollama.",
+"Nachdreh hat Emotion oder Dialog geändert. Bitte erneut prüfen.": "Retake changed delivery or dialogue. Please check again."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
