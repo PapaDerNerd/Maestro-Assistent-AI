@@ -4,6 +4,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 1.47.0 (20.12.2026)
 
+- Testfassung 5 nach B2. Zwei Figuren an einer Barriere sollen vom ersten Bild an gemeinsam in der Szene sein. Bei ausdrücklich genanntem Verkaufsfenster sieht die Kamera die Person im Inneren durch dieses Fenster. B3 steht aus.
+
 - Testfassung 4 nach Kiosktest B1. Die Kamera sieht von außen auf die feste Barriere, die den Unterkörper der Person im Inneren verdeckt. Übergaben vor dem Satz beginnen still. B2 im echten Render steht aus.
 
 - Testfassung 3 nach dem ersten 3D-Render. Bei fehlender Zuordnung einer Barriere zum Ortssteckbrief fragt Schritt 6 nach. Innen und außen werden getrennt. Stilles Anheben vor der Rede und Pause danach werden im Prompt angefordert. Echter Render A mit Seed 26348457 bestanden. Die Kamera zeigt mehr als den gewünschten Ausschnitt. Test B am Parkkiosk steht aus.

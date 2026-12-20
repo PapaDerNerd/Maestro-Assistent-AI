@@ -105,6 +105,23 @@ class Abnahme(unittest.TestCase):
         self.assertEqual(t.count("<d>"),3)
         self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
 
+        self.assertIn("The very first frame already shows Bernd and Dino together",t)
+        self.assertNotIn("serving window",t)
+        p["bilder"][-1]["steckbrief"]="A wooden kiosk with solid side walls and a single serving window above a wooden counter."
+        t=planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]
+        t=pruefung.doppelte_weg(t,t)[0]
+        self.assertEqual(t.count("Bernd is visible only through the serving window above the wooden counter, facing Dino outside"),3)
+        self.assertEqual(t.count("<d>"),3)
+        self.assertEqual(t.count("<Audio 1>"),2)
+        self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
+
+    def test_fenster_nicht_erfinden(self):
+        import dialogplan
+        for profil in ("A hut without a serving window.","A hut with a closed service window.","A stand with a sales window that remains shut.","An open booth."):
+            p=dict(ortsbezug="inside the hut",bilder=[dict(rolle="scene",label="Ort",steckbrief=profil)])
+            _,r=dialogplan.verankern(p,dict(Lia="stands behind the counter",Kai="is in front of the counter"))
+            self.assertNotIn("visible only through"," ".join(r))
+
     def test_b_aussenansicht(self):
         import dialogplan
         p=dict(bilder=[dict(rolle="scene",label="Ort",steckbrief="A wooden winter market stall with snow-covered roof, decorated with garlands and lights; It has a counter, shelves with jars, and hanging lanterns.")])

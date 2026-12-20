@@ -448,6 +448,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,"Wide shot" if re.search(r"\b(?:Totale|wide shot)\b",x["szene"],re.I) else "Medium close framing from the waist up")
         if p.get("hybrid") and p.get("format") in ("9:16","3:4") and len(position)>1:
             vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
+        if i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
+            vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
         if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if not vor:

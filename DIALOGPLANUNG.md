@@ -1,6 +1,6 @@
-# Maestro Assistent AI 1.47.0 · Testfassung 4
+# Maestro Assistent AI 1.47.0 · Testfassung 5
 
-**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
+**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
 ## Was sich bei Dialogen und Übergaben ändert
 
@@ -68,7 +68,16 @@ Die Zeiten sind Vergleichswerte für dieses Drehbuch. Der Assistent gewichtet Re
 
 **B1 · echter Render der Testfassung 3, Seed 744945560, 10,125 s.** Bernd steht vom ersten Bild an mit beiden Füßen im Schnee vor dem Stand. Das zusätzliche Brett unter dem Lebkuchenherz verschwindet nach dem Hochheben. Die Übergabe des einzigen Herzens gelingt. Nach Dinos Antwort sind ungefähr von 6,6 bis 7,7 s zusätzliche Laute zu hören. Der Prompt enthält nur drei Dialogzeilen und beide Audioverweise für Bernd. Er platziert Bernd in allen Shots im Kiosk. Der Steckbrief verwendet „wooden winter market stall“ (hölzerner Wintermarktstand), die Positionen verwenden „wooden kiosk“ (Holzkiosk). Ein ursächlicher Zusammenhang ist unbewiesen.
 
-**B2 · Wiederholung mit Testfassung 4.** Für dasselbe Ortsbild und denselben Steckbrief aus B1 in Schritt 6 „inside the wooden winter market stall“ (im hölzernen Wintermarktstand) eintragen. Das ersetzt beim vorhandenen B1-Projekt die allgemeine Beispielangabe aus der Tabelle. „Lebkuchenherz = a single gingerbread heart“ beibehalten. Im Prompt nachsehen, ob die Front Bernds Unterkörper verdeckt und die Übergabe mit „In silence“ (in Stille) beginnt. Keine weiteren Änderungen an Bildern, Stimmen, Stil und Dialogen. Der Bildausschnitt soll die eingebaute Theke zwischen beiden zeigen, ohne zusätzliche Ablage. Die Tonspur insbesondere vor Bernds Schlusssatz prüfen. Diese Änderungen sind bisher nur als Prompt getestet.
+**B2 · Testfassung 4, echter Render mit Seed 719098419.** Drei verständliche Sätze ohne zusätzliche Laute und eine sichtbare Übergabe. Die ersten sieben Bilder bei 24 fps zeigen Bernd vor Grau und die Überblendung. Ab Bild 8 bei 0,292 s stehen beide an der Theke. Die Hütte ist an der Seite offen, Bernds Beine sind sichtbar. Der Ortssteckbrief beschreibt Dach und Schmuck, keine Wände. Der Prompt untersagt das Einblenden der Referenz bereits. Die Ursache bleibt offen. Der manuelle Schnitt der ersten sieben Bilder gilt nur für diese Aufnahme.
+
+**B3 · Wiederholung mit Testfassung 5.** Gleiches Drehbuch und dieselben Stimmen. Für die gewünschte geschlossene Hütte in Schritt 3 ein passendes Ortsbild verwenden und prüfen, ob der Steckbrief die Bauweise beschreibt. Bei einem offenen Referenzbild kann sich dessen Aufbau durchsetzen. Der Assistent verändert das Bild nicht.
+
+| Feld | Englisch | Deutsch |
+|---|---|---|
+| Schritt 3 · Ortssteckbrief | A wooden winter market stall in a snowy park with solid wooden side walls, a solid back wall and a full front wall. A single open serving window above a wooden counter is the only opening facing the camera. Snow covers the roof, with garlands and warm lights. | Holzstand im verschneiten Park mit geschlossenen Seitenwänden, Rückwand und durchgehender Front. Nur das Verkaufsfenster über der Holztheke ist zur Kamera hin offen. Schnee, Girlanden und warmes Licht auf dem Dach. |
+| Schritt 6 · Ort | inside the wooden winter market stall | im hölzernen Wintermarktstand |
+
+Der Prompt soll beide Figuren bereits im ersten Bild zeigen und Bernd durch das Fenster rahmen. Der Assistent schneidet keine Clips automatisch. Für B3 sind die Promptregeln automatisiert geprüft. Die Bildwirkung bleibt offen.
 
 **Bei Neuanlage aus A**
 

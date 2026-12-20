@@ -173,6 +173,8 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 
 ## 1.47.0
 
+- Test build 5 after B2. Paired characters at a barrier should appear together from frame one. An explicit serving window frames the person inside. B3 is pending.
+
 - Test build 4 after kiosk test B1. The outside view shows the fixed barrier hiding the lower body of the person inside. Handoffs before speech start silently. A real B2 render is pending.
 
 - Test build 3 after the first 3D render. Step 6 asks for a missing setting for a barrier. The prompt separates inside and outside, requests a silent lift before the line and a pause afterwards. A repeat of test A is pending.

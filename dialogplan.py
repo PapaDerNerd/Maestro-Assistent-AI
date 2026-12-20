@@ -214,7 +214,7 @@ def ortsbezug(p,element):
         return "",element
     # Beispiele für die Grammatik: "a hall with a glass partition",
     # "an open courtyard featuring a stone wall and a gate".
-    teile=re.split(r"\b(?:with|featuring|containing|has|and|beside|near|in|at|behind|under|along|inside|outside|on)\b|[.,;:!?()\n]",text,flags=re.I)
+    teile=re.split(r"\b(?:with|featuring|containing|has|and|beside|near|in|at|behind|above|under|along|inside|outside|on)\b|[.,;:!?()\n]",text,flags=re.I)
     gruppen=[]
     for teil in teile:
         s=re.sub(r"^(?:(?:a|an|the|its|one|single)\s+)+","",teil.strip(),flags=re.I)
@@ -258,7 +258,13 @@ def verankern(p,positionen):
                 ortsteil=f" of the {ort}" if ort else ""
                 if ort and links=="behind" and p.get("ortsbezug","").startswith("inside the "):
                     ortsteil=f" built into the front of the {ort}"
-                    if not re.search(r"\b(?:glass|transparent|clear|mesh|openwork)\b",ding,re.I):
+                    # Nur ein ausdrücklich beschriebenes Ausgabefenster verankern.
+                    profil=ortstexte(p)
+                    fenster=re.search(r"\b(?:service|serving|sales|takeaway|order) window\b",profil,re.I)
+                    if (fenster and len(seiten[links])==len(seiten[rechts])==1
+                            and not re.search(r"\b(?:no|without|closed|shut|sealed|blocked|boarded)\b[^.;]{0,40}\b(?:service|serving|sales|takeaway|order) window\b|\bwindow (?:that )?(?:is |stays |remains )?(?:closed|shut|sealed|blocked|boarded)\b",profil,re.I)):
+                        regeln.append(f"Seen from outside, {a} is visible only through the {fenster[0].lower()} above the {ding}, facing {b} outside")
+                    elif not re.search(r"\b(?:glass|transparent|clear|mesh|openwork)\b",ding,re.I):
                         regeln.append(f"From outside, the same fixed {ding} hides the lower body of {a} inside while {b} remains outside"
                                        if len(seiten[links])==len(seiten[rechts])==1 else
                                        f"From outside, the same fixed {ding} separates {a} inside from {b} outside")
