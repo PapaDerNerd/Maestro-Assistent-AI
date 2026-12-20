@@ -96,6 +96,8 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
     import steckbrief as sb
     import sprache
     import stil
+    import planer
+    prompt = planer.prueftext(prompt)
     warnungen: list[dict] = []
     funde = list(dict.fromkeys(f.lower() for f in stil.widersprueche(prompt, look)))   # v1.33.0
     if funde:
@@ -404,7 +406,7 @@ def vorbeugung(prompt: str, figuren: list[str] | None = None) -> list[dict]:
     if m:
         w.append({"regel": "verneint", "stufe": "gelb", "fund": m.group(0), "korrigierbar": False,
                   "text": "Verneinte Anordnung („never in a line“, „not looking at the camera“) – H3 setzt dann genau das ins Bild. Positiv beschreiben: „spread out in small clusters at different depths, chatting with each other, turned partly away from the camera“."})
-    if re.search(r"\bthe (?:[\w-]+ ){0,3}table\b", text, re.I) and not TISCH_FORM.search(prompt or "") \
+    if re.search(r"(?<!from )(?<!rests on )\bthe (?:[\w-]+ ){0,3}table\b", text, re.I) and not TISCH_FORM.search(prompt or "") \
             and not re.search(r"\bround high wooden table\b", prompt or "", re.I):   # v1.28.0
         w.append({"regel": "form", "stufe": "gelb", "fund": "table", "korrigierbar": False,
                   "text": "Tisch ohne Form (rund, eckig, lang …) – H3 wechselt die Form dann zwischen den Clips (runder Stehtisch ↔ langer Tisch). Form fest nennen, in jedem Clip gleich."})
@@ -619,7 +621,23 @@ def paar_kandidaten(figuren: list[str] | None, nebenfiguren: dict | None) -> lis
     return list(figuren or []) + [n for n, t in (nebenfiguren or {}).items() if n and not sb.ist_gruppe(n, t)]
 
 
+# Wiederholte Ortsbindungen gehören zu jedem Shot, auch nach der Auto-Korrektur.
+STANDORT_REGEL = (
+    r"\bThe very first frame already shows [^.!?<>\[\]]{1,130} together at their assigned positions in the scene, already in motion\."
+    r"|\bKeep the opening camera angle and framing through the same window\."
+    r"|\bSeen from outside, [^.!?<>\[\]]{1,300} outside\."
+    r"|\bFrom outside, the same fixed [^.!?<>\[\]]{1,300} outside\."
+    r"|\bThe [^.!?<>\[\]]{1,180} stays fixed between [^.!?<>\[\]]{1,100} and stays visible in every shot\."
+    r"|\bStagger the characters in depth at their assigned positions, never side by side\."
+    r"|\b[\w'-]+(?: [\w'-]+){0,2} (?:stands|sits|is) (?:inside|behind|in front of|beside|on|at|by|to the (?:left|right) of) the "
+    r"[\w' -]{1,120}(?:, (?:behind|in front of|beside|on|at|by) its [\w' -]{1,100})?\."
+)
+
+
 def saetze_zaehlen(text: str) -> int:
+    text = re.sub(STANDORT_REGEL, " ", text or "", flags=re.I)
+    # Die Sprecherzuordnung fügt keinen Handlungsmoment hinzu.
+    text = re.sub(r"Only [^.!?<>]+ moves (?:his|her|their) mouth for this line\. All listeners keep their mouths closed\.", " ", text or "")
     return len([s for s in re.split(r"(?<=[.!?])\s+", re.sub(r"Final state:[^\[]*", " ", text or "")) if len(s.split()) > 3])
 
 
@@ -645,7 +663,7 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
                                      "Opening state (continues from the previous clip):")]
     import stil as _stil
     marken.append(re.escape(_stil.MARKE_STIL))
-    muster = [r"Only [^.!?]* moves their mouth for this line\. All listeners keep their mouths closed\.",
+    muster = [STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
               r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\) says[^.]*?,\s*)?<d>[\s\S]*?</d>",
               r"Soundscape:[\s\S]*$", r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]
     if mit_final:
@@ -817,6 +835,9 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
                 look: str = "", nebenfiguren: dict | None = None, dauer: float = 10.0, vorher: str = "",
                 kuerzer=None) -> dict:
     """Automatisch behebbare Stellen aendern. Rueckgabe {prompt, aenderungen:[{regel, alt, neu}], offen:[text]}."""
+    import planer
+    if planer.prueftext(prompt) != prompt:
+        return dict(prompt=prompt, aenderungen=[], offen=[])
     original = prompt
     regeln = set(regeln or AUTO)
     aenderungen = []
@@ -901,12 +922,15 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
             if t not in bleib:
                 aenderungen.append({"regel": "lachen", "alt": t.strip(), "neu": ""})
         klang = (", ".join(x.strip() for x in bleib if x.strip()) + ".") if bleib else ""
-        text = kopf + (("Soundscape: " + klang) if klang else "") + rest
+        if teile != bleib:
+            text = kopf + (("Soundscape: " + klang) if klang else "") + rest
     for regel, muster in (("stimmen", r"murmur\w*|chatter\w*|voices|crowd noise|background conversation\w*|whisper\w*"),
                           ("lippen", r"lips? (?:form|move|part)\w*|mouths? (?:form|move)\w*|mouths? the words|silently says"),
                           ("schrift", r"text (?:appears|reads|says)|sign (?:reads|says)|caption|subtitle|lettering|title appears|written on|words? appears?|logo")):
         if regel in regeln:
-            text, weg = _satz_entfernen(text, muster)
+            frei,fest = _schuetzen(text,mit_final=False) if regel=="schrift" else (text,[])
+            frei, weg = _satz_entfernen(frei, muster)
+            text = _zurueck_s(frei,fest) if fest else frei
             aenderungen += [{"regel": regel, "alt": w, "neu": ""} for w in weg]
     if "zitat" in regeln:
         for m in list(re.finditer(r"[\"„“»][^\"“”«]{6,}[\"“”«]", text)):

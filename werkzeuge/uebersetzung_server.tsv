@@ -568,7 +568,7 @@ Maestro rendert gerade – das Bildmodell braucht den Grafikspeicher, bitte dana
 Das Bildmodell hat keinen Ortsplan geliefert – bitte noch einmal versuchen.	The image model returned no layout plan – please try again.
 links	left
 rechts	right
-Hello {}! Attached is the reference image “{}” of a location (“{}”) for an AI music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n	Hello {}! Attached is the reference image “{}” of a location (“{}”) for an AI music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n
+Hello {}! Attached is the reference image “{}” of a location (“{}”). Project type: {} (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n	Hello {}! Attached is the reference image “{}” of a location (“{}”). Project type: {} (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n
 Update bitte über Einstellungen → Update einspielen bestätigen.	Please confirm the update via Settings → Install update.
 Anfrage abgelehnt (nur über die Seite des Assistenten erlaubt).	Request refused (only allowed from the assistant's own page).
 ca. {} Std. {} Min. ({} Frames, Basis: {} fruehere Renders{})	approx. {} h {} min ({} frames, basis: {} earlier renders{})
@@ -717,3 +717,49 @@ Kameravorschläge\n	-
 {} bei {} im Endzustand prüfen.	-
  hält etwas und hat zugleich leere Hände.	-
 (?i)(?:^|[,;]\s*)(?:both\s+)?(?:empty hands|hands (?:are )?empty|leere Hände)(?=\s*[,;]|$)	-
+daytime|daylight|tag|tagsüber|midday|noon|mittag|morning|morgen|sunny	-
+Video	-
+nach	-
+Shotanzahl weicht vom Drehbuch ab.	Shot count differs from the script.
+Im Endzustand fehlt: 	Missing in final state:
+Englischen Namen im Konzept ergänzen: 	Add English name to concept:
+hebt|hält|übernimmt|nimmt|erhält|lifts|holds|takes|receives|accepts|picks up|trägt|carries|greift sich	-
+gibt|übergibt|reicht|hands|passes|gives|übergibt	-
+)\s+(steht|sitzt|stands|sits)\s+(hinter|vor|auf|behind|in front of|on)\s+(?:der |dem |the )?(\w+)	-
+(?:nicht|never|not)\s*$	-
+vor	-
+auf	-
+beiden (?:Ärmchen|Händen)|both hands	-
+hält	-
+trägt	-
+Arm|Ärmchen|Hand|Hände|Kopf|Blick|Bein|Fuß|Stimme|Finger|Augen|Mund|Schultern|Faust|Atem	-
+grün	-
+weiß	-
+Bitte einen neuen, eindeutigen englischen Requisitennamen eingeben.	Enter a new, unique English prop name.
+Requisitenname nicht im Prompt gefunden.	Prop name not found in the prompt.
+Bitte die roten Hinweise in der Shotliste prüfen.	Please check the red warnings in the shot list.
+lächelt	smiles
+zuckt mit den schultern	shrugs
+bei	by
+im	in
+Wo ist {} in Shot 1? Bitte ein festes Ortselement nennen.	Where is {} in shot 1? Name a fixed landmark.
+Im JSON fehlen requisiten oder positionen.	Expected requisiten and positionen.
+Bitte Requisitennamen und Positionen prüfen.	Check prop names and positions.
+Bitte Drehbuch und Clipzuordnung prüfen.	Check script and clip assignment.
+der	the
+dem	the
+Bitte den Ort der festen Elemente in Schritt 6 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.	Complete the setting of fixed elements in step 6. The barrier between the characters has no setting.
+Bildbeschreibung (EN)	Image description (EN)
+Stühle|chairs	chairs
+Tür	Door
+Bühne	Stage
+trees|Bäume	trees
+Glühweinstand	Mulled wine stall
+Bild	Image
+Beschreibung auf Englisch eingeben oder erneut prüfen.	Enter the description in English or retry.
+Ollama-Modell fehlt. Modell installieren oder in den Einstellungen wechseln.	Ollama model missing. Install it or change models in settings.
+Zeitüberschreitung bei Ollama.	Ollama timed out.
+Ollama nicht erreichbar. Bitte Ollama starten.	Ollama unavailable. Start Ollama.
+Die englische Übersetzung ist unvollständig.	English translation incomplete.
+nicht erreichbar	unavailable
+Ollama hat ungültiges JSON geliefert.	Invalid JSON from Ollama.

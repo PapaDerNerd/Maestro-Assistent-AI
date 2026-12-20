@@ -425,7 +425,35 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Dieser Projektname ist bereits vergeben.": "This project name is taken.",
 "Keine Prompts vorhanden.": "No prompts available.",
 "Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.": "One shot per line with Final state. Keep the script verbatim. Only the named speaker moves their mouth. Each prop exists once. Keep positions until a visible action changes them.",
-"Requisitenkonflikt. Bitte die roten Hinweise prüfen und den Plan erneut prüfen lassen.": "Prop conflict. Check the red warnings and recheck the plan."
+"Requisitenkonflikt. Bitte die roten Hinweise prüfen und den Plan erneut prüfen lassen.": "Prop conflict. Check the red warnings and recheck the plan.",
+"Shotanzahl weicht vom Drehbuch ab.": "Shot count differs from the script.",
+"Bitte einen neuen, eindeutigen englischen Requisitennamen eingeben.": "Enter a new, unique English prop name.",
+"Requisitenname nicht im Prompt gefunden.": "Prop name not found in the prompt.",
+"Bitte die roten Hinweise in der Shotliste prüfen.": "Please check the red warnings in the shot list.",
+"lächelt": "smiles",
+"zuckt mit den schultern": "shrugs",
+"bei": "by",
+"im": "in",
+"Im JSON fehlen requisiten oder positionen.": "Expected requisiten and positionen.",
+"Bitte Requisitennamen und Positionen prüfen.": "Check prop names and positions.",
+"Bitte Drehbuch und Clipzuordnung prüfen.": "Check script and clip assignment.",
+"der": "the",
+"dem": "the",
+"Bitte den Ort der festen Elemente in Schritt 6 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.": "Complete the setting of fixed elements in step 6. The barrier between the characters has no setting.",
+"Bildbeschreibung (EN)": "Image description (EN)",
+"Stühle|chairs": "chairs",
+"Tür": "Door",
+"Bühne": "Stage",
+"trees|Bäume": "trees",
+"Glühweinstand": "Mulled wine stall",
+"Bild": "Image",
+"Beschreibung auf Englisch eingeben oder erneut prüfen.": "Enter the description in English or retry.",
+"Ollama-Modell fehlt. Modell installieren oder in den Einstellungen wechseln.": "Ollama model missing. Install it or change models in settings.",
+"Zeitüberschreitung bei Ollama.": "Ollama timed out.",
+"Ollama nicht erreichbar. Bitte Ollama starten.": "Ollama unavailable. Start Ollama.",
+"Die englische Übersetzung ist unvollständig.": "English translation incomplete.",
+"nicht erreichbar": "unavailable",
+"Ollama hat ungültiges JSON geliefert.": "Invalid JSON from Ollama."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -449,8 +477,8 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Contradicts the layout plan: according to the plan “$1” is $2 – H3 sees both the location image and the text and puts it here one time, there the next (Einer geht noch: carousel on the wrong side in 10 clips). The assistant adjusts the side when checking."
 ],
 [
-"Hello (.+?)! Attached is the reference image “(.+?)” of a location \\(“(.+?)”\\) for an AI music video \\(video model MiniMax H3\\)\\. Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands\\.\\\n\\\n=== TASK ===\\s*(.*)",
-"Hello $1! Attached is the reference image “$2” of a location (“$3”) for an AI music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK === $4"
+"Hello (.+?)! Attached is the reference image “(.+?)” of a location \\(“(.+?)”\\)\\. Project type: (.+?) \\(video model MiniMax H3\\)\\. Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands\\.\\\n\\\n=== TASK ===\\s*(.*)",
+"Hello $1! Attached is the reference image “$2” of a location (“$3”). Project type: $4 (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK === $5"
 ],
 [
 "„(.+?)“ ohne festes Aussehen – H3 gibt solchen Personen gern das Outfit der Hauptfigur \\(Doppelgänger\\)\\. Besser die Gruppe beim Namen nennen \\(z\\. B\\. „Party Friends“\\) und unter „Nebenfiguren“ ihr Aussehen festlegen\\.",
@@ -749,6 +777,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Script: $1 scenes, $2 dialogue lines spread across the clips."
 ],
 [
+"Wo ist (.+?) in Shot 1\\? Bitte ein festes Ortselement nennen\\.",
+"Where is $1 in shot 1? Name a fixed landmark."
+],
+[
 "Maestro analysiert den Song \\((.+?)\\) – Beat und Länge \\.\\.\\.",
 "Maestro is analysing the song ($1) – beat and length ..."
 ],
@@ -959,6 +991,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Sprachprüfung und Übersetzung für Clip (.+?)/(.*)",
 "Language check and translation for clip $1/$2"
+],
+[
+"Englischen Namen im Konzept ergänzen:\\s*(.*)",
+"Add English name to concept: $1"
 ],
 [
 "(.+?) Clips aus dem Ausgabeordner gefunden\\.",
@@ -1263,6 +1299,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) ist installiert \\((.+?)\\)\\.",
 "$1 is installed ($2)."
+],
+[
+"Im Endzustand fehlt:\\s*(.*)",
+"Missing in final state: $1"
 ],
 [
 "Video für Clip (.+?) fertig",

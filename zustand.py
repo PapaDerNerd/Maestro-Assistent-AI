@@ -3,6 +3,8 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import lernzeit
+
 import protokoll
 
 import json
@@ -14,7 +16,7 @@ from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
 
 # Gemeinsame Versionsangabe für Oberfläche, Updater und MCP-Client.
-VERSION = "1.42.0"
+VERSION = "2.0.0"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor
 # Anfragen fremder Webseiten an 127.0.0.1)
@@ -122,7 +124,9 @@ def im_hintergrund(art: str, funktion, *args) -> bool:
         return False
     AUFGABE.update(laeuft=True, art=art, log=[], fehler="", fertig=False)
 
+    messung = lernzeit.uebergeben(art)
     def lauf():
+        lernzeit.fortsetzen(messung)
         try:
             funktion(*args)
             AUFGABE["fertig"] = True
@@ -135,6 +139,8 @@ def im_hintergrund(art: str, funktion, *args) -> bool:
             with open(LOGS / "fehler.log", "a", encoding="utf-8") as f:
                 f.write(traceback.format_exc() + "\n")
         finally:
+            lernzeit.ende(AUFGABE["fertig"] and not (art in ("plan","prompts","pruefen","konzept")
+                          and AKTUELL.get("status") in ("fehler","abgelehnt")))
             AUFGABE["laeuft"] = False
             ARBEIT.release()
 
@@ -145,4 +151,8 @@ def im_hintergrund(art: str, funktion, *args) -> bool:
 
 
 def oeffentliches_projekt() -> dict:
-    return {k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}
+    import requisiten, drehbuch
+    namen = requisiten.promptnamen(AKTUELL) if AKTUELL.get("prompts") else {}
+    kompakt = (AKTUELL.get("status") == "claude_wartet" and requisiten.kompakt(AKTUELL)
+               and any(requisiten.ablauf(AKTUELL,f["index"]) for f in AKTUELL.get("fenster") or []))
+    return {"stimmstatus":drehbuch.stimmstatus(AKTUELL), "kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}

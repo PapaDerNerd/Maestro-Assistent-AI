@@ -274,6 +274,50 @@ class OberflaecheTest(Basis):
                          - set(re.findall(r"id=\\?[\"']([A-Za-z0-9_]+)", skript)))
         self.assertEqual(fehlend, [], f"Unbekannte Element-IDs: {fehlend}")
 
+    def test_sperre_bis_zur_letzten_aufgabe(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("node nicht installiert")
+        js = (BASIS / "static" / "arbeit.js").read_text(encoding="utf-8")
+        datei = self.tmp / "arbeit.cjs"
+        datei.write_text("""
+const assert = require('node:assert/strict');
+const dialog = {
+  open:false, showModal(){this.open=true}, close(){this.open=false},
+  querySelector(){return {}}, addEventListener(){}
+};
+const document = {getElementById:()=>dialog}, window = dialog, uiText = de=>de;
+const setTimeout = fn=>queueMicrotask(fn);
+let status=0, starts=0;
+async function anfrage(path){
+  if(path==='/api/aufgabe'){
+    assert(dialog.open);
+    if(++status===1) throw Error('offline');
+    return {art:'pruefen',laeuft:status===2,fehler:status===3?'Fehler':''};
+  }
+  if(path==='/api/pruefen') starts++;
+  if(path==='/api/ki_regie') throw Error('Fehler');
+  if(path==='/api/rendern' || path==='/api/prompt_check') assert(!dialog.open);
+}
+""" + js + """
+(async()=>{
+  let end;
+  const first = arbeit.mit('plan',()=>new Promise(ok=>end=ok));
+  await assert.rejects(arbeit.api('/api/ki_regie',{}),/Fehler/);
+  assert(dialog.open);
+  end(); await first;
+  assert(!dialog.open);
+  const a = await arbeit.api('/api/pruefen',{});
+  assert.equal(a.fehler,'Fehler');
+  assert.equal(starts,1);
+  assert(!dialog.open);
+  await arbeit.api('/api/rendern',{});
+  await arbeit.api('/api/prompt_check',{});
+})().catch(e=>{console.error(e);process.exit(1)});
+""", encoding="utf-8")
+        r = subprocess.run([node, str(datei)], capture_output=True, timeout=10)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
     def test_javascript_syntax(self):
         node = shutil.which("node")
         if not node:
@@ -531,7 +575,7 @@ class Release142Test(Basis):
         t = planer.kurzfilm_nachbearbeiten(r,p,dict(index=1,duration_frames=240))["video_prompt"]
         self.assertRegex(t,r"^\[Shot 1\].*Bernd \(S1\).*Einen Glühwein\?.*Final state: Bernd.*\[Shot 2\] At 00:\d\d\.\d{3},.*Dino \(S2\).*T-Rex!.*Dino takes.*Final state: Dino")
         self.assertEqual(t.count("Final state:"),2)
-        self.assertNotRegex(t,"music|clink")
+        self.assertNotRegex(t.replace("no music",""),"music|clink")
         import steckbrief
         self.assertFalse(steckbrief.gruppe_im_prompt(t,{}))
         self.assertTrue(steckbrief.gruppe_im_prompt("A crowd of dancers.",{}))
@@ -540,9 +584,9 @@ class Release142Test(Basis):
         import konzept, planung
         p = dict(art="kurzfilm",szenen="1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher.\n2. Dino greift nach dem Becher.")
         k = dict(motive=["Dino mit Armmuskeln","Glas: Tisch → Bar"])
-        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Becher: Theke → Bernds Hand"])
+        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Glühweinbecher: Theke → Bernds Hand"])
         p["briefing"]="Dino übernimmt den Becher sichtbar, Bernds Hände sind danach leer."
-        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Becher: Theke → Bernds Hand → Dinos Hände"])
+        self.assertEqual(konzept.requisiten(k,p)["motive"],["roter Glühweinbecher: Theke → Bernds Hand → Dinos Hände"])
         for t in ("never holds a microphone", "no microphone", "without a microphone"):
             self.assertEqual(planung.clip_details({},t+" and lifts a cup.","")["requisiten"],["cup"])
 
@@ -618,6 +662,7 @@ class Kontinuitaet1411Test(Basis):
         self.ds = [s["dialoge"][0] for s in drehbuch.zerlegen(self.s,["Dino","Bernd"])]
         self.p = self.projekt(art="kurzfilm",szenen=self.s,dialog_plan={"1":self.ds},
                              bilder=[dict(label=n,rolle="character",mikro="kein") for n in ("Dino","Bernd")])
+        self.p["requisit_namen"]={"Glühweinbecher":"cup"}
         self.text = ("[Shot 1] Bernd lifts the single cup. Final state: Bernd holds the cup. "
                      "[Shot 2] At 00:02.531, Dino points at himself. Final state: Bernd holds the cup. "
                      "[Shot 3] At 00:05.695, Dino takes the cup. Final state: Bernd has empty hands, Dino holds the cup.")
@@ -677,7 +722,7 @@ class Kontinuitaet1411Test(Basis):
         import kontinuitaet as ko
         r=ko.bericht(self.p,1,self.text,de="[Shot 1] Final state: Bernd hält den Becher.")
         self.assertEqual(r["zustaende"][0]["de"],"Bernd hält den Becher")
-        self.assertEqual(r["zustaende"][-1]["kurz"],"Becher → Dino")
+        self.assertEqual(r["zustaende"][-1]["kurz"],"Glühweinbecher → Dino")
 
     def test_dialog_unveraendert(self):
         import pruefung
@@ -690,6 +735,366 @@ class Kontinuitaet1411Test(Basis):
         self.assertFalse(fehler)
         self.assertIn(rede,neu)
         self.assertTrue(neu.endswith("Final state: Dino sits."))
+
+
+class Auftraege1461Test(Basis):
+    def setUp(self):
+        super().setUp()
+        self.p=self.projekt(art="kurzfilm",format="9:16",szenen="1. Alex winkt.\nAlex: Hallo!",
+            bilder=[dict(label="Alex",rolle="character",pfad="alex.png",pronomen="her",mikro="kein"),
+                    dict(label="Bar",rolle="scene",steckbrief="warm bar")],
+            baukasten=dict(basis=dict(light="warm light")),fenster=[dict(index=1,start_seconds=0,end_seconds=10)],
+            _kontext={})
+
+    def auftraege(self):
+        import planung
+        planung.kopierauftraege(self.p,"chatgpt")
+        return list(self.p["konzept_auftraege"].values())
+
+    def test_ortston_im_antwortformat(self):
+        import claude_bruecke as cb
+        for ort,ton in [("Kneipe","Warm bar room ambience"),("Weihnachtsmarkt","Soft outdoor breeze"),
+                        ("Strand","Gentle waves on the shore"),("Atelier","Subtle natural ambience of the specified location")]:
+            self.p["bilder"]=[dict(rolle="scene",label=ort)]
+            for t in self.auftraege():
+                beispiel = cb.antwort_lesen(t.split("```json")[-1])
+                self.assertEqual(beispiel["clips"][0]["soundscape"],ton)
+        self.assertEqual(planer.ortston(dict(briefing="Tom am Strand")),"Gentle waves on the shore")
+
+    def test_formate(self):
+        import claude_bruecke as cb
+        for format_ in ("16:9","4:3","9:16","3:4","1:1"):
+            self.p["format"]=format_
+            for t in self.auftraege():
+                self.assertEqual("stagger upright" in t,format_ in ("9:16","3:4"))
+                self.assertEqual("next to each other" in t,format_ in ("16:9","4:3"))
+                self.assertLess(len(t),7500)
+                self.assertIn("\nscene_settings:",t)
+                self.assertIn("\nPROPS, LOCATION",t)
+                self.assertEqual(t.count("HANDS:"),1)
+                self.assertEqual(t.count("POSTURE HANDOVER:"),1)
+                self.assertEqual(t.count("ERROR PREVENTION:"),1)
+                self.assertNotRegex(t,r"FEHLERVORBEUGUNG|HALTUNG|HÄNDE|quiet room tone|MICROPHONE RULE|NO MICROPHONES")
+                self.assertEqual(t.count(cb.MOTIV),2)
+                clip=cb.antwort_lesen(t.split("```json")[-1])["clips"][0]
+                self.assertIn("bar",clip["soundscape"])
+                for shot in clip["shots"]:
+                    self.assertIn("endzustand",shot)
+                    self.assertNotIn("Final state",shot["beschreibung"])
+
+    def test_musik(self):
+        import ki_regie
+        self.p.update(art="musikvideo",liedtext="[Instrumental]",szenen="",song="a.wav")
+        for t in self.auftraege():
+            self.assertNotRegex(t.lower(),r"spoken|dialog|\blips\b|soundscape|microphone|endzustand")
+        d=ki_regie.kopieren(self.p)["auftrag"]
+        self.assertNotIn("dialog",d.lower())
+        antwort={k:"OK" for k in ki_regie.PLAN["required"]}
+        antwort.update(pruefung={k:"OK" for k in ki_regie.BEREICHE if k!="dialog"},shots=[],rueckfragen=[])
+        self.assertTrue(ki_regie.kopieren(dict(self.p,extern=json.dumps(antwort)))["pruefung"])
+        self.p.update(liedtext="We sing together")
+        for t in self.auftraege():
+            self.assertIn("NO MICROPHONES",t)
+        self.p.update(liedtext="")
+        self.p["bilder"][0]["mikro"]="hand"
+        for t in self.auftraege():
+            self.assertIn("MICROPHONE RULE",t)
+
+    def test_pronomen(self):
+        import ki_regie,nachdreh
+        d=ki_regie.kopieren(self.p)["auftrag"]
+        self.assertNotIn("tiny arms",d)
+        self.assertIn("every handoff across furniture",d)
+        self.assertEqual(json.loads(d.split("Project data:\n")[1])["referenzen"][0]["pronomen"],"her")
+        for t in self.auftraege()+[nachdreh.ki_auftrag("Test","","9:16",nachdreh.figuren_info(self.p),"chatgpt")]:
+            self.assertIn("possessive pronoun: her",t)
+        self.senden("/api/besetzung_aktualisieren",dict(bilder=[dict(pfad="alex.png",pronomen="their")]))
+        self.assertIn("pronoun: their",self.auftraege()[0])
+        self.senden("/api/darsteller_speichern",dict(bild="alex.png",name="Alex",pronomen="their"))
+        self.assertTrue(any(x.get("pronomen")=="their" for x in planer.darsteller_liste()))
+
+    def test_nebenfigur(self):
+        for art,wort in [("kurzfilm","short film"),("musikvideo","music video")]:
+            self.p["art"]=art
+            t=self.senden("/api/nebenfiguren",dict(name="Lea",vorschlag=True,ziel="chatgpt"))["auftrag"]
+            self.assertEqual(t.count(wort),2)
+
+
+class Dialog146Test(Basis):
+    def setUp(self):
+        super().setUp()
+        import drehbuch, konzept
+        self.f=dict(index=1,id="c1",start_seconds=0,end_seconds=10)
+        self.s=self.datei("tom_drehbuch")
+        self.p=self.projekt(art="kurzfilm",format="9:16",szenen=self.s,fenster=[self.f],
+            bilder=[dict(label=n,rolle="character") for n in ("Tom","Mallemaus")]+[dict(label="Bar",rolle="scene")],
+            dialog_plan={"1":[d for s in drehbuch.zerlegen(self.s) for d in s["dialoge"]]})
+        self.p["requisit_namen"]={"Zuckerstange":"red-and-white striped candy cane"}
+        self.p["konzept"]=konzept.requisiten(dict(motive=["Zuckerstange = a single red-white striped stick: Tom → Mallemaus"]),self.p)
+        self.ding="red-and-white striped candy cane"
+        self.t=planer.kurzfilm_nachbearbeiten(dict(shots=[dict(beschreibung="Wide shot of a pink stick.")]),self.p,self.f)["video_prompt"]
+
+    def datei(self,name):
+        return Path(__file__).with_name(name+".txt").read_text(encoding="utf-8").strip()
+
+    def test_bar(self):
+        import kontinuitaet, pruefung, drehbuch
+        self.assertIn(self.ding,self.p["konzept"]["motive"][0])
+        self.assertEqual(drehbuch.zerlegen(self.s),drehbuch.zerlegen(self.datei("tom_altexport")))
+        ref=self.datei("tom_mallemaus")
+        self.assertEqual(pruefung.korrigieren(ref)["prompt"],ref)
+        for t in (self.t,ref):
+            self.assertEqual(self.senden("/api/prompt_check",dict(nr=1,prompt=t,dauer=10)),[])
+            self.assertEqual(t.count("Final state:"),2)
+            self.assertEqual(t.count("everyone else stays quiet"),1)
+            self.assertNotRegex(t.lower(),r"wide shot|stick\b|side by side")
+            for phrase in ("medium close framing from the waist up","Tom steps up",
+                           "look at each other in three-quarter profile, not at the camera","Only Tom moves his mouth",
+                           "Tom holds the single "+self.ding,"Only Mallemaus moves her mouth",
+                           "Mallemaus holds the single "+self.ding+" with its end in her mouth","bar room ambience","no music"):
+                self.assertIn(phrase.lower(),t.lower())
+            self.assertLess(t.rindex("</d>"),t.index("burst out laughing"))
+            self.assertLess(t.index("burst out laughing"),t.index("puts the end"))
+        self.assertNotIn("leans",self.t)
+        self.assertEqual(kontinuitaet.anzeige(self.p,self.ding+" <d>candy cane</d>"),"Zuckerstange <d>candy cane</d>")
+
+    def test_folgezeit_und_haende(self):
+        import requisiten
+        eins,zwei=self.t.split("[Shot 2]")
+        self.assertIn("Mallemaus has empty hands",eins.split("Final state:")[1])
+        self.assertIn("Tom and Mallemaus burst out laughing",zwei)
+        self.assertIn("Tom has empty hands",zwei)
+        self.assertTrue(zwei.startswith(" At 00:04.400,"),zwei)
+        self.p["bilder"][1]["mikro"]="hand"
+        self.assertNotIn("Mallemaus has empty hands",requisiten.geruest(self.p,1,[],10)[0]["beschreibung"])
+        kurz=requisiten.geruest(self.p,1,[],3)
+        self.assertAlmostEqual(kurz[1]["start_sek"],3*7/12)
+        self.p["szenen"]=self.s.rsplit("\n",1)[0]
+        self.assertAlmostEqual(requisiten.geruest(self.p,1,[],10)[1]["start_sek"],5.4)
+
+    def test_planer_vergleich(self):
+        import claude_bruecke, zustand
+        from unittest.mock import patch
+        self.p.update(status="claude_wartet")
+        with patch.object(zustand,"AKTUELL",self.p):
+            self.assertTrue(zustand.oeffentliches_projekt()["kompakt_hinweis"])
+        with patch.object(zustand,"AKTUELL",dict(status="claude_wartet",art="musikvideo",fenster=[self.f])):
+            self.assertFalse(zustand.oeffentliches_projekt()["kompakt_hinweis"])
+        for i,ziel in enumerate(("ollama","claude","gemini","chatgpt")):
+            p=dict(self.p,planer=ziel,briefing="")
+            c=dict(nr=1,label=ziel,idee=ziel,prompt_de=ziel,soundscape=ziel,
+                   aktionen=[dict(nr=n,aktion="Tom touches his chin "+ziel+".") for n in range(1,4)],
+                   shots=[dict(start_sek=i,beschreibung="Camera pans toward "+ziel+".",danach=ziel,endzustand=ziel) for _ in range(2)])
+            if i:
+                a=claude_bruecke.uebernehmen(p,[self.f],dict(konzept={},clips=[c]))[0][0]
+            else:
+                with patch.object(planer,"_regie_antwort",return_value=c):
+                    a=planer.prompt_schreiben(None,{},p,self.f,None,1)
+            self.assertEqual(a["video_prompt"].encode(),self.t.encode())
+            self.assertEqual(a["label"],ziel)
+            self.assertEqual(a["prompt_de"],ziel)
+
+    def test_stumm(self):
+        import kontinuitaet
+        t=self.t.replace("Tom and Mallemaus burst","Final state: Mallemaus holds the single "+self.ding+". [Shot 3] At 00:08.000, Tom and Mallemaus burst")
+        self.assertIn("[Shot 3]",t)
+        self.assertEqual(kontinuitaet.bericht(self.p,1,t)["hinweise"],[])
+        self.p["szenen"]=self.s.rsplit("\n",1)[0]
+        self.assertTrue(any(w["stufe"]=="rot" for w in kontinuitaet.bericht(self.p,1,t)["hinweise"]))
+
+    def test_weitere_stumme_zeilen(self):
+        p=dict(self.p,szenen="1. Tom winkt.\n2. Tom nickt.\nTom: Ja!\n3. Mallemaus dreht sich langsam um.",
+               dialog_plan={"1":[dict(name="Tom",text="Ja!")]},konzept={})
+        t=planer.kurzfilm_nachbearbeiten(dict(aktionen=[dict(nr=3,aktion="Mallemaus slowly turns around.")]),p,self.f)["video_prompt"]
+        self.assertLess(t.index("Tom waves"),t.index("Tom nods"))
+        self.assertLess(t.index("Ja!"),t.index("Mallemaus slowly turns around"))
+
+    def test_alter_stick(self):
+        import planung, requisiten
+        alt="red-white striped stick"
+        self.p["requisit_namen"]={"Zuckerstange":alt}
+        self.p["prompts"]=[dict(video_prompt=self.t.replace(self.ding,alt))]
+        self.assertEqual(requisiten.promptnamen(self.p)["Zuckerstange"],alt)
+        planung.umbenennen(self.p,dict(projekt=self.p["name"],de="Zuckerstange",alt=alt,neu=self.ding))
+        self.assertEqual(self.p["prompts"][0]["video_prompt"],self.t)
+
+    def test_umbenennen(self):
+        import planung, kontinuitaet
+        from unittest.mock import patch
+        self.p.update(prompts=[dict(video_prompt=self.t,image_prompt="A single "+self.ding)],prepared_id="stale")
+        w=dict(projekt=self.p["name"],de="Zuckerstange",alt=self.ding,neu="blue candy cane")
+        text=self.t+" My own edit. <d>"+self.ding+"</d>"
+        with patch.object(planung,"_vorbereiten_sicher") as pruefen:
+            planung.erneut_pruefen([dict(nr=1,video_prompt=text)],w)
+            pruefen.assert_called_once()
+        self.assertIsNone(self.p["prepared_id"])
+        neu=self.p["prompts"][0]
+        self.assertEqual(neu["video_prompt"],self.t.replace(self.ding,w["neu"])+" My own edit. <d>"+self.ding+"</d>")
+        self.assertEqual(neu["image_prompt"],"A single blue candy cane")
+        self.assertIn("blue candy cane: Tom → Mallemaus",self.p["konzept"]["motive"][0])
+        self.assertEqual(kontinuitaet.bericht(self.p,1,neu["video_prompt"])["hinweise"],[])
+        with self.assertRaises(ValueError):
+            planung.umbenennen(self.p,w)
+
+    def test_auswahl(self):
+        self.p["bilder"][0]["pronomen"]="their"
+        self.p["baukasten"]=dict(basis=dict(framing="wide shot",sound="background music"))
+        t=planer.kurzfilm_nachbearbeiten({},self.p,self.f)["video_prompt"]
+        self.assertIn("Only Tom moves their mouth",t)
+        self.assertIn("Wide shot",t)
+        self.assertNotIn("no music",t)
+
+
+class Drehbuch1421Test(Basis):
+    def setUp(self):
+        super().setUp()
+        self.f = dict(index=1,id="c1",start_seconds=0,end_seconds=10)
+        self.cane = "red-and-white striped candy cane"
+        self.s = ("1. Tom hebt die einzige rot-weiß gestreifte Zuckerstange vom Tisch.\nTom: Für dich!\n"
+                  "2. Mallemaus lächelt.\nMallemaus: Danke!\n"
+                  "3. Tom gibt Mallemaus die Zuckerstange. Mallemaus nimmt sie.")
+        self.p = self.projekt(art="kurzfilm",szenen=self.s,fenster=[self.f],
+            bilder=[dict(label=n,rolle="character") for n in ("Tom","Mallemaus")],
+            konzept=dict(motive=["Zuckerstange = a single "+self.cane+": Tisch → Tom → Mallemaus"]))
+        self.p["dialog_plan"]={"1":[dict(name="Tom",text="Für dich!"),dict(name="Mallemaus",text="Danke!")]}
+
+    def _beispiele(self):
+        import drehbuch
+        bernd = ("1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.\n"
+                 "Bernd: Einen Glühwein, kleiner Dino?\n2. Dino plustert sich auf und zeigt auf sich.\n"
+                 "Dino: Klein? Ich bin ein T-Rex!\n3. Bernd reicht ihm den Becher über die Theke. "
+                 "Dino nimmt ihn mit beiden Ärmchen, sein stolzes Grinsen friert ein.\n"
+                 "Bernd: Dann zahlst du auch wie ein Großer!")
+        for s,rollen,ding,motive in [(bernd,["Bernd","Dino"],"red mug",[]),
+                                     (self.s,["Tom","Mallemaus"],self.cane,self.p["konzept"]["motive"])]:
+            ds=[d for z in drehbuch.zerlegen(s,rollen) for d in z["dialoge"]]
+            p=self.projekt(art="kurzfilm",szenen=s,fenster=[self.f],format="9:16",
+                           bilder=[dict(label=n,rolle="character") for n in rollen],
+                           dialog_plan={"1":ds},stimmen_audio={rollen[0].lower():1},
+                           konzept=dict(motive=motive),stil=dict(look="realistisch"))
+            if s==bernd:
+                p["requisit_namen"]={"Glühweinbecher":ding}
+            yield p,ds,ding
+
+    def test_referenzpruefung(self):
+        import pruefung
+        for p,ds,ding in self._beispiele():
+            prompt=(Path(__file__).parent / ("bernd_dino.txt" if ding=="red mug" else "tom_tisch.txt")).read_text(encoding="utf-8").strip()
+            self.assertEqual(self.senden("/api/prompt_check",dict(nr=1,prompt=prompt,dauer=10)),[])
+            self.assertEqual(pruefung.korrigieren(prompt)["prompt"],prompt)
+            falsch=prompt.replace(ds[0]["text"],"Zusatz!")
+            self.assertTrue(any(w["stufe"]=="rot" for w in self.senden("/api/prompt_check",dict(nr=1,prompt=falsch,dauer=10))))
+
+    def test_ein_block_zu_dialogshots(self):
+        import steckbrief, planung, prompt_sprache, claude_bruecke
+        from unittest.mock import patch
+        from copy import deepcopy
+        for p,ds,ding in self._beispiele():
+            block=dict(shots=[dict(beschreibung="Die Kamera schwenkt. Tom lifts a bottle. A lamp shines. Final state: Two bags.")],
+                       soundscape="A guitar plays.",video_prompt="Falscher Ersatz.")
+            p["briefing"]=p["szenen"]
+            with patch.object(planer,"_regie_antwort",return_value=deepcopy(block)):
+                t=planer.prompt_schreiben(None,{},p,self.f,"",1)["video_prompt"]
+            kopie,_=claude_bruecke.uebernehmen(deepcopy(p),[self.f],dict(konzept=p["konzept"],clips=[dict(block,nr=1)]))
+            self.assertEqual(kopie[0]["video_prompt"],t)
+            t=steckbrief.alles_einfuegen(t,p)
+            self.assertEqual(planer.prompt_zeiten_saeubern(t),t)
+            self.assertTrue(t.startswith("[Shot 1] At 00:00.000, "))
+            teile=re.split(r"\[Shot \d+\] At \d\d:\d\d\.\d{3}, ",t)[1:]
+            self.assertEqual(len(teile),len(ds))
+            for i,(teil,d) in enumerate(zip(teile,ds),1):
+                self.assertIn(f"[Shot {i}] At ",t)
+                self.assertEqual(teil.count("Only "+d["name"]+" moves "+("her" if d["name"]=="Mallemaus" else "his")+" mouth"),1)
+                self.assertEqual(teil.count("Final state:"),1)
+                self.assertLess(teil.index(d["text"]+"</d>"),teil.index("Final state:"))
+                self.assertIn("the single "+ding,teil.split("Final state:")[1])
+            self.assertEqual(t.count("everyone else stays quiet"),1)
+            self.assertTrue(t.endswith("everyone else stays quiet."))
+            self.assertFalse(prompt_sprache.deutsch(t,planer.namen(p)))
+            self.assertNotRegex(t.replace("the single "+ding,""),r"\b(cup|glass|mug|cane|bottle|lamp|bags|guitar|Kamera|schwenkt)\b")
+            self.assertEqual(planung.clip_details(p,t,"")["requisiten"],[ding])
+            self.assertEqual(self.senden("/api/prompt_check",dict(nr=1,prompt=t,dauer=10)),[])
+            self.assertIn("voice referenced from <Audio 1>",t)
+
+    def test_stumme_uebergabe_und_musik(self):
+        import requisiten
+        p=dict(self.p,szenen="1. Tom gibt Mallemaus die Zuckerstange.",dialog_plan={},
+               konzept=dict(motive=["Zuckerstange = a single candy cane: Tom → Mallemaus"]))
+        self.assertTrue(requisiten.kompakt(p))
+        t=planer.kurzfilm_nachbearbeiten(dict(shots=[dict(beschreibung="The camera zooms past a guitar.")]),p,self.f)["video_prompt"]
+        self.assertIn("Tom hands the single candy cane to Mallemaus",t)
+        self.assertNotRegex(t,"guitar|zooms|<d>")
+        self.assertFalse(requisiten.kompakt(dict(art="musikvideo",liedtext="Tom: Für dich!")))
+        self.assertIn("zooms",planer.h3_prompt_bauen(dict(shots=[dict(beschreibung="The camera zooms in.")]),10,False))
+
+    def test_zuckerstange(self):
+        import kontinuitaet as ko, planung
+        falsch = dict(shots=[dict(beschreibung="Tom takes a second candy cane."),
+                             dict(beschreibung="Mallemaus prepares to take the candy cane. Final state: Mallemaus holds it.")])
+        text = planer.kurzfilm_nachbearbeiten(falsch,self.p,self.f)["video_prompt"]
+        self.assertEqual(text.count("Final state:"),2)
+        self.assertLess(text.index("Danke!"),text.index("Tom hands"))
+        self.assertEqual(text.count("<d>"),2)
+        self.assertNotIn("prepares",text)
+        self.assertIn("Tom hands the single "+self.cane+" to Mallemaus",text)
+        self.assertEqual(ko.bericht(self.p,1,text)["hinweise"],[])
+        self.assertIn(self.cane,planung.clip_details(self.p,text,"")["requisiten"])
+        for bad in [text.replace("Tom then lifts","Tom lifts a second candy cane and lifts"),
+                    text.replace("Tom holds","Mallemaus holds",1),
+                    text.replace("Tom hands the single "+self.cane+" to Mallemaus","Tom smiles"),
+                    text.replace("Tom holds the single "+self.cane,"Tom holds the candy",1)]:
+            self.assertTrue(any(w["stufe"]=="rot" for w in ko.bericht(self.p,1,bad)["hinweise"]),bad)
+
+    def test_beliebiger_name(self):
+        import kontinuitaet as ko
+        self.p["szenen"]=self.s.replace("Zuckerstange","Spieluhr")
+        self.p["konzept"]["motive"]=["Spieluhr = a single silver music box: Tisch → Tom → Mallemaus"]
+        self.assertEqual(ko.verlauf(self.p,1),[{"silver music box":n} for n in ["Tom","Mallemaus"]])
+
+    def test_bernd(self):
+        import kontinuitaet as ko
+        s=("1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.\n"
+           "Bernd: Einen Glühwein, kleiner Dino?\n2. Dino plustert sich auf und zeigt auf sich.\n"
+           "Dino: Klein? Ich bin ein T-Rex!\n3. Bernd reicht ihm den Becher über die Theke. "
+           "Dino nimmt ihn mit beiden Ärmchen.\nBernd: Dann zahlst du auch wie ein Großer!")
+        import drehbuch
+        p=dict(szenen=s,bilder=[dict(label=n,rolle="character") for n in ("Dino","Bernd")],
+               dialog_plan={"1":[x["dialoge"][0] for x in drehbuch.zerlegen(s)]})
+        p["requisit_namen"]={"Glühweinbecher":"red mug"}
+        t=planer.kurzfilm_nachbearbeiten(dict(shots=[{},dict(beschreibung="Dino takes the cup."),{}]),p,self.f)["video_prompt"]
+        self.assertEqual(t.count("Final state:"),3)
+        self.assertEqual(t.count("Bernd holds the single red mug"),2)
+        self.assertIn("Initially the single red mug rests on the counter. Bernd pauses with empty hands. Bernd then lifts the single red mug",t)
+        self.assertNotIn("Dino stands in front of the counter",t)
+        self.assertIn("Dino points at his own chest",t)
+        self.assertEqual(t.count("moves his mouth for this line"),3)
+        self.assertEqual(t.count("<d>"),3)
+        self.assertIn("Bernd has empty hands, Dino holds the single red mug",t)
+        self.assertNotIn("Dino takes",t)
+        self.assertEqual(ko.bericht(p,1,t)["hinweise"],[])
+        self.assertEqual(ko.anzeige(p,"Glas <d>Glas</d>"),"Glühweinbecher <d>Glas</d>")
+
+    def test_konflikt(self):
+        import baukasten
+        p=dict(art="kurzfilm",bilder=[dict(rolle="scene",label="Ort",steckbrief="it is night in every shot, snowfall")])
+        for feld,wahl in [("time","daytime"),("weather","rain")]:
+            p["baukasten"]=dict(basis={feld:wahl})
+            self.assertIn("Ort",baukasten.konflikt(p))
+            self.assertIn("Ort",self.senden("/api/plan",p,erwarte=400)["fehler"])
+        p["baukasten"]=dict(basis=dict(time="night",weather="snow"))
+        self.assertFalse(baukasten.konflikt(p))
+
+    def test_drei_auftraege(self):
+        import planung
+        from unittest.mock import patch
+        with patch.object(planung,"kontext_holen",return_value=dict(context_id="ctx")), \
+             patch.object(planer,"fenster_aus_kontext",return_value=[self.f]), \
+             patch.object(planung.schutz,"maestro_pruefen"):
+            planung.plan_erstellen(dict(self.p,planer="claude",briefing="Film",dauer=10))
+        a=self.p["konzept_auftraege"]
+        self.assertEqual(set(a),{"gemini","claude","chatgpt"})
+        self.assertIn("Hallo ChatGPT!",a["chatgpt"])
+        self.assertNotEqual(a["gemini"],a["claude"])
 
 
 class Baukasten1420Test(unittest.TestCase):
@@ -763,7 +1168,8 @@ class Regie1410Test(Basis):
         lokal = self.senden("/api/ki_regie",self.daten)
         kopie = self.senden("/api/ki_regie",dict(self.daten,ziel="chatgpt",extern=json.dumps(self.antwort)))
         self.assertEqual(lokal,kopie)
-        self.assertEqual([q["frage"] for q in lokal["rueckfragen"]],["Licht am Anfang?","Konflikt?"])
+        self.assertEqual([q["frage"] for q in lokal["rueckfragen"][:2]],["Licht am Anfang?","Konflikt?"])
+        self.assertEqual(len(lokal["rueckfragen"]),4)
 
     def test_auftrag_einmal(self):
         for ziel in ("chatgpt","gemini","claude"):
@@ -790,7 +1196,7 @@ class Regie1410Test(Basis):
 
     def test_antworten(self):
         self.ollama.antwort = dict(self.antwort, rueckfragen=[])
-        r = self.senden("/api/ki_regie",dict(self.daten,antworten="Bernd beugt sich"))
+        r = self.senden("/api/ki_regie",dict(self.daten,antworten="Bernd beugt sich. Bernd steht hinter der Theke. Dino steht vor der Theke."))
         self.assertIn("Bernd beugt sich",r["drehbuch"])
         self.assertEqual(r["rueckfragen"],[])
 
@@ -1064,6 +1470,22 @@ class SteckbriefTest(Basis):
         self.assertIn("keine Bilder sehen", r["fehler"])
         self.assertEqual(fake.bilder, [])
 
+    def test_projektart_in_bildauftraegen(self):
+        bild, _ = self._bild()
+        for art,typ,falsch in [("kurzfilm","short film","music video"),("musikvideo","music video","short film")]:
+            p = self.projekt(art=art,bilder=[dict(label="Ort",rolle="scene",pfad=str(bild))])
+            for ziel in ("claude","gemini","chatgpt"):
+                plan = self.senden("/api/ortsplan",dict(vorschlag=True,ziel=ziel))
+                self.assertIn("Project type: "+typ,plan["auftrag"])
+                self.assertNotIn(falsch,plan["auftrag"])
+                for ort in (False,True):
+                    # Schritt 3 kann schon ein neues Formular vor dem ersten Plan anzeigen.
+                    neu = "musikvideo" if p["art"]=="kurzfilm" else "kurzfilm"
+                    r = self.senden("/api/steckbrief_aus_bild",dict(pfad=str(bild),ziel=ziel,ort=ort,art=neu))
+                    self.assertIn("Project type: "+falsch,r["auftrag"])
+                    self.assertNotIn(typ,r["auftrag"])
+                    self.assertNotIn("KI-Musikvideo",r["auftrag"])
+
     def test_steckbrief_aus_bild_bruecke(self):
         bild, _ = self._bild()
         r = self.senden("/api/steckbrief_aus_bild", {"pfad": str(bild), "name": "MrMcRap", "ziel": "gemini"})
@@ -1201,6 +1623,24 @@ class Layout115Test(Basis):
         self.assertEqual(sorted(benutzt - set(ids) - dynamisch), [])
         for knopf in ("cfgSpeichernKnopf", "speichernKnopf", "planKnopf", "renderKnopf", "unterreiter", "projektKopf"):
             self.assertIn(f'id="{knopf}"', html)
+
+    def test_arbeitsanzeige_beim_neuladen(self):
+        aufgabe = wert("AUFGABE")
+        vorher = aufgabe.copy()
+        self.addCleanup(aufgabe.update, vorher)
+        for art in ("analyse", "prompts", "plan", "pruefen", "test"):
+            aufgabe.update(art=art, laeuft=True)
+            self.assertEqual(self.holen("/api/stand")["arbeit"], art)
+            aufgabe.update(laeuft=False, fehler="Testfehler")
+            self.assertEqual(self.holen("/api/stand")["arbeit"], "")
+
+    def test_lernwerte_nur_bestaetigt_loeschen(self):
+        import lernzeit
+        lernzeit.merken({"art":"plan","gpu":"Test 145"},42)
+        self.senden("/api/zeitstatistik/reset",{},erwarte=400)
+        self.assertTrue(any(z["sek"]==42 for z in self.holen("/api/zeitstatistik")))
+        self.senden("/api/zeitstatistik/reset",{"bestaetigt":True})
+        self.assertEqual(self.holen("/api/zeitstatistik"),[])
 
     def test_stand_fuer_kopfzeile(self):
         self.projekt(name="Shockwave", status="wartet_auf_ok", exporte=[{"video": "a.mp4"}])
@@ -1473,6 +1913,93 @@ class SeitenUndTischTest(unittest.TestCase):
         pr["einschuebe"]["22"]["fuer_datei"] = "andere.mp4"
         self.assertEqual(nachbearbeitung.einschuebe_setzen(pr, clips, lambda *a: None), 0)
         self.assertNotIn("einschub", clips[1])
+
+
+class Bildmodell143Test(Basis):
+    def setUp(self):
+        super().setUp()
+        self.klein = "flux2_klein_9b"
+        self.qwen = "qwen_image_edit_plus2_20B"
+        self.nunchaku = "qwen_image_edit_plus_20B_nunchaku_r128_"
+        self.angebot = [self.klein, "flux2_klein_4b", "z_image", self.nunchaku+"int4",
+                        self.nunchaku+"fp4", "qwen_image_edit_2511_20B_fp8_lightning_4step",
+                        "flux2_dev", "flux2_dev_nvfp4", "qwen_image_2512_20B", "flux_krea",
+                        "flux_dev_kontext", self.qwen, "qwen_image_edit_20B_gguf_q4_k_m"]
+
+    def tipp(self, vram=8, ram=32, gpu="NVIDIA GeForce RTX 4060", ziel="image.generate", ids=None, lokal=()):
+        import hardware
+        modelle = [dict(model_type=k, name=k, workflows=[ziel], is_downloaded=k in lokal)
+                   for k in (self.angebot if ids is None else ids)]
+        return hardware.bildempfehlung(dict(gpu=gpu,ram_gb=ram,vram_gb=vram),ziel,modelle)
+
+    def test_grenzen(self):
+        for vram, stufe, erzeugen, bearbeiten in [
+                (6,"Einstieg",self.klein,self.klein),(9.9,"Einstieg",self.klein,self.klein),
+                (10,"Mittel",self.klein,self.klein),(13.9,"Mittel",self.klein,self.klein),
+                (14,"Stark","qwen_image_2512_20B",self.qwen),(21.9,"Stark","qwen_image_2512_20B",self.qwen),
+                (22,"Sehr stark","flux2_dev",self.qwen)]:
+            for ziel, erwartet in [("image.generate",erzeugen),("image.edit",bearbeiten)]:
+                tipp=self.tipp(vram,ziel=ziel)
+                self.assertEqual((tipp["stufe"],tipp["empfohlen"]),(stufe,erwartet))
+                self.assertNotEqual(tipp["alternative"],erwartet)
+                self.assertFalse(tipp["getestet"])
+
+    def test_hardware(self):
+        self.assertTrue(self.tipp()["getestet"])
+        self.assertTrue(self.tipp()["auslagerung"])
+        for gpu in ("", "unbekannt", "AMD Radeon RX 7900"):
+            self.assertFalse(self.tipp(gpu=gpu))
+        for vram in (0,5.9,None,"defekt"):
+            self.assertFalse(self.tipp(vram))
+        self.assertFalse(self.tipp(gpu="RTX 3060")["getestet"])
+        self.assertFalse(self.tipp(ram=64)["getestet"])
+
+    def test_blackwell(self):
+        for gpu in ("RTX 2080 Ti","RTX 3090","RTX 4090","RTX A5000","RTX 5000 Ada Generation"):
+            self.assertEqual(self.tipp(24,gpu=gpu)["empfohlen"],"flux2_dev")
+            self.assertNotIn("nvfp4",self.tipp(24,gpu=gpu).get("alternative",""))
+            self.assertEqual(self.tipp(gpu=gpu,ziel="image.edit")["alternative"],self.nunchaku+"int4")
+            self.assertNotIn("empfohlen",self.tipp(24,gpu=gpu,ids=["flux2_dev_nvfp4"]))
+        self.assertEqual(self.tipp(32,gpu="NVIDIA GeForce RTX 5090")["empfohlen"],"flux2_dev_nvfp4")
+        self.assertEqual(self.tipp(gpu="RTX 5060 Laptop GPU",ziel="image.edit")["alternative"],self.nunchaku+"fp4")
+
+    def test_ram(self):
+        for ram in (None,16,31.9):
+            for vram in (8,12,16,24):
+                for ziel in ("image.generate","image.edit"):
+                    tipp=self.tipp(vram,ram,"RTX 5090",ziel)
+                    for key in ("empfohlen","alternative"):
+                        mid=tipp.get(key,"")
+                        self.assertFalse(mid.startswith("flux2_dev"))
+                        self.assertTrue("20B" not in mid or "int4" in mid or "gguf_q4" in mid)
+        self.assertEqual(self.tipp(12,ziel="image.edit")["alternative"],"qwen_image_edit_2511_20B_fp8_lightning_4step")
+
+    def test_installation(self):
+        tipp=self.tipp(lokal=["z_image"])
+        self.assertEqual(tipp["empfohlen"],"z_image")
+        self.assertFalse(tipp["getestet"])
+        self.assertTrue(tipp["alternative_getestet"])
+        self.assertEqual(self.tipp(16,ids=[self.klein])["empfohlen"],self.klein)
+        self.assertNotIn("empfohlen",self.tipp(ids=[]))
+        self.assertNotIn("empfohlen",self.tipp(ids=["fibo","krea2","flux3_klein","hidream","ming","neues_modell"]))
+
+    def test_werkstatt(self):
+        from unittest.mock import patch
+        modelle=[dict(model_type=k,name=n,is_downloaded=True,workflows=[w])
+                 for k,n,w in [(self.klein,"Flux (Gated)","image.generate"),
+                               ("z_image","Z-Image Turbo (Experimental)","image.generate"),
+                               ("flux2_klein_4b","Flux 4B","image.generate"),
+                               (self.nunchaku+"int4","Qwen INT4","image.edit")]]
+        self.maestro.antworten["get_creation_defaults"]={"models":modelle}
+        with patch("benchmark.hardware",return_value=dict(gpu="RTX 4060",vram_gb=8,ram_gb=32)):
+            r=self.senden("/api/werkstatt/faehigkeiten")
+        f={x["id"]:x for x in r["funktionen"]}
+        self.assertEqual(f["image.generate"]["empfohlen"],"flux2_klein_4b")
+        self.assertEqual(len(f["image.generate"]["installiert"]),3)
+        self.assertIsNone(f["image.generate"]["alternative"])
+        self.assertEqual(f["image.edit"]["empfohlen"],self.nunchaku+"int4")
+        self.assertEqual(f["audio.speech"]["empfohlen"],"qwen3_tts_voicedesign")
+        self.assertEqual(self.maestro.namen(),["get_creation_defaults"])
 
 
 class HardwareEmpfehlungTest(unittest.TestCase):

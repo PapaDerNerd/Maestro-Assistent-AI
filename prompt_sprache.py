@@ -132,7 +132,7 @@ def uebersetzen(client, text, ziel, namen=(), einzeln=False):
     return ergebnis
 
 
-def pruefen(client, p, namen=()):
+def pruefen(client, p, namen=(), *, streng=False):
     namen = list(namen) + re.findall(r"\b([\w'-]+)\s+\(S\d+\)\s+says", p.get("video_prompt", ""))
     fehler = []
     p["sprachstellen"] = {}
@@ -148,6 +148,8 @@ def pruefen(client, p, namen=()):
                 try:
                     neu = uebersetzen(client, quelle, "English", namen, einzeln)
                 except (OllamaFehler, OSError, ValueError):
+                    if streng:
+                        raise
                     neu = None
                 if neu and muster(namen).findall(neu) == muster(namen).findall(text):
                     quelle = neu

@@ -2,6 +2,68 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.0.0 (20.12.2026)
+
+- Bei Dialogen und Übergaben liefert der Planer englische Requisitennamen und Ortsangaben. Der Assistent setzt Shots, Zeitmarken, Sprecher, Übergaben und Endzustände aus dem Drehbuch zusammen.
+- Die KI-Regie fragt nach fehlenden Startpositionen. In Schritt 6 wählst du Ortselement und Position mit englischer Vorschau. Requisiten lassen sich ohne Neuplanung umbenennen. Prüfe die Änderungen vor der Freigabe.
+- Die Regie berücksichtigt Aktionen vor dem Sprechen und verankert feste Elemente wie Theken am Drehort. Bei Verkaufsfenstern fordert sie einen gleichbleibenden Blickwinkel an.
+- Maestro kann die Stimme wählen. Eigene Stimmproben bleiben optional. Fehlerhafte Dateien und Audioverweise werden rot markiert. Neue Symbole kennzeichnen externe Chats.
+- Die Werkstatt zeigt Fehler direkt bei der Stimm- oder Bildbeschreibung an. Beim Prüfen und Erzeugen sind Eingaben gesperrt. Die Anzeige zeigt die Laufzeit und lernt jetzt auch die Dauer der Stimmerzeugung.
+
+Echte 3D-Render mit Bernd und Dino bestätigten die Übergabe von Becher und Lebkuchenherz. Beim letzten Test mit zwei Stimmproben blieb Bernd im Stand. Hütte, Bildausschnitt und Zeitpunkt der Übergabe wichen leicht ab. Die automatischen Tests verwenden simulierte Antworten von Maestro und Ollama.
+
+## 1.46.3 (20.12.2026)
+
+- Vor dem Kopieren erklärt ein Hinweis, welche Teile der Dialogshots der Assistent selbst baut. Für die Planung reicht dann auch lokales Ollama. Details stehen in DIALOGPLANUNG.md.
+- Stumme Folgehandlungen bekommen einen Teil der freien Clipzeit. Bei Tom und Mallemaus beginnt Shot 2 früher. Beide werden beim Lachen namentlich genannt. Im ersten Endzustand stehen bei eindeutiger Zuordnung auch die leeren Hände der zweiten Figur.
+
+## 1.46.2 (20.12.2026)
+
+- Die externen Aufträge für Figurenbild, Ortsbild und Ortsplan nennen je nach Projekt „short film“ oder „music video“. Das gilt für Claude, Gemini und ChatGPT.
+- Die Übergabedatei zeigt den Vergleich von Auftrag 05 mit getrennten Tabellenzeilen und erklärt, wie der Assistent die Geräuschkulisse auswählt.
+
+## 1.46.1 (19.12.2026)
+
+- Kürzere externe Aufträge für Claude, Gemini und ChatGPT. Die Konzeptplanung trennt Musikvideo und Kurzfilm, berücksichtigt das Bildformat und verwendet eine einheitliche Schreibweise für Requisiten. Der Tonvorschlag richtet sich nach dem Ort.
+- Die KI-Regie prüft Größe und Reichweite bei Übergaben über Möbel. Die Besetzung und Darstellerbibliothek speichern Pronomen für Regie, Konzept und Nachdreh. Mikrofonregeln erscheinen in externen Aufträgen nur bei Gesang oder Mikrofonbezug.
+- Nebenfiguren bekommen den richtigen Projekttyp. Beim Laden eines wartenden Projekts mit vorhandenem Kontext werden die Kopieraufträge aktualisiert.
+
+## 1.46.0 (19.12.2026)
+
+- Dialoge beginnen standardmäßig im Hüftausschnitt mit Blick zueinander. Positionen, Pronomen pro Figur, die Übergabe der Zuckerstange und stumme Folgehandlungen bleiben im Tom/Mallemaus-Test erhalten. Ein eigener stummer Shot ist bei passender Drehbuchszene zulässig.
+- Unter Promptprüfung → Requisite ohne Neuplanung umbenennen kannst du den englischen Namen ändern. Die Änderung schont Dialoge und eigene Korrekturen und erfordert eine neue Prüfung und Freigabe.
+- Die Tonkulisse berücksichtigt Ort und Musikwunsch. Hinweise warnen vor möglichen Figurenbögen und Niederschlag in Innenräumen. Die deutsche Lesehilfe zeigt Zuckerstange.
+
+## 1.45.0 (19.12.2026)
+
+- Die Arbeitsanzeige lernt aus erfolgreichen Durchläufen auf diesem PC. Bildanalyse, KI-Regie, Konzept, Prompts, Übersetzung und Prüfung zeigen eine geschätzte Restzeit. Bei der lokalen Bildanalyse erscheint die aktuelle Bildnummer.
+- Testclip, Video und Bildgenerierung verwenden eigene Vergleichswerte nach Modell, Hardware und Auflösung. Gemeldete Restzeiten von Maestro haben Vorrang. Beim lokalen Ollama unterscheiden wir geladene Modelle und Kaltstarts sowie CPU, GPU und Mischbetrieb, soweit erkennbar.
+- Unter Einstellungen → Gelernte Zeiten kannst du die Statistik ansehen und nach Bestätigung zurücksetzen. Die Lernphase dauert bis zur ersten passenden Messung. Ab vier Werten gibt es einen Erfahrungswert und ab zehn eine typische Zeitspanne. Messwerte bleiben bei Updates lokal erhalten.
+
+## 1.44.0 (19.12.2026)
+
+- Dialoge und Übergaben im Drehbuch aktivieren automatisch eine kompakte Regie. Jede Dialogzeile erhält einen Shot mit Zeitmarke ab 00:00.000, Sprecherregel und Endzustand. Stumme Übergaben bleiben im Ablauf. Reine Musikvideos behalten die freie Kamera.
+- Bernd und Dino sowie Tom und Mallemaus dienen als Prüffälle für Startposition, einheitliche englische Requisitennamen und sichtbare Übergaben. Die Prüfung akzeptiert ältere Prompts ohne erste Zeitmarke.
+- Vor Testclip und Freigabe zeigen Easy und Profi mögliche Abweichungen zwischen Bild-Look und Referenzen. Hinweise stammen aus der optionalen lokalen Bildanalyse, dem Steckbrief, der Beschreibung oder dem Dateinamen. Unklare Bilder werden gekennzeichnet.
+
+## 1.43.1 (19.12.2026)
+
+- Easy und Profi zeigen bei der Bildanalyse, KI-Regie, Konzeptplanung, Prompterstellung und Prüfung vor dem Rendern den Arbeitsschritt und die verstrichene Zeit. Bei Hintergrundaufgaben erscheint die letzte Meldung.
+- Während der Vorbereitung sind Eingaben im Assistenten gesperrt. Die Anzeige schließt nach Abschluss oder Fehler automatisch. Externe Chat-Antworten, Freigabe und laufende Render bleiben bedienbar.
+
+## 1.43.0 (19.12.2026)
+
+- Werkstatt → Maestro-Funktionen → Funktionen prüfen zeigt die Empfehlung und, wenn verfügbar, eine Alternative für Bilderzeugung und Bildbearbeitung. Die Auswahl berücksichtigt die erkannte Grafikkarte, VRAM, RAM und Maestros aktuelles Angebot. Installierte Modelle der jeweiligen Stufe werden bevorzugt.
+- NVFP4 und Nunchaku FP4 sind RTX-50-Karten vorbehalten. Unter 32 GB RAM kommen bei großen Modellen nur INT4 oder GGUF Q4 infrage. Gesperrte, experimentelle und nicht freigegebene Varianten bleiben ohne Stern.
+- Nur FLUX.2 Klein 9B auf der gemeldeten RTX 4060 mit 8 GB VRAM und 32 GB RAM gilt als getestet. Alle weiteren Empfehlungen sind Startwerte. Es gibt keinen automatischen Download oder Modellwechsel.
+
+## 1.42.1 (19.12.2026)
+
+- Easy Schritt 6 und Profi bieten bei externen Konzeptaufträgen Claude, Gemini und ChatGPT direkt zur Auswahl. Beim Wechsel bleiben eingefügte Antworten je Anbieter bis zum Verlassen des Auftrags erhalten. Der Austausch läuft weiterhin über Kopieren und Einfügen.
+- Der Kurzfilmplaner baut Shot-Marken, Dialoge, Mundregeln und Endzustände aus dem Drehbuch. Erkannte Positionen und Übergaben werden fortgeschrieben. Bei roten Kontinuitätsfehlern wird ein neu erzeugter Entwurf ohne die freien KI-Beschreibungen erneut geprüft. Verbleibende rote Fehler sperren die Freigabe.
+- Neue Gegenstände im Konzept mit einem festen englischen Namen angeben, zum Beispiel „Zuckerstange = a single red-and-white striped candy cane: Tisch → Tom → Mallemaus“. Sichtbare Handlungen im Drehbuch bestimmen den Besitzer. Die Erkennung nutzt Textmuster. Bitte mehrdeutige Aktionen und alle Übergaben im Testclip kontrollieren.
+- Der Szenenbaukasten meldet klare Widersprüche zu Tageszeit, Wetter, Licht und Bildstil vor der Planung. Feste Steckbriefe bleiben erhalten. Die deutsche Anzeige vereinheitlicht erkannte Requisitennamen.
+
 ## 1.42.0 (19.12.2026)
 
 - Der optionale Szenenbaukasten steht in Easy bei Schritt 4 „Stil & Technik“ und in Profi im Projekt. Wähle Tageszeit, Licht, Wetter, Kamerabewegung, Bildausschnitt, Perspektive, Übergang, Stimmung, Bewegung der Figuren, Geräusche und Positionen. Eigene Angaben und „KI entscheidet“ sind in jedem Bereich möglich.

@@ -345,6 +345,39 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #kBaukasten button[aria-pressed=true]{background:var(--akzent);border-color:var(--akzent);color:var(--auf-akzent)}
 #kBaukasten :focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
 .bkVorschau{padding:12px;border-left:3px solid var(--akzent);background:var(--feld);line-height:1.6;overflow-wrap:anywhere}
+.wsTipp{margin-top:8px;line-height:1.55;border-left:2px solid var(--akzent);padding-left:10px}
+.wsStern{color:var(--akzent)}
+#wsFunktionen{overflow-x:auto}
+#wsFunktionen td{vertical-align:top;overflow-wrap:anywhere;min-width:120px}
+html:has(#arbeitDialog[open]){overflow:hidden}
+#arbeitDialog{box-sizing:border-box;width:min(440px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006;cursor:progress}
+#arbeitDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px);cursor:progress}
+#arbeitTitel{margin:14px 0 8px;font-size:1.35rem}
+#arbeitPhase{font-weight:bold;color:var(--akzent)}
+#arbeitInfo,#arbeitDetail{font-size:.94rem;color:var(--leise);line-height:1.5;margin:12px 0 0}
+#arbeitDetail{overflow-wrap:anywhere;max-height:22vh;overflow:auto}
+#arbeitDetail:empty{display:none}
+#arbeitZeit{font:600 1rem monospace;display:inline-flex;align-items:center;gap:12px}
+#arbeitZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}
+@keyframes arbeiten{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#arbeitZeit::before{animation:none}}
+.lookHinweis{border-left:4px solid var(--warn);padding:10px 14px;background:var(--feld);color:var(--text);line-height:1.55}
+#arbeitPrognose:not(:empty){font-size:1.05rem;font-weight:bold;margin:16px 0 6px}
+#arbeitBalken{width:100%;height:12px;accent-color:var(--akzent)}
+#arbeitBasis,#arbeitProzent{font-size:.87rem;line-height:1.5}
+#arbeitBasis:not(:empty){margin-top:8px}
+#zeitListe{max-height:340px;overflow:auto;overflow-wrap:anywhere}
+#zeitListe details{padding:10px 0;border-bottom:1px solid var(--rand)}
+/* Lokale Vektorsymbole, unabhängig von installierten Emoji-Schriften. */
+:is(button[data-briefing="chatgpt"],button[data-planvon="chatgpt"],button[data-ziel="chatgpt"],button[data-sbbild="chatgpt"],button[data-neben-akt="chatgpt"],#regieLink)::before {
+  content:"";display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:.42em;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3h8a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6h-5l-6 3v-4a6 6 0 0 1-3-5V9a6 6 0 0 1 6-6Z' fill='%235fe4bf'/%3E%3Cpath stroke='%230b1721' stroke-width='2.6' stroke-linecap='round' d='M7 11h.1m4.9 0h.1m4.9 0h.1'/%3E%3C/svg%3E");
+}
+#regieLink {display:inline-flex;align-items:center;margin:10px 0 14px;text-decoration:none}
+#regieLink::after {content:"";width:1em;height:1em;margin-left:.55em;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237cddff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3h7v7M21 3 10 14M10 5H4v15h15v-6'/%3E%3C/svg%3E")}
+.regieAuswahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:6px 0 13px}
+.regieAuswahl>*{margin:0;min-width:0;width:100%}
+.regieAuswahl input{color:#abd2e8}
 </style>
 </head>
 <body>
@@ -581,12 +614,13 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <textarea id="regieAntwort" rows="2"></textarea>
     <select id="regieZiel" aria-label="KI"><option value="ollama">Ollama</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select>
     <div hidden id="regieExtern"><p id="regieHinweis"></p><textarea id="regieAuftrag" readonly></textarea>
-    <a target="_blank" rel="noopener noreferrer" id="regieLink"></a>
+    <a target="_blank" rel="noopener noreferrer" id="regieLink" class="knopf zweit"></a>
     <textarea id="regieExternText"></textarea><button class="knopf" id="regieImport">Antwort prüfen</button></div>
     <button class="knopf zweit" id="regieStart">Projekt analysieren</button>
     <span class="hinweis" id="regieInfo" role="status"></span>
   </div>
   <div class="karte" id="claudeKarte" style="display:none">
+    <div id="konzeptZiele" class="stilknoepfe" role="group"></div>
     <h2 id="kiTitel">✨ Prompts mit Claude schreiben</h2>
     <ol class="hinweis" style="margin:0 0 8px 18px;padding:0">
       <li>„📋 Auftrag kopieren &amp; öffnen“ klicken – der Auftrag liegt dann in der Zwischenablage.</li>
@@ -594,6 +628,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <li>Wenn die Antwort fertig ist: auf <b>Kopieren</b> klicken (bei Gemini das Kopier-Symbol unter der Antwort oder am Codeblock).</li>
       <li>Hier unten mit <b>Strg+V</b> einfügen und „Antwort übernehmen“ klicken.</li>
     </ol>
+    <p id="kompaktHinweis" role="note" hidden style="padding:12px;border-left:3px solid currentColor;line-height:1.5"></p>
     <button class="knopf" id="claudeKopieren">📋 Auftrag kopieren &amp; claude.ai öffnen</button>
     <span class="hinweis" id="claudeKopierInfo" role="status" aria-live="polite"></span>
     <details style="margin:6px 0"><summary class="hinweis" style="cursor:pointer">Auftrag ansehen</summary><textarea id="claudeAuftrag" readonly style="min-height:200px;font-size:12px"></textarea></details>
@@ -602,10 +637,18 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <button class="knopf" id="claudeUebernehmen">✅ Antwort übernehmen</button>
     <p class="fehler" id="claudeFehler" role="alert" aria-live="polite"></p>
   </div>
+  <div class="karte" id="listeNachPlan" hidden></div>
   <div class="karte" id="konzeptKarte" style="display:none">
     <h2>Regie-Konzept</h2>
     <p class="w-gelb" role="status">Konzept noch nicht übernommen</p>
     <p class="hinweis">Das ist der Plan für das ganze Video. Ändere, was dir nicht gefällt. Erst danach schreibt die KI die einzelnen Shot-Prompts.</p>
+    <section id="dialogFelder" hidden>
+      <h3 id="dialogTitel"></h3>
+      <p class="hinweis" id="dialogHilfe"></p>
+      <label id="ortBezugLabel" for="ortBezug"></label><div class="regieAuswahl"><select id="ortWahl"></select><input id="ortBezug"></div>
+      <div id="positionFelder"></div>
+      <p role="alert" id="dialogFehler" class="fehler"></p>
+    </section>
     <label>Grundidee</label><textarea id="k_grundidee" style="min-height:60px"></textarea>
     <label>Story-Bogen (Anfang, Mitte, Ende)</label><textarea id="k_story_bogen" style="min-height:60px"></textarea>
     <label>Look: Farben, Licht, Kamera, Schnitt</label><textarea id="k_look" style="min-height:60px"></textarea>
@@ -644,8 +687,14 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <h2>Shotliste</h2>
     <p class="hinweis">Prompts kannst du direkt ändern. Danach „Änderungen prüfen lassen“.</p>
     <p class="w-rot" role="alert" id="sprachSperre" hidden>Englische Fassung fehlt. Bitte den Prompt korrigieren und erneut prüfen.</p>
+    <div id="stimmeDialog" role="status" hidden></div>
     <p class="hinweis" id="dialogSumme" role="status"></p>
     <p class="hinweis" id="warnSumme"></p>
+    <details id="objektBox" hidden style="margin-bottom:14px"><summary id="objektTitel"></summary>
+      <div class="zeile"><select id="objektAlt"></select><input id="objektNeu" maxlength="100">
+        <button id="objektKnopf" class="knopf zweit"></button></div>
+      <p class="hinweis" id="objektInfo"></p>
+    </details>
     <div class="zeile" style="gap:10px;align-items:center;margin:0 0 8px"><!-- v1.35.0 -->
       <button class="knopf zweit" style="margin:0" id="alleKorrKnopf" title="Alle automatisch behebbaren Stellen in allen Clips korrigieren; sehr volle Clips kürzt Ollama">🔧 Alle Clips automatisch korrigieren</button>
       <span class="hinweis" id="alleKorrInfo" role="status" aria-live="polite">Ändert nur den Text in den Feldern – erst „Änderungen prüfen lassen“ übernimmt ihn.</span>
@@ -707,7 +756,9 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p class="fehler" id="dingFehler" role="alert" aria-live="polite"></p>
   </div>
   <div class="karte" id="testKarte">
+    <div id="stimmeTest" role="status" hidden></div>
     <h2>🧪 Testlauf (Probeclip)</h2>
+    <p class="lookHinweis" role="status" hidden></p>
     <p class="hinweis">Teste einen Clip vor dem ganzen Film. Für Vergleiche jeweils nur eine Einstellung ändern. Auch bei gleichen Einstellungen kann das Bild variieren.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label style="margin:0">Clip</label><select id="testClip" style="width:auto;min-width:200px"></select>
@@ -741,7 +792,8 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p id="konzeptOffen" class="w-gelb" role="status" hidden>Konzept noch nicht übernommen</p>
     <div id="keinPlan" class="hinweis">Noch kein Plan. Erst unter „1 · Projekt“ erstellen.</div>
     <div id="planInfo" style="display:none">
-      <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
+      <div id="stimmeFreigabe" role="status" hidden></div>
+    <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
       <p>VRAM-Risiko: <span class="ampel" id="ampel"></span> <span class="hinweis" id="ampelText"></span></p>
       <p>Renderzeit: <b id="renderzeit"></b></p>
       <details id="technikBox"><summary>Technische Details für Maestro</summary>
@@ -753,6 +805,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <span class="hinweis" id="leisteFreigabe">Noch kein Plan.</span>
     <div class="fehler" id="fehler2" role="alert" aria-live="polite"></div>
     <div class="rechts" id="goBox">
+      <p class="lookHinweis" role="status" hidden></p>
       <label class="freigabeOK"><input type="checkbox" id="okHaken"> Ich habe alles geprüft. OK, so rendern.</label>
       <button class="knopf gross" id="renderKnopf" disabled>▶ Rendern starten</button>
       <div class="hinweis" id="renderInfo" role="status" aria-live="polite" style="flex-basis:100%;text-align:right"></div>
@@ -994,6 +1047,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p class="hinweis">Zeigt, welche Zusatzfunktionen in deinem Maestro installiert sind. Fehlende Modelle kann Maestro herunterladen (oft mehrere GB).</p>
     <button class="knopf zweit" id="wsPruefen">Funktionen prüfen</button>
     <div id="wsFunktionen"></div>
+    <p class="fehler" id="wsFehler" role="alert"></p>
   </details>
   <div class="zeile">
     <div class="karte">
@@ -1004,6 +1058,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <label>Probesatz (5–7 Sekunden, ca. 15 Wörter)</label><textarea id="wsStText" style="min-height:50px">Na, wie geht's dir? Ich bin gerade erst angekommen, aber die Stimmung hier ist echt großartig.</textarea>
       <label>Sprache</label><select id="wsStSprache"><option value="german">Deutsch</option><option value="english">Englisch</option><option value="auto">automatisch</option></select>
       <button class="knopf" id="wsStKnopf">Prüfen lassen</button>
+      <p class="fehler" id="wsStFehler" role="alert"></p>
     </div>
     <div class="karte">
       <h2>🖼 Bild bearbeiten</h2>
@@ -1014,6 +1069,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <label>Name des neuen Bildes</label><input id="wsBildName" placeholder="z. B. Anna_Weihnachten">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wsBildRef" checked style="width:auto"> als gutes Referenzbild (Ganzkörper, aufrecht, neutraler Hintergrund, gleiches Gesicht)</label>
       <button class="knopf" id="wsBildKnopf">Prüfen lassen</button>
+      <p class="fehler" id="wsBildFehler" role="alert"></p>
       <div id="wsBildAnwBox" style="display:none;margin-top:10px">
         <label>Anweisung an Maestro (Englisch) – du kannst sie direkt ändern</label>
         <textarea id="wsBildAnw" style="min-height:90px"></textarea>
@@ -1024,10 +1080,11 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
   </div>
   <div class="karte">
     <h2>🖼 Bild erzeugen</h2>
-    <p class="hinweis">Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe den englischen Prompt und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.</p>
+    <p class="hinweis">Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe die englische Bildbeschreibung und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.</p>
     <label for="wsNeuName">Name des neuen Bildes</label><input id="wsNeuName">
     <label for="wsNeuText">Bildbeschreibung</label><textarea id="wsNeuText" rows="4"></textarea>
     <button class="knopf" id="wsNeuKnopf">Prüfen lassen</button>
+      <p class="fehler" id="wsNeuFehler" role="alert"></p>
   </div>
   <div class="karte" id="wsErgebnisKarte" style="display:none">
     <h2>Freigabe</h2>
@@ -1036,7 +1093,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p class="hinweis" id="wsStatus"></p>
     <div id="wsErgebnis"></div>
   </div>
-  <p class="fehler" id="wsFehler" role="alert" aria-live="polite"></p>
+
 </section>
 
 <section class="seite" id="einstellungen">
@@ -1113,6 +1170,13 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <p class="hinweis">Wirkt sofort als Vorschau; mit „Einstellungen speichern“ bleibt es dauerhaft.</p>
     <h3>Ablauf</h3>
     <label><input type="checkbox" id="c_konzept_pruefen" style="width:auto"> Regie-Konzept vor den Prompts zum Prüfen anzeigen</label>
+  </div>
+  <div class="karte">
+    <h2 id="zeitTitel"></h2>
+    <p class="hinweis" id="zeitText"></p>
+    <div class="zeile"><button class="knopf zweit" id="zeitLaden"></button>
+    <button class="knopf zweit" id="zeitReset" disabled></button></div>
+    <div id="zeitListe" role="status"></div>
   </div>
   <div class="karte" id="updateKarte">
     <h2>Aktualisieren &amp; Selbsttest</h2>
@@ -1212,7 +1276,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
       <li><b>Werkstatt:</b> „Funktionen prüfen“ zeigt, welche Maestro-Zusatzmodelle installiert sind, und lädt fehlende auf Wunsch herunter. <b>Stimme erzeugen:</b> Stimme beschreiben, Probesatz eingeben, prüfen, mit OK erzeugen – die Datei landet im Ordner Stimmen. <b>Bild bearbeiten:</b> Referenzbild wählen und beschreiben, was anders sein soll (z. B. Outfit); mit Haken „als gutes Referenzbild“ wird es Ganzkörper, aufrecht, neutraler Hintergrund. Auch hier gilt: erst Tabelle, dann OK.</li>
       <li><b>Titelkarten:</b> Im Projekt Vor- und/oder Abspann eintragen. Maestro rendert den Text exakt (ohne KI) und hängt die Karten an den Film. Für Text <i>im</i> Bild weiterhin „✎ Text einblenden“ nutzen.</li>
       <li><b>Texteinblendung:</b> Im Drehbuch eine Zeile <code>Text: schöne Tage euch allen</code> schreiben – sie geht nicht an H3 (das macht Buchstabensalat). Nach dem Render beim Video auf „✎ Text einblenden“ klicken: Text, Position, Zeit, Farbe wählen. ffmpeg schreibt ihn sauber ins Video, das Original bleibt erhalten. Findet der Assistent ffmpeg nicht, in den Einstellungen den Pfad eintragen.</li>
-      <li><b>Stimmproben:</b> In der Besetzung (nur Kurzfilm) pro Figur eine Audiodatei als „Stimme“ wählen – am besten aus dem Ordner <code>Stimmen</code>. 5–7 Sekunden, nur diese eine Person spricht, keine Musik, wenig Hall. H3 übernimmt nur den Klang der Stimme, gesprochen wird dein Drehbuch-Text. Pro Clip höchstens 2 Stimmen. Keine Stimmen echter Personen ohne deren Erlaubnis.</li>
+      <li><b>Stimmproben:</b> Maestro kann die Stimme wählen. Für einen gleichbleibenden Klang kannst du im Kurzfilm pro Figur eine Audiodatei auswählen – am besten aus dem Ordner <code>Stimmen</code>. 5–7 Sekunden, nur diese eine Person spricht, keine Musik, wenig Hall. H3 übernimmt nur den Klang der Stimme, gesprochen wird dein Drehbuch-Text. Pro Clip höchstens 2 Stimmen. Keine Stimmen echter Personen ohne deren Erlaubnis.</li>
       <li><b>Kurzfilm mit Dialogen:</b> Im Feld „Drehbuch“ jede Szene nummeriert („1. …“), die Dialoge ohne Nummer darunter als <code>Name: Text</code>. Der Name muss genau wie in der Besetzung heißen (z. B. „Tom“ statt „Figur 1“). Die KI erfindet keine Dialoge: der Assistent setzt jede Zeile wörtlich in den passenden Clip (Maestro-Format <code>Tom says, &lt;d&gt;[German] …&lt;/d&gt;</code>). Faustregel: 2,8 Wörter pro Sekunde, also höchstens ca. 20 Wörter pro 8–10-s-Clip. Kurze Sätze klingen am besten. Englisch funktioniert laut Maestro-Leitfaden am zuverlässigsten.</li>
       <li><b>Profi</b> · Prompts in Schritt 2 prüfen. In Schritt 3 die Einstellungen bestätigen und den Render starten.</li>
       <li><b>Rendern:</b> Ollama wird vorher automatisch entladen, damit die Grafikkarte frei ist.</li>
@@ -1242,12 +1306,25 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
     <button class="knopf zweit" style="margin:0" id="gbWeg">🗑 Löschen</button>
     <button class="knopf zweit" style="margin:0" id="gbZu">✖ Schließen (Esc)</button></div>
 </div>
+<dialog id="arbeitDialog" aria-labelledby="arbeitTitel" aria-describedby="arbeitPhase arbeitInfo">
+  <span id="arbeitZeit" role="timer"></span>
+  <h2 id="arbeitTitel"></h2>
+  <div id="arbeitPhase" role="status"></div>
+  <div id="arbeitDetail"></div>
+  <div id="arbeitPrognose"></div>
+  <progress id="arbeitBalken" max="100" aria-labelledby="arbeitProzent" hidden></progress>
+  <div id="arbeitProzent"></div>
+  <div id="arbeitBasis"></div>
+  <p id="arbeitInfo"></p>
+</dialog>
 <script src="/static/versionen.js"></script>
 <script src="/static/sprache/en_seite.js"></script>
 <script src="/static/sprache/en_skript.js"></script>
 <script src="/static/sprache/en_server.js"></script>
 <script src="/static/baukasten.js"></script>
 <script src="/static/sprache.js"></script>
+<script src="/static/lernzeit.js"></script>
+<script src="/static/arbeit.js"></script>
 <script>
 let bau=null;
 const $ = id => document.getElementById(id);
@@ -1267,10 +1344,12 @@ const $ = id => document.getElementById(id);
     return r;
   };
 })();
-const api = async (pfad, daten) => {
-  const r = await fetch(pfad, daten === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(daten)});
+const api = arbeit.api;
+const anfrage = async (pfad, daten, signal, arbeitId) => {
+  const r = await fetch(pfad, daten === undefined ? {signal} : {method:'POST', headers:{'Content-Type':'application/json',...(arbeitId?{'X-Arbeit':arbeitId}:{})}, body:JSON.stringify(daten)});
   const j = await r.json().catch(()=>({fehler:'Ungültige Antwort'}));
-  if (!r.ok || j.fehler) throw new Error(j.fehler || r.statusText);
+  const status = pfad === '/api/aufgabe' && typeof j.laeuft === 'boolean';
+  if (!r.ok || (j.fehler && !status)) throw new Error(j.fehler || r.statusText);
   return j;
 };
 const esc = t => String(t ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1613,6 +1692,7 @@ function istStimme(p, ordner){
 }
 function stimmenAuswahl(gewaehlt){
   const sortiert = AUDIOS.filter(p => istStimme(p, MEDIEN_ORDNER));
+  if(gewaehlt && !sortiert.includes(gewaehlt)) sortiert.push(gewaehlt);
   if (!sortiert.length) return '<span class="hinweis" style="font-size:11px">Keine Dateien im Ordner „Stimmen“</span>';
   return `<select data-feld="stimme"><option value="">– Maestro wählt –</option>` +
     sortiert.map(p => `<option value="${esc(p)}" ${p===gewaehlt?'selected':''}>${esc(p.replace(MEDIEN_ORDNER,''))}</option>`).join('') + '</select>';
@@ -1620,12 +1700,14 @@ function stimmenAuswahl(gewaehlt){
 function stimmepruefen(tr){
   const sel = tr.querySelector('select[data-feld="stimme"]'), info = tr.querySelector('[data-stimminfo]');
   if (!sel || !info) return;
-  if (!sel.value) { info.textContent = ''; return; }
+  if (!sel.value) { info.style.color=''; info.textContent=uiText('Stimmprobe optional','Voice sample optional'); return; }
+  info.style.color='';
+  const pfad=sel.value;
   const a = new Audio('/api/vorschau?pfad=' + encodeURIComponent(sel.value));
-  a.onloadedmetadata = () => { const d = a.duration;
+  a.onloadedmetadata = () => { if(sel.value!==pfad)return; const d = a.duration;
     info.innerHTML = `<a href="#" data-hoeren>▶ anhören</a> · ${d.toFixed(1)} s ` + (d < 3 ? '⚠️ zu kurz (mind. 5 s)' : d > 10 ? '⚠️ lang – Maestro nutzt pro Clip max. 15 s Stimmen insgesamt, besser 5–7 s' : '✓');
     info.querySelector('[data-hoeren]').onclick = ev => { ev.preventDefault(); a.paused ? a.play() : a.pause(); }; };
-  a.onerror = () => { info.textContent = '⚠️ Datei kann nicht gelesen werden'; };
+  a.onerror = () => { if(sel.value===pfad) {info.style.color='var(--rot)';info.textContent = '⚠️ Datei kann nicht gelesen werden';} };
 }
 function besetzungZeigen(){
   bau?.zeigen();
@@ -1646,6 +1728,7 @@ function besetzungZeigen(){
       (['character','scene'].includes(g.rolle) ? `<tr data-p="${esc(p)}" class="sb-zeile"><td></td><td colspan="6" style="padding-top:0">
         ${g.rolle === 'character' ? `<div style="display:flex;gap:8px;align-items:center;margin:2px 0 4px"><span class="hinweis">🎤 Mikrofon:</span>
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
+          <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${v||'Auto'}</option>`).join('')}</select></label>
           <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
         <details ${g.steckbrief ? '' : 'open'}><summary class="hinweis">${g.rolle === 'scene' ? '🏭 Ort-Steckbrief – so sieht der Ort in jedem Clip aus' : '👕 Steckbrief – festes Aussehen'} ${g.steckbrief ? '✓ <span style="color:var(--leise)">' + esc(g.steckbrief.slice(0, 90)) + (g.steckbrief.length > 90 ? '…' : '') + '</span>' : '(empfohlen)'}</summary>
         <textarea data-feld="steckbrief" style="min-height:54px" placeholder="${g.rolle === 'scene' ? 'Art des Ortes, Wände, Decke, Boden, Licht, Nebel … – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt.' : `Haare, Brille, Oberteil, Hose, Schuhe, Accessoires – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt, in dem ${esc(g.label)} vorkommt.`}">${esc(g.steckbrief || '')}</textarea>
@@ -1664,7 +1747,7 @@ function besetzungZeigen(){
         </div>
         <span class="hinweis" data-sbinfo></span></details></td></tr>` : '')).join('') + '</table>';
   $('besetzung').querySelectorAll('[data-feld]').forEach(el => {
-    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
+    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
     if (el.dataset.feld === 'mikro') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].mikro = el.value; besetzungSync(); };
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
     if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); };
@@ -1677,7 +1760,7 @@ function besetzungZeigen(){
   $('besetzung').querySelectorAll('[data-merken]').forEach(b => b.onclick = async () => {
     const p = b.closest('tr').dataset.p, g = GEWAEHLT[p];
     const n = (g.label || '').trim() || name(p).replace(/\.[^.]+$/, '');
-    try { DARSTELLER = await api('/api/darsteller_speichern', {name: n, bild: p, rolle: g.rolle, beschreibung: g.beschreibung || '', stimme: g.stimme || '', steckbrief: g.steckbrief || '', mikro: g.mikro || ''});
+    try { DARSTELLER = await api('/api/darsteller_speichern', {name: n, bild: p, rolle: g.rolle, beschreibung: g.beschreibung || '', stimme: g.stimme || '', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''});
       darstellerZeigen(n); $('darstellerInfo').textContent = `★ „${n}“ in der Bibliothek gespeichert.`; } catch(e) { $('darstellerInfo').textContent = '❌ ' + e.message; }
   });
   $('besetzung').querySelectorAll('[data-weg]').forEach(b => b.onclick = () => { delete GEWAEHLT[b.closest('tr').dataset.p]; bilderZeigen(); });
@@ -1692,7 +1775,7 @@ function besetzungZeigen(){
   $('besetzung').querySelectorAll('[data-sbbild]').forEach(b => b.onclick = async () => {
     const tr = b.closest('tr'), p = tr.dataset.p, g = GEWAEHLT[p], feld = tr.querySelector('[data-feld="steckbrief"]'),
           info = tr.querySelector('[data-sbinfo]'), ziel = b.dataset.sbbild, br = tr.querySelector('[data-sbbruecke]');
-    const daten = {pfad: p, name: g.label || '', beschreibung: g.beschreibung || '', ziel, ort: g.rolle === 'scene'};
+    const daten = {pfad: p, name: g.label || '', beschreibung: g.beschreibung || '', ziel, art: projektArt(), ort: g.rolle === 'scene'};
     if (ziel === 'ollama') {
       if (feld.value.trim() && !confirm('Den vorhandenen Steckbrief durch eine neue Beschreibung aus dem Bild ersetzen?')) return;
       tr.querySelectorAll('[data-sbbild]').forEach(x => x.disabled = true);
@@ -1733,7 +1816,7 @@ let SYNC_UHR = null;
 function besetzungSync(){   // Steckbrief/Mikro sofort ins geöffnete Projekt (für den Nachdreh)
   clearTimeout(SYNC_UHR);
   SYNC_UHR = setTimeout(() => api('/api/besetzung_aktualisieren', {bilder: Object.entries(GEWAEHLT).map(([pfad, g]) =>
-    ({pfad, steckbrief: g.steckbrief || '', mikro: g.mikro || ''}))}).catch(() => {}), 800);
+    ({pfad, steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
 }
 function bilderMarken(){
   const nr = nummern();
@@ -1765,13 +1848,43 @@ $('song').onchange = () => { if (!$('name').value) $('name').value = name($('son
 const KI = {chatgpt:{name:'ChatGPT',url:'https://chatgpt.com/',seite:'chatgpt.com'},claude: {name: 'Claude', url: 'https://claude.ai/new', seite: 'claude.ai'}, gemini: {name: 'Gemini', url: 'https://gemini.google.com/app', seite: 'Gemini'}};
 let KI_ZIEL = 'claude';
 function claudeZeigen(p){
-  KI_ZIEL = KI[p.ki_ziel] ? p.ki_ziel : 'claude';
+  const hinweis=$('kompaktHinweis');
+  hinweis.hidden=!p.kompakt_hinweis;
+  hinweis.textContent=uiText(
+    'Bei Dialogen und Übergaben baut der Assistent die Shots aus dem Drehbuch. Dafür reicht Ollama. Eine externe KI kann das Konzept, Requisitennamen und einzelne Bewegungen ergänzen. Die Video-Prompts können bei allen Anbietern gleich sein.',
+    'For dialogue and handovers, the assistant builds shots from the script. Ollama is enough for this. An external AI can contribute to the concept, prop names and individual actions. All providers may produce identical video prompts.');
+  if(p.hybrid) hinweis.textContent=uiText('Die KI übersetzt Requisitennamen und Ortsangaben. Nach dem Einfügen prüfst du die Liste. Der Assistent baut die Shots selbst.','AI translates prop names and landmarks. Review the list after pasting. The assistant builds the shots.');
+  $('konzeptKarte').dataset.hybrid=p.hybrid?'1':'0';
+  const start = KI[p.ki_ziel] ? p.ki_ziel : 'claude';
+  if(!$('claudeAntwort').dataset.original) $('claudeAntwort').dataset.original=$('claudeAntwort').placeholder;
+  $('claudeAntwort').placeholder=p.hybrid?'{"requisiten":[],"positionen":[]}':$('claudeAntwort').dataset.original;
+  const auftraege = p.konzept_auftraege || {[start]:p.claude_auftrag};
+  const leiste=$('konzeptZiele'), antworten={};
+  leiste.replaceChildren();
+  leiste.setAttribute('aria-label',uiText('KI für das Konzept','Concept provider'));
+  $('claudeAntwort').value='';
+  for(const ziel of ['claude','gemini','chatgpt']){
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=KI[ziel].name; b.dataset.ziel=ziel;
+    b.disabled=!auftraege[ziel];
+    b.onclick=()=>{
+      antworten[KI_ZIEL]=$('claudeAntwort').value;
+      $('claudeAntwort').value=antworten[ziel]||'';
+      anzeigen(ziel);
+    };
+    leiste.append(b);
+  }
+  anzeigen(start);
+  function anzeigen(ziel){
+  KI_ZIEL=ziel;
+  for(const b of leiste.children)b.setAttribute('aria-pressed',String(b.dataset.ziel===ziel));
   const k = KI[KI_ZIEL];
-  $('kiTitel').textContent = `✨ Prompts mit ${k.name} schreiben`;
+  $('kiTitel').textContent = p.hybrid ? uiText('Requisiten und Positionen mit ','Props and positions with ')+k.name : `✨ Prompts mit ${k.name} schreiben`;
   document.querySelectorAll('.kiName').forEach(e => e.textContent = k.name);
   $('claudeKopieren').textContent = `📋 Auftrag kopieren & ${k.seite} öffnen`;
   $('claudeKarte').style.display = 'block'; $('konzeptKarte').style.display = 'none';
-  $('claudeAuftrag').value = p.claude_auftrag || ''; $('claudeFehler').textContent = ''; $('claudeKopierInfo').textContent = '';
+  $('claudeAuftrag').value = auftraege[ziel] || ''; $('claudeFehler').textContent = ''; $('claudeKopierInfo').textContent = '';
+  }
   $('claudeKarte').scrollIntoView({behavior:'smooth'});
 }
 $('claudeKopieren').onclick = async () => {
@@ -1787,7 +1900,7 @@ $('claudeKopieren').onclick = async () => {
 $('claudeUebernehmen').onclick = async () => {
   if (basisAnders()) return $('claudeFehler').textContent = pruefHinweis();
   $('claudeFehler').textContent = '';
-  try { await api('/api/claude_antwort', {text: $('claudeAntwort').value}); $('claudeKarte').style.display = 'none'; verfolgen(); }
+  try { const a = await api('/api/claude_antwort', {ziel:KI_ZIEL,text: $('claudeAntwort').value}); $('claudeKarte').style.display = 'none'; verfolgStand(a); }
   catch(e) { $('claudeFehler').textContent = '❌ ' + e.message; }
 };
 try { const w = localStorage.getItem('planerWahl'); if (w) $('planerWahl').value = w; } catch(e) {}
@@ -1804,7 +1917,7 @@ function darstellerEinsetzen(liste){
   const fehlt = [];
   liste.forEach(d => {
     if (!BILDER.includes(d.bild)) { fehlt.push(d.name); return; }
-    GEWAEHLT[d.bild] = {label: d.name, rolle: d.rolle, beschreibung: d.beschreibung || '', stimme: AUDIOS.includes(d.stimme) ? d.stimme : '', steckbrief: d.steckbrief || '', mikro: d.mikro || ''};
+    GEWAEHLT[d.bild] = {label: d.name, rolle: d.rolle, beschreibung: d.beschreibung || '', stimme: d.stimme || '', steckbrief: d.steckbrief || '', pronomen:d.pronomen||'', mikro: d.mikro || ''};
   });
   bilderZeigen(); szenenInfo();
   $('darstellerInfo').textContent = (liste.length - fehlt.length ? `＋ ${liste.length - fehlt.length} eingesetzt. ` : '') + (fehlt.length ? `⚠️ Bild nicht mehr im Medienordner: ${fehlt.join(', ')}` : '');
@@ -1847,15 +1960,12 @@ $('abschnittKnopf').onclick = async () => {
   const song = $('song').value; if (!song) { $('abschnittInfo').textContent = 'Bitte zuerst einen Song wählen.'; return; }
   $('abschnittInfo').textContent = '⏳ Maestro analysiert den Song (beim ersten Mal ca. 1–2 Minuten) …';
   try {
-    await api('/api/song_analyse', {song, liedtext: $('liedtext').value, style: $('style').value, gesang: $('gesang').value});
-    const warte = setInterval(async () => {
-      const a = await api('/api/aufgabe'); if (a.laeuft) return; clearInterval(warte);
-      if (a.fehler) { $('abschnittInfo').textContent = '❌ ' + a.fehler; return; }
-      const r = await api('/api/song_abschnitte', {song});
-      ABSCHNITTE = r.abschnitte || []; AUSWAHL = new Set(); abschnitteZeigen();
-      $('abschnittInfo').textContent = ABSCHNITTE.length ? `${ABSCHNITTE.length} Abschnitte erkannt (Quelle: ${r.quelle || '?'}) – mit ▶ reinhören, gewünschte anhaken.`
-        + (r.quelle && r.quelle.startsWith('Maestro') ? ' Tipp: Mit eingefügtem Suno-Text und eingeschaltetem Whisper werden die Abschnitte viel genauer (Intro, Verse, Chorus …).' : '') : 'Keine Abschnitte erkannt.';
-    }, 1500);
+    const a = await api('/api/song_analyse', {song, liedtext: $('liedtext').value, style: $('style').value, gesang: $('gesang').value});
+    if (a.fehler) { $('abschnittInfo').textContent = '❌ ' + a.fehler; return; }
+    const r = await api('/api/song_abschnitte', {song});
+    ABSCHNITTE = r.abschnitte || []; AUSWAHL = new Set(); abschnitteZeigen();
+    $('abschnittInfo').textContent = ABSCHNITTE.length ? `${ABSCHNITTE.length} Abschnitte erkannt (Quelle: ${r.quelle || '?'}) – mit ▶ reinhören, gewünschte anhaken.`
+      + (r.quelle && r.quelle.startsWith('Maestro') ? ' Tipp: Mit eingefügtem Suno-Text und eingeschaltetem Whisper werden die Abschnitte viel genauer (Intro, Verse, Chorus …).' : '') : 'Keine Abschnitte erkannt.';
   } catch(e) { $('abschnittInfo').textContent = '❌ ' + e.message; }
 };
 $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); abschnitteZeigen(); $('abschnittInfo').textContent = ''; });
@@ -1898,7 +2008,7 @@ function ausAltemProjekt(p){
   const tk = p.titelkarten || {};
   Object.entries({vorspann:'tk_vorspann', vorspann_unter:'tk_vorspann_unter', abspann:'tk_abspann', abspann_unter:'tk_abspann_unter',
     stil:'tk_stil', hintergrund:'tk_hintergrund', textfarbe:'tk_textfarbe', dauer:'tk_dauer'}).forEach(([k, f]) => { if (tk[k] !== undefined) d[f] = tk[k]; });
-  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', steckbrief: b.steckbrief || '', mikro: b.mikro || ''});
+  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', steckbrief: b.steckbrief || '', pronomen:b.pronomen||'', mikro: b.mikro || ''});
   return d;
 }
 async function eingabenListe(auswahl){
@@ -2067,9 +2177,9 @@ function regieDaten(){
   const d = briefingDaten(), film = d.art === 'kurzfilm';
   return {...d, dauer:film ? $('dauer').value : null, song:film ? '' : name($('song').value),
     abschnitte:film ? [] : ABSCHNITTE.filter(a => !AUSWAHL.size || AUSWAHL.has(a.nr)),
-    bildanalyse:$('regieVision').checked,
+    bildanalyse:$('regieVision').checked, gesang:!film && !!$('gesang').value,
     bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad,rolle:g.rolle,label:g.label||name(pfad),
-      beschreibung:g.beschreibung||"",mikro:g.mikro||"",steckbrief:g.steckbrief||''}))};
+      beschreibung:g.beschreibung||"",pronomen:g.pronomen||"",mikro:g.mikro||"",steckbrief:g.steckbrief||''}))};
 }
 let kopieStand = '';
 function regieLeeren(){
@@ -2117,7 +2227,7 @@ async function regieAuswerten(importieren) {
       kopieStand = JSON.stringify(daten);
       $('regieExtern').hidden = false; $('regieAuftrag').value = r.auftrag;
       $('regieExternText').placeholder = uiText('JSON-Antwort hier einfügen','Paste JSON response here');
-      $('regieLink').href = KI[ziel].url; $('regieLink').textContent = KI[ziel].name + ' ↗';
+      $('regieLink').href = KI[ziel].url; $('regieLink').textContent = uiText(KI[ziel].name+' öffnen','Open '+KI[ziel].name);
       $('regieHinweis').textContent = uiText('Auftrag im Chat einfügen, Bilder selbst anhängen und die JSON-Antwort unten einfügen.','Paste the request into chat, attach images manually and paste the JSON response below.');
       try { await navigator.clipboard.writeText(r.auftrag); }
       catch { $('regieAuftrag').select(); info.textContent = 'Ctrl+C'; }
@@ -2230,7 +2340,7 @@ $('planKnopf').onclick = async () => {
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},
-    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
+    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
@@ -2254,8 +2364,9 @@ $('planKnopf').onclick = async () => {
   window.PLAN_OK = false;
   $('planKnopf').disabled = true;
   $('konzeptKarte').style.display = 'none';
+  $('listeNachPlan').hidden=true;
   renderKnopfPruefen();
-  try { await api('/api/plan', daten); korrekturOffen = false; verfolgen(); } catch(e) { $('planKnopf').disabled = false; planBasis = null; $('fehler').textContent = e.message; }
+  try { const a = await api('/api/plan', daten); korrekturOffen = false; verfolgStand(a); } catch(e) { $('planKnopf').disabled = false; planBasis = null; $('fehler').textContent = e.message; }
 };
 
 let verfolgTimer = null;
@@ -2269,28 +2380,31 @@ function verfolgen(){
       if (++fehlversuche >= 3) $('renderInfo').innerHTML = '⚠️ <span>' + t('Keine Verbindung zum Assistenten – bitte die Seite neu laden (F5).') + '</span>';
       return;
     }
-    $('log').textContent = a.log.join('\n') || '–'; $('log').scrollTop = 1e9;
-    $('fehler').textContent = a.fehler; $('fehler2').textContent = a.fehler;
-    if (a.art === 'rendern' || a.art === 'pruefen') $('renderInfo').innerHTML = a.fehler ? '❌ <span>' + esc(a.fehler) + '</span>' : (a.laeuft ? '⏳ <span>' + esc(((a.log || []).slice(-1)[0] || '').replace(/^\d\d:\d\d:\d\d /, '')) + '</span>' : '');
-    ['planKnopf','pruefKnopf','konzeptOk','konzeptNeu'].forEach(k => $(k).disabled = a.laeuft);
-    if (!a.laeuft) {
-      clearInterval(verfolgTimer);
-      if (a.fertig) {
-        if (a.art === 'pruefen') korrekturOffen = false;
-        planZeigen(a.projekt);
-      }
-      renderKnopfPruefen();
-      if (a.fehler) {
-        $('pruefStatus').textContent = a.fehler;
-        $('pruefInfo').textContent = a.fehler;
-        $('fehler2').textContent = a.fehler;
-      }
-      if (a.fertig && a.projekt && a.projekt.status === 'konzept_wartet') { konzeptZeigen(a.projekt); }
-      else if (a.fertig && a.projekt && a.projekt.status === 'claude_wartet') { claudeZeigen(a.projekt); }
-      else if (a.fertig && ['plan','pruefen','prompts'].includes(a.art)) { $('konzeptKarte').style.display='none'; zuSeite('pruefung'); }
-      if (a.fertig && a.art === 'rendern') { zuSeite('render'); jobVerfolgen(); auslastungStarten(); }
-    }
+    verfolgStand(a);
   }, 1500);
+}
+function verfolgStand(a){
+  $('log').textContent = a.log.join('\n') || '–'; $('log').scrollTop = 1e9;
+  $('fehler').textContent = a.fehler; $('fehler2').textContent = a.fehler;
+  if (a.art === 'rendern' || a.art === 'pruefen') $('renderInfo').innerHTML = a.fehler ? '❌ <span>' + esc(a.fehler) + '</span>' : (a.laeuft ? '⏳ <span>' + esc(((a.log || []).slice(-1)[0] || '').replace(/^\d\d:\d\d:\d\d /, '')) + '</span>' : '');
+  ['planKnopf','pruefKnopf','konzeptOk','konzeptNeu'].forEach(k => $(k).disabled = a.laeuft);
+  if (!a.laeuft) {
+    clearInterval(verfolgTimer);
+    if (a.fertig) {
+      if (a.art === 'pruefen') korrekturOffen = false;
+      planZeigen(a.projekt);
+    }
+    renderKnopfPruefen();
+    if (a.fehler) {
+      $('pruefStatus').textContent = a.fehler;
+      $('pruefInfo').textContent = a.fehler;
+      $('fehler2').textContent = a.fehler;
+    }
+    if (a.fertig && a.projekt && a.projekt.status === 'konzept_wartet') { konzeptZeigen(a.projekt); }
+    else if (a.fertig && a.projekt && a.projekt.status === 'claude_wartet') { claudeZeigen(a.projekt); }
+    else if (a.fertig && ['plan','pruefen','prompts'].includes(a.art)) { $('konzeptKarte').style.display='none'; zuSeite('pruefung'); }
+    if (a.fertig && a.art === 'rendern') { zuSeite('render'); jobVerfolgen(); auslastungStarten(); }
+  }
 }
 
 // v1.31.0: Klartext-Zusammenfassung oben auf der Freigabe-Seite, Technik aufklappbar darunter
@@ -2308,7 +2422,7 @@ function freigabeKurzZeigen(p){
     [t('Auflösung'), (tab.resolution || p.aufloesung || '–') + (p.format ? ' · ' + p.format : '')],
     [t('Clips'), `${(p.clips_anzeige || []).length}` + (dauern.length ? ` · ${Math.min(...dauern).toFixed(1)}–${Math.max(...dauern).toFixed(1)} s ` + t('pro Clip') : '')],
     [t('Videolänge'), laenge ? mmss(laenge) + ' ' + t('Min.') : '–'],
-    [t('Renderzeit'), String(p.renderzeit || '–').replace(/\s*\(.*\)$/, '')],
+    [t('Renderzeit'), laufzeitUI.render(p)],
     [t('Grafikspeicher'), `<span class="ampel ${esc(p.ampel ? p.ampel[0] : '')}">${esc(p.ampel ? p.ampel[0] : '–')}</span>`],
     [t('Modell'), esc(modell.replace(/_/g, ' ') || '–')],
     [t('Stil'), (p.stil && (p.stil.genres || []).length + (p.stil.look ? 1 : 0)) ? stilText({genres: p.stil.genres || [], look: p.stil.look || ''}) : t('Standard-Look')],
@@ -2341,7 +2455,53 @@ function shotStand(c){
     (soll?'<th>'+uiText('Laut Drehbuch','Script')+'</th>':'')+
     '<th>'+uiText('Endzustand im Prompt','Final state in prompt')+'</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
 }
+function objektListe(p){
+  const auswahl=$('objektAlt');
+  $('objektBox').hidden=!p?.clips_anzeige?.length || !Object.keys(p.objektnamen||{}).length;
+  auswahl.replaceChildren();
+  for(const [de,en] of Object.entries(p?.objektnamen||{})){
+    const o=new Option(de+' → '+en,en);o.dataset.de=de;auswahl.add(o);
+  }
+  $('objektTitel').textContent=uiText('Requisite ohne Neuplanung umbenennen','Rename a prop without replanning');
+  $('objektInfo').textContent=uiText('Ändert den englischen Namen in Konzept und Prompts. Dialoge bleiben unverändert. Danach erneut freigeben.','Changes the English name in the concept and prompts. Dialogue stays unchanged. Review and approve again.');
+  $('objektKnopf').textContent=uiText('Umbenennen und prüfen','Rename and check');
+  $('objektNeu').placeholder=uiText('Neuer englischer Name','New English name');
+  auswahl.onchange=()=>$('objektNeu').value=auswahl.value;auswahl.onchange();
+  $('objektKnopf').onclick=()=>pruefenStart({projekt:p.name,de:auswahl.selectedOptions[0].dataset.de,alt:auswahl.value,neu:$('objektNeu').value});
+}
+function stimmStatusZeigen(id, daten){
+  const box=$(id);
+  box.replaceChildren();box.hidden=!daten?.length;
+  const texte={
+    auto:uiText('Maestro wählt die Stimme. Eine Stimmprobe ist optional. Sie hilft, den Klang über mehrere Clips beizubehalten.','Maestro chooses the voice. An optional sample helps keep it consistent.'),
+    file:uiText('Stimmprobe nicht geladen. Dateipfad in Schritt 3 prüfen und neu planen.','Voice sample not loaded. Check the file path in step 3 and replan.'),
+    tag:uiText('Stimmverweis im Prompt fehlt oder ist falsch. Bitte prüfen.','Missing or incorrect voice reference in the prompt. Please check.')
+  };
+  for(const z of daten||[]){
+    const ok=z.status==='ok', auto=z.status==='auto', zeile=document.createElement('p');
+    zeile.style.cssText='font-weight:600;margin:6px 0;color:'+(ok?'#61dbad':auto?'#a6cbe2':'#ff7777');
+    zeile.textContent=(ok?'✓ ':auto?'ⓘ ':'🔴 ')+ 'Clip '+z.clip+' · '+z.name+' · '+(ok?'<Audio '+z.nr+'>':texte[z.status]);
+    box.append(zeile);
+  }
+}
 function planZeigen(p){
+  for(const id of ['stimmeDialog','stimmeFreigabe','stimmeTest'])stimmStatusZeigen(id,p?.stimmstatus);
+  objektListe(p);
+  const liste=$('listeNachPlan');
+  liste.replaceChildren();
+  liste.hidden=!(p?.hybrid && p.clips_anzeige?.length && Object.keys(p.objektnamen||{}).length);
+  if(!liste.hidden){
+    regieElement(liste,'h3',uiText('Projektliste · ohne Neuplanung ändern','Project list · rename without replanning'));
+    for(const [de,alt] of Object.entries(p.objektnamen)){
+      const row=regieElement(liste,'div','','zeile');
+      const l=regieElement(row,'label',de+' = a single ');
+      const input=document.createElement('input'); input.value=alt;l.append(input);
+      const b=regieElement(row,'button',uiText('Ersetzen und prüfen','Replace and check'),'knopf zweit');
+      b.type='button'; b.onclick=()=>pruefenStart({projekt:p.name,de,alt,neu:input.value});
+    }
+  }
+  if(p?.requisit_namen && p.konzept?.motive) $('k_motive').value=p.konzept.motive.join('\n');
+  lookInfo();
   if (planBasis === null) planBasis = entwurf();
   testBasis = null; offeneTabellen.clear();
   window.PLAN_OK = false;
@@ -2358,7 +2518,7 @@ function planZeigen(p){
   $('konzeptOffen').hidden = p.status !== 'konzept_wartet';
   $('keinPlan').style.display = 'none'; $('planInfo').style.display = p.tabelle ? 'block' : 'none';
   if (p.ampel) { $('ampel').className = 'ampel ' + p.ampel[0]; $('ampel').textContent = p.ampel[0]; $('ampelText').textContent = p.ampel[1]; }
-  $('renderzeit').textContent = p.renderzeit || '–';
+  $('renderzeit').textContent = laufzeitUI.render(p);
   freigabeKurzZeigen(p);
   $('einstTab').innerHTML = '<tr><th>Einstellung</th><th>Wert</th></tr>' + (p.tabelle||[]).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')
     + `<tr><td>Projektart</td><td>${p.art === 'kurzfilm' ? 'Kurzfilm (' + p.dauer + ' s)' : 'Musikvideo'}</td></tr><tr><td>Shots</td><td>${p.clips_anzeige.length}</td></tr>`
@@ -2474,6 +2634,7 @@ function testZeigen(t){
   if (t.status === 'wartet_auf_ok') window.TEST_PREPARED_ID = t.prepared_id || '';
   $('testBereich').style.display = 'block';
   $('testTabelle').innerHTML = (t.tabelle || []).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(typeof r[1] === 'object' ? JSON.stringify(r[1]) : r[1])}</td></tr>`).join('');
+  if(t.stimmstatus)stimmStatusZeigen('stimmeTest',t.stimmstatus);
   $('testWarn').innerHTML = warnHtml(t.warnungen, false);
   $('testOk').style.display = t.status === 'wartet_auf_ok' ? '' : 'none';
   const min = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')} min`;
@@ -2481,6 +2642,8 @@ function testZeigen(t){
     rendert: `⏳ Testclip wird gerendert … ${min(t.laeuft_sek || 0)}${t.schritt ? ' · Schritt ' + t.schritt : ''}`,
     fertig: '✅ '+min(t.laeuft_sek || 0)+' · '+uiText('Testclip fertig. Weiter zur Freigabe für den ganzen Film.','Test clip ready. Continue to approval for the full film.'),
     fehler: '❌ ' + (t.fehler || 'Fehler')}[t.status] || '';
+  if (t.eta_maestro!=null && t.status==='rendert') $('testStatus').textContent+=' · Maestro ≈ '+laufzeitUI.dauer(t.eta_maestro);
+  else if (t.zeitprognose?.n!=null) $('testStatus').textContent+=' · '+laufzeitUI.zeile(t.zeitprognose);
   if (t.status === 'fertig' && t.video && !$('testVideo').dataset.v) {
     $('testVideo').dataset.v = t.video;
     $('testVideo').innerHTML = `<video controls src="/api/medien?name=${encodeURIComponent(t.video)}" style="max-height:420px;max-width:100%;border-radius:8px"></video>`;
@@ -2491,16 +2654,11 @@ $('testPruefen').onclick = async () => {
   testBasis = testStand(); window.TEST_PREPARED_ID = ''; $('testOk').style.display = 'none';
   $('testFehler').textContent = ''; $('testVideo').innerHTML = ''; delete $('testVideo').dataset.v; clearInterval(TEST_TIMER);
   try {
-    await api('/api/test_pruefen', {clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
+    const a = await api('/api/test_pruefen', {clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
       self_refiner: $('testRefiner').checked});
     $('testStatus').textContent = '⏳ Maestro prüft den Testlauf …'; $('testBereich').style.display = 'block'; $('testTabelle').innerHTML = '';
-    const warte = setInterval(async () => {
-      const a = await api('/api/aufgabe');
-      if (a.laeuft) return;
-      clearInterval(warte);
-      if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
-      testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
-    }, 1500);
+    if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
+    testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
 $('testOk').onclick = async () => {
@@ -2613,7 +2771,7 @@ async function alleKorrigieren(){
   if (z) z.onclick = ev => { ev.preventDefault(); liste.forEach((ta, i) => { if (ta.value !== alt[i]) { ta.value = alt[i]; ta._vorher = null; ta.dispatchEvent(new Event('input')); } });
     info.textContent = t('Alle Clips zurückgesetzt.'); };
 }
-$('alleKorrKnopf').onclick = () => alleKorrigieren();
+$('alleKorrKnopf').onclick = () => arbeit.mit('prompt_fix', alleKorrigieren);
 function zurStelle(div){
   const ta = div.closest('td').querySelector('textarea'); if (!ta) return;
   const st = JSON.parse(div.dataset.stelle || '[]')[0]; if (!st) return;
@@ -2630,6 +2788,7 @@ function warnHtml(liste, mitKnoepfen = true){
 }
 // Freigabe gilt nur für die geprüfte Fassung, auch nach Speichern oder Moduswechsel.
 const uiText = (de,en) => SPR.aktiv === 'en' ? en : de;
+arbeit.statistik();
 const offeneTabellen = new Set();
 let planBasis = null, korrekturOffen = false, testBasis = null;
 const entwurf = () => JSON.stringify(formularDaten());
@@ -2682,12 +2841,13 @@ for (const ev of ['change','input','click']) document.addEventListener(ev, () =>
   if (planBasis !== null && (basisAnders() || testBasis !== null || (window.PLAN_OK && $('okHaken').disabled))) renderKnopfPruefen();
 });
 $('okHaken').onchange = renderKnopfPruefen;
-$('pruefKnopf').onclick = async () => {
+$('pruefKnopf').onclick = () => pruefenStart();
+async function pruefenStart(umbenennung=null){
   if (basisAnders() || offeneTabellen.size || !window.PLAN_DA) return renderKnopfPruefen();
   neuPruefen();
   const clips = [...document.querySelectorAll('#clipTab tr[data-geaendert]')].map(tr => {
     const d = {nr: +tr.dataset.nr}; tr.querySelectorAll('[data-feld]').forEach(el => d[el.dataset.feld] = el.value); return d; });
-  try { await api('/api/pruefen', {clips, self_refiner: $('frRefiner').checked}); verfolgen(); } catch(e) { $('fehler2').textContent = e.message; }
+  try { const a=await api('/api/pruefen', {clips, umbenennung, self_refiner: $('frRefiner').checked}); verfolgStand(a); } catch(e) { $('fehler2').textContent = e.message; }
 };
 $('abbruchKnopf').onclick = () => { $('abbruchFrage').style.display = ''; $('abbruchKnopf').style.display = 'none'; };
 $('abbruchNein').onclick = () => { $('abbruchFrage').style.display = 'none'; $('abbruchKnopf').style.display = ''; };
@@ -2868,7 +3028,7 @@ function jobVerfolgen(){
       $('jobSchritt').textContent = j.schritte_gesamt ? `${j.schritt} von ${j.schritte_gesamt}` : '–';
       $('jobZeit').textContent = j.laufzeit || '–';
       $('jobRestClip').textContent = j.rest_clip || '–';
-      $('jobRestGesamt').textContent = j.rest_gesamt ? 'ca. ' + j.rest_gesamt : '–';
+      $('jobRestGesamt').textContent = j.rest_gesamt ? 'ca. ' + j.rest_gesamt : laufzeitUI.rest(j.zeitprognose) || '–';
       $('jobBalken').style.width = (j.prozent ?? 0) + '%';
       $('jobFehler').textContent = j.fehler ? 'Fehler: ' + j.fehler : '';
       $('jobRoh').textContent = JSON.stringify(j.roh, null, 2);
@@ -2891,14 +3051,21 @@ function wsVerwerfen(){
 $('werkstatt').addEventListener('input', () => { if (!WS_TIMER) wsVerwerfen(); });
 $('wsNeuKnopf').onclick = () => wsAnfrage('/api/werkstatt/neues_bild',
   {name:$('wsNeuName').value,beschreibung:$('wsNeuText').value}, $('wsNeuKnopf'));
-function wsFehler(e){ $('wsFehler').textContent = e ? '❌ ' + (e.message || e) : ''; }
+let wsZiel='wsFehler';
+function wsFehler(e,id='wsFehler'){
+  if(!e){ for(const el of $('werkstatt').querySelectorAll('[role=alert]'))el.textContent=''; return; }
+  const feld=$(id);
+  feld.textContent='❌ '+(e.message||e);
+  const gruppe=feld.closest('details'); if(gruppe)gruppe.open=true;
+  feld.scrollIntoView({block:'nearest'});
+}
 $('wsPruefen').onclick = async () => {
   wsFehler(); $('wsFunktionen').textContent = '⏳ frage Maestro …';
   try {
     const d = await api('/api/werkstatt/faehigkeiten', {});
-    $('wsFunktionen').innerHTML = '<table><tr><th>Funktion</th><th>Wofür</th><th>Installiert</th><th>Herunterladbar</th></tr>' + d.funktionen.map(f => `<tr>
-      <td><b>${esc(f.name)}</b></td><td>${esc(f.nutzen)}</td>
-      <td>${f.installiert.length ? '✅ ' + f.installiert.map(m => esc(m.name || m)).join('<br>✅ ') : '❌ keins'}</td>
+    $('wsFunktionen').innerHTML = '<p class="hinweis">'+esc(t('Die Empfehlung ändert keine Modelleinstellungen.'))+'</p><table><tr><th>Funktion</th><th>Wofür</th><th>Installiert</th><th>Herunterladbar</th></tr>' + d.funktionen.map(f => `<tr>
+      <td><b>${esc(t(f.name))}</b></td><td>${esc(t(f.nutzen))}${wsHinweis(f)}</td>
+      <td>${f.installiert.length ? '✅ ' + f.installiert.map(m => wsModell(f,m)).join('<br>✅ ') : '❌ keins'}</td>
       <td>${wsLadbar(f)}</td></tr>`).join('') + '</table><p class="hinweis" id="wsDl"></p>';
     $('wsFunktionen').querySelectorAll('[data-laden]').forEach(b => b.onclick = async () => {
       if (!confirm('Maestro lädt das Modell „' + b.dataset.laden + '“ herunter. Das können mehrere GB sein. Fortfahren?')) return;
@@ -2906,11 +3073,34 @@ $('wsPruefen').onclick = async () => {
     });
   } catch(e) { $('wsFunktionen').textContent = ''; wsFehler(e); }
 };
+function wsModell(f,m){
+  let label=esc(m.name || t(m));
+  if (!m.id) return label;
+  if (m.id===f.empfohlen) label += ' <b class="wsStern">⭐ '+esc(t('empfohlen'))+'</b>';
+  else if (m.id===f.alternative) label += ' <b>('+esc(f.bildtipp?.alternative_getestet?t('Alternative · getestet'):t('Alternative · ungetestet'))+')</b>';
+  return label;
+}
+function wsHinweis(f){
+  const h=f.bildtipp;
+  if (!h) return '';
+  const box=text=>'<div class="hinweis wsTipp">'+text+'</div>';
+  if (!h.stufe) return box(esc(t('Für eine Empfehlung fehlt eine erkannte NVIDIA-Grafikkarte mit mindestens 6 GB VRAM.')));
+  const info=[h.gpu,h.vram_gb+' GB VRAM',h.ram_gb?h.ram_gb+' GB RAM':'',t(h.stufe)].filter(Boolean);
+  if(!f.empfohlen) return box(esc(info.join(' · '))+'<br>'+esc(t('Keine passende Empfehlung im Maestro-Angebot.')));
+  const status=h.getestet?t('Auf dieser Konfiguration getestet'):t('Ungetesteter Startwert');
+  const erzeugen=h.empfohlen.startsWith('flux2_dev')?t('Die 32B-Variante ist für viel Grafikspeicher vorgesehen.'):
+    ['z_image','flux2_klein_4b'].includes(h.empfohlen)?t('Kompaktere Variante für schnelle Referenzbilder.'):t('Für Referenzbilder passend zur Speicherstufe.');
+  const grund=f.id==='image.edit'?t('Beim Bearbeiten hat die Wiedererkennbarkeit der Figur Vorrang. Behalte den Bild-Look des Projekts bei.'):erzeugen;
+  return box('<b>'+esc(t('Empfohlen für deine Grafikkarte'))+'</b><br>'+esc(info.join(' · '))+'<br>'+
+    esc(status)+' · '+esc(h.installiert?t('Bereits installiert'):t('Download erforderlich'))+'<br>'+
+    esc(grund)+(h.auslagerung?'<br>'+esc(t('Bei knappem VRAM kann 9B Daten in den Arbeitsspeicher auslagern und langsamer laufen.')):''));
+}
 function wsLadbar(f){
   if (!f.ladbar.length) return '–';
-  const zeile = m => `<div>${esc(m.name)} ${m.id === f.empfohlen ? '<b>(empfohlen)</b>' : ''} <button class="knopf zweit" style="padding:3px 8px;margin:2px" data-laden="${esc(m.id)}">⬇ laden</button></div>`;
-  const top = f.ladbar.filter(m => m.id === f.empfohlen), rest = f.ladbar.filter(m => m.id !== f.empfohlen);
-  return top.map(zeile).join('') + (rest.length ? `<details><summary class="hinweis" style="cursor:pointer">${rest.length} weitere Modelle</summary>${rest.map(zeile).join('')}</details>` : '');
+  const zeile = m => `<div>${wsModell(f,m)} <button class="knopf zweit" style="padding:3px 8px;margin:2px" data-laden="${esc(m.id)}">⬇ laden</button></div>`;
+  const top = [f.empfohlen,f.alternative].map(id=>f.ladbar.find(m=>m.id===id)).filter(Boolean);
+  const rest = f.ladbar.filter(m=>!top.includes(m));
+  return top.map(zeile).join('') + (rest.length ? `<details><summary class="hinweis" style="cursor:pointer">${esc(t('Weitere Modelle'))} (${rest.length})</summary>${rest.map(zeile).join('')}</details>` : '');
 }
 async function wsDownloads(){
   try {
@@ -2929,7 +3119,13 @@ function wsZeigen(z){
   $('wsOk').style.display = z.status === 'wartet_auf_ok' ? '' : 'none';
   const sek = z.start ? Math.round(Date.now()/1000 - z.start) : 0;
   $('wsStatus').textContent = {wartet_auf_ok:'Bitte prüfen und mit „OK – erzeugen“ starten.', laeuft:`⏳ Maestro arbeitet … ${sek} s`,
-    fertig:'✅ Fertig: ' + z.datei, fehler:'❌ ' + z.fehler}[z.status] || '';
+    fertig:'✅ Fertig: ' + z.datei, fehler:''}[z.status] || '';
+  if (z.status==='laeuft' && z.fortschritt!=null){
+    const f=z.fortschritt;
+    const echt=typeof f==='object' ? (f.total_steps ? f.step+'/'+f.total_steps : f.message) : String(f);
+    if(echt) $('wsStatus').textContent+=' · '+echt;
+  }
+  if (z.zeitprognose?.n!=null) $('wsStatus').textContent+=' · '+laufzeitUI.zeile(z.zeitprognose);
   if (z.status === 'fertig') {
     const url = '/api/vorschau?pfad=' + encodeURIComponent(z.datei);
     $('wsErgebnis').innerHTML = /\.(wav|mp3|flac|ogg|m4a)$/i.test(z.datei) ? `<audio controls src="${url}"></audio><p class="hinweis">Jetzt im Projekt in der Besetzung als Stimme wählbar (Liste neu laden über Projekt-Seite).</p>`
@@ -2942,12 +3138,13 @@ function wsZeigen(z){
   } else $('wsErgebnis').innerHTML = '';
 }
 async function wsAnfrage(pfad, daten, knopf){
+  wsZiel=knopf.id.startsWith('wsBild')?'wsBildFehler':knopf.id.replace('Knopf','Fehler');
   wsFehler(); const alt = knopf.textContent; knopf.disabled = true; knopf.textContent = '⏳ Maestro prüft …';
-  if (WS_TIMER) { knopf.disabled=false; knopf.textContent=alt; return wsFehler(t('Bitte die laufende Aufgabe abwarten.')); }
+  if (WS_TIMER) { knopf.disabled=false; knopf.textContent=alt; return wsFehler(t('Bitte die laufende Aufgabe abwarten.'),wsZiel); }
   wsVerwerfen();
   const rev = WS_REV;
   try { const z = await api(pfad,daten); if (rev !== WS_REV) return; wsZeigen(z); $('wsErgebnisKarte').scrollIntoView({behavior:'smooth'}); }
-  catch(e) { wsFehler(e); } finally { knopf.disabled = false; knopf.textContent = alt; }
+  catch(e) { wsFehler(e,wsZiel); } finally { knopf.disabled = false; knopf.textContent = alt; }
 }
 $('wsStKnopf').onclick = () => wsAnfrage('/api/werkstatt/stimme', {name:$('wsStName').value, beschreibung:$('wsStBeschr').value,
   text:$('wsStText').value, sprache:$('wsStSprache').value}, $('wsStKnopf'));
@@ -2958,26 +3155,40 @@ function wsBildDaten(anweisung){ WS_QUELLE = $('wsBildQuelle').value;
 $('wsBildKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten(''), $('wsBildKnopf'));
 $('wsBildAnwKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten($('wsBildAnw').value), $('wsBildAnwKnopf'));
 $('wsBildQuelle').onchange = () => { $('wsBildVorschau').innerHTML = $('wsBildQuelle').value ? `<img src="/api/vorschau?pfad=${encodeURIComponent($('wsBildQuelle').value)}" style="max-height:140px;border-radius:6px">` : ''; };
-$('wsOk').onclick = async () => {
-  wsFehler(); $('wsOk').disabled = true;
-  try { wsZeigen(await api('/api/werkstatt/starten', {prepared_id:WS_ID})); wsVerfolgen();
-  } catch(e) { wsFehler(e); } finally { $('wsOk').disabled = false; }
-};
-function wsVerfolgen(){
-  clearTimeout(WS_TIMER);
-  WS_TIMER=setTimeout(async ()=>{
-    try {
-      const z=await api('/api/werkstatt/status',{});
+async function wsVerfolgen(z){
+  if(WS_TIMER)return;
+  WS_TIMER=true;
+  const phase=wsZiel==='wsStFehler'?'wsStimme':'wsBild';
+  try {
+    await arbeit.mit(phase,async info=>{
+      if(!z)z=await api('/api/werkstatt/starten',{prepared_id:WS_ID});
+      while(z.status==='laeuft'){
+        wsZeigen(z);
+        laufzeitUI.anzeigen(z.zeitprognose);
+        info(z.fortschritt?.message||'');
+        await new Promise(resolve=>setTimeout(resolve,3000));
+        z=await api('/api/werkstatt/status',{});
+      }
       wsZeigen(z);
-      if (z.status==='laeuft') wsVerfolgen(); else WS_TIMER=null;
-    } catch(e){ wsFehler(e); WS_TIMER=null; }
-  },4000);
+    });
+    if(z.status==='fertig')$('wsErgebnisKarte').scrollIntoView({block:'nearest'});
+    if(z.status==='fehler')wsFehler(z.fehler||uiText('Erzeugung fehlgeschlagen','Generation failed'),wsZiel);
+  } catch(e){ wsFehler(e,wsZiel); }
+  finally { WS_TIMER=null; }
 }
+$('wsOk').onclick = async () => {
+  if(!WS_ID||WS_TIMER)return;
+  wsFehler(); $('wsOk').disabled=true;
+  try { await wsVerfolgen(); } finally { $('wsOk').disabled=false; }
+};
 document.querySelector('nav button[data-seite="werkstatt"]').addEventListener('click', async ()=>{
   if (WS_TIMER) return;
   try {
     const z=await api('/api/werkstatt/status',{});
-    if (z.status==='laeuft'){ wsZeigen(z); wsVerfolgen(); }
+    if (z.status==='laeuft'&&!WS_TIMER){
+      wsZiel=({'audio.speech':'wsStFehler','image.edit':'wsBildFehler'})[z.workflow]||'wsNeuFehler';
+      await wsVerfolgen(z);
+    }
   } catch(e){ wsFehler(e); }
 });
 function wsBilderListe(){
@@ -3145,10 +3356,7 @@ $('umschreibKnopf').onclick = async () => {
   const k = $('umschreibKnopf'); k.disabled = true; k.textContent = '⏳ Ollama schreibt um …';
   $('umschreibInfo').textContent = 'Das dauert meist 20–60 Sekunden (länger, wenn Ollama auf dem Prozessor läuft).';
   try {
-    const r = await fetch('/api/drehbuch_umschreiben', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({text, namen: echteNamen(), dauer: +$('dauer').value || 30, erfinden: $('erfinden').checked})});
-    const d = await r.json();
-    if (d.fehler) { $('umschreibInfo').textContent = '❌ ' + d.fehler; return; }
+    const d = await api('/api/drehbuch_umschreiben', {text, namen: echteNamen(), dauer: +$('dauer').value || 30, erfinden: $('erfinden').checked});
     DREHBUCH_VORHER = $('szenen').value; $('rueckKnopf').style.display = '';
     $('szenen').value = d.text;
     $('umschreibInfo').textContent = '✅ Umgeschrieben. Bitte durchlesen und anpassen. ' + (d.hinweis ? 'KI: ' + d.hinweis + ' ' : '') + (d.warnungen || []).map(w => '⚠️ ' + w).join(' ');
@@ -3259,9 +3467,120 @@ artUmschalten();
 
 
 // --- Regie-Konzept
+function ortAuswahlZeigen(p){
+  const de=SPR.aktiv!=='en', zeilen=p.positionsliste||[];
+  $('dialogHilfe').textContent=uiText(
+    'Wähle zuerst ein Ortselement aus der Szene, dann die Position. Der englische Text für Maestro ist bearbeitbar. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
+    'Choose a landmark in the scene, then a position, or edit the English text. Empty later positions for this character are filled in. Script directions are preserved.');
+  $('ortBezugLabel').textContent=uiText('Ort der festen Elemente · Bezeichnung mit dem Ortssteckbrief abgleichen','Setting of fixed elements · Match the location profile');
+  const ort=$('ortBezug'), wahl=$('ortWahl');
+  ort.value=p.konzept?.ortsbezug ?? p.ortsbezug ?? '';
+  ort.placeholder=uiText('Eigener Ort auf Englisch','Custom setting in English');
+  ort.setAttribute('aria-label',ort.placeholder);
+  wahl.setAttribute('aria-label',$('ortBezugLabel').textContent);
+  wahl.replaceChildren(new Option(uiText('Ort wählen oder rechts eintragen','Choose or enter setting'),''));
+  for(const [name,en] of [['Im Glühweinstand','inside the wooden mulled wine stall'],['Im Wintermarktstand','inside the wooden winter market stall'],['Im Holzkiosk','inside the wooden kiosk'],['Im Pavillon','inside the wooden pavilion'],['In der Bar','inside the bar'],['Wohnzimmer','living room'],['Küche','kitchen'],['Park','park']]){
+    wahl.add(new Option(de?name:en,en));
+  }
+  function abgleich(select,input){
+    const val=input.value.trim();
+    const bekannt=Array.from(select.options).some(o=>o.value===val);
+    select.options[0].textContent=val&&!bekannt?uiText('Eigene Angabe · Englisch','Custom entry'):select.dataset.leer;
+    select.value=bekannt?val:'';
+  }
+  wahl.dataset.leer=wahl.options[0].textContent;
+  ort.oninput=()=>abgleich(wahl,ort);
+  wahl.onchange=()=>{ort.value=wahl.value;ort.oninput();};
+  ort.oninput();
+  const elemente=new Map([['counter','Theke'],['table','Tisch'],['sofa','Sofa'],['bench','Bank'],['chair','Stuhl'],['window','Fenster'],['door','Tür'],['bar','Bar'],['shelf','Regal'],['floor','Boden']]);
+  for(const z of zeilen){
+    const en=z.wert?.split(' the ')[1];
+    if(en && z.anker && !elemente.has(en))elemente.set(en,z.anker);
+  }
+  const relationen=[['in front of','Vor'],['behind','Hinter'],['beside','Neben'],['at','An'],['on','Auf'],['by','Bei'],['in','In'],['to the left of','Links von'],['to the right of','Rechts von']];
+  const root=$('positionFelder');root.replaceChildren();
+  const felder=[];
+  for(const [i,z] of zeilen.entries()){
+    const l=document.createElement('label'), gruppe=document.createElement('div'), sel=document.createElement('select'), e=document.createElement('input');
+    l.textContent='Clip '+z.clip+' · Shot '+z.shot+' · '+z.figur+(z.anker?' · '+uiText('Drehbuch','Script')+' – '+z.anker:'');
+    gruppe.className='regieAuswahl';
+    sel.id='posWahl'+i;l.htmlFor=sel.id;
+    const ding=document.createElement('select');
+    ding.setAttribute('aria-label',l.textContent+' · '+uiText('Ortselement','Landmark'));
+    sel.add(new Option(uiText('Position wählen','Choose position'),''));
+    ding.add(new Option(uiText('Ortselement wählen','Choose landmark'),''));
+    const liste=z.auswahl??Array.from(elemente,([en,de])=>({en,de}));
+    for(const o of liste)ding.add(new Option(de?o.de:o.en,o.en));
+    function richtungen(wert){
+      const o=liste.find(x=>x.en===ding.value);
+      sel.options.length=1;
+      for(const [rel,wort] of relationen){
+        if(z.relation ? rel===z.relation : !o?.rel || o.rel.includes(rel) || rel.startsWith('to the ')){
+          sel.add(new Option(de?wort:rel,rel));
+        }
+      }
+      sel.value=z.relation||wert||'';
+      if(sel.selectedIndex<0)sel.value='';
+      sel.disabled=!!z.relation||!ding.value;
+    }
+    e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position auf Englisch','Position in English');
+    e.setAttribute('aria-label',l.textContent+' · Maestro English');
+    const sync=()=>{
+      const [rel,ort]=e.value.trim().split(' the ');
+      sel.value=z.relation||rel||'';
+      if(sel.selectedIndex<0)sel.value='';
+      ding.value=ort||'';
+      if(ding.selectedIndex<0)ding.value='';
+      ding.options[0].textContent=ort&&!ding.value?uiText('Eigene Angabe','Custom entry'):uiText('Ortselement wählen','Choose landmark');
+      richtungen(rel);
+    };
+    const f={z,e,sync};
+    function uebernehmen(){
+      f.quelle=null;
+      for(const folge of felder.slice(i+1)){
+        if(folge.z.figur!==z.figur)continue;
+        if(folge.quelle!==f && folge.e.value.trim())break;
+        if(folge.z.relation&&!e.value.trim().startsWith(folge.z.relation+' the '))break;
+        if(folge.z.anker && folge.z.anker!==z.anker)break;
+        if(folge.z.auswahl && ding.value && !folge.z.auswahl.some(o=>o.en===ding.value))break;
+        folge.e.value=e.value.trim();folge.quelle=f;folge.sync();
+      }
+    }
+    ding.onchange=()=>{richtungen(sel.value);if(sel.value||!ding.value)sel.onchange();else e.value='';};
+    sel.onchange=()=>{
+      e.value=sel.value && ding.value ? sel.value+' the '+ding.value : '';
+      uebernehmen();
+    };
+    e.oninput=sync;e.onchange=uebernehmen;
+    felder.push(f);sync();
+    gruppe.append(ding,sel,e);root.append(l,gruppe);
+  }
+}
 function konzeptZeigen(p){
+  const hybrid=!!p.hybrid;
+  $('konzeptKarte').dataset.hybrid=hybrid?'1':'0';
+  $('konzeptKarte').querySelector('p.hinweis').hidden=hybrid;
+  $('dialogFelder').hidden=!hybrid;
+  $('dialogFehler').textContent='';
+  $('dialogTitel').textContent=uiText('Figuren am Drehort','Characters on set');
+  if(hybrid) ortAuswahlZeigen(p);
+  else { $('positionFelder').replaceChildren(); $('ortBezug').value=''; }
+  for(const id of ['k_grundidee','k_story_bogen','k_look']){
+    $(id).hidden=hybrid;$(id).previousElementSibling.hidden=hybrid;
+  }
+  for(const id of ['k_orte','k_figuren']) $(id).parentNode.hidden=hybrid;
+  $('k_motive').parentNode.style.gridColumn=hybrid?'1 / -1':'';
+  $('k_shots').hidden=hybrid;
+  $('k_shots').previousElementSibling.hidden=hybrid;
+  $('k_shots').previousElementSibling.previousElementSibling.hidden=hybrid;
+  $('konzeptNeu').hidden=hybrid;
   $('k_motive').previousElementSibling.textContent = p.art === 'kurzfilm' ?
     uiText('Requisiten und Positionen im Verlauf','Props and positions over time') : t('Wiederkehrende Motive (eins pro Zeile)');
+  $('k_motive').placeholder=p.art==='kurzfilm'?uiText('Zuckerstange = a single red-and-white striped candy cane: Tisch → Tom → Mallemaus','Candy cane = a single red-and-white striped candy cane: table → Tom → Mallemaus'):'';
+  if(hybrid){
+    $('k_motive').previousElementSibling.textContent=uiText('Projektliste · Deutsch = a single English name (eine Requisite pro Zeile)','Project list · German = a single English name (one prop per line)');
+    $('k_motive').placeholder='';
+  }
   const k = p.konzept || {}; const infos = p.shot_infos || [];
   $('k_grundidee').value = k.grundidee || ''; $('k_story_bogen').value = k.story_bogen || ''; $('k_look').value = k.look || '';
   $('k_orte').value = (k.orte || []).join('\n'); $('k_motive').value = (k.motive || []).join('\n');
@@ -3278,12 +3597,12 @@ function konzeptZeigen(p){
 function konzeptLesen(){
   const zeilen = id => $(id).value.split('\n').map(z => z.trim()).filter(Boolean);
   return { grundidee:$('k_grundidee').value, story_bogen:$('k_story_bogen').value, look:$('k_look').value,
-    orte:zeilen('k_orte'), motive:zeilen('k_motive'),
+    orte:zeilen('k_orte'), motive:zeilen('k_motive'), ortsbezug:$('ortBezug').value.trim(), positionen:[...$('positionFelder').querySelectorAll('input')].map(e=>e.value.trim()),
     figuren:zeilen('k_figuren').map(z => { const i = z.indexOf(':'); return i > 0 ? {name:z.slice(0,i).trim(), beschreibung:z.slice(i+1).trim()} : {name:z, beschreibung:''}; }),
     shots:[...document.querySelectorAll('#k_shots textarea')].map(t => ({nr:+t.dataset.nr, idee:t.value})) };
 }
-$('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis(); try { await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgen(); } catch(e) { $('fehler').textContent = e.message; } };
-$('konzeptNeu').onclick = async () => { try { await api('/api/konzept_neu', {}); verfolgen(); } catch(e) { $('fehler').textContent = e.message; } };
+$('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis(); try { const a = await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgStand(a); } catch(e) { $('dialogFehler').textContent = $('fehler').textContent = e.message; } };
+$('konzeptNeu').onclick = async () => { try { const a = await api('/api/konzept_neu', {}); verfolgStand(a); } catch(e) { $('fehler').textContent = e.message; } };
 
 // --- Suno-Text Vorschau
 function sunoInfo(){
@@ -3768,6 +4087,7 @@ $('bildStart').onclick = async () => {
     bildTimer = setInterval(async () => {
       const z = await api('/api/bild_erzeugen');
       $('bildStand').textContent = z.fehler ? '❌ ' + z.fehler : (z.meldung || z.status);
+      if(z.laeuft && z.zeitprognose?.n!=null) $('bildStand').textContent+=' · '+laufzeitUI.zeile(z.zeitprognose);
       if (!z.laeuft) {
         clearInterval(bildTimer); $('bildStart').disabled = false;
         if (z.status === 'fertig') { $('bildErgebnis').src = '/api/vorschau?pfad=' + encodeURIComponent(z.datei); $('bildErgebnis').style.display = ''; $('bildNehmen').style.display = ''; }
@@ -3951,6 +4271,7 @@ let STAND = {}, PROJ_GEAENDERT = false, CFG_GEAENDERT = false, RENDER_REITER_GEW
 function schrittSetzen(id, art, text){ const el = $(id); el.className = 'schritt' + (art ? ' ' + art : ''); el.textContent = text || ''; }
 async function standHolen(){
   let st; try { st = await api('/api/stand'); } catch(e) { return; }
+  arbeit.beobachten(st.arbeit);
   const vorher = STAND.status; STAND = st; const s = st.status || '';
   $('konzeptOffen').hidden = s !== 'konzept_wartet';
   $('kopfName').textContent = st.name || 'kein Projekt';
@@ -4032,7 +4353,7 @@ function projGespeichert(){ PROJ_GEAENDERT = false; $('ungespeichert').textConte
   document.addEventListener(ev, e => {
     if (!e.target.closest('#projekt .hauptspalte,#easyInhalt') || e.target.closest('#kShotliste,#testKarte,#goBox,#dingKarte,#planKarte,#nebenKarte,#kFreigabe')) return;
     if (e.target.id && KEIN_PROJEKTFELD.has(e.target.id)) return;
-    if (e.target.closest('#konzeptKarte,#claudeKarte,#briefingBruecke')) return;
+    if (e.target.closest('#konzeptKarte,#listeNachPlan,#claudeKarte,#briefingBruecke')) return;
     projGeaendert();
   });
   document.querySelector('#einstellungen').addEventListener(ev, e => {
@@ -4117,7 +4438,7 @@ function benchVerfolgen(){
 }
 $('benchPruefen').onclick = async () => {
   $('benchFehler').textContent = ''; $('benchPlan').innerHTML = '';
-  try { await api('/api/benchmark/pruefen', {bild: $('benchBild').value}); benchVerfolgen(); } catch(e) { $('benchFehler').textContent = e.message; }
+  try { const a = await api('/api/benchmark/pruefen', {bild: $('benchBild').value}); $('benchFehler').textContent = a.fehler || ''; benchLaden(); } catch(e) { $('benchFehler').textContent = e.message; }
 };
 $('benchKopieren').onclick = async () => {
   try { await navigator.clipboard.writeText($('benchText').value); $('benchKopierInfo').textContent = '✅ kopiert'; }
@@ -4180,8 +4501,8 @@ const EASY_SCHRITTE = [
     } },
   { titel:'Konzept', frage:'Passt die Idee fürs ganze Video?',
     text:'Die KI schlägt Grundidee, Story-Bogen, Look, Orte, Figuren und eine Idee je Shot vor. Ändere, was dir nicht gefällt – dann schreibt sie daraus die Prompts für Maestro. „Neues Konzept vorschlagen“ würfelt neu.',
-    teile:['konzeptKarte','claudeKarte'], weiterText:'Konzept übernehmen & Prompts schreiben →',
-    leer: () => ($('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none')
+    teile:['konzeptKarte','claudeKarte','listeNachPlan'], weiterText:'Konzept übernehmen & Prompts schreiben →',
+    leer: () => ($('listeNachPlan').hidden && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none')
       ? ($('planKnopf').disabled ? '⏳ Die KI arbeitet am Konzept – das dauert je nach Rechner ein bis wenige Minuten. Unten siehst du den Fortschritt.'
                                  : uiText('Bitte unter KI-Regie das Konzept erstellen.','Create the concept in AI director.')) : '',
     pruefen: () => $('konzeptKarte').style.display === 'none' ? ($('claudeKarte').style.display !== 'none' ? 'Bitte die Antwort der KI oben einfügen und „Antwort übernehmen“ klicken.' : 'Noch kein Konzept da.') : '',
@@ -4255,12 +4576,17 @@ function easyZurueckLegen(){
 }
 const easyWert = v => typeof v === 'function' ? v() : v;
 function easyZeigen(n){
-  if (n===4) { lookInfo(); bau?.zeigen(); }
+  if ([4,8,9].includes(n)) lookInfo();
+  if (n===4) bau?.zeigen();
   n = Math.min(10, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
   const st = EASY_SCHRITTE[n - 1];
   easyZurueckLegen(); st.teile.forEach(easyHolen);
   $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = uiText('Schritt '+n+' von 10','Step '+n+' of 10')+' · '+t(easyWert(st.titel));
   $('easyText').textContent = easyWert(st.text);
+  if(n===6 && $('konzeptKarte').dataset.hybrid==='1'){
+    $('easyTitel').textContent=uiText('Stimmen Requisiten und Positionen?','Are props and positions correct?');
+    $('easyText').textContent=uiText('Prüfe die Namen und die Position jeder Figur. Der Assistent setzt Dialoge, Zeiten und Übergaben ein.','Review names and character positions. The assistant inserts speech, timing and handovers.');
+  }
   EASY.status = ''; easyStatus();
   const aktiv = $('easySchritte').querySelector('.jetzt');
   $('easySchritte').scrollLeft = aktiv.offsetLeft - $('easySchritte').offsetLeft;
@@ -4276,7 +4602,8 @@ function easySpiegeln(){
   const st = EASY_SCHRITTE[EASY.schritt - 1];
   easyStatus();
   const uebernommen = EASY.schritt===6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none';
-  if (EASY.schritt===6) $('easyWeiter').textContent = uebernommen ? uiText('Zur Promptprüfung →','Check prompts →') : st.weiterText;
+  if (EASY.schritt===6) $('easyWeiter').textContent = $('claudeKarte').style.display!=='none' ?
+    uiText('Antwort übernehmen →','Accept response →') : uebernommen ? uiText('Zur Promptprüfung →','Check prompts →') : st.weiterText;
   const leer = uebernommen ? uiText('Konzept bereits übernommen. Für einen neuen Entwurf zurück zur KI-Regie.','Concept accepted. Return to AI director for a new draft.') : st.leer ? st.leer() : '';
   $('easyLeer').style.display = leer ? 'block' : 'none'; $('easyLeer').textContent = leer;
   const log = ($('log').textContent || '').trim();
@@ -4322,6 +4649,10 @@ $('easyZurueck').onclick = () => easyZeigen(EASY.schritt - 1);
 $('easyWeiter').onclick = async () => {
   if ([4,5].includes(EASY.schritt) && nurLook()) return variante(false);
   const st = EASY_SCHRITTE[EASY.schritt - 1];
+  if (EASY.schritt === 6 && $('claudeKarte').style.display!=='none'){
+    if (!$('claudeAntwort').value.trim()) return $('claudeAntwort').focus();
+    return $('claudeUebernehmen').click();
+  }
   if (EASY.schritt === 6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none') return easyZeigen(7);
   if (easyFehlerText(st.pruefen ? st.pruefen() : '')) return;
   if (st.weiter) { await st.weiter(); return; }
@@ -4345,17 +4676,61 @@ function nurLook(){
   return (a.look||'') !== b.look && JSON.stringify(a.genres||[]) === JSON.stringify(b.genres)
       && JSON.stringify({...alt,stil:neu.stil}) === JSON.stringify(neu);
 }
+function bildLook(hinweis){
+  const text = hinweis.toLowerCase().replace(/[_-]/g,' ');
+  if (/\b(?:3d|cgi|pixar|dreidimensional\w*)\b/.test(text)) return 'animation3d';
+  if (/\b(?:pixel art|pixelart|8 bit|16 bit)\b/.test(text)) return 'retro';
+  if (/\b(?:anime|manga|2d|comic\w*|zeichentrick\w*|cartoon\w*)\b/.test(text)) return 'anime';
+  if (/\b(?:photo|photograph\w*|foto|fotograf\w*|photorealistic|fotorealistisch\w*|live action)\b/.test(text)) return 'realistisch';
+  return '';
+}
+function bauWetterHinweis(refs){
+  const innen=refs.some(([,g])=>g.rolle==='scene' && /\b(?:indoors?|interior|innenraum|innen|bar|kneipe|wohnzimmer|living room)\b/i.test([g.label,g.steckbrief].join(' ')) && !/\b(?:outdoor|outside|open air|draußen)\b/i.test(g.steckbrief||''));
+  if(!innen) return '';
+  const b=bau?.daten()?.baukasten;
+  return [b?.basis,...(b?.szenen||[]).map(s=>s.werte)].some(v=>/snow|rain|schnee|regen/i.test(v?.weather||'')) ?
+    uiText('⚠ Niederschlag im Innenraum gewählt. Bitte Wetter im Szenenbaukasten prüfen.','⚠ Precipitation selected indoors. Check the weather in the scene builder.'):'';
+}
 function lookInfo(bilder=[]){
-  if (bilder.length) $('regieBefund').dataset.vision = JSON.stringify(bilder);
-  else bilder=JSON.parse($('regieBefund').dataset.vision || '[]');
+  const befund = $('regieBefund').dataset;
+  const refs = Object.entries(GEWAEHLT).filter(([,g])=>['character','scene'].includes(g.rolle));
+  const auswahl = JSON.stringify(refs.map(([pfad,g])=>[pfad,g.label,g.rolle]));
+  if (bilder.length && bilder.some(b=>b.sichtbar)){
+    befund.vision = JSON.stringify(bilder);
+    befund.auswahl = auswahl;
+  }
+  if (befund.auswahl !== auswahl) delete befund.vision;
+  bilder = JSON.parse(befund.vision || '[]');
   $('lookOnly').hidden = !nurLook();
-  const refs = Object.entries(GEWAEHLT).filter(([pfad,g])=>g.rolle === 'character' &&
-    /\b(comic\w*|3d|cartoon\w*|anime|trickfilm\w*|cgi|zeichentrick\w*)\b/i.test(
-      [name(pfad),g.beschreibung,g.steckbrief,bilder.find(x=>x.label===g.label)?.sichtbar].join(' ')));
-  $('lookWarn').textContent = stilWert().look==='realistisch' && refs.length ?
-    uiText('⚠ Dateiname oder Beschreibung deutet auf Comic/3D hin. Das Bild kann den realistischen Look überlagern. ',
-           '⚠ File name or description suggests cartoon/3D. The image may override the realistic look. ') +
-    refs.map(([pfad,g])=>g.label||name(pfad)).join(', ') : '';
+  const ziel=stilWert().look, anders=[], offen=[];
+  const titel=id=>t(STIL_LOOKS.find(x=>x[0]===id)[2]);
+  if (ziel) for (const [pfad,g] of refs){
+    const bezeichnung=g.label||name(pfad);
+    const analyse=bilder.find(b=>b.label===bezeichnung && b.rolle===g.rolle)?.sichtbar;
+    const stil=bildLook(analyse||'') || bildLook([g.beschreibung,g.steckbrief,name(pfad)].join(' '));
+    if (!stil) offen.push(bezeichnung);
+    else if (stil!==ziel) anders.push(bezeichnung+' ('+titel(stil)+')');
+  }
+  const zeilen=[];
+  for(const [pfad,g] of refs){
+    if(g.rolle!=='character') continue;
+    const label=g.label||name(pfad);
+    const sicht=bilder.find(b=>b.label===label && b.rolle===g.rolle)?.sichtbar||'';
+    const text=[name(pfad),g.beschreibung,g.steckbrief,sicht].join(' ').replace(/[_-]+/g,' ');
+    if(/turn ?around|(?:model|character|pose) ?sheet|figurenbogen|charakterbogen|mehrere ansichten|front.{0,30}side.{0,30}back/i.test(text))
+      zeilen.push('⚠ '+label+uiText(' – möglicher Figurenbogen. Bitte ein Einzelbild mit nur einer Ansicht verwenden.',' – possible character sheet. Use a single image showing one view.'));
+  }
+  const wetter=bauWetterHinweis(refs);
+  if(wetter) zeilen.push(wetter);
+  if (anders.length) zeilen.push(uiText('⚠ Gewählt ist '+titel(ziel)+'. Hinweise auf einen anderen Look bei ',
+    '⚠ Selected style is '+titel(ziel)+'. Possible style mismatch for ')+anders.join(', ')+
+    uiText('. Referenzbilder können den Stil stärker prägen als der Prompt. Bitte Bilder oder Look prüfen.',
+           '. Reference images can outweigh the prompt. Please check the images or style.'));
+  if (offen.length) zeilen.push(uiText('Bildstil unklar bei ','Style unknown for ')+offen.join(', ')+
+    uiText('. Bei Bedarf unter KI-Regie die lokale Bildanalyse aktivieren.','. Optional: run local image analysis under AI director.'));
+  for (const el of document.querySelectorAll('#lookWarn,.lookHinweis')){
+    el.textContent=zeilen.join(' '); el.hidden=!zeilen.length;
+  }
 }
 $('duplizieren').onclick = () => variante(true);
 $('lookOnly').onclick = () => variante(false);

@@ -1,0 +1,11 @@
+1. Tom stellt sich mit einer a single red-and-white striped candy neben Mallemaus an die Bar
+Tom: Na, schöne Frau? Lust auf meine a single red-and-white striped candy?
+2. Mallemaus mustert ihn erst pikiert, dann grinst sie und nimmt die a single red-and-white striped candy
+Mallemaus: Ganz schön klein, deine a single red-and-white striped candy.
+3. Beide lachen, Mallemaus steckt sich die a single red-and-white striped candyin den Mund
+
+Drehbuch wortgetreu umsetzen. Pro Dialogzeile ein Shot mit Endzustand. Nur die jeweils sprechende Figur bewegt den Mund. Jedes Requisit gibt es einmal. Positionen bleiben bis zur sichtbaren Änderung erhalten.
+
+Kameravorschläge
+1. Tom · Totale · static · Tom is standing next to Mallemaus at the bar, both in their described positions.
+2. Mallemaus · Totale · static · Mallemaus is holding thea single red-and-white striped candy, both characters in their described positions.

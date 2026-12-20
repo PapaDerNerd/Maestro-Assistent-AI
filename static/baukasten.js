@@ -5,7 +5,7 @@ function szenenBaukasten(root, kontext, aendern, t) {
   const felder=[
     ['time',0,'◷',t('Tageszeit','Time of day'),[
       ['Morgen','morning',/morgens?|morgendämmerung|morning|sunrise|dawn/],
-      ['Mittag','midday',/mittags?|noon|midday/],['Abend','evening',/abends?|abendlicht|evening|sunset|dusk/],
+      ['Tag','daytime',/tag|tagsüber|daytime|daylight/],['Mittag','midday',/mittags?|noon|midday/],['Abend','evening',/abends?|abendlicht|evening|sunset|dusk/],
       ['Nacht','night',/nachts?|nächtlich\w*|night(?:time)?|midnight/]]],
     ['light',0,'☀',t('Licht','Lighting'),[
       ['Warm','warm light',/warm(?:es?|em|en)? (?:licht|beleuchtung|light(?:ing)?|glow)|kerzenlicht|candlelight/],

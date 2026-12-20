@@ -41,12 +41,19 @@ def projekt_stand() -> dict:
     p = AKTUELL
     status = str(p.get("status") or "")
     return {"name": p.get("name") or "", "status": status, "status_de": STATUS_DE.get(status, ""),
+            "arbeit": AUFGABE.get("art") if AUFGABE.get("laeuft") else "",
             "clips": len(p.get("prompts") or p.get("fenster") or []), "verwaist": bool(p.get("verwaist")),
             "schnitte": len(p.get("schnitte") or []), "exporte": len(p.get("exporte") or []),
             "rejoins": len(p.get("maestro_rejoins") or [])}
 
 
 def get(h, url):
+    if url.path == "/api/lernzeit":
+        import lernzeit
+        return h._json(lernzeit.stand(parse_qs(url.query).get("id",[""])[0]))
+    if url.path == "/api/zeitstatistik":
+        import lernzeit
+        return h._json(lernzeit.statistik())
     if url.path == "/api/sicherungen":
         return h._json({"version": VERSION, "sicherungen": aktualisieren.sicherungen(),
                         "ordner": str(aktualisieren.SICHERUNGEN)})
@@ -126,6 +133,12 @@ def _update_gesperrt(url) -> str:
 
 
 def post(h, url, body):
+    if url.path == "/api/zeitstatistik/reset":
+        import lernzeit
+        if body.get("bestaetigt") is not True:
+            return h._json({"fehler":"OK?"},400)
+        lernzeit.reset()
+        return h._json({"ok":True})
     if url.path in ("/api/benchmark/pruefen", "/api/benchmark/starten"):
         import benchmark
         from zustand import im_hintergrund

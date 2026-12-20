@@ -411,7 +411,7 @@ Unter <b>Advanced / manual setup</b> steht ein Befehl mit <code>--client …</co
 <b>Werkstatt:</b> „Funktionen prüfen“ zeigt, welche Maestro-Zusatzmodelle installiert sind, und lädt fehlende auf Wunsch herunter. <b>Stimme erzeugen:</b> Stimme beschreiben, Probesatz eingeben, prüfen, mit OK erzeugen – die Datei landet im Ordner Stimmen. <b>Bild bearbeiten:</b> Referenzbild wählen und beschreiben, was anders sein soll (z. B. Outfit); mit Haken „als gutes Referenzbild“ wird es Ganzkörper, aufrecht, neutraler Hintergrund. Auch hier gilt: erst Tabelle, dann OK.	<b>Workshop:</b> “Check features” shows which Maestro add-on models are installed and downloads missing ones on request. <b>Create voice:</b> describe the voice, enter a sample sentence, check, create with OK – the file goes into the Stimmen folder. <b>Edit image:</b> choose a reference image and describe what should be different (e.g. outfit); with the tick “as a good reference image” it becomes full body, upright, neutral background. Here too: first the table, then OK.
 <b>Titelkarten:</b> Im Projekt Vor- und/oder Abspann eintragen. Maestro rendert den Text exakt (ohne KI) und hängt die Karten an den Film. Für Text <i>im</i> Bild weiterhin „✎ Text einblenden“ nutzen.	<b>Title cards:</b> Enter an opening and/or end card in the project. Maestro renders the text exactly (without AI) and adds the cards to the film. For text <i>in</i> the picture keep using “✎ Add text overlay”.
 <b>Texteinblendung:</b> Im Drehbuch eine Zeile <code>Text: schöne Tage euch allen</code> schreiben – sie geht nicht an H3 (das macht Buchstabensalat). Nach dem Render beim Video auf „✎ Text einblenden“ klicken: Text, Position, Zeit, Farbe wählen. ffmpeg schreibt ihn sauber ins Video, das Original bleibt erhalten. Findet der Assistent ffmpeg nicht, in den Einstellungen den Pfad eintragen.	<b>Text overlay:</b> In the script write a line <code>Text: happy holidays to all of you</code> – it does not go to H3 (which makes letter salad). After the render click “✎ Add text overlay” at the video: choose text, position, time, colour. ffmpeg writes it cleanly into the video, the original is kept. If the assistant cannot find ffmpeg, enter the path in Settings.
-<b>Stimmproben:</b> In der Besetzung (nur Kurzfilm) pro Figur eine Audiodatei als „Stimme“ wählen – am besten aus dem Ordner <code>Stimmen</code>. 5–7 Sekunden, nur diese eine Person spricht, keine Musik, wenig Hall. H3 übernimmt nur den Klang der Stimme, gesprochen wird dein Drehbuch-Text. Pro Clip höchstens 2 Stimmen. Keine Stimmen echter Personen ohne deren Erlaubnis.	<b>Voice samples:</b> In the cast (short film only) choose an audio file as “Voice” per character – ideally from the <code>Stimmen</code> folder. 5–7 seconds, only this one person speaking, no music, little reverb. H3 only takes the sound of the voice, the words spoken are your script text. At most 2 voices per clip. No voices of real people without their permission.
+<b>Stimmproben:</b> Maestro kann die Stimme wählen. Für einen gleichbleibenden Klang kannst du im Kurzfilm pro Figur eine Audiodatei auswählen – am besten aus dem Ordner <code>Stimmen</code>. 5–7 Sekunden, nur diese eine Person spricht, keine Musik, wenig Hall. H3 übernimmt nur den Klang der Stimme, gesprochen wird dein Drehbuch-Text. Pro Clip höchstens 2 Stimmen. Keine Stimmen echter Personen ohne deren Erlaubnis.	<b>Voice samples:</b> Maestro can choose the voice. For consistency you can select an audio file for each short film character – ideally from the <code>Stimmen</code> folder. 5–7 seconds, only this one person speaking, no music, little reverb. H3 only takes the sound of the voice, the words spoken are your script text. At most 2 voices per clip. No voices of real people without their permission.
 <b>Kurzfilm mit Dialogen:</b> Im Feld „Drehbuch“ jede Szene nummeriert („1. …“), die Dialoge ohne Nummer darunter als <code>Name: Text</code>. Der Name muss genau wie in der Besetzung heißen (z. B. „Tom“ statt „Figur 1“). Die KI erfindet keine Dialoge: der Assistent setzt jede Zeile wörtlich in den passenden Clip (Maestro-Format <code>Tom says, <d>[German] …</d></code>). Faustregel: 2,8 Wörter pro Sekunde, also höchstens ca. 20 Wörter pro 8–10-s-Clip. Kurze Sätze klingen am besten. Englisch funktioniert laut Maestro-Leitfaden am zuverlässigsten.	<b>Short film with dialogue:</b> In the “Script” field number every scene (“1. …”), the dialogue without a number below as <code>Name: text</code>. The name must be exactly as in the cast (e.g. “Tom” instead of “Character 1”). The AI does not invent dialogue: the assistant puts every line word for word into the matching clip (Maestro format <code>Tom says, &lt;d&gt;[German] …&lt;/d&gt;</code>). Rule of thumb: 2.8 words per second, so at most approx. 20 words per 8–10 s clip. Short sentences sound best. According to Maestro’s guide, English works most reliably.
 <b>Prüfen & Freigeben:</b> Tabelle ansehen, Prompts ggf. ändern, dann Haken setzen und „Rendern starten“.	<b>Review & Approve:</b> Look at the table, change prompts if needed, then tick the box and “Start rendering”.
 <b>Rendern:</b> Ollama wird vorher automatisch entladen, damit die Grafikkarte frei ist.	<b>Rendering:</b> Ollama is unloaded automatically beforehand so the graphics card is free.
@@ -609,7 +609,7 @@ Rückfragen	Follow-up questions
 Entwurf prüfen oder unten antworten und erneut analysieren. Das Briefing bleibt bis zur Übernahme unverändert.	Review the draft or answer below and analyse again. Your brief stays unchanged until you apply the draft.
 Briefing übernommen. Bitte das Projekt speichern.	Brief applied. Please save your project.
 Bisheriges Briefing	Previous brief
-Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe den englischen Prompt und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.	Describe a character, place or prop. Review the English prompt and German translation before starting. The image is saved under Bilder in the media folder.
+Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe die englische Bildbeschreibung und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.	Describe a character, place or prop. Review the English image description and German translation before starting. The image is saved under Bilder in the media folder.
 Bildbeschreibung	Image description
 Konzept noch nicht übernommen	Concept not yet accepted
 🖼 Bild erzeugen	🖼 Generate image
@@ -651,3 +651,28 @@ KI	AI
 Antwort von Claude, Gemini oder ChatGPT hier einfügen	Paste the response from Claude, Gemini or ChatGPT here
 Claude, Gemini und ChatGPT per Kopieren nutzen. Du entscheidest, welche Texte und Bilder du im Chat einfügst.	Use Claude, Gemini and ChatGPT via copy and paste. You decide which text and images to share in chat.
 Antworten in den Entwurf einarbeiten	Apply answers to draft
+Empfohlen für deine Grafikkarte	Recommended for your graphics card
+Auf dieser Konfiguration getestet	Tested on this configuration
+Ungetesteter Startwert	Untested starting point
+Alternative	Alternative
+Keine passende Empfehlung im Maestro-Angebot.	No suitable recommendation in Maestro’s catalog.
+Für eine Empfehlung fehlt eine erkannte NVIDIA-Grafikkarte mit mindestens 6 GB VRAM.	A recommendation requires a detected NVIDIA graphics card with at least 6 GB of VRAM.
+Für Referenzbilder passend zur Speicherstufe.	For reference images at this memory tier.
+Beim Bearbeiten hat die Wiedererkennbarkeit der Figur Vorrang. Behalte den Bild-Look des Projekts bei.	Editing prioritises character identity. Keep the project’s visual style.
+Bei knappem VRAM kann 9B Daten in den Arbeitsspeicher auslagern und langsamer laufen.	With limited VRAM, 9B may offload data to system RAM and run more slowly.
+Bereits installiert	Already installed
+Download erforderlich	Download required
+Die Empfehlung ändert keine Modelleinstellungen.	Recommendations do not change model settings.
+Weitere Modelle	More models
+Bilder erzeugen	Generate images
+Bilder bearbeiten	Edit images
+Kurzfilme / Musikvideos (H3)	Short films / music videos (H3)
+Stimmen erzeugen (Sprachmodelle)	Generate voices (speech models)
+Stimmproben per Beschreibung erzeugen	Create voice samples from a description
+neue Figuren/Orte als Referenz erzeugen	Create reference images for characters and locations
+Titelkarten (Vor-/Abspann)	Title cards (opening/end credits)
+eingebaut	Built in
+Kompaktere Variante für schnelle Referenzbilder.	Smaller model for quick reference images.
+Die 32B-Variante ist für viel Grafikspeicher vorgesehen.	The 32B model is intended for high VRAM capacity.
+Alternative · ungetestet	Alternative · untested
+Alternative · getestet	Alternative · tested

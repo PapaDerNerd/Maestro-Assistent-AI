@@ -3,6 +3,9 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import dialogplan
+import lernzeit
+
 import steckbrief
 import kontinuitaet
 
@@ -166,6 +169,11 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
             continue
         if not re.search(r"\b" + re.escape(wort) + r"\b", bekannt, re.I) and wort not in requisiten:
             requisiten.append(wort)
+    import requisiten as register
+    for key,o in register.inventar(projekt).items():
+        if o.en and sichtbar(o.en) and o.en not in requisiten:
+            requisiten[:]=[w for w in requisiten if w!=key and not o.en.endswith(" "+w)]
+            requisiten.append(o.en)
     vergleich = not vorher or not ende or steckbrief.uebergabe_satz(vorher, text, projekt)
     return {
         "figuren": [n for n in dict.fromkeys(namen) if genannt(n)],
@@ -204,7 +212,9 @@ def aktualisiere_zustaende(projekt, clips):
         report = kontinuitaet.bericht(projekt,c.get("nr"),text,vorher,c.get("prompt_de"))
         c["zustaende"] = report["zustaende"]
         c["warnungen"] = [w for w in c.get("warnungen") or [] if w["regel"]!="kontinuitaet"] + report["hinweise"]
-        c["requisiten_de"] = [kontinuitaet.DINGE.get(kontinuitaet.ALIAS.get(w), (w,))[0] for w in c.get("requisiten") or []]
+        import requisiten
+        de = {o.en:o.de for o in requisiten.inventar(projekt).values()}
+        c["requisiten_de"] = [de.get(w,kontinuitaet.DINGE.get(kontinuitaet.ALIAS.get(w), (w,))[0]) for w in c.get("requisiten") or []]
         vorher = text
 
 
@@ -344,15 +354,19 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     for i, p in enumerate(prompts, 1):
         melden(f"Sprachprüfung und Übersetzung für Clip {i}/{len(prompts)}")
         prompt_sprache.pruefen(ollama(), p, namen)
+        if p.get("prompt_de"):
+            p["prompt_de"] = kontinuitaet.anzeige(projekt, p["prompt_de"])
         if not p.get("sprachfehler") and not p.get("prompt_de"):
             melden(prompt_sprache.KEIN_DE)
     clips = _clips_anzeige(fenster, prompts)
-    konflikt = any(w.get("regel") == "kontinuitaet" and w["stufe"] == "rot" for c in clips for w in c["warnungen"])
+    if projekt is not AKTUELL:
+        aktualisiere_zustaende(projekt, clips)
+    konflikt = any(w["stufe"] == "rot" for c in clips for w in c["warnungen"])
     if konflikt or any(p.get("sprachfehler") for p in prompts):
         projekt.update(status="abgelehnt", prepared_id=None, vorbereitet=None, plan=None, tabelle=None,
                        clips_anzeige=clips)
         planer.projekt_speichern(projekt)
-        melden(kontinuitaet.FEHLER if konflikt else prompt_sprache.FEHLER)
+        melden("Bitte die roten Hinweise in der Shotliste prüfen." if konflikt else prompt_sprache.FEHLER)
         return
     protokoll.eintragen(projekt, "prompt", f"{len(prompts)} Prompt(s) gehen zur Prüfung an Maestro",
                         prompts=[{"nr": p.get("nr"), "video_prompt": p.get("video_prompt")} for p in prompts])
@@ -397,6 +411,10 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
         renderzeit=planer.renderzeit_schaetzen(fenster, zeiten.refiner_faktor()[0] if projekt.get("self_refiner") else 1.0), status="wartet_auf_ok",
         frames=sum(int(f.get("native_duration_frames") or f.get("duration_frames") or 0) for f in fenster),
     )
+    projekt["zeitprognose"] = lernzeit.prognose(lernzeit.projektzeit(projekt))
+    if projekt["zeitprognose"]["n"]:
+        import deutsch
+        projekt["renderzeit"] = "≈ " + deutsch.dauer(projekt["zeitprognose"]["sek"])
     if not projekt["prepared_id"]:
         raise MaestroFehler("Maestro hat keine prepared_id geliefert: " + json.dumps(vorbereitet)[:500])
     planer.projekt_speichern(projekt)
@@ -478,7 +496,24 @@ def ausrichten(projekt: dict) -> None:
 
 
 # ------------------------------------------------------------ Planen
+def kopierauftraege(projekt,ziel):
+    kontext,fenster=projekt["_kontext"],projekt["fenster"]
+    if projekt.get("hybrid"):
+        text=dialogplan.auftrag(projekt)
+        auftraege={z:"Hallo "+info["name"]+"!\n"+text for z,info in claude_bruecke.ZIELE.items()}
+        projekt.update(konzept_auftraege=auftraege,claude_auftrag=auftraege[ziel],ki_ziel=ziel)
+        return
+    standard = claude_bruecke.auftrag_bauen(projekt, kontext, fenster)
+    projekt["konzept_auftraege"] = dict(claude=standard,
+        chatgpt=standard.replace("Hallo Claude!", "Hallo ChatGPT!", 1),
+        gemini=claude_bruecke.auftrag_gemini(projekt, kontext, fenster))
+    projekt["claude_auftrag"] = projekt["konzept_auftraege"][ziel]
+    projekt["ki_ziel"] = ziel
+
+
 def plan_erstellen(eingabe: dict) -> None:
+    if eingabe.get("name") and eingabe.get("name")==AKTUELL.get("name"):
+        eingabe["requisit_namen"]=dict(AKTUELL.get("requisit_namen") or {})
     AKTUELL.clear()
     AKTUELL.update(eingabe)
     projekt = AKTUELL
@@ -509,7 +544,8 @@ def plan_erstellen(eingabe: dict) -> None:
     melden(f"Maestro schlaegt {len(fenster)} Shots vor. Modell: {kontext.get('model_type')}")
     if projekt.get("art") != "kurzfilm":
         ausrichten(projekt)
-    else:
+    import requisiten
+    if projekt.get("art") == "kurzfilm" or requisiten.kompakt(projekt):
         projekt["einblendungen"] = drehbuch.texte(projekt.get("szenen", ""))
         struktur = drehbuch.zerlegen(projekt.get("szenen", ""), planer.namen(projekt))
         verteilung, warnungen = drehbuch.verteilen(struktur, fenster)
@@ -519,13 +555,11 @@ def plan_erstellen(eingabe: dict) -> None:
             melden(f"Drehbuch: {len(struktur)} Szenen, {anzahl} Dialogzeilen auf die Clips verteilt.")
         for w in warnungen:
             melden("Achtung: " + w)
+    projekt["hybrid"]=dialogplan.aktiv(projekt)
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
     if projekt.get("planer") in claude_bruecke.ZIELE:
         ziel = projekt["planer"]
-        projekt["claude_auftrag"] = (claude_bruecke.auftrag_gemini if ziel == "gemini" else claude_bruecke.auftrag_bauen)(projekt, kontext, fenster)
-        if ziel == "chatgpt":
-            projekt["claude_auftrag"] = projekt["claude_auftrag"].replace("Hallo Claude!", "Hallo ChatGPT!", 1)
-        projekt["ki_ziel"] = ziel
+        kopierauftraege(projekt,ziel)
         projekt["status"] = "claude_wartet"
         planer.projekt_speichern(projekt)
         name = claude_bruecke.ZIELE[ziel]["name"]
@@ -537,6 +571,15 @@ def plan_erstellen(eingabe: dict) -> None:
 
 
 def konzept_entwerfen(projekt: dict) -> None:
+    if projekt.get("hybrid"):
+        if not ollama().erreichbar():
+            raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
+        schutz.ollama_pruefen(ollama(), melden)
+        text=dialogplan.auftrag(projekt)
+        antwort=ollama().json_chat("Follow the response schema.",text,dialogplan.schema(),temperatur=0,max_ausgabe=4000)
+        dialogplan.entwurf(projekt,antwort)
+        planer.projekt_speichern(projekt)
+        return
     if not ollama().erreichbar():
         raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
     schutz.ollama_pruefen(ollama(), melden)
@@ -588,8 +631,14 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
     melden(f"{len(abschnitte)} Abschnitte erkannt ({quelle}).")
 
 
-def claude_uebernehmen(text: str) -> None:
+def claude_uebernehmen(text: str, ziel=None) -> None:
     projekt = AKTUELL
+    if ziel in claude_bruecke.ZIELE and ziel in projekt.get("konzept_auftraege", {}):
+        projekt.update(ki_ziel=ziel, planer=ziel, claude_auftrag=projekt["konzept_auftraege"][ziel])
+    if projekt.get("hybrid"):
+        dialogplan.entwurf(projekt,claude_bruecke.json_lesen(text))
+        planer.projekt_speichern(projekt)
+        return
     daten = claude_bruecke.antwort_lesen(text)
     prompts, hinweise = claude_bruecke.uebernehmen(projekt, projekt["fenster"], daten)
     for h in hinweise:
@@ -613,8 +662,20 @@ def prompts_schreiben(konzept_neu_daten) -> None:
             raise MaestroFehler("Maestro liefert jetzt eine andere Shot-Anzahl. Bitte Plan neu erstellen.")
         fenster = neu
         projekt.update(_kontext=kontext, fenster=fenster, context_id=kontext["context_id"])
+    if projekt.get("hybrid"):
+        projekt.update(dialogplan.pruefen(projekt,konzept_neu_daten or {}))
+        prompts=[planer.kurzfilm_nachbearbeiten({},projekt,f) for f in fenster]
+        for f,clip in zip(fenster,prompts):
+            clip["label"]="#"+str(f["index"])
+            if planer.bild_noetig(projekt["_kontext"]):
+                position=projekt["standorte"][str(f["index"])]["1"]
+                position,barrieren=dialogplan.verankern(projekt,position)
+                clip["image_prompt"]=". ".join([n+" "+pos for n,pos in position.items()]+barrieren)
+        projekt["prompts"]=prompts
+        _vorbereiten_sicher(projekt,prompts)
+        return
     if konzept_neu_daten:
-        projekt["konzept"] = konzept.bereinigen(konzept_neu_daten, len(fenster))
+        projekt["konzept"] = konzept.requisiten(konzept.bereinigen(konzept_neu_daten, len(fenster)), projekt)
     projekt["_shot_infos"] = {i["nr"]: i for i in projekt.get("shot_infos") or []}
     if not ollama().erreichbar():
         raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
@@ -650,14 +711,64 @@ def _vorbereiten_sicher(projekt: dict, prompts: list) -> None:
         vorbereiten(projekt, kontext, fenster, prompts)
 
 
-def erneut_pruefen(geaendert: list) -> None:
+def umbenennen(projekt, wahl):
+    """Erst eine vollständige Kopie prüfen, dann den bisherigen Plan entwerten."""
+    import requisiten
+    import render
+    de,alt,neu = (str(wahl.get(k,"")).strip() for k in ("de","alt","neu"))
+    neu = re.sub(r"^(?:(?:the|a) single|a|an|the|one|single) +","",neu,flags=re.I)
+    objekte = requisiten.promptnamen(projekt)
+    if (wahl.get("projekt")!=projekt.get("name") or objekte.get(de)!=alt or not alt
+            or not re.fullmatch(r"[a-zA-Z0-9-]+(?: [a-zA-Z0-9-]+){0,10}",neu) or len(neu)>100
+            or (projekt.get("hybrid") and not dialogplan.englisch(neu))
+            or neu.casefold() in {v.casefold() for v in objekte.values()}):
+        raise ValueError("Bitte einen neuen, eindeutigen englischen Requisitennamen eingeben.")
+    rx = re.compile(r"(?<![\w-])"+re.escape(alt)+r"(?![\w-])",re.I)
+    funde = 0
+    for clip in projekt["prompts"]:
+        for feld in ("video_prompt","image_prompt"):
+            if not clip.get(feld):
+                continue
+            teile = re.split(r"(<d\b[^>]*>.*?(?:</d>|\Z)|(?:Fixed look|Scene|Style) \(identical in every clip\):[^.]*\.)",
+                             clip[feld],flags=re.I|re.S)
+            for i in range(0,len(teile),2):
+                teile[i],n = rx.subn(neu,teile[i])
+                funde += n
+            clip[feld] = "".join(teile)
+    if not funde:
+        raise ValueError("Requisitenname nicht im Prompt gefunden.")
+    projekt["requisit_namen"] = {**(projekt.get("requisit_namen") or {}),de:neu}
+    k = dict(projekt.get("konzept") or {})
+    zeilen = []
+    for zeile in k.get("motive",[]):
+        links,sep,pfad = zeile.partition(":")
+        if links.partition("=")[0].strip().casefold()==de.casefold() or rx.search(links):
+            links=de+" = a single "+neu
+        zeilen.append(links+sep+pfad)
+    if not any(z.partition("=")[0].strip()==de for z in zeilen):
+        zeilen.append(de+" = a single "+neu)
+    k["motive"]=zeilen
+    projekt.update(konzept=k,_wortgetreu=True,status="ungeprueft",prepared_id=None,vorbereitet=None,plan=None)
+    render.TEST.clear()
+
+
+def erneut_pruefen(geaendert: list, umbenennung=None) -> None:
     projekt = AKTUELL
+    if umbenennung:
+        if not isinstance(umbenennung,dict):
+            raise ValueError("Requisitenname nicht im Prompt gefunden.")
+        from copy import deepcopy
+        projekt = dict(AKTUELL,prompts=deepcopy(AKTUELL["prompts"]))
     prompts = projekt["prompts"]
     for neu in geaendert:
         i = int(neu["nr"]) - 1
         for k in ("video_prompt", "image_prompt", "label", "prompt_de"):
             if k in neu:
-                prompts[i][k] = planer.eine_zeile(neu[k])
+                prompts[i][k] = str(neu[k]) if umbenennung else planer.eine_zeile(neu[k])
+    if umbenennung:
+        umbenennen(projekt,umbenennung)
+        AKTUELL.update(projekt)
+        projekt=AKTUELL
     _vorbereiten_sicher(projekt, prompts)
 
 
@@ -687,8 +798,8 @@ def variante(body, kopie):
     p = deepcopy(AKTUELL) if basis else {}
     for key in list(p):
         if key.startswith(("job_", "nachdreh", "render_", "polish_")) or key in (
-                "prepared_id","vorbereitet","tabelle","einstellungen","ampel","renderzeit","_kontext",
-                "context_id","request_id","request_submit","verwaist","pid","abgebrochen","ergebnis","ausgabe","claude_auftrag",
+                "prepared_id","vorbereitet","tabelle","einstellungen","ampel","renderzeit","zeitprognose","_kontext",
+                "context_id","request_id","request_submit","verwaist","pid","abgebrochen","ergebnis","ausgabe","claude_auftrag","konzept_auftraege",
                 "pipeline_id","video","datei","fehler","review","budget_id","projekt_id"):
             p.pop(key)
     p.update(name=name, formularstand=json.dumps(daten, ensure_ascii=False, separators=(",",":")))
@@ -698,6 +809,9 @@ def variante(body, kopie):
         p["plan"].pop("context_id", None)
     if body.get("konzept") and p.get("status") == "konzept_wartet":
         p["konzept"] = body["konzept"]
+        if p.get("hybrid"):
+            for z,wert in zip(p["positionsliste"],p["konzept"].get("positionen",[])):
+                z["wert"]=wert
     if p.get("prompts"):
         p.update(status="ungeprueft", _wortgetreu=True)
         for neu in body.get("clips", []):

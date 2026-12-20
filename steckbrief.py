@@ -185,7 +185,7 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
         + dinge_satz(rest + " " + _start_text(prompt), dinge)   # v1.33.0: Stil-Satz hinter dem Ort
     if not satz:
         return neu
-    m = re.match(r"\s*\[Shot 1\]\s*", neu)
+    m = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", neu)
     start = m.end() if m else 0
     i = neu.find(MARKE, start)
     if i == start:     # hinter den Figuren-Satz
@@ -279,15 +279,15 @@ def nebenfigur_uebersetzen(ollama, name: str, text: str, hauptfiguren: list[str]
     return _einzeln_sichern(name, planer.eine_zeile(d.get("aussehen")))
 
 
-def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = None, anzahl: int = 0) -> tuple[str, str]:
+def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = None, anzahl: int = 0, art: str = "music video") -> tuple[str, str]:
     """(Systemtext, Nutzertext) fuer den Nebenfiguren-Vorschlag – fuer Ollama und fuer die Claude/Gemini-Bruecke.
     v1.27.3: Gruppen bekommen abwechslungsreiche, zum Ort passende Kleidung je Person statt alle Pullover + Jeans."""
     verbot = (" Never give them a costume, uniform, signature outfit, hat or accessory of the main character(s) "
               + ", ".join(hauptfiguren) + ", and say so explicitly (e.g. 'no Santa hats') when the main outfit is a "
               "costume.") if hauptfiguren else ""
     zahl = (f" The group has exactly {anzahl} people – use this number." if anzahl else "")
-    system = ("You turn a German or English description of a supporting character or a group of people in a music "
-              "video into ONE concise English line that fixes their look for a video model. For a group: the exact "
+    system = ("You turn a German or English description of a supporting character or a group of people in a "
+              f"{art} into ONE concise English line that fixes their look for a video model. For a group: the exact "
               "number of people and a concrete split instead of vague words like 'mixed genders' (e.g. 'four men and "
               "four women, aged 25 to 50'), then VARIED individual outfits that fit the place, season and mood: give "
               "the people different garments, colours and styles (e.g. 'a navy parka, a camel wool coat, a red puffer "
@@ -425,7 +425,7 @@ def einfuegen(prompt: str, briefe: dict[str, str]) -> str:
         return ohne
     # Punkte im Steckbrief zu Semikolons, damit der Satz eindeutig am ersten ". " endet (wichtig fuers Ersetzen)
     satz = MARKE + " " + ", ".join(f"{n} ({_satzteile(t.rstrip('. '))})" for n, t in figuren) + ". "
-    m = re.match(r"\s*\[Shot 1\]\s*", ohne)
+    m = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", ohne)
     if m:
         return ohne[:m.end()] + satz + ohne[m.end():]
     return satz + ohne
@@ -605,18 +605,23 @@ def aus_bild(ollama_bild, pfad: str, name: str = "", beschreibung: str = "", ort
     return {"look": look, "unsicher": _nichts_leer(d.get("unsicher")), "modell": ollama_bild.modell, "bild": p.name}
 
 
+def projektart_en(art: str) -> str:
+    return "short film" if art == "kurzfilm" else "music video"
+
+
 @sprache.ki_text
-def bild_auftrag(ziel_name: str, pfad: str, name: str = "", beschreibung: str = "", ort: bool = False) -> str:
+def bild_auftrag(ziel_name: str, pfad: str, name: str = "", beschreibung: str = "", ort: bool = False,
+                 art: str = "musikvideo") -> str:
     """Text fuer Claude/Gemini im Browser; das Bild haengt der Nutzer selbst an."""
     p = Path(pfad or "")
     if ort:
-        return (f"Hallo {ziel_name}! Im Anhang ist das Referenzbild „{p.name}“ eines Drehorts („{name}“) für ein "
-                f"KI-Musikvideo (Maestro / H3). Bitte beschreibe den Ort so, dass das Videomodell ihn in jedem Clip "
+        return (f"Hallo {ziel_name}! Im Anhang ist das Referenzbild „{p.name}“ eines Drehorts („{name}“). "
+                f"Project type: {projektart_en(art)} (Maestro / H3). Bitte beschreibe den Ort so, dass das Videomodell ihn in jedem Clip "
                 f"gleich aufbaut.\n\nRegeln:\n{ORT_REGELN}\n\nAntworte NUR mit der einen englischen Zeile – ohne "
                 "Einleitung, ohne Anführungszeichen, ohne Markdown. Wenn etwas schwer zu erkennen war, schreib es "
                 "danach in einer zweiten Zeile, die mit „Hinweis:“ beginnt.")
-    return (f"Hallo {ziel_name}! Im Anhang ist das Referenzbild „{p.name}“ einer Figur für ein KI-Musikvideo "
-            f"(Maestro / H3). Bitte schreibe mir daraus einen Steckbrief für das feste Aussehen.\n\n"
+    return (f"Hallo {ziel_name}! Im Anhang ist das Referenzbild „{p.name}“ einer Figur. "
+            f"Project type: {projektart_en(art)} (Maestro / H3). Bitte schreibe mir daraus einen Steckbrief für das feste Aussehen.\n\n"
             f"{_kontext(name, beschreibung)}\n\nRegeln:\n{BILD_REGELN}\n\n"
             "Antworte NUR mit der einen englischen Zeile – ohne Einleitung, ohne Anführungszeichen, ohne Markdown. "
             "Wenn etwas schwer zu erkennen war, schreib es danach in einer zweiten Zeile, die mit „Hinweis:“ beginnt.")
@@ -742,7 +747,7 @@ def uebergabe_einfuegen(jetzt: str, vorher: str, projekt: dict) -> str:
     satz = uebergabe_satz(vorher, ohne, projekt)
     if not satz:
         return ohne
-    m = re.match(r"\s*\[Shot 1\]\s*", ohne)
+    m = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", ohne)
     start = m.end() if m else 0
     for marke in (MARKE, MARKE_ORT, MARKE_NEBEN, MARKE_DINGE):   # hinter die festen Saetze
         i = ohne.find(marke, start)
@@ -1168,10 +1173,10 @@ def ortsplan_aus_bild(ollama_bild, pfad: str, name: str = "") -> dict:
     return {"plan": plan, "modell": ollama_bild.modell, "bild": p.name}
 
 
-def ortsplan_auftrag(ziel_name: str, pfad: str, name: str = "") -> str:
+def ortsplan_auftrag(ziel_name: str, pfad: str, name: str = "", art: str = "musikvideo") -> str:
     """Kopier-Auftrag fuer Claude/Gemini (Englisch; das Bild haengt der Nutzer an)."""
-    return (f"Hello {ziel_name}! Attached is the reference image “{Path(pfad or '').name}” of a location (“{name}”) for an AI "
-            "music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed "
+    return (f"Hello {ziel_name}! Attached is the reference image “{Path(pfad or '').name}” of a location (“{name}”). "
+            f"Project type: {projektart_en(art)} (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed "
             "plan of where each element stands.\n\n=== TASK ===\n" + ORTSPLAN_REGELN
             + '\n\n=== RESPONSE FORMAT (JSON only) ===\n```json\n{"plan": [{"ding": "the carousel", "lage": "in the left background"}]}\n```')
 

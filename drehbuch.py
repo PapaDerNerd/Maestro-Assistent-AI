@@ -50,7 +50,13 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
     """Gibt [{'text': Szenenbeschreibung, 'dialoge': [{'name','text'}]}] zurueck."""
     bekannte = {n.strip().lower() for n in (namen or []) if n and n.strip()}
     szenen: list[dict] = []
-    for roh in (text or "").splitlines():
+    # Alte Regie-Exporte enthalten nach dem Drehbuch Anweisungen und Kameravorschläge.
+    text = re.split(r"\n\s*\n(?:Drehbuch wortgetreu umsetzen\.|Kameravorschläge\n|Camera suggestions\n)", text or "", 1)[0]
+    # Defekter deutscher Alt-Export, auch mit zusammengeklebtem „candyin“.
+    if "a single red-and-white striped candyin den Mund" in text:
+        text = re.sub(r"\b(einer|die|meine|deine) a single red-and-white striped candy(?:(in)(?= den Mund)|\b(?! cane))",
+                      lambda m: m[1]+(" rot-weiß gestreiften" if m[1]=="einer" else "")+" Zuckerstange"+(" in" if m[2] else ""), text)
+    for roh in text.splitlines():
         zeile = roh.strip()
         if not zeile:
             continue
@@ -160,7 +166,9 @@ def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int
 
 def dialog_check(projekt: dict, nr, prompt: str) -> list:
     """H3-Dialoge inklusive Wiederholungen in der vorgesehenen Reihenfolge vergleichen."""
-    if projekt.get("art") != "kurzfilm" or nr is None:
+    import planer
+    prompt = planer.prueftext(prompt)
+    if (projekt.get("art") != "kurzfilm" and not projekt.get("dialog_plan")) or nr is None:
         return []
     soll = (projekt.get("dialog_plan") or {}).get(str(nr), [])
     teile = re.split(r"(<d>.*?</d>)", prompt, flags=re.S | re.I)
@@ -266,3 +274,34 @@ def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfin
         warnungen.append("Ohne Referenzbild: " + ", ".join(fremde) + " (Maestro erfindet das Aussehen).")
     return {"text": "\n".join(zeilen), "hinweis": str(antwort.get("hinweis") or "").strip(), "warnungen": warnungen}
 
+
+
+def stimmstatus(projekt):
+    """Prüft jede Replik separat. Maestro darf die Stimme ohne Probe wählen."""
+    import planer
+    if projekt.get("art")!="kurzfilm":
+        return []
+    dateien={b["label"].strip().lower():b.get("stimme")
+             for b in projekt.get("bilder",[]) if b.get("label") and b.get("rolle","character")=="character"}
+    nummern=projekt.get("stimmen_audio") or {}
+    clips=(projekt.get("plan") or {}).get("clips") or projekt.get("prompts") or []
+    status=[]
+    for i,clip in enumerate(clips,1):
+        text=planer.prueftext(clip.get("video_prompt",""))
+        teile=re.split(r"<d>.*?</d>",text,flags=re.I|re.S)
+        for j,d in enumerate((projekt.get("dialog_plan") or {}).get(str(i),[])):
+            name=d["name"].strip()
+            key=name.lower()
+            nr=nummern.get(key)
+            m=re.search(r"(?<![\w'-])"+re.escape(name)+r"\s+\(S\d+\)\s+says in the voice referenced from <Audio (\d+)>,\s*$",
+                        teile[j] if j<len(teile)-1 else "",re.I)
+            if not nr:
+                grund="file" if dateien.get(key) else ("tag" if m else "auto")
+            elif not m or int(m[1])!=nr:
+                grund="tag"
+            else:
+                grund="ok"
+            eintrag=dict(clip=i,name=name,nr=nr,status=grund)
+            if eintrag not in status:
+                status.append(eintrag)
+    return status

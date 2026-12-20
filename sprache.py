@@ -58,6 +58,7 @@ def englisch() -> bool:
 
 # Stellen in den KI-Anweisungen, die die Antwortsprache festlegen -> englische Fassung
 ANTWORT_EN = [
+    ("Write summaries, label, idee and prompt_de in German.", "Write summaries, label, idee and prompt_de in English."),
     ("Schreibe auf Deutsch", "Schreibe auf Englisch (English)"),
     ("BRIEFING (Deutsch)", "BRIEFING (Englisch / English)"),
     ("Sätze, Deutsch", "Sätze, Englisch"),
@@ -68,8 +69,6 @@ ANTWORT_EN = [
     ("one or two German sentences", "one or two English sentences"),
     ("Kurz auf Deutsch, was geändert wurde.", "Briefly in English what was changed."),
     ("list in German, briefly", "list in English, briefly"),
-    ('"label", "idee" und "prompt_de" auf Deutsch', '"label", "idee" und "prompt_de" auf Englisch (English)'),
-    ("auf **DEUTSCH**", "auf **ENGLISCH (English)**"),
     ("kurze deutsche Zusammenfassung", "short English summary"),
     ("kurzer deutscher Titel", "short English title"),
     ("deutsche Idee in einem Satz", "idea in one English sentence"),

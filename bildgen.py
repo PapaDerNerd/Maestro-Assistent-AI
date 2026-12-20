@@ -5,6 +5,8 @@ get_creation_context -> prepare_authored_generation -> submit_authored_generatio
 Teil des Maestro Assistenten."""
 from __future__ import annotations
 
+import lernzeit
+
 import re
 import shutil
 import threading
@@ -82,6 +84,7 @@ def _lauf(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, me
         job = (antwort or {}).get("job_id") or ((antwort or {}).get("result") or {}).get("job_id")
         if not job:
             raise MaestroFehler("Maestro hat das Bild nicht gestartet.")
+        lernzeit.start_job(job,lernzeit.bildprofil(workflow,kontext,vorbereitet,dict(references=refs)))
         ZUSTAND.update(status="rendert", meldung="Bild wird erzeugt …", job_id=job)
         ende = time.time() + 1800
         while time.time() < ende:
@@ -105,6 +108,7 @@ def _lauf(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, me
     except Exception as e:   # Thread: Fehler sichtbar machen, nicht verschlucken
         ZUSTAND.update(status="fehler", fehler=str(e)[:600], meldung="")
     finally:
+        lernzeit.job(ZUSTAND.get("job_id"),ZUSTAND.get("status")=="fertig")
         ZUSTAND["laeuft"] = False
 
 

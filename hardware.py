@@ -8,16 +8,33 @@ docs/Duration-recommendations.md (Clip-Laengen je VRAM/RAM, dort meist „Estima
 """
 from __future__ import annotations
 
+import math
+import re
+
+# Prioritäten, kein Modellkatalog. Nur live angebotene IDs für den jeweiligen Workflow.
+KLEIN = "flux2_klein_9b"
+EDIT_INT4 = "qwen_image_edit_plus_20B_nunchaku_r128_int4"
+EDIT_FP4 = "qwen_image_edit_plus_20B_nunchaku_r128_fp4"
+EDIT_2511 = "qwen_image_edit_plus2_20B"
+DEV = ("flux2_dev_nvfp4", "flux2_dev")
 STUFEN = [
     # (Name, min VRAM, Empfehlung)
-    ("Sehr stark", 22, {"ollama_modell": "qwen3:30b", "whisper_modell": "large-v3", "aufloesung": "1280x704 (720p)",
+    ("Sehr stark", 22, {"bild_erzeugen": DEV,
+                        "bild_bearbeiten": (EDIT_2511, *DEV),
+                        "ollama_modell": "qwen3:30b", "whisper_modell": "large-v3", "aufloesung": "1280x704 (720p)",
                         "clip": "14,4 s (1080p bis 10,1 s bei 64 GB RAM)", "self_refiner_standard": True,
                         "groesse": "19 GB", "getestet": False}),
-    ("Stark", 14, {"ollama_modell": "qwen3:14b", "whisper_modell": "large-v3", "aufloesung": "1280x704 (720p)",
+    ("Stark", 14, {"bild_erzeugen": ("qwen_image_2512_20B", "flux_krea"),
+                   "bild_bearbeiten": (EDIT_2511, "flux_dev_kontext"),
+                   "ollama_modell": "qwen3:14b", "whisper_modell": "large-v3", "aufloesung": "1280x704 (720p)",
                    "clip": "14,4 s", "self_refiner_standard": True, "groesse": "9,3 GB", "getestet": False}),
-    ("Mittel", 10, {"ollama_modell": "qwen3:14b", "whisper_modell": "large-v3", "aufloesung": "1280x704 (720p)",
+    ("Mittel", 10, {"bild_erzeugen": (KLEIN, "z_image"),
+                   "bild_bearbeiten": (KLEIN, "qwen_image_edit_2511_20B_fp8_lightning_4step"),
+                    "ollama_modell": "qwen3:14b", "whisper_modell": "large-v3", "aufloesung": "1280x704 (720p)",
                     "clip": "10,1–14,4 s", "self_refiner_standard": False, "groesse": "9,3 GB", "getestet": False}),
-    ("Einstieg", 6, {"ollama_modell": "qwen3:8b", "whisper_modell": "medium", "aufloesung": "960x544 (540p)",
+    ("Einstieg", 6, {"bild_erzeugen": (KLEIN, "flux2_klein_4b", "z_image"),
+                     "bild_bearbeiten": (KLEIN, EDIT_FP4, EDIT_INT4),
+                     "ollama_modell": "qwen3:8b", "whisper_modell": "medium", "aufloesung": "960x544 (540p)",
                      "clip": "10,1 s", "self_refiner_standard": False, "groesse": "5,2 GB", "getestet": True}),
 ]
 FELDER = ["ollama_modell", "whisper_modell", "vram_gb", "ram_gb", "self_refiner_standard"]
@@ -123,3 +140,62 @@ def modell_laden(ollama_url: str, modell: str, melden) -> None:
     except OSError as e:
         raise MaestroFehler(f"Ollama nicht erreichbar oder Download abgebrochen: {e}") from e
     melden(f"{modell}: Download beendet.")
+
+
+def bildempfehlung(hw, workflow, modelle):
+    """Prüft pro Aufgabe die von Maestro gemeldeten Modelle. Keine Modellumschaltung."""
+    gpu = str(hw.get("gpu") or "").strip()
+    try:
+        vram = float(hw.get("vram_gb") or 0)
+        ram = float(hw.get("ram_gb") or 0)
+    except (ValueError, TypeError):
+        return {}
+    if not math.isfinite(vram) or not re.search(r"\b(?:NVIDIA|GeForce|RTX|GTX|Quadro)\b", gpu, re.I):
+        return {}
+    stufe = next(((n, e) for n, grenze, e in STUFEN if vram >= grenze), None)
+    if not stufe or workflow not in ("image.generate", "image.edit"):
+        return {}
+    name, profil = stufe
+    rtx50 = bool(re.search(r"\bRTX\s*50[5-9]0(?:\b|ti\b|super\b)", gpu, re.I))
+    feld = "bild_erzeugen" if workflow == "image.generate" else "bild_bearbeiten"
+    prioritaet = list(profil[feld])
+    # Kleine Alternativen für knappen Arbeitsspeicher, auch bei viel VRAM.
+    wenig_ram = not math.isfinite(ram) or ram < 32
+    if wenig_ram:
+        prioritaet.extend([KLEIN, "flux2_klein_4b", "z_image"] if feld == "bild_erzeugen"
+                          else [KLEIN, EDIT_INT4, "qwen_image_edit_20B_gguf_q4_k_m"])
+    erlaubt = {}
+    for m in modelle:
+        mid = m.get("model_type")
+        if not mid or workflow not in (m.get("workflows") or []):
+            continue
+        key = mid.lower()
+        info = (key + " " + str(m.get("name") or "")).lower()
+        if ("experimental" in info or "gated" in info or
+                any(m.get(k) for k in ("experimental", "gated", "is_experimental", "is_gated"))):
+            continue
+        if "fp4" in info and not rtx50:
+            continue
+        gross = key.startswith("flux2_dev") or re.search(r"(?:20|32)\s*b", info)
+        if gross and wenig_ram and not re.search(r"int4|gguf[ _-]q4",info):
+            continue
+        erlaubt[key] = m
+    # Rückfall nur bei vorhandener, erlaubter Live-ID. Installiert vor Download.
+    kandidaten = [erlaubt[k.lower()] for k in dict.fromkeys(prioritaet) if k.lower() in erlaubt]
+    kandidaten.sort(key=lambda m: not m.get("is_downloaded"))
+    fallback = erlaubt.get(KLEIN)
+    if fallback and fallback not in kandidaten:
+        kandidaten.append(fallback)
+    result = dict(stufe=name, gpu=gpu, vram_gb=vram, ram_gb=ram if math.isfinite(ram) and ram > 0 else 0)
+    if not kandidaten:
+        return result
+    erste = kandidaten[0]["model_type"]
+    test_pc = (vram == 8 and ram == 32
+                and bool(re.search(r"\bRTX\s*4060\s*$",gpu,re.I)))
+    result.update(empfohlen=erste, getestet=test_pc and erste.lower() == KLEIN,
+                  auslagerung=erste.lower() == KLEIN and vram <= 8,
+                  installiert=bool(kandidaten[0].get("is_downloaded")))
+    if len(kandidaten) > 1:
+        result["alternative"] = kandidaten[1]["model_type"]
+        result["alternative_getestet"] = test_pc and result["alternative"].lower() == KLEIN
+    return result

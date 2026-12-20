@@ -82,7 +82,8 @@ def get(h, url):
                         "konflikte": [i + 1 for i, p in enumerate(AKTUELL.get("prompts") or [])
                                       if steckbrief.seiten_konflikte(p.get("video_prompt", ""), steckbrief.ortsplan(AKTUELL))]})
     if url.path == "/api/bild_erzeugen":
-        return h._json(dict(bildgen.ZUSTAND))
+        import lernzeit
+        return h._json(dict(bildgen.ZUSTAND,zeitprognose=lernzeit.job(bildgen.ZUSTAND.get("job_id"))))
     if url.path == "/api/nebenfiguren":
         return h._json({"liste": nebenfiguren_liste()})
     if url.path == "/api/protokoll":
@@ -129,7 +130,8 @@ def post(h, url, body):
             if not Path(body.get("pfad", "")).is_file():
                 return h._json({"fehler": "Bild nicht gefunden."}, 404)
             return h._json({"auftrag": steckbrief.bild_auftrag(info["name"], body.get("pfad", ""), body.get("name", ""),
-                                                               body.get("beschreibung", ""), ort=bool(body.get("ort"))),
+                                                               body.get("beschreibung", ""), ort=bool(body.get("ort")),
+                                                               art=body.get("art") or AKTUELL.get("art")),
                             "url": info["url"], "name": info["name"]})
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
@@ -149,7 +151,8 @@ def post(h, url, body):
                     return h._json({"fehler": str(e)[:500]}, 400)
                 return h._json(erg)
             info = claude_bruecke.ZIELE.get(ziel, claude_bruecke.ZIELE["claude"])
-            return h._json({"auftrag": steckbrief.ortsplan_auftrag(info["name"], pfad, ortsbild.get("label", "")), **info, "bild": pfad})
+            return h._json({"auftrag": steckbrief.ortsplan_auftrag(info["name"], pfad, ortsbild.get("label", ""),
+                                                                 art=AKTUELL.get("art")), **info, "bild": pfad})
         if body.get("antwort"):
             try:
                 plan = steckbrief.ortsplan({"ortsplan": claude_bruecke.json_lesen(body["antwort"]).get("plan") or []})
@@ -262,12 +265,13 @@ def post(h, url, body):
         if body.get("vorschlag") and body.get("ziel") in claude_bruecke.ZIELE:   # v1.27.3: Kopierbruecke
 
             besch = body.get("beschreibung") or konzept.get(name) or name
+            art = steckbrief.projektart_en(AKTUELL.get("art"))
             system, nutzer = steckbrief.nebenfigur_anweisung(
                 name, besch, list(steckbrief.steckbriefe(AKTUELL)),
-                steckbrief.gruppen_anzahl(AKTUELL, name, besch) if steckbrief.ist_gruppe(name, besch) else 0)
+                steckbrief.gruppen_anzahl(AKTUELL, name, besch) if steckbrief.ist_gruppe(name, besch) else 0, art=art)
             info = claude_bruecke.ZIELE[body["ziel"]]
             ort = "; ".join(f"{n}: {t}" for n, t in steckbrief.orte(AKTUELL).items())
-            auftrag = (f"Hello {info['name']}! Please describe the look of a supporting character for a music video "
+            auftrag = (f"Hello {info['name']}! Please describe the look of a supporting character for a {art} "
                        "(video model MiniMax H3). Reply ONLY with the JSON block.\n\n=== TASK ===\n" + system
                        + ("\n\n=== LOCATION ===\n" + ort if ort else "")
                        + "\n\n=== CHARACTER ===\n" + nutzer
@@ -339,10 +343,12 @@ def post(h, url, body):
             n = neu.get(str(b.get("pfad")))
             if not n:
                 continue
-            for feld in ("steckbrief", "mikro"):
+            for feld in ("steckbrief", "mikro", "pronomen"):
                 if feld not in n:
                     continue
                 wert_neu = planer.eine_zeile(n.get(feld))
+                if feld == "pronomen" and wert_neu not in ("","his","her","their"):
+                    continue
                 if feld == "mikro" and wert_neu not in ("", "kein", "hand", "staender"):
                     continue
                 if wert_neu != planer.eine_zeile(b.get(feld)):
@@ -403,6 +409,9 @@ def post(h, url, body):
         except (OllamaFehler, ValueError) as e:
             return h._json({"fehler": str(e)}, 500)
     if url.path == "/api/plan":
+        import baukasten
+        if konflikt := baukasten.konflikt(body):
+            return h._json({"fehler": konflikt}, 400)
         if body.get("art") == "kurzfilm":
             try:
                 dauer = float(body.get("dauer") or 0)
@@ -425,6 +434,12 @@ def post(h, url, body):
     if url.path == "/api/konzept_uebernehmen":
         if AKTUELL.get("status") != "konzept_wartet" and not AKTUELL.get("konzept"):
             return h._json({"fehler": "Kein Konzept vorhanden."}, 400)
+        if AKTUELL.get("hybrid"):
+            import dialogplan
+            try:
+                dialogplan.pruefen(AKTUELL,body.get("konzept") or {})
+            except ValueError as e:
+                return h._json({"fehler":str(e)},400)
         ok = im_hintergrund("prompts", prompts_schreiben, body.get("konzept"))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/song_analyse":
@@ -452,10 +467,14 @@ def post(h, url, body):
         if AKTUELL.get("status") != "claude_wartet" and not AKTUELL.get("claude_auftrag"):
             return h._json({"fehler": "Es gibt keinen offenen Claude-Auftrag. Bitte zuerst „Plan erstellen“ mit Claude."}, 400)
         try:
-            claude_bruecke.antwort_lesen(body.get("text", ""))
+            if AKTUELL.get("hybrid"):
+                import dialogplan
+                dialogplan.entwurf(dict(AKTUELL),claude_bruecke.json_lesen(body.get("text","")))
+            else:
+                claude_bruecke.antwort_lesen(body.get("text", ""))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
-        ok = im_hintergrund("prompts", claude_uebernehmen, body.get("text", ""))
+        ok = im_hintergrund("prompts", claude_uebernehmen, body.get("text", ""), body.get("ziel"))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/konzept_neu":
         ok = im_hintergrund("konzept", konzept_neu)
@@ -472,10 +491,12 @@ def post(h, url, body):
         finally:
             ARBEIT.release()
     if url.path == "/api/pruefen":
+        if _projekt_rendert() or render.TEST.get("status")=="rendert":
+            return h._json({"fehler":"Es laeuft schon eine Aufgabe."},409)
         if isinstance(body.get("self_refiner"), bool):
-            AKTUELL["self_refiner"] = body["self_refiner"]     # nachtraeglich ein-/ausschalten, ohne neu zu planen
-        ok = im_hintergrund("pruefen", erneut_pruefen, body.get("clips", []))
-        return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
+            AKTUELL["self_refiner"] = body["self_refiner"]
+        ok = im_hintergrund("pruefen", erneut_pruefen, body.get("clips", []), body.get("umbenennung"))
+        return h._json({"ok": ok, "status":"started"} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/abbrechen":   # v1.27.1
         if body.get("bestaetigt") is not True:
             return h._json({"fehler": "Abbrechen nur nach Bestätigung."}, 400)
@@ -541,6 +562,9 @@ def post(h, url, body):
             p = {"video_prompt": planer.eine_zeile(body.get("prompt"))}
             if not p["video_prompt"] or prompt_sprache.pruefen(ollama(), p, planer.namen(AKTUELL) + list(steckbrief.nebenfiguren(AKTUELL))):
                 return h._json({"fehler": prompt_sprache.FEHLER}, 400)
+            if not p.get("prompt_de"):
+                import lernzeit
+                lernzeit.ende(False)
             return h._json({"prompt": p["video_prompt"], "de": p["prompt_de"] or prompt_sprache.KEIN_DE,
                             "warnungen": drehbuch.sprachwarnungen(AKTUELL, p["video_prompt"])})
         finally:
@@ -559,6 +583,10 @@ def post(h, url, body):
         p = planer.projekt_laden(body.get("name", ""))
         if not p:
             return h._json({"fehler": "Projekt nicht gefunden."}, 404)
+        if (p.get("status")=="claude_wartet"
+                and p.get("_kontext") and p.get("fenster")):
+            from planung import kopierauftraege
+            kopierauftraege(p,p["ki_ziel"] if p.get("ki_ziel") in claude_bruecke.ZIELE else "claude")
         # Auch vor 1.40.1 gespeicherte, optionale Bildtexte aus der Prüfung entfernen.
         if p.get("_kontext") and not planer.bild_noetig(p["_kontext"]):
             for clip in (p.get("prompts") or []) + (p.get("clips_anzeige") or []):
@@ -566,6 +594,11 @@ def post(h, url, body):
                 clip["sprachfehler"] = [f for f in clip.get("sprachfehler", []) if f != "image_prompt"]
         AKTUELL.clear()
         AKTUELL.update(p)
+        if AKTUELL.get("zeitprognose") is not None:
+            import lernzeit
+            AKTUELL["zeitprognose"]=lernzeit.prognose(lernzeit.projektzeit(AKTUELL))
+            if not AKTUELL["zeitprognose"]["n"]:
+                AKTUELL["renderzeit"]=planer.renderzeit_schaetzen(AKTUELL.get("fenster") or [])
         from planung import aktualisiere_zustaende, clip_details
         clips = AKTUELL.get("clips_anzeige") or []
         for i,c in enumerate(clips):

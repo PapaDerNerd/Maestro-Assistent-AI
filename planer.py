@@ -74,8 +74,32 @@ ROLLEN_EN = {"character": "character", "scene": "location/scene reference (not a
              "style": "style/look reference (not a person)", "object": "object/prop reference (exists once, not a person)"}
 
 
-def figuren_text(projekt: dict) -> str:
+def hat_gesang(p):
+    if p.get("gesang") or any(i.get("zeilen") for i in p.get("shot_infos") or []):
+        return True
+    lyrics = re.sub(r"\[[^\]]*\]", "", p.get("liedtext") or "").strip()
+    if lyrics and not re.fullmatch(r"instrumental(?: only)?", lyrics, re.I):
+        return True
+    text = " ".join(str(p.get(k) or "") for k in ("briefing","szenen","style"))+" "+str((p.get("suno") or {}).get("style") or "")
+    text = re.sub(r"\b(?:kein\w*|ohne|no|without)\s+(?:gesang|vocals?|singing)\b","",text,flags=re.I)
+    return bool(re.search(r"\b(?:singt|singen|sings?|singing|rappt|raps|gesang|vocals?)\b",text,re.I))
+
+
+def mikro_relevant(p):
+    if hat_gesang(p) or any(b.get("mikro") in ("hand","staender") for b in p.get("bilder") or []):
+        return True
+    text = [p.get("briefing"),p.get("szenen"),p.get("style")]
+    text.extend(b.get(k) for b in p.get("bilder") or [] for k in ("beschreibung","steckbrief"))
+    text.extend((p.get("konzept") or {}).get("motive") or [])
+    text.extend(g.get("name") for g in p.get("gegenstaende") or [] if isinstance(g,dict))
+    return bool(re.search(r"\b(?:handmikro\w*|mikro(?:fon\w*|ständer)?|microphones?|mics?)\b",
+                          " ".join(str(x or "") for x in text),re.I))
+
+
+def figuren_text(projekt: dict, extern=False) -> str:
     """'Tom (character: Anfuehrer), Anna (character), Hafen (location ...)' - in Besetzungs-Reihenfolge."""
+    import requisiten
+    mit_mikro = not extern or mikro_relevant(projekt)
     teile = []
     for b in projekt.get("bilder") or []:
         rolle = ROLLEN_EN.get(b.get("rolle"), b.get("rolle") or "character")
@@ -84,13 +108,15 @@ def figuren_text(projekt: dict) -> str:
             import steckbrief as sb
             if eine_zeile(b.get("steckbrief")):
                 zusatz += f"; FIXED LOOK (inserted automatically, never describe it differently): {eine_zeile(b['steckbrief'])}"
-            if sb.MIKRO.get(b.get("mikro") or ""):
+            if extern:
+                zusatz += "; possessive pronoun: "+requisiten.pronomen(projekt,b["label"])
+            if mit_mikro and sb.MIKRO.get(b.get("mikro") or ""):
                 zusatz += f"; MICROPHONE RULE: {sb.MIKRO[b['mikro']]}"
         elif eine_zeile(b.get("steckbrief")):
             zusatz += f"; FIXED LOCATION (inserted automatically, stay inside it in every clip): {eine_zeile(b['steckbrief'])}"
         teile.append(f"{b['label']} ({rolle}{zusatz})")
     import steckbrief as sb
-    if sb.ohne_mikro(projekt):
+    if mit_mikro and sb.ohne_mikro(projekt):
         teile.append("NO MICROPHONES anywhere in this video (no handheld mics, no stands, never a prop)")
     import baukasten
     if vorgabe := baukasten.anweisung(projekt):
@@ -104,7 +130,7 @@ def figuren_text(projekt: dict) -> str:
     for g in sb.gegenstaende(projekt):   # v1.29.0: feste Gegenstaende – im Text nur der kurze Name
         teile.append(f"{g['name']} (FIXED OBJECT, described automatically – in the action write only \"{g['name']}\"; "
                      f"it stays {g['lage'] or 'at the same place'} in every clip and never moves)")
-    return ", ".join(teile)
+    return ("\n" if extern else ", ").join(teile)
 
 
 def eine_zeile(text: str) -> str:
@@ -130,6 +156,22 @@ def zeiten_saeubern(text: str) -> str:
         t = re.sub(r"(^|[.!?]\s+)([a-z])", lambda m: m.group(1) + m.group(2).upper(), t)
         teile[i] = t
     return eine_zeile("".join(teile))
+
+
+def prueftext(prompt):
+    """In Maestro-Exporten wiederholen die Referenzdaten Shot-Nummern.
+    Nur die Regie lesen. Der Export selbst wird nie umgeschrieben."""
+    if not (prompt or "").lstrip().startswith("subject_definitions:"):
+        return prompt
+    _, trenner, detail = prompt.partition("detailed_description:")
+    if not trenner or "[Shot 1]" not in detail:
+        return prompt
+    shot = detail.partition("[Shot 1]")[2].partition("overall_soundscape:")[0]
+    # Maestro setzt die technischen Subject-Zuordnungen vor den festen Look.
+    intro, marke, rest = shot.partition("Fixed look (identical in every clip):")
+    if marke and "<Subject " in intro and "[Shot " not in intro and "<d>" not in intro:
+        shot = marke + rest
+    return "[Shot 1] " + shot.strip()
 
 
 def prompt_zeiten_saeubern(prompt: str) -> str:
@@ -319,7 +361,7 @@ Short film specifics:
   speaker is clearly visible (face and mouth unobstructed), the listener reacts, and the shot
   leaves enough time for the words. If there is none, nobody speaks.
 - soundscape: target-scene ambience and synchronized physical effects in English (quiet wind,
-  door, footsteps, quiet room tone). NO voices, chatter, murmuring or talking in the soundscape -
+  footsteps on the specified surface). NO voices, chatter, murmuring or talking in the soundscape -
   H3 turns that into unintelligible speech. No music unless asked.
 - Lip movement only for the character who is currently speaking a dialogue line. Nobody else talks.
 - In dialogue scenes the characters face each other and look at each other (eye contact, three-quarter
@@ -354,7 +396,7 @@ FORMAT_SATZ = {
 def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "") -> str:
     """Setzt die Shots im offiziellen H3-Stil zusammen: [Shot 1] ... [Shot 2] At MM:SS.mmm, ..."""
     shots = [s for s in (antwort.get("shots") or []) if eine_zeile(s.get("beschreibung")) or s.get("dialoge")]
-    if not any(s.get("dialoge") for s in shots):
+    if not antwort.get("_dialogtakt") and not any(s.get("dialoge") for s in shots):
         shots = shots[:3]
     if not shots:
         shots = [{"start_sek": 0, "beschreibung": antwort.get("video_prompt") or "A cinematic shot."}]
@@ -375,9 +417,13 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             for x in s["dialoge"]:
                 sid = sprecher.setdefault(x["name"].lower(), f"S{len(sprecher) + 1}")
                 if antwort.get("_kurzfilm"):
-                    stuecke.append(f"Only {x['name']} moves their mouth for this line. All listeners keep their mouths closed.")
+                    pronomen = antwort.get("_pronomen",{}).get(x["name"],"their")
+                    stuecke.append(f"Only {x['name']} moves {pronomen} mouth for this line. All listeners keep their mouths closed.")
                 tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
                 stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
+            if (i+1<len(shots) and len(s["dialoge"])==1 and not s.get("danach")
+                    and s.get("stille_vor_rede") and antwort.get("_dialogtakt")):
+                stuecke.append(f"{x['name']} finishes the line once and waits silently.")
             if s.get("danach"):
                 stuecke.append(zeiten_saeubern(_ohne_rede(s["danach"])).rstrip(".") + ".")
             ende = re.search(r"\bFinal state:", text, re.I)
@@ -389,7 +435,8 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             worte = eine_zeile(s["dialog_text"]).strip('"„“ ')
             text += f" {name} says, <d>[{_sprache(worte)}] {worte}</d>"
         if i == 0:
-            teile.append(f"[Shot 1] {text}")
+            marke = "At 00:00.000, " if antwort.get("_dialogtakt") else ""
+            teile.append(f"[Shot 1] {marke}{text}")
             continue
         try:
             start = float(s.get("start_sek") or 0)
@@ -405,7 +452,7 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
         letzte = start
         teile.append(f"[Shot {len(teile) + 1}] At {_zeitmarke(start)}, {text}")
     if format_ in HOCHFORMAT and teile:
-        teile[0] = teile[0].replace("[Shot 1] ", "[Shot 1] Upright vertical portrait shot. ", 1)
+        teile[0] = EIGENE_MARKE.sub(lambda m: m[0]+" Upright vertical portrait shot.", teile[0], count=1)
     figuren = [n for n in (antwort.get("_figuren") or []) if n and re.search(rf"\b{re.escape(n)}\b", " ".join(teile))]
     if figuren:
         teile[-1] += (f" {figuren[0]} appears exactly once; no other person joins in the foreground." if len(figuren) == 1 else
@@ -494,6 +541,12 @@ def _regie_antwort(ollama, kontext, system, nutzer, dialogzahl=0):
                 ("beschreibung","danach","endzustand")}, "required":["beschreibung","danach","endzustand"]}
         schema = {**schema, "properties": {**schema["properties"], "shots": {
             "type":"array", "items":item, "minItems":dialogzahl, "maxItems":dialogzahl}}}
+    if "SCRIPT ACTIONS BY SCENE" in nutzer:
+        # Separate action translations survive a single unstructured model shot.
+        schema = {**schema,"properties":{**schema["properties"],"aktionen":{
+            "type":"array","items":{"type":"object","properties":{
+                "nr":{"type":"integer"},"aktion":{"type":"string"}},"required":["nr","aktion"]}}},
+            "required":[*schema["required"],"aktionen"]}
     if bild_noetig(kontext):
         system += "\n- image_prompt: one English line for the opening still frame."
     else:
@@ -584,7 +637,8 @@ def _modell_hinweise(kontext: dict, max_zeichen: int = 1500) -> str:
 
 
 def prompt_schreiben(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
-    if projekt.get("art") == "kurzfilm":
+    import requisiten
+    if projekt.get("art") == "kurzfilm" or requisiten.kompakt(projekt):
         return _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt)
     figuren = figuren_text(projekt) or "keine"
     musik = {k: fenster.get(k) for k in ("section_label", "energy", "bpm", "music_cues",
@@ -728,11 +782,24 @@ def _dialogshots(shots, dialoge, dauer):
     return aus
 
 
+def ortston(projekt):
+    ort = " ".join(str(b.get(feld) or "") for b in projekt.get("bilder") or [] if b.get("rolle")=="scene"
+                   for feld in ("label","steckbrief","beschreibung")).strip()
+    if not ort:
+        ort = " ".join(str(projekt.get(k) or "") for k in ("szenen","briefing"))
+    for muster,klang in [(r"\b(?:bar|pub|kneipe)\b","Warm bar room ambience"),
+                         (r"\b(?:markt|weihnachtsmarkt|market|wald|forest|park)\b","Soft outdoor breeze"),
+                         (r"\b(?:beach|strand|ocean|meer)\b","Gentle waves on the shore")]:
+        if re.search(muster,ort,re.I):
+            return klang
+    return "Subtle natural ambience of the specified location"
+
+
 def _kurzer_ton(text, projekt, nummern=""):
     import baukasten
     ton = baukasten.ton(projekt, nummern)
     if ton == "no background sound":
-        return "No background sound"
+        return "No background sound; no music"
     vorgabe = " ".join(str(projekt.get(k) or "") for k in ("briefing","szenen"))
     vorgabe += " " + ton
     def gewollt(muster):
@@ -751,7 +818,9 @@ def _kurzer_ton(text, projekt, nummern=""):
             continue
         if t.casefold() not in [a.casefold() for a in aus]:
             aus.append(t)
-    return ", ".join(aus[:2]) or "Quiet ambient room tone"
+    if not aus:
+        aus.append(ortston(projekt))
+    return (", ".join(aus[:2]) or "Quiet ambient room tone")+("" if musik else "; no music")
 
 
 def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dict:
@@ -771,10 +840,22 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     for feld in ("video_prompt", "image_prompt", "soundscape"):
         if ergebnis.get(feld):
             ergebnis[feld] = _ohne_rede(ergebnis[feld])
-    if dialoge:
+    import requisiten
+    ergebnis["_pronomen"] = {n:requisiten.pronomen(projekt,n) for n in ergebnis["_figuren"]}
+    geruest = requisiten.ablauf(projekt,fenster["index"])
+    if geruest:
+        shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster),ergebnis.get("aktionen"))
+        ergebnis["_dialogtakt"] = True
+    elif projekt.get("hybrid"):
+        raise ValueError("Script and shots do not match.")
+    elif dialoge:
         shots = _dialogshots(shots, dialoge, _clip_dauer(fenster))
         ergebnis["_dialogtakt"] = True
-    ergebnis["soundscape"] = _kurzer_ton(ergebnis.get("soundscape"), projekt, nummern)
+    ton = ergebnis.get("soundscape")
+    if requisiten.kompakt(projekt):
+        import baukasten
+        ton = baukasten.ton(projekt, nummern)
+    ergebnis["soundscape"] = _kurzer_ton(ton, projekt, nummern)
     ergebnis["shots"] = shots
     import drehbuch
     ergebnis["_dialogsprache"] = drehbuch.auswahl(projekt)
@@ -782,6 +863,10 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     ergebnis["_stimmen"] = projekt.get("stimmen_audio") or {}
     aus = _antwort_aufbereiten(ergebnis, fenster, mit_ton=True, format_=projekt.get("format", ""))
     import kontinuitaet
+    if geruest and any(w["stufe"]=="rot" for w in kontinuitaet.bericht(
+            projekt,fenster["index"],aus["video_prompt"])["hinweise"]):
+        ergebnis["shots"] = requisiten.geruest(projekt,fenster["index"],[],_clip_dauer(fenster))
+        aus = _antwort_aufbereiten(ergebnis, fenster, mit_ton=True, format_=projekt.get("format", ""))
     for feld in ("video_prompt", "image_prompt"):
         if aus.get(feld):
             aus[feld] = kontinuitaet.normalisieren(projekt, aus[feld])
@@ -927,6 +1012,7 @@ def darsteller_speichern(eintrag: dict) -> list[dict]:
     neu = {"name": name, "bild": str(eintrag["bild"]), "rolle": eintrag.get("rolle") or "character",
            "beschreibung": str(eintrag.get("beschreibung") or "")[:300], "stimme": str(eintrag.get("stimme") or ""),
            "steckbrief": eine_zeile(eintrag.get("steckbrief"))[:1200],
+           "pronomen": eintrag.get("pronomen") if eintrag.get("pronomen") in ("his","her","their") else "",
            "mikro": eintrag.get("mikro") if eintrag.get("mikro") in ("kein", "hand", "staender") else "",
            "gespeichert": datetime.now().strftime("%d.%m.%Y")}
     liste = [d for d in darsteller_liste() if d.get("name", "").lower() != name.lower()]
