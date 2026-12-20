@@ -242,7 +242,10 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
         tabelle.insert(4, ["Feste Beschreibungen", "Steckbriefe, Ort" + (", Nebenfiguren: " + ", ".join(neben) if neben else "")
                            + (" – frisch eingesetzt" if eingefuegt else " – schon im Prompt")])
     TEST.clear()
+    test["plan"]=plan
+    test["dialog_plan"]={str(i+1):(haupt.get("dialog_plan") or {}).get(str(idx+1),[])[:p["video_prompt"].count("<d>")] for i in range(len(tf))}
     TEST.update(status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"), tabelle=tabelle, clip=idx + 1,
+                stimmstatus=drehbuch.stimmstatus(test),
                 variante={"aufloesung": aufl, "self_refiner": refiner, "seed": seed, "dauer": dauer},
                 prompt=p["video_prompt"], prompt_de=p["prompt_de"], warnungen=drehbuch.sprachwarnungen(haupt, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], dauer, test["format"], planer.namen(haupt),
                                                        steckbrief.steckbriefe(haupt), **steckbrief.pruef_extras(haupt)),

@@ -173,6 +173,8 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 
 ## 1.47.0
 
+- Test build 2 links fixed elements to their setting and repeats barrier visibility in each shot. Timing accounts for actions before speech. Red warnings flag unassigned voices, unavailable samples and incorrect audio references. Both 3D renders are pending.
+
 - Candidate awaiting a real render. For dialogue and handovers the planner supplies prop names and landmarks. The assistant builds the shots from the script.
 - Step 6 lists props and character positions. Missing positions need confirmation. Replace names and recheck without replanning.
 - Removed fixed bar staging and special prop names. Four scripts are tested in portrait and landscape with simulated planner responses. A real render at a new location with a new prop is pending.

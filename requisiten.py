@@ -274,7 +274,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
     settings = baukasten.daten(p)
     gewichte=[max(1,drehbuch.sprechdauer([x["dialog"]])) if x["dialog"] else 1 for x in takte]
     figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
-    folgezeiten=[]
+    phasenliste=[]
     aus=[]
     for i,gruppe in enumerate(takte):
         x=gruppe.get("kern",gruppe)
@@ -309,7 +309,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         if not p.get("hybrid") and not x["position"] and len(planer.namen(p))==2 and name and p.get("format")=="9:16":
             a,b=planer.namen(p)
             x["position"]={a:"is in the foreground",b:"is slightly further back"}
-        position=[n+" "+v for n,v in x["position"].items()]
+        import dialogplan
+        verortet,barrieren=dialogplan.verankern(p,x["position"])
+        position=[n+" "+v for n,v in verortet.items()]
         def zustand(takt):
             aktion,ende=[],[]
             sz=takt["szene"]
@@ -394,7 +396,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
         if x["ankunft"] or re.search(r"\bmustert\b",x["szene"],re.I):
             teile=[]
-        vor=vorlauf+position+aktion+teile[:1]
+        vor=vorlauf+position+barrieren+aktion+teile[:1]
         if folge:
             ende.extend(e for e in kernende if e.endswith(" has empty hands") and e.split(" has ")[0] not in gruppe["nach"].values())
         # Beim Beginn einer Übergabe beide Hände nur bei eindeutiger Belegung beschreiben.
@@ -405,7 +407,26 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 handmikro=any(b.get("label")==frei and b.get("mikro")=="hand" for b in p.get("bilder") or [])
                 if not handmikro and frei+" has empty hands" not in ende:
                     ende.append(frei+" has empty hands")
-        folgezeiten.append(len(nach.rstrip(".").split(". ")) if nach else 0)
+        # Sichtbare Phasen zählen, unabhängig von Requisit, Sprache und Besetzung.
+        # Aufnehmen vom Möbel hat drei Phasen: zeigen, innehalten, anheben.
+        phasen=sum(len(s.rstrip(".").split(". ")) for s in vorlauf+aktion)
+        if nach:
+            phasen+=len(nach.rstrip(".").split(". "))
+        # Beim Besitzerwechsel greifen und loslassen. Eine zeitgleiche
+        # Schlussreaktion zählt bereits als zweite Phase.
+        wechsel=any(k in x["vor"] and x["vor"][k]!=ziel and
+                     not x["vor"][k].startswith("on ") and not ziel.startswith("on ")
+                     for k,ziel in x["nach"].items())
+        phasenliste.append(max(2 if wechsel else 1,phasen))
+        if barrieren:
+            # Auch beim Ablegen und Aufnehmen dasselbe feste Element nennen.
+            for wert in x["position"].values():
+                if " behind the " in wert:
+                    ding=wert.split(" behind the ",1)[1]
+                    _,voll=dialogplan.ortsbezug(p,ding)
+                    if voll!=ding:
+                        vor=[re.sub(r"\bon the "+re.escape(ding)+r"\b","on the "+voll,s) for s in vor]
+                    break
         wahl=baukasten.effektiv(settings,x["nr"])
         kamera=wahl.get("camera")
         if kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
@@ -424,12 +445,20 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor=[name+" stays in place" if name else "The camera stays steady"]
         aus.append(dict(dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,
                         beschreibung=". ".join(vor)+". Final state: "+", ".join(position+ende)+"."))
-    # Stumme Folgehandlungen brauchen eigene Zeit. Nur den Spielraum oberhalb
-    # der geschätzten Sprechzeit verwenden, höchstens ein Viertel des Clips.
-    gesamt=sum(gewichte)
-    anzahl=sum(folgezeiten)
-    pro_aktion=min(1.25, dauer*0.25/anzahl, max(0,dauer-gesamt)/anzahl) if anzahl else 0
-    rest=dauer-pro_aktion*anzahl
-    for i,shot in enumerate(aus):
-        shot["start_sek"]=rest*sum(gewichte[:i])/gesamt+pro_aktion*sum(folgezeiten[:i])
+    # Erst Sprechzeit sichern. Restzeit nach sichtbaren Handlungsphasen
+    # verteilen. Bei knappen Clips die Dialogproportionen beibehalten.
+    rede=sum(gewichte)
+    frei=dauer-rede
+    if frei<=0 or not sum(phasenliste):
+        for i,shot in enumerate(aus):
+            shot["start_sek"]=dauer*sum(gewichte[:i])/rede
+    else:
+        # Bis zu drei zusätzliche Frames als Ausklang. Auf 100 ms runden, sofern
+        # das Zeitfenster die geschätzte Sprechdauer zulässt.
+        spielraum=max(0,frei-min(dauer%1,3/24))
+        for i,shot in enumerate(aus):
+            ziel=sum(gewichte[:i])+spielraum*sum(phasenliste[:i])/sum(phasenliste)
+            unten=aus[i-1]["start_sek"]+gewichte[i-1] if i else 0
+            oben=dauer-sum(gewichte[i:])
+            shot["start_sek"]=min(oben,max(unten,round(ziel,1)))
     return aus

@@ -621,7 +621,17 @@ def paar_kandidaten(figuren: list[str] | None, nebenfiguren: dict | None) -> lis
     return list(figuren or []) + [n for n, t in (nebenfiguren or {}).items() if n and not sb.ist_gruppe(n, t)]
 
 
+# Wiederholte Ortsbindungen gehören zu jedem Shot, auch nach der Auto-Korrektur.
+STANDORT_REGEL = (
+    r"\bThe [^.!?<>\[\]]{1,180} stays fixed between [^.!?<>\[\]]{1,100} and stays visible in every shot\."
+    r"|\bStagger the characters in depth at their assigned positions, never side by side\."
+    r"|\b[\w'-]+(?: [\w'-]+){0,2} (?:stands|sits|is) (?:inside|behind|in front of|beside|on|at|by|to the (?:left|right) of) the "
+    r"[\w' -]{1,120}(?:, (?:behind|in front of|beside|on|at|by) its [\w' -]{1,100})?\."
+)
+
+
 def saetze_zaehlen(text: str) -> int:
+    text = re.sub(STANDORT_REGEL, " ", text or "", flags=re.I)
     # Die Sprecherzuordnung fügt keinen Handlungsmoment hinzu.
     text = re.sub(r"Only [^.!?<>]+ moves (?:his|her|their) mouth for this line\. All listeners keep their mouths closed\.", " ", text or "")
     return len([s for s in re.split(r"(?<=[.!?])\s+", re.sub(r"Final state:[^\[]*", " ", text or "")) if len(s.split()) > 3])
@@ -649,7 +659,7 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
                                      "Opening state (continues from the previous clip):")]
     import stil as _stil
     marken.append(re.escape(_stil.MARKE_STIL))
-    muster = [r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
+    muster = [STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
               r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\) says[^.]*?,\s*)?<d>[\s\S]*?</d>",
               r"Soundscape:[\s\S]*$", r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]
     if mit_final:

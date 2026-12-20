@@ -864,13 +864,13 @@ class Dialog146Test(Basis):
         self.assertIn("Mallemaus has empty hands",eins.split("Final state:")[1])
         self.assertIn("Tom and Mallemaus burst out laughing",zwei)
         self.assertIn("Tom has empty hands",zwei)
-        self.assertTrue(zwei.startswith(" At 00:04.375,"),zwei)
+        self.assertTrue(zwei.startswith(" At 00:04.400,"),zwei)
         self.p["bilder"][1]["mikro"]="hand"
         self.assertNotIn("Mallemaus has empty hands",requisiten.geruest(self.p,1,[],10)[0]["beschreibung"])
         kurz=requisiten.geruest(self.p,1,[],3)
         self.assertAlmostEqual(kurz[1]["start_sek"],3*7/12)
         self.p["szenen"]=self.s.rsplit("\n",1)[0]
-        self.assertAlmostEqual(requisiten.geruest(self.p,1,[],10)[1]["start_sek"],10*7/12)
+        self.assertAlmostEqual(requisiten.geruest(self.p,1,[],10)[1]["start_sek"],5.4)
 
     def test_planer_vergleich(self):
         import claude_bruecke, zustand

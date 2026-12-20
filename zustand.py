@@ -151,8 +151,8 @@ def im_hintergrund(art: str, funktion, *args) -> bool:
 
 
 def oeffentliches_projekt() -> dict:
-    import requisiten
+    import requisiten, drehbuch
     namen = requisiten.promptnamen(AKTUELL) if AKTUELL.get("prompts") else {}
     kompakt = (AKTUELL.get("status") == "claude_wartet" and requisiten.kompakt(AKTUELL)
                and any(requisiten.ablauf(AKTUELL,f["index"]) for f in AKTUELL.get("fenster") or []))
-    return {"kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}
+    return {"stimmstatus":drehbuch.stimmstatus(AKTUELL), "kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}

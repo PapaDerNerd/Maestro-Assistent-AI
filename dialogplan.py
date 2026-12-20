@@ -152,7 +152,10 @@ def entwurf(p,antwort):
             if en:
                 uebersetzt[a]=en
         z["wert"]=z["relation"]+" the "+en if en else ""
-    p.update(hybrid=True, positionsliste=zeilen, status="konzept_wartet",
+    bezuege={ortsbezug(p,z["wert"].partition(" the ")[2])[0] for z in zeilen}
+    bezuege.discard("")
+    p.update(ortsbezug=next(iter(bezuege)) if len(bezuege)==1 else "",
+             hybrid=True, positionsliste=zeilen, status="konzept_wartet",
              konzept=dict(motive=[k+" = a single "+v for k,v in liste.items()],shots=[]),
              requisit_namen={k:v for k,v in liste.items() if v})
 
@@ -185,5 +188,64 @@ def pruefen(p,k):
         if not m or not englisch(m[2]) or (z["relation"] and z["relation"]!=m[1]):
             fehler()
         stand.setdefault(str(z["clip"]),{}).setdefault(str(z["shot"]),{})[z["figur"]]=z["verb"]+" "+wert.strip()
-    return dict(requisit_namen=liste,standorte=stand,positionsliste=[dict(z,wert=w.strip()) for z,w in zip(zeilen,werte)],
+    ort=k.get("ortsbezug",p.get("ortsbezug",""))
+    if ort and not englisch(ort.removeprefix("inside the ")):
+        fehler()
+    return dict(requisit_namen=liste,standorte=stand,ortsbezug=ort,positionsliste=[dict(z,wert=w.strip()) for z,w in zip(zeilen,werte)],
                 konzept=dict(motive=list(k["motive"]),shots=[]))
+
+
+def ortstexte(p):
+    """Nur die eindeutig zugeordnete Szene verwenden."""
+    import steckbrief
+    orte=steckbrief.orte(p)
+    return next(iter(orte.values())) if len(orte)==1 else ""
+
+
+def ortsbezug(p,element):
+    """Englische Nominalgruppen aus dem Steckbrief, ohne neue Materialien zu erfinden."""
+    text=ortstexte(p)
+    if not text or not element:
+        return "",element
+    # Beispiele für die Grammatik: "a hall with a glass partition",
+    # "an open courtyard featuring a stone wall and a gate".
+    teile=re.split(r"\b(?:with|featuring|containing|has|and|beside|near|in|at|behind|under|along|inside|outside|on)\b|[.,;:!?()\n]",text,flags=re.I)
+    gruppen=[]
+    for teil in teile:
+        s=re.sub(r"^(?:(?:a|an|the|its|one|single)\s+)+","",teil.strip(),flags=re.I)
+        if englisch(s):
+            gruppen.append(s)
+    for i,gruppe in enumerate(gruppen):
+        if gruppe.casefold()==element.casefold() or gruppe.casefold().endswith(" "+element.casefold()):
+            return (gruppen[i-1] if i else ""),gruppe
+    return "",element
+
+
+def verankern(p,positionen):
+    """Eine Barriere ergibt sich aus gegenüberliegenden Positionen, nie aus Figurennamen."""
+    aus=dict(positionen)
+    elemente={}
+    for figur,angabe in positionen.items():
+        m=re.fullmatch(r"(is|stands|sits) (behind|in front of|at|on|beside|by|in|to the left of|to the right of) the (.+)",angabe)
+        if not m:
+            continue
+        verb,seite,ding=m.groups()
+        ort,voll=ortsbezug(p,ding)
+        ort=p.get("ortsbezug") or ort
+        innen=ort.startswith("inside the ")
+        ort=ort.removeprefix("inside the ")
+        if innen and seite=="behind":
+            aus[figur]=f"{verb} inside the {ort}, behind its {voll}"
+        elif ort:
+            aus[figur]=f"{verb} {seite} the {voll} of the {ort}"
+        else:
+            aus[figur]=f"{verb} {seite} the {voll}"
+        elemente.setdefault((ort,voll),{}).setdefault(seite,[]).append(figur)
+    regeln=[]
+    for (ort,ding),seiten in elemente.items():
+        for links,rechts in (("behind","in front of"),("to the left of","to the right of")):
+            if links in seiten and rechts in seiten:
+                a,b=(" and ".join(seiten[s]) for s in (links,rechts))
+                ortsteil=f" of the {ort}" if ort else ""
+                regeln.append(f"The {ding}{ortsteil} stays fixed between {a} and {b} and stays visible in every shot")
+    return aus,regeln

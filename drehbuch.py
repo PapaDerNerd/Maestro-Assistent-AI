@@ -274,3 +274,34 @@ def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfin
         warnungen.append("Ohne Referenzbild: " + ", ".join(fremde) + " (Maestro erfindet das Aussehen).")
     return {"text": "\n".join(zeilen), "hinweis": str(antwort.get("hinweis") or "").strip(), "warnungen": warnungen}
 
+
+
+def stimmstatus(projekt):
+    """Prüft jede Replik separat. Optionale Stimmen bleiben eine Warnung."""
+    import planer
+    if projekt.get("art")!="kurzfilm":
+        return []
+    dateien={b["label"].strip().lower():b.get("stimme")
+             for b in projekt.get("bilder",[]) if b.get("label") and b.get("rolle","character")=="character"}
+    nummern=projekt.get("stimmen_audio") or {}
+    clips=(projekt.get("plan") or {}).get("clips") or projekt.get("prompts") or []
+    status=[]
+    for i,clip in enumerate(clips,1):
+        text=planer.prueftext(clip.get("video_prompt",""))
+        teile=re.split(r"<d>.*?</d>",text,flags=re.I|re.S)
+        for j,d in enumerate((projekt.get("dialog_plan") or {}).get(str(i),[])):
+            name=d["name"].strip()
+            key=name.lower()
+            nr=nummern.get(key)
+            m=re.search(r"(?<![\w'-])"+re.escape(name)+r"\s+\(S\d+\)\s+says in the voice referenced from <Audio (\d+)>,\s*$",
+                        teile[j] if j<len(teile)-1 else "",re.I)
+            if not nr:
+                grund="file" if dateien.get(key) else "missing"
+            elif not m or int(m[1])!=nr:
+                grund="tag"
+            else:
+                grund="ok"
+            eintrag=dict(clip=i,name=name,nr=nr,status=grund)
+            if eintrag not in status:
+                status.append(eintrag)
+    return status

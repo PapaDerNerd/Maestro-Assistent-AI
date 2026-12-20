@@ -1,4 +1,4 @@
-# Maestro Assistent AI 1.47.0 · Testfassung zur Abnahme
+# Maestro Assistent AI 1.47.0 · Testfassung 2
 
 **Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Die Bildqualität, die Umsetzung durch H3 und die Stimmen wurden mit dieser Fassung noch nicht gerendert oder abgenommen. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
@@ -21,35 +21,60 @@ Die Erkennung arbeitet mit deutschen Satzmustern. Ungewöhnliche Formulierungen,
 
 ## Abnahme auf dem Maestro-PC
 
-Die Testfassung in einen eigenen Ordner entpacken und START.bat starten. Den bisherigen Assistenten vorher beenden. Im neuen Ordner die lokale Konfiguration kontrollieren. Für den Test ein neues Projekt verwenden. Der offizielle Updater bleibt bis zur Abnahme bei der bisherigen Veröffentlichung.
+Die beiden Tests sind offen. Die automatischen Tests verwenden simulierte Planerantworten und eine Testdatei für die Stimmzuordnung. Sie prüfen den Prompt, keine Ton- oder Bildqualität.
 
-| Einstellung | Vorschlag |
+Entpacke das ZIP in einen eigenen Ordner und öffne START.bat. Übernimm deine lokalen Einstellungen und prüfe die Medienpfade. Plane neu, damit keine alten Prompts oder Audioverweise wiederverwendet werden. Gib jeden vollständigen Clip erst nach deiner Prüfung einzeln frei. Eine auf fünf Sekunden gekürzte Vorschau reicht für die Abnahme nicht aus.
+
+| Einstellung | A · zuerst | B · erst nach bestandenem A |
+|---|---|---|
+| Look und Figuren | 3D-Animation, Bernd und Dino mit denselben Einzelbildern | unverändert |
+| Technik | Ollama, dasselbe H3-Modell und dieselbe Auflösung wie beim Vergleich, 9:16, 10 Sekunden | unverändert |
+| Schritt 3 | Bernds Stimmdatei auswählen. Bei Dino die bisherige Zuordnung beibehalten. | identische Stimmdateien und Reihenfolge prüfen |
+| Ortssteckbrief | A Christmas market with a wooden mulled wine stall with a wooden counter. | A park with a wooden kiosk with a wooden counter. |
+| Bedeutung | Weihnachtsmarkt mit hölzernem Glühweinstand und Holztheke | Park mit Holzkiosk und Holztheke |
+| Schritt 6 · Ort der festen Elemente | inside the wooden mulled wine stall (im Glühweinstand) | inside the wooden kiosk (im Holzkiosk) |
+| Requisite | Glühweinbecher = a single red mug | Lebkuchenherz = a single gingerbread heart |
+
+Der Assistent schlägt den Ortsbezug aus dem Steckbrief vor. Prüfe ihn in Schritt 6 und ergänze „inside the …“, wenn Bernd im Stand stehen soll. Die Positionen „behind the counter“ (hinter der Theke) und „in front of the counter“ (vor der Theke) halten die Theke als Barriere zwischen beiden sichtbar im Prompt. Die Erkennung einfacher englischer Beschreibungen kann bei mehreren Orten oder unklaren Formulierungen eine manuelle Angabe erfordern.
+
+### A · Weihnachtsmarkt
+
+```text
+1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.
+Bernd: Einen Glühwein, kleiner Dino?
+2. Dino plustert sich auf und zeigt auf sich.
+Dino: Klein? Ich bin ein T-Rex!
+3. Bernd reicht ihm den Becher über die Theke. Dino nimmt ihn mit beiden Ärmchen, sein stolzes Grinsen friert ein.
+Bernd: Dann zahlst du auch wie ein Großer!
+```
+
+In der KI-Regie „Dino steht vor der Theke.“ als Regieentscheidung übernehmen. Den fertigen Prompt nicht von Hand korrigieren.
+
+| Beginn im Prompt | Bild und Ton |
 |---|---|
-| Projekt | Lebkuchenherz am Außenstand, Kurzfilm |
-| Workflow | Director · director.story |
-| Modell | Bereits installiertes H3-Videomodell des letzten funktionierenden Tests |
-| Dauer und Format | 1 Clip, etwa 10 Sekunden, 9:16 |
-| Auflösung und Seed | Vom gewählten Maestro-Workflow unterstützte Hochformatauflösung prüfen, Seed im Director automatisch |
-| Ort | Offener Glühweinstand auf einem verschneiten Weihnachtsmarkt, draußen bei Nacht. Eine feste Holztheke. Keine Bar im Innenraum. |
-| Besetzung | Bernd hinter der Theke, Dino davor. Je ein Referenzbild, keine weiteren Personen. |
-| Stil | Anime, ruhige Kamera, kein Mikrofon, keine Musik |
-| Planer | Ollama oder eine der drei Kopierbrücken |
-| Requisite | Lebkuchenherz = a single gingerbread heart |
+| 0,0 s | Der einzige Becher steht anfangs auf der Theke. Bernd hebt ihn an und spricht mit seiner Stimmprobe. |
+| 3,3 s | Nur Dino antwortet. Bernd behält den Becher. |
+| 6,3 s | Bernd spricht wieder allein. Dino übernimmt sichtbar denselben Becher. Bernds Hände sind danach leer. |
 
-### Drehbuch zum Einfügen
+Die Zeiten sind Vergleichswerte für dieses Drehbuch. Der Assistent gewichtet Rede und Aktionen vor und nach dem Satz. Die Standtheke muss während des gesamten Clips sichtbar zwischen beiden bleiben, besonders nach 1,5 Sekunden.
 
-    1. Bernd steht hinter der Theke am Glühweinstand und hebt das Lebkuchenherz. Dino steht vor der Theke.
-    Bernd: Für dich!
-    2. Dino nimmt das Lebkuchenherz.
-    Dino: Danke!
+### B · Kiosk im Park
 
-### Was im Ergebnis zu sehen und zu hören sein muss
+Für den Vergleich bleiben drei Shots und dieselben Sprecher erhalten. Lege eine Kopie an, tausche den Ort samt Bild und Steckbrief aus und entferne den alten Becher aus der Requisitenliste. Übernimm wieder „Dino steht vor der Theke.“ und plane neu.
 
-| Zeitpunkt | Bild und Ton |
-|---|---|
-| Start | Genau ein Herz liegt auf der Theke. Bernd und Dino stehen auf den richtigen Seiten. Der Außenstand ist erkennbar. |
-| Shot 1 | Bernd hebt das Herz sichtbar an und sagt „Für dich!“. Dino spricht noch nicht und hat leere Hände. |
-| Shot 2 | Bernd übergibt dasselbe Herz an Dino. Nur Dino sagt „Danke!“. |
-| Ende | Dino hält das einzige Herz. Bernds Hände sind leer. Keine ungeplante Bewegung, keine weiteren Stimmen. |
+```text
+1. Bernd steht hinter der Theke, hebt das einzige Lebkuchenherz und lächelt Dino an.
+Bernd: Ein Lebkuchenherz, kleiner Dino?
+2. Dino plustert sich auf und zeigt auf sich.
+Dino: Klein? Ich bin ein T-Rex!
+3. Bernd reicht ihm das Lebkuchenherz über die Theke. Dino nimmt es mit beiden Ärmchen.
+Bernd: Dann zahlst du auch wie ein Großer!
+```
 
-**Abnahmeprotokoll** · Bitte den tatsächlich an Maestro übergebenen englischen Prompt und das fertige MP4 aufheben. Vermerke Modell, Auflösung, Dauer, Planer, eventuelle Handkorrekturen und die hörbare Sprecherzuordnung. Eine grüne Promptprüfung allein belegt keine erfolgreiche Videoabnahme.
+Prüfe denselben Ablauf mit genau einem Herz und sichtbarer Kiosktheke. Achte auf Reste des Weihnachtsmarkts oder Bechers im Prompt.
+
+### Stimme und Protokoll
+
+In den Schritten 7 bis 9 die Stimmprüfung lesen. Bei Bernd muss für beide Sätze `<Audio 1>` stehen, wenn er die erste Stimmreferenz ist. Bei einer roten Meldung für Bernd in Schritt 3 Zuordnung und Dateipfad prüfen und neu planen. Fehlt bei Dino absichtlich eine Probe, bleibt sein roter Hinweis sichtbar. Die Warnung blockiert die Freigabe nicht. Ein korrekter Verweis bestätigt keine hörbare Ähnlichkeit.
+
+Bitte jeweils den tatsächlich gesendeten englischen Prompt und das fertige MP4 sichern. Modell, Auflösung, Dauer, Stimmen und Abweichungen notieren. Bei einem Fehler in A zuerst diesen klären.

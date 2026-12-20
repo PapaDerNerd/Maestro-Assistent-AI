@@ -4,6 +4,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 1.47.0 (20.12.2026)
 
+- Testfassung 2 bindet feste Elemente an den Ort und hält Barrieren in jedem Shot sichtbar im Prompt. Aktionen vor dem Sprechen erhalten Zeit. Die Stimmprüfung warnt rot bei fehlender Zuordnung, nicht geladener Probe oder falschem Audioverweis. Beide 3D-Render stehen aus.
+
 - Testfassung vor der Render-Abnahme. Bei Dialogen und Übergaben liefert der Planer Requisitennamen und Ortsbezüge. Der Assistent baut die Shots aus dem Drehbuch.
 - Schritt 6 zeigt die Projektliste und jede Figurenposition. Fehlende Positionen werden abgefragt. Namen lassen sich nach der Planung ersetzen und neu prüfen.
 - Die festen Bar-Sätze und Sondernamen entfallen. Vier Drehbücher werden in Hoch- und Querformat mit simulierten Planerantworten geprüft. Ein echter Render mit neuem Ort und neuer Requisite steht aus.
