@@ -454,7 +454,9 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Die englische Übersetzung ist unvollständig.": "English translation incomplete.",
 "nicht erreichbar": "unavailable",
 "Ollama hat ungültiges JSON geliefert.": "Invalid JSON from Ollama.",
-"Nachdreh hat Emotion oder Dialog geändert. Bitte erneut prüfen.": "Retake changed delivery or dialogue. Please check again."
+"Nachdreh hat Emotion oder Dialog geändert. Bitte erneut prüfen.": "Retake changed delivery or dialogue. Please check again.",
+"Dieser Clip enthält Dialog. Bitte „auf 5 s kürzen“ ausschalten, damit alle Zeilen vollständig bleiben.": "This clip contains dialogue. Turn off the 5-second cut to keep all lines intact.",
+"Der Testclip braucht genau ein Maestro-Zeitfenster. Bitte eine kleinere Auflösung oder einen kürzeren Clip wählen.": "A test clip requires exactly one Maestro window. Select a lower resolution or a shorter clip."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

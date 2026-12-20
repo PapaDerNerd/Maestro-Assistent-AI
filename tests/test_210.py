@@ -57,8 +57,8 @@ class DialogTest(unittest.TestCase):
         self.assertEqual(re.findall(r"At [0-9:.]+", t),
                          ["At 00:00.000", "At 00:03.300", "At 00:06.300"])
         self.assertIn("says cheekily",t)
-        self.assertIn("says indignantly",t)
-        self.assertIn("says in a whisper",t)
+        self.assertIn("exclaims indignantly",t)
+        self.assertIn("whispers softly",t)
         self.assertEqual(drehbuch.sprechdauer(p["dialog_plan"]["1"]),drehbuch.sprechdauer(alt["dialog_plan"]["1"]))
         self.assertEqual(drehbuch.dialog_check(p,1,t),[])
         self.assertEqual(drehbuch.dialog_check(p,1,vorher),[])
@@ -149,3 +149,82 @@ EASY.aktiv=false;ollamaDa=true;el.c_externe_chats.checked=false;chatOptionen(db)
 assert(!el.regieZiel.options[1].disabled);assert.equal(el.planerWahl.value,"chatgpt");
 '''
         subprocess.run(["node","-e",js],check=True)
+
+
+class TestfassungD(unittest.TestCase):
+    def test_spiel_mit_und_ohne_probe(self):
+        for stimmen in (True, False):
+            p, t = build(EMOTIONAL)
+            if not stimmen:
+                p["stimmen_audio"] = {}
+                for bild in p["bilder"]:
+                    bild.pop("stimme", None)
+                t = re.sub(r" in the voice referenced from <Audio \d+>", "", t)
+            alt = t.replace("whispers softly", "says in a whisper").replace(
+                "exclaims indignantly", "says indignantly")
+            for text in (t, alt):
+                self.assertEqual(drehbuch.dialog_check(p, 1, text), [])
+                p["prompts"] = [{"video_prompt": text}]
+                self.assertEqual([x["status"] for x in drehbuch.stimmstatus(p)],
+                                 ["ok" if stimmen else "auto"] * 2)
+            self.assertTrue(drehbuch.dialog_check(p, 1, t.replace("Dino (S2)", "Bernd (S2)")))
+            for verb in ("whispers softly", "exclaims indignantly"):
+                with self.assertRaises(ValueError):
+                    nachdreh.nachbearbeiten(t.replace(verb, "says"), t, "9:16", ["Bernd", "Dino"])
+
+    def test_einzelne_fluesterzeile(self):
+        text = "Kim (S1) whispers softly, lips barely parted, <d>[German] Hallo!</d>"
+        with self.assertRaises(ValueError):
+            nachdreh.nachbearbeiten(text.replace("whispers softly", "says"), text, "9:16", ["Kim"])
+
+    def test_h3_fenster_und_datenschutz(self):
+        import galerie
+        import tempfile
+        traces = [
+            {"stage": "prepared", "compiled_prompt": "Entwurf"},
+            {"stage": "runtime", "window_index": 1, "compiled_prompt": "A",
+             "voice_scope": {"voice_total": 2, "voice_kept": 1, "voice_omitted": 1},
+             "dialogue_bindings": [{"name": "Kim", "local_speaker": "S1", "audio_label": "Audio 1",
+                                    "binding_status": "bound", "reference_id": "privat"}]},
+            {"stage": "runtime", "window_index": 2, "compiled_prompt": "B",
+             "voice_scope": {"voice_total": 0}, "encoded_references": [{"waveform_sha256": "privat"}]}]
+        with tempfile.TemporaryDirectory() as folder:
+            cfg = {"ausgabe_ordner": folder}
+            mp4 = Path(folder) / "clip.mp4"
+            mp4.touch()
+            meta = mp4.with_suffix(".meta.json")
+            meta.write_text(json.dumps({"model_details": {"h3_reference_handoffs": traces}}))
+            r = galerie.promptbericht(cfg, mp4.name)
+            self.assertEqual(r["quelle"], "JSON")
+            self.assertEqual([f["prompt"] for f in r["fenster"]], ["A", "B"])
+            self.assertEqual(r["fenster"][0]["voice_omitted"], 1)
+            self.assertEqual(r["fenster"][1]["voice_total"], 0)
+            self.assertNotIn("privat", str(r))
+            with patch.object(galerie, "_mp4_kommentar", return_value={"prompt": "original", "h3_reference_handoffs": traces[1:2]}):
+                r = galerie.promptbericht(cfg, mp4.name)
+                self.assertEqual((r["prompt"], r["quelle"], len(r["fenster"])), ("original", "MP4", 1))
+            meta.write_text("{")
+            self.assertEqual(galerie.promptbericht(cfg, mp4.name), {"prompt": ""})
+
+    def test_kein_doppeltes_fenster(self):
+        import render
+        p, t = build(EMOTIONAL)
+        p["prompts"] = [{"video_prompt": t}]
+        with patch.object(render, "AKTUELL", p), patch.object(render, "TEST", {}), \
+             patch.object(render.schutz, "maestro_pruefen"), patch.object(render, "mcp") as client, \
+             patch.object(render, "kontext_holen", return_value={}), \
+             patch.object(planer, "fenster_aus_kontext", return_value=[{}, {}]):
+            with self.assertRaisesRegex(render.MaestroFehler, "Zeitfenster"):
+                render.testlauf_vorbereiten(1, False)
+            client.return_value.aufruf.assert_not_called()
+
+    def test_kein_kuerzen_bei_dialog(self):
+        import render
+        p, t = build(EMOTIONAL)
+        p["prompts"] = [{"video_prompt": t}]
+        with patch.object(render, "AKTUELL", p), patch.object(render, "TEST", {"status": "wartet_auf_ok"}), \
+             patch.object(render, "kontext_holen") as kontext:
+            with self.assertRaises(render.MaestroFehler):
+                render.testlauf_vorbereiten(1, True)
+            kontext.assert_not_called()
+            self.assertFalse(render.TEST)

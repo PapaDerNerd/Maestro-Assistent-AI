@@ -60,10 +60,13 @@ EMOTIONEN = {
 }
 KLAMMER = re.compile(r"^([^:()]+?)\s*\(([^()]*)\)\s*:(.*)$")
 AUSDRUCK = "(?:" + "|".join(" "+re.escape(a) for a,_ in EMOTIONEN.values() if a) + ")"
-TON = AUSDRUCK+"?"
+# Frühere 2.1-Entwürfe mit "says in a whisper" bleiben lesbar.
+SPIEL = {"empört": "exclaims indignantly", "flüsternd": "whispers softly"}
+EMOTIONSREDE = "(?:says" + AUSDRUCK + "|" + "|".join(map(re.escape, SPIEL.values())) + ")"
+REDE = "(?:" + EMOTIONSREDE + "|says)"
 GESTE = "(?:, (?:" + "|".join(g.replace("{poss}",r"(?:his|her|[\w .'-]+?['’]s)") for _,g in EMOTIONEN.values() if g) + "))?"
 AUDIO = r"(?: in the voice referenced from <Audio (\d+)>)?"
-REPLIK = re.compile(r"\(S\d+\) says"+TON+AUDIO+GESTE+r",\s*<d>.*?</d>",re.I|re.S)
+REPLIK = re.compile(r"\(S\d+\) "+REDE+AUDIO+GESTE+r",\s*<d>.*?</d>",re.I|re.S)
 
 
 def zeilentext(d):
@@ -196,10 +199,11 @@ def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int
     sid = f" ({sprecher_id})" if sprecher_id else ""
     stimme = f" in the voice referenced from <Audio {audio_nr}>" if audio_nr else ""
     ton, geste = EMOTIONEN[d.get("emotion") or "neutral"]
+    verb = SPIEL.get(d.get("emotion"), "says " + ton if ton else "says")
     if ton:
         poss = pronomen if pronomen in ("his","her") else d["name"]+"'s"
-        stimme = " "+ton+stimme+", "+geste.format(poss=poss)
-    return f"{d['name']}{sid} says{stimme}, <d>[{sprache_fest or sprache(worte)}] {worte}</d>"
+        stimme += ", "+geste.format(poss=poss)
+    return f"{d['name']}{sid} {verb}{stimme}, <d>[{sprache_fest or sprache(worte)}] {worte}</d>"
 
 
 def dialog_check(projekt: dict, nr, prompt: str) -> list:
@@ -232,7 +236,7 @@ def dialog_check(projekt: dict, nr, prompt: str) -> list:
         if " ".join(rede.split()) != " ".join(erwartet.split()):
             rot("Dialogtext oder Reihenfolge weicht vom Drehbuch ab.", fund)
         sid = sprecher.setdefault(name.lower(), len(sprecher) + 1)
-        prefix = rf"(?<![\w'-]){re.escape(name)}\s+\(S{sid}\)\s+says"+TON+AUDIO+GESTE+r",\s*$"
+        prefix = rf"(?<![\w'-]){re.escape(name)}\s+\(S{sid}\)\s+"+REDE+AUDIO+GESTE+r",\s*$"
         if not re.search(prefix, teile[2*i], re.I):
             rot("Sprecher im Prompt prüfen.", fund)
     return warnungen
@@ -331,7 +335,7 @@ def stimmstatus(projekt):
             name=d["name"].strip()
             key=name.lower()
             nr=nummern.get(key)
-            m=re.search(r"(?<![\w'-])"+re.escape(name)+r"\s+\(S\d+\)\s+says"+TON+r" in the voice referenced from <Audio (\d+)>"+GESTE+r",\s*$",
+            m=re.search(r"(?<![\w'-])"+re.escape(name)+r"\s+\(S\d+\)\s+"+REDE+r" in the voice referenced from <Audio (\d+)>"+GESTE+r",\s*$",
                         teile[j] if j<len(teile)-1 else "",re.I)
             if not nr:
                 grund="file" if dateien.get(key) else ("tag" if m else "auto")

@@ -181,6 +181,8 @@ def prompt_kuerzen(prompt: str, dauer: float) -> tuple[str, list[str]]:
 
 
 def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_refiner=None, seed=None) -> None:
+    if TEST.get("status") == "wartet_auf_ok":
+        TEST.clear()  # Ein fehlgeschlagener neuer Test darf keine alte Freigabe zurücklassen.
     haupt = AKTUELL
     prompts, fenster = haupt.get("prompts") or [], haupt.get("fenster") or []
     if not prompts or not fenster:
@@ -190,6 +192,8 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     f = fenster[idx]
     voll = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
     dauer = round(min(voll, 5.0) if kurz else voll, 2)
+    if dauer < voll and "<d>" in prompts[idx].get("video_prompt", "").lower():
+        raise MaestroFehler("Dieser Clip enthält Dialog. Bitte „auf 5 s kürzen“ ausschalten, damit alle Zeilen vollständig bleiben.")
     aufl = aufl_wahl or aufloesung.test_aufloesung(haupt.get("format", "16:9"))
     refiner = bool(haupt.get("self_refiner")) if self_refiner is None else bool(self_refiner)
     seed = None   # Maestro 4.6.0: der Director setzt seed=-1 fest (director_pipeline.py) – ein fester Seed wirkt nicht
@@ -202,6 +206,8 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
         test["baukasten"] = haupt["baukasten"]
     kontext = kontext_holen(test)
     tf = planer.fenster_aus_kontext(kontext)
+    if len(tf) != 1:
+        raise MaestroFehler("Der Testclip braucht genau ein Maestro-Zeitfenster. Bitte eine kleinere Auflösung oder einen kürzeren Clip wählen.")
     p = dict(prompts[idx])
     planer.bildfelder_anpassen(p, kontext)
     # v1.21.3: wie beim Nachdreh Steckbriefe, Ort und Nebenfiguren (mit Gruppen-Unschaerfe) frisch einsetzen –
@@ -221,12 +227,10 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     weg = []
     if dauer < voll - 0.3:
         p["video_prompt"], weg = prompt_kuerzen(p["video_prompt"], dauer)
-    if len(tf) > 1:
-        melden(f"Hinweis: Maestro teilt den Test in {len(tf)} Clips – alle bekommen denselben Prompt.")
     import prompt_sprache, drehbuch
     if prompt_sprache.pruefen(ollama(), p, planer.namen(haupt) + list(steckbrief.nebenfiguren(haupt))):
         raise MaestroFehler(prompt_sprache.FEHLER)
-    plan = planer.plan_bauen(kontext, tf, [p] * len(tf))
+    plan = planer.plan_bauen(kontext, tf, [p])
     vorbereitet = mcp().aufruf("prepare_authored_generation", {
         "context_id": kontext["context_id"], "plan": plan, "request_id": planer.neue_request_id("test-prepare")})
     tabelle = [["Testlauf", f"Clip {idx + 1} von {len(fenster)}"], ["Länge", f"{dauer:.1f} s (Original {voll:.1f} s)"],

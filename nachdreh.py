@@ -185,7 +185,7 @@ def nachbearbeiten(neu: str, alt: str, format_: str, namen: list[str] | None) ->
                          davor.rsplit(None, 1)[-1] if davor else "")
             zeilen.append((figur,m[0]))
         return zeilen
-    if re.search(r"\(S\d+\) says"+drehbuch.AUSDRUCK,alt) and repliken(alt)!=repliken(neu):
+    if re.search(r"\(S\d+\)\s+" + drehbuch.EMOTIONSREDE, alt, re.I) and repliken(alt) != repliken(neu):
         raise ValueError("Retake changed delivery or dialogue." if sprache.englisch()
                          else "Nachdreh hat Emotion oder Dialog geändert. Bitte erneut prüfen.")
     satz = planer.FORMAT_SATZ.get(format_ or "")

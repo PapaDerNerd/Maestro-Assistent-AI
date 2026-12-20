@@ -765,7 +765,8 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <p class="hinweis">Teste einen Clip vor dem ganzen Film. Für Vergleiche jeweils nur eine Einstellung ändern. Auch bei gleichen Einstellungen kann das Bild variieren.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label style="margin:0">Clip</label><select id="testClip" style="width:auto;min-width:200px"></select>
-      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="testKurz" style="width:auto"> auf 5 s kürzen (noch schneller, spätere Shots/Dialoge entfallen)</label>
+      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="testKurz" style="width:auto"> auf 5 s kürzen (nur ohne Dialog)</label>
+      <span class="hinweis" id="testVoll" hidden>Dialog erkannt – der Test behält alle Zeilen und die volle Länge.</span>
       <button class="knopf zweit" style="margin:0" id="testPruefen">Testlauf prüfen</button>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
@@ -1260,7 +1261,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <li><b>Planen mit Claude:</b> Neben „Plan erstellen lassen“ „Claude“ wählen. Der Assistent holt Maestros Zeitfenster, baut einen kompletten Auftrag (Regeln, Drehbuch, Besetzung, Clips) und zeigt die Claude-Karte: „📋 Auftrag kopieren &amp; claude.ai öffnen“, dort Strg+V und abschicken, Claudes Antwort kopieren, hier einfügen, „Antwort übernehmen“. Dialoge, Stimmen, Format-Sätze und Prompt-Check ergänzt der Assistent selbst; danach geht es wie gewohnt mit der Freigabe weiter. Kostenlos, eine Nachricht pro Projekt, Ollama und Grafikkarte werden nicht gebraucht.</li>
       <li><b>🔧 Automatisch korrigieren:</b> Unter den Hinweisen gibt es „🔧 automatisch korrigieren“ (alle Stellen) bzw. 🔧 neben einem einzelnen Hinweis. Korrigiert werden: Personen nebeneinander (→ voreinander in der Tiefe), Lachen/Stimmen in der Geräuschkulisse (entfernt), Lippenbewegung ohne Dialog, Schrift im Bild, gekippte Kamera (→ gerade), Zitate außerhalb von Dialogen und – mit Ollama – deutsche Beschreibung (→ Englisch). Dialoge bleiben immer unverändert. Jede Änderung wird angezeigt und lässt sich rückgängig machen. Danach „Änderungen prüfen lassen“. Hinweise ohne 🔧 (z. B. unbenannte Person, zu viel Dialog) entscheidest du selbst.</li>
       <li><b>Markierung im Prompt:</b> Was der Prompt-Check findet, ist direkt im Prompt farbig hinterlegt (rot/gelb). Ein Klick auf einen Hinweis springt zur Stelle und markiert sie.</li>
-      <li><b>🧪 Testlauf:</b> Auf „Prompts &amp; Testclip“ einen Clip wählen (Clips mit Dialog sind mit 💬 markiert und vorausgewählt), „Testlauf prüfen“, dann „OK – Testclip rendern“. Gerendert wird nur dieser Clip in der kleinsten Auflösung, optional auf 5 s gekürzt. So siehst du in wenigen Minuten, ob Gesichter, Stimmen, Hochformat und Dialog stimmen. Der Hauptplan bleibt unverändert; danach wie gewohnt „Rendern starten“.</li>
+      <li><b>🧪 Testlauf:</b> Auf „Prompts &amp; Testclip“ einen Clip wählen (Clips mit Dialog sind mit 💬 markiert und vorausgewählt), „Testlauf prüfen“, dann „OK – Testclip rendern“. Der Test verwendet die gewählte Auflösung. Clips ohne Dialog kannst du auf 5 s kürzen. Dialoge behalten die volle Cliplänge. So siehst du in wenigen Minuten, ob Gesichter, Stimmen, Hochformat und Dialog stimmen. Der Hauptplan bleibt unverändert; danach wie gewohnt „Rendern starten“.</li>
       <li><b>Darsteller-Bibliothek:</b> In der Besetzung mit ★ eine Figur (Bild, Name, „Wer ist das?“, Stimme) für alle Projekte merken. Später oben in der Besetzung auswählen und „＋ Einsetzen“ (oder „Alle einsetzen“). 🗑 entfernt nur den Eintrag, nicht die Dateien.</li>
       <li><b>Nach einer Maestro-Neuinstallation:</b> Alte Projekte gehören dem alten MCP-Client. Der Assistent zeigt sie als „frühere Maestro-Verbindung“: Ansehen, Fassungen wählen, neu schneiden und exportieren geht weiter, Nachdrehen nicht mehr.</li>
       <li><b>Zeitleiste:</b> Unter „Clips &amp; Schnitt“ zeigt sie die Song-Wellenform, darüber die Abschnitte (Intro, Strophe, Refrain … – aus dem Liedtext und den Whisper-Zeiten, Refrains farbig) und je Clip ein Standbild aus der Mitte. Der farbige Streifen unten am Clip ist sein Stand (grün fertig, blau läuft, lila Nachdreh, gelb Vergleich). Klick auf ein Standbild spielt den Clip ab. Die Bilder rechnet ffmpeg einmal aus und merkt sie sich.</li>
@@ -2637,10 +2638,18 @@ function testClipsFuellen(p){
   $('frRefiner').checked = !!p.self_refiner;
   testAuflFuellen(p); testVerlaufZeigen(p.testlaeufe);
   const alt = $('testClip').value;
-  $('testClip').innerHTML = (p.clips_anzeige || []).map(c => `<option value="${c.nr}">Clip ${c.nr} · ${esc(c.zeit)}${/<d>/.test(c.video_prompt) ? ' · 💬' : ''}${c.label ? ' · ' + esc(c.label) : ''}</option>`).join('');
+  $('testClip').innerHTML = (p.clips_anzeige || []).map(c => `<option data-dialog="${/<d>/i.test(c.video_prompt)?'1':'0'}" value="${c.nr}">Clip ${c.nr} · ${esc(c.zeit)}${/<d>/.test(c.video_prompt) ? ' · 💬' : ''}${c.label ? ' · ' + esc(c.label) : ''}</option>`).join('');
   const mitDialog = (p.clips_anzeige || []).find(c => /<d>/.test(c.video_prompt));
   $('testClip').value = alt && [...$('testClip').options].some(o => o.value === alt) ? alt : (mitDialog ? mitDialog.nr : 1);
+  testLaengeAktualisieren();
 }
+function testLaengeAktualisieren(){
+  const dialog=$('testClip').selectedOptions[0]?.dataset.dialog==='1';
+  if(dialog) $('testKurz').checked=false;
+  $('testKurz').disabled=dialog;
+  $('testVoll').hidden=!dialog;
+}
+$('testClip').addEventListener('change',testLaengeAktualisieren);
 function testZeigen(t){
   if (t?.status === 'fertig') EASY.testBesucht = true;
   if (t && t.verlauf) testVerlaufZeigen(t.verlauf);
@@ -3251,6 +3260,8 @@ function mediumKarte(d){
     ${titel}<div class="name">${esc(d.name)}</div>
     <div class="zeile2">${etiketten}<span class="hinweis" style="font-size:11px">${esc(d.datum)} · ${d.groesse_mb} MB</span></div>
     ${d.typ==='video' && /\.mp4$/i.test(d.name) ? `<details data-mp4="${esc(d.name)}"><summary>${uiText('Originalprompt der MP4','Original MP4 prompt')}</summary>
+      <select hidden aria-label="${uiText('Promptfassung','Prompt version')}"></select>
+      <div class="hinweis" data-bindungen style="white-space:pre-line;overflow-wrap:anywhere"></div>
       <p class="hinweis" role="status"></p><textarea readonly hidden rows="10" aria-label="Maestro · English"></textarea>
       <button type="button" class="klein" hidden>${uiText('Prompt kopieren','Copy prompt')}</button></details>` : ''}
     <div class="symbolleiste"><a class="sym s-blau" href="${url}&download=1" title="Herunterladen" aria-label="Herunterladen">⬇</a>
@@ -3258,18 +3269,46 @@ function mediumKarte(d){
     ${d.typ === 'video' ? `<button class="sym s-lila" data-text="${esc(d.name)}" title="Text einblenden (ffmpeg schreibt Text ins Video, Original bleibt)" aria-label="Text einblenden">✎</button>` : ''}
     <button class="sym s-rot" data-loeschen="${esc(d.name)}" title="Löschen (in den Papierkorb verschieben)" aria-label="Löschen">🗑</button></div></div>`;
 }
+function bindungenZeigen(f){
+  const zeilen=[];
+  if(f.voice_total===0) zeilen.push(uiText('Keine Stimmproben · Maestro wählt','No voice samples · Maestro chooses'));
+  else if(Number.isInteger(f.voice_kept) && Number.isInteger(f.voice_total))
+    zeilen.push(uiText('Verwendete Stimmproben','Voice samples used')+' · '+f.voice_kept+' / '+f.voice_total);
+  if(f.voice_omitted>0) zeilen.push(uiText('Ausgelassene Stimmproben','Omitted voice samples')+' · '+f.voice_omitted);
+  for(const [i,d] of f.dialog.entries()){
+    const status=d.binding_status==='bound'?uiText('zugeordnet','bound'):uiText('Zuordnung prüfen','check binding');
+    const audio=d.audio_label || (f.voice_total===0?'':uiText('Audio unbekannt','Audio unknown'));
+    zeilen.push([i+1,d.name,d.local_speaker,d.compiled_subject,audio,status].filter(Boolean).join(' · '),d.text);
+  }
+  if(!f.dialog.length) zeilen.push(uiText('Keine Angaben zu Dialogzeilen.','No dialogue data available.'));
+  return zeilen.join('\n');
+}
 function ordnerKnoepfe(el){
   el.querySelectorAll('details[data-mp4]').forEach(box => {
     const feld=box.querySelector('textarea'), btn=box.querySelector('button'), info=box.querySelector('p');
     box.ontoggle=async()=>{
-      if(!box.open || feld.value || box.dataset.laden) return;
+      if(!box.open || box.dataset.fertig || box.dataset.laden) return;
       box.dataset.laden='1';
       info.textContent=uiText('Lese MP4 …','Reading MP4 …');
       try{
         const r=await api('/api/renderprompt?name='+encodeURIComponent(box.dataset.mp4));
-        feld.value=r.prompt||'';
-        feld.hidden=btn.hidden=!feld.value;
-        info.textContent=feld.value?'':uiText('Kein lesbarer Prompt in dieser MP4.','No readable prompt in this MP4.');
+        const auswahl=box.querySelector('select'), diagnose=box.querySelector('[data-bindungen]');
+        const fenster=r.fenster||[];
+        auswahl.replaceChildren();
+        if(r.prompt) auswahl.add(new Option(uiText('Gespeicherter Prompt','Saved prompt'),'-1'));
+        fenster.forEach((f,i)=>auswahl.add(new Option(uiText('H3 · Fenster ','H3 · Window ')+f.nr+' · '+r.quelle,String(i))));
+        auswahl.hidden=!fenster.length;
+        auswahl.onchange=()=>{
+          const f=fenster[Number(auswahl.value)];
+          feld.value=(f?f.prompt:r.prompt)||'';
+          feld.hidden=btn.hidden=!feld.value;
+          diagnose.textContent=f?bindungenZeigen(f):fenster.length?
+            uiText('Für die Sprecherzuordnung oben ein H3-Fenster wählen.','Select an H3 window above for speaker assignments.'):
+            uiText('Keine Angaben zur H3-Zuordnung.','No H3 binding information.');
+          info.textContent=feld.value?'':uiText('Kein lesbarer Prompt vorhanden.','No readable prompt available.');
+        };
+        auswahl.onchange();
+        if(auswahl.length) box.dataset.fertig='1';
       }catch(e){info.textContent=e.message;}
       finally{delete box.dataset.laden;}
     };

@@ -133,7 +133,7 @@ def uebersetzen(client, text, ziel, namen=(), einzeln=False):
 
 
 def pruefen(client, p, namen=(), *, streng=False):
-    namen = list(namen) + re.findall(r"\b([\w'-]+)\s+\(S\d+\)\s+says", p.get("video_prompt", ""))
+    namen = list(namen) + re.findall(r"\b([\w'-]+)\s+\(S\d+\)\s+(?:says|exclaims|whispers)", p.get("video_prompt", ""))
     fehler = []
     p["sprachstellen"] = {}
     for feld, anzeige in (("video_prompt", "prompt_de"), ("image_prompt", "image_de")):

@@ -196,14 +196,9 @@ def bild_loeschen(cfg: dict, pfad_text: str) -> dict:
     return {"ok": True, "wohin": str(korb), "name": p.name}
 
 
-def renderprompt(cfg: dict, name: str) -> str:
-    """Nur den eingebetteten Maestro-Prompt lesen. Videodaten per seek überspringen."""
-    datei = pfad(cfg, name)
-    if not datei or datei.suffix.lower() != ".mp4":
-        return ""
+def _mp4_kommentar(datei: Path) -> dict:
+    """Videodaten überspringen, nur den begrenzten JSON-Kommentar lesen."""
     try:
-        if datei.resolve().parent != ordner(cfg).resolve():
-            return ""
         with datei.open("rb") as f:
             ende = os.fstat(f.fileno()).st_size
             budget = 8192
@@ -219,7 +214,7 @@ def renderprompt(cfg: dict, name: str) -> str:
                     elif laenge == 0:
                         laenge = ende - start
                     if not f.tell() <= start + laenge <= ende:
-                        return ""
+                        return {}
                     if kopf[4:] == ziel:
                         ende = start + laenge
                         if ziel == b"meta":
@@ -227,13 +222,81 @@ def renderprompt(cfg: dict, name: str) -> str:
                         break
                     f.seek(start + laenge)
                 else:
-                    return ""
+                    return {}
             f.seek(8, 1)
             rest = ende - f.tell()
             if 0 < rest <= 2_000_000:
                 daten = json.loads(f.read(rest))
-                if isinstance(daten, dict) and isinstance(daten.get("prompt"), str):
-                    return daten["prompt"]
+                return daten if isinstance(daten, dict) else {}
     except (OSError, ValueError, RecursionError):
         pass
-    return ""
+    return {}
+
+
+def _fenster(daten: dict) -> list:
+    details = daten.get("model_details")
+    traces = daten.get("h3_reference_handoffs") or (
+        details.get("h3_reference_handoffs") if isinstance(details, dict) else None)
+    if not isinstance(traces, list):
+        return []
+
+    def text(row, key):
+        value = row.get(key)
+        return value if isinstance(value, str) else ""
+
+    result = []
+    for i, trace in enumerate(traces, 1):
+        if not isinstance(trace, dict) or trace.get("stage") != "runtime":
+            continue
+        scope = trace.get("voice_scope")
+        scope = scope if isinstance(scope, dict) else {}
+        rows = trace.get("dialogue_bindings")
+        dialog = []
+        for row in rows if isinstance(rows, list) else []:
+            if isinstance(row, dict):
+                dialog.append({key: text(row, key) for key in
+                               ("name", "local_speaker", "compiled_subject", "audio_label",
+                                "binding_status", "text")})
+        index = trace.get("window_index")
+        result.append({"nr": index if type(index) is int and index > 0 else i,
+                       "prompt": text(trace, "compiled_prompt"), "dialog": dialog,
+                       **{k: scope[k] for k in ("voice_kept", "voice_total", "voice_omitted")
+                          if type(scope.get(k)) is int}})
+    return result
+
+
+def promptbericht(cfg: dict, name: str) -> dict:
+    """Nur Anzeigedaten weitergeben, keine Dateipfade oder Stimmprüfsummen."""
+    leer = {"prompt": ""}
+    datei = pfad(cfg, name)
+    if not datei or datei.suffix.lower() != ".mp4" or datei.is_symlink() or ":" in name:
+        return leer
+    daten = _mp4_kommentar(datei)
+    prompt = daten.get("prompt")
+    result = {"prompt": prompt if isinstance(prompt, str) else ""}
+    fenster = _fenster(daten)
+    quelle = "MP4"
+    if not fenster:
+        for meta in (datei.with_suffix(".meta.json"), datei.with_suffix(".mp4.json"),
+                     datei.with_suffix(".json")):
+            try:
+                if meta.is_symlink() or not meta.is_file() or meta.stat().st_size > 2_000_000:
+                    continue
+                side = json.loads(meta.read_bytes())
+                if not isinstance(side, dict):
+                    continue
+                if side.get("seed") is not None and daten.get("seed") is not None and side["seed"] != daten["seed"]:
+                    continue
+                fenster = _fenster(side)
+                if fenster:
+                    quelle = "JSON"
+                    break
+            except (OSError, ValueError, RecursionError):
+                continue
+    if fenster:
+        result.update(fenster=fenster, quelle=quelle)
+    return result
+
+
+def renderprompt(cfg: dict, name: str) -> str:
+    return promptbericht(cfg, name)["prompt"]

@@ -664,7 +664,7 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
     import stil as _stil
     marken.append(re.escape(_stil.MARKE_STIL))
     muster = [STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
-              r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\) says[^.]*?,\s*)?<d>[\s\S]*?</d>",
+              r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\) (?:says|exclaims|whispers)[^.]*?,\s*)?<d>[\s\S]*?</d>",
               r"Soundscape:[\s\S]*$", r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]
     if mit_final:
         muster.append(r"Final state:[^.\[]*\.?")
@@ -964,7 +964,7 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
         else:
             offen.append("Immer noch sehr viele Sätze – zum Kürzen wird Ollama gebraucht, oder selbst kürzen.")
     # Letzte Sicherung auch für regelbasierte Korrekturen und die Übersetzung.
-    schutz = r"\[Shot\s+\d+\](?: At \d+:\d+\.\d+,)?|(?:[\w'-]+ \(S\d+\) says[^.]*?,\s*)?<d>.*?</d>|Final state:[^.\[]*\.?"
+    schutz = r"\[Shot\s+\d+\](?: At \d+:\d+\.\d+,)?|(?:[\w'-]+ \(S\d+\) (?:says|exclaims|whispers)[^.]*?,\s*)?<d>.*?</d>|Final state:[^.\[]*\.?"
     if re.findall(schutz, original, re.S|re.I) != re.findall(schutz, neu, re.S|re.I):
         return {"prompt": original, "aenderungen": [], "offen": ["Die KI hat feste Teile verändert – Kürzung verworfen. Bitte selbst kürzen."]}
     return {"prompt": neu, "aenderungen": aenderungen, "offen": offen}

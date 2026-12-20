@@ -20,7 +20,7 @@ NICHT = object()   # "Route gehoert nicht zu diesem Modul"
 def get(h, url):
     if url.path == "/api/renderprompt":
         name = parse_qs(url.query).get("name", [""])[0]
-        return h._json({"prompt": galerie.renderprompt(CONFIG, name)})
+        return h._json(galerie.promptbericht(CONFIG, name))
     if url.path == "/api/galerie":
         meine, titel = {}, {}
         for name in planer.projekte_liste():

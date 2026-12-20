@@ -292,7 +292,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 continue
             if x["position"] and re.search(r"\b(?:stands|sits|walks|steps|moves|foreground|background|behind|in front)\b",s,re.I):
                 continue
-            if re.search(r"\b(?:says|speaks|replies|asks)\b",s,re.I):
+            if re.search(r"\b(?:says|speaks|replies|asks|exclaims|whispers)\b",s,re.I):
                 continue
             if s.strip():
                 teile.append(s.strip(" ."))
