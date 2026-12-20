@@ -4,6 +4,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 2.1.0 (20.12.2026)
 
+- In Ergebnis und Galerie lässt sich der eingebettete Originalprompt einer Maestro-MP4 öffnen und kopieren.
 - Drehbuch und Easy-Schritt 2 unterstützen eine Emotion pro Dialogzeile. Beispiel „Dino (empört): Klein? Ich bin ein T-Rex!“ Neutral entfernt die Klammer. Der Wortlaut und die berechnete Sprechzeit bleiben gleich.
 - Die englische Regie verwendet das Pronomen der Figur. Kopieraufträge und Nachdreh übernehmen die Vorgaben. Bei unbekanntem Pronomen kann der Name die Zuordnung klären.
 - Der Import externer KI-Antworten erkennt das erste JSON-Objekt, korrigiert typische Zeichenfehler und meldet abgeschnittene Antworten. Bei Fehlern erscheinen Zeile, Spalte und das erkennbare Feld.

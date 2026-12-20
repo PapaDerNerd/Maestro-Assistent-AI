@@ -672,5 +672,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Alternative · ungetestet": "Alternative · untested",
 "Alternative · getestet": "Alternative · tested",
 "Externe KI-Chats anbieten": "Offer external AI chats",
-"Im Easy-Modus stehen externe Chats bei einem Ollama-Ausfall als Alternative bereit. Im Profi-Modus sind alle Anbieter verfügbar.": "Easy mode offers external chats if Ollama is offline. Pro mode always offers all providers."
+"Im Easy-Modus stehen externe Chats bei einem Ollama-Ausfall als Alternative bereit. Im Profi-Modus sind alle Anbieter verfügbar.": "Easy mode offers external chats if Ollama is offline. Pro mode always offers all providers.",
+"In Ergebnis und Galerie lässt sich der eingebettete Originalprompt einer Maestro-MP4 öffnen und kopieren.": "Open and copy the original prompt embedded in a Maestro MP4 from Results or Gallery."
 });

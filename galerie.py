@@ -194,3 +194,46 @@ def bild_loeschen(cfg: dict, pfad_text: str) -> dict:
         n += 1
     p.replace(ziel)
     return {"ok": True, "wohin": str(korb), "name": p.name}
+
+
+def renderprompt(cfg: dict, name: str) -> str:
+    """Nur den eingebetteten Maestro-Prompt lesen. Videodaten per seek überspringen."""
+    datei = pfad(cfg, name)
+    if not datei or datei.suffix.lower() != ".mp4":
+        return ""
+    try:
+        if datei.resolve().parent != ordner(cfg).resolve():
+            return ""
+        with datei.open("rb") as f:
+            ende = os.fstat(f.fileno()).st_size
+            budget = 8192
+            # ISO BMFF: iTunes-Kommentar, meta und data haben eigene Header.
+            for ziel in (b"moov", b"udta", b"meta", b"ilst", b"\xa9cmt", b"data"):
+                while f.tell() + 8 <= ende and budget:
+                    budget -= 1
+                    start = f.tell()
+                    kopf = f.read(8)
+                    laenge = int.from_bytes(kopf[:4], "big")
+                    if laenge == 1:
+                        laenge = int.from_bytes(f.read(8), "big")
+                    elif laenge == 0:
+                        laenge = ende - start
+                    if not f.tell() <= start + laenge <= ende:
+                        return ""
+                    if kopf[4:] == ziel:
+                        ende = start + laenge
+                        if ziel == b"meta":
+                            f.seek(4, 1)
+                        break
+                    f.seek(start + laenge)
+                else:
+                    return ""
+            f.seek(8, 1)
+            rest = ende - f.tell()
+            if 0 < rest <= 2_000_000:
+                daten = json.loads(f.read(rest))
+                if isinstance(daten, dict) and isinstance(daten.get("prompt"), str):
+                    return daten["prompt"]
+    except (OSError, ValueError, RecursionError):
+        pass
+    return ""

@@ -2,7 +2,16 @@
 
 ## Vergleich mit Bernd und Dino für 2.1.0
 
-**Der echte Rendervergleich steht noch aus.** Die automatischen Tests verwenden simulierte Planerantworten. Sie vergleichen die UTF-8-Bytes der neutralen Prompts für Bernd/Dino und Tom/Mallemaus mit den in 2.0.0 erzeugten Fassungen. Das gilt auch für eine ausdrücklich eingetragene Klammer „(neutral)“.
+**Erster echter Vergleich abgeschlossen, Emotionen noch nicht abgenommen.** Beide MP4s enthalten denselben Dialog. Die B-Fassung enthält alle drei zusätzlichen Regieangaben. Bernds letzte Zeile ist in beiden Videos normal gesprochen. In B ist nach Dinos Antwort ein zusätzliches Sprachfragment hörbar. Dinos empörtes Aufplustern steht schon in der neutralen Handlung. Beide Prompts weisen das Modell an, auch Emotion und Vortragsweise der Stimmproben zu übernehmen. Ob das die abweichende Regie überlagert, ist offen.
+
+| Messung | A – neutral | B – emotional |
+|---|---|---|
+| Seed | 308700587 | 632550484 |
+| Mittlerer Pegel im Fenster 7,3–9,3 s (gesamte Tonspur, ffmpeg volumedetect) | −13,5 dBFS | −12,8 dBFS |
+
+Zum Nachprüfen in Ergebnis oder Galerie unter dem Clip „Originalprompt der MP4“ aufklappen. Die Anzeige liest ausschließlich das Feld `prompt` des eingebetteten MP4-Kommentars. Bei fehlenden Metadaten bleibt die Anzeige leer und meldet das. Ein nachträglich geschnittenes Video kann diese Angaben verloren haben.
+
+Die automatischen Tests verwenden simulierte Planerantworten. Sie vergleichen die UTF-8-Bytes der neutralen Prompts für Bernd/Dino und Tom/Mallemaus mit den in 2.0.0 erzeugten Fassungen. Das gilt auch für eine ausdrücklich eingetragene Klammer „(neutral)“.
 
 | Einstellung | Für beide Durchläufe |
 |---|---|

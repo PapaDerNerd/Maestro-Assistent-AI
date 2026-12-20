@@ -129,8 +129,9 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 ## 2.1.0 – Vergleich mit Bernd und Dino
 
 - [x] Neutrale Video-Prompts von Bernd/Dino und Tom/Mallemaus gegen die UTF-8-Bytes aus 2.0.0 geprüft.
-- [ ] Zwei echte Render mit unveränderter Besetzung, gleichem Ort, Look, Stimmen und Format vergleichen. Anleitung in DIALOGPLANUNG.md.
-- [ ] Hörbarkeit der letzten Zeile, Sprecherwechsel, Mimik und Übergabe prüfen. Beide Seeds dokumentieren.
+- [x] Zwei echte Render mit unveränderter Besetzung, gleichem Ort, Look, Stimmen und Format vergleichen. Anleitung in DIALOGPLANUNG.md.
+- [x] Hörbarkeit der letzten Zeile, Sprecherwechsel, Mimik und Übergabe geprüft. Beide Seeds dokumentiert.
+- [ ] Flüsternde Pointe und saubere Sprechpause nach Dinos Antwort im nächsten Render bestätigen.
 
 ## 2.0.0 – Render-Tests A und B4 bestanden
 

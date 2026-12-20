@@ -3250,12 +3250,34 @@ function mediumKarte(d){
   return `<div class="medium ${d.komplett?'komplett':''} ${d.nachgedreht?'karte-neu':''} ${d.aeltere_fassung?'karte-alt':''}" ${d.clip_nr && !d.aeltere_fassung ? `data-clip="${d.clip_nr}"` : ''}><div class="bildrahmen">${nr}${medium}</div>
     ${titel}<div class="name">${esc(d.name)}</div>
     <div class="zeile2">${etiketten}<span class="hinweis" style="font-size:11px">${esc(d.datum)} · ${d.groesse_mb} MB</span></div>
+    ${d.typ==='video' && /\.mp4$/i.test(d.name) ? `<details data-mp4="${esc(d.name)}"><summary>${uiText('Originalprompt der MP4','Original MP4 prompt')}</summary>
+      <p class="hinweis" role="status"></p><textarea readonly hidden rows="10" aria-label="Maestro · English"></textarea>
+      <button type="button" class="klein" hidden>${uiText('Prompt kopieren','Copy prompt')}</button></details>` : ''}
     <div class="symbolleiste"><a class="sym s-blau" href="${url}&download=1" title="Herunterladen" aria-label="Herunterladen">⬇</a>
     <button class="sym s-grau" data-ordner="${esc(d.name)}" title="Im Ordner zeigen (Explorer öffnen)" aria-label="Im Ordner zeigen">📂</button>
     ${d.typ === 'video' ? `<button class="sym s-lila" data-text="${esc(d.name)}" title="Text einblenden (ffmpeg schreibt Text ins Video, Original bleibt)" aria-label="Text einblenden">✎</button>` : ''}
     <button class="sym s-rot" data-loeschen="${esc(d.name)}" title="Löschen (in den Papierkorb verschieben)" aria-label="Löschen">🗑</button></div></div>`;
 }
 function ordnerKnoepfe(el){
+  el.querySelectorAll('details[data-mp4]').forEach(box => {
+    const feld=box.querySelector('textarea'), btn=box.querySelector('button'), info=box.querySelector('p');
+    box.ontoggle=async()=>{
+      if(!box.open || feld.value || box.dataset.laden) return;
+      box.dataset.laden='1';
+      info.textContent=uiText('Lese MP4 …','Reading MP4 …');
+      try{
+        const r=await api('/api/renderprompt?name='+encodeURIComponent(box.dataset.mp4));
+        feld.value=r.prompt||'';
+        feld.hidden=btn.hidden=!feld.value;
+        info.textContent=feld.value?'':uiText('Kein lesbarer Prompt in dieser MP4.','No readable prompt in this MP4.');
+      }catch(e){info.textContent=e.message;}
+      finally{delete box.dataset.laden;}
+    };
+    btn.onclick=async()=>{
+      try{await navigator.clipboard.writeText(feld.value); info.textContent=uiText('Kopiert','Copied');}
+      catch(e){feld.select();info.textContent=uiText('Mit Strg+C kopieren','Press Ctrl+C to copy');}
+    };
+  });
   el.querySelectorAll('[data-text]').forEach(b => b.onclick = () => textDialog(b.dataset.text, b.closest('.medium').querySelector('video')));
   el.querySelectorAll('[data-loeschen]').forEach(b => b.onclick = async () => {
     if (!confirm('„' + b.dataset.loeschen + '“ löschen?\n\nDie Datei wird in den Windows-Papierkorb verschoben und kann von dort wiederhergestellt werden.')) return;

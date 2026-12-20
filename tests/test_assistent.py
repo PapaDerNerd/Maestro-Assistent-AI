@@ -2661,6 +2661,24 @@ class GalerieSchnittTest(Basis):
         (self.tmp / "ausgabe" / name).write_bytes(b"x")
         (self.tmp / "ausgabe" / (Path(name).stem + ".meta.json")).write_text(json.dumps(meta), encoding="utf-8")
 
+    def test_originalprompt_mp4(self):
+        def box(typ, payload):
+            return (8 + len(payload)).to_bytes(4, "big") + typ + payload
+        text = 'Tom says, <d>[German] Schöne Grüße!</d>'
+        data = json.dumps({"prompt": text, "seed": 123}, ensure_ascii=False).encode()
+        atom = box(b"data", bytes(8) + data)
+        for typ in (b"\xa9cmt", b"ilst", b"meta", b"udta", b"moov"):
+            atom = box(typ, (bytes(4) if typ == b"meta" else b"") + atom)
+        self._datei("probe.mp4", {"prompt": "Anderer Text"})
+        datei = self.tmp / "ausgabe" / "probe.mp4"
+        datei.write_bytes(box(b"mdat", b"abc") + atom)
+        url = "/api/renderprompt?name=probe.mp4"
+        self.assertEqual(self.holen(url), {"prompt": text})
+        for kaputt in [atom[:-1], bytes(8), b"", box(b"mdat", atom)]:
+            datei.write_bytes(kaputt)
+            self.assertEqual(self.holen(url), {"prompt": ""})
+        self.assertEqual(self.holen("/api/renderprompt?name=../probe.mp4"), {"prompt": ""})
+
     def test_galerie_clipnummern(self):
         self.projekt(job_id="PG")
         planer.projekt_speichern(wert("AKTUELL"))
