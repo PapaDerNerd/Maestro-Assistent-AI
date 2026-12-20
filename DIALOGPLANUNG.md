@@ -1,6 +1,6 @@
-# Maestro Assistent AI 1.47.0 · Testfassung 6
+# Maestro Assistent AI 1.47.0 · Testfassung 7
 
-**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
+**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 zeigt beide ab Bild 1, verliert aber ab ca. 3,2 Sekunden Bernds Position. B4 steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
 ## Was sich bei Dialogen und Übergaben ändert
 
@@ -21,7 +21,7 @@ Die Erkennung arbeitet mit deutschen Satzmustern. Ungewöhnliche Formulierungen,
 
 ## Auswahl in Schritt 6
 
-Wähle beispielsweise „Im Wintermarktstand“ und für Dino „Vor“ und „Theke“. Rechts erscheint der englische Text für Maestro. Die Auswahl funktioniert lokal ohne KI-Aufruf. Die Felder für eigene Formulierungen erwarten weiterhin Englisch. Eine feste Richtung aus dem Drehbuch bleibt gesperrt. Leere Folgefelder derselben Figur übernehmen die Auswahl bis zur nächsten eigenen Position. Eine Änderung am Drehbuch erfordert eine neue Planung.
+Bei neu geplanten Projekten schlägt die KI-Regie passende Positionen zum ersten Shot vor. Im Konzept wählst du pro Shot zuerst das Ortselement, dann die Richtung. Am Sofa kannst du zum Beispiel „Neben“ auswählen, am Verkaufsstand „Theke“ und „Vor“. Grundlage sind erkannte Elemente des Drehbuchs, übersetzte Anker und ein eindeutig zugeordneter Ortssteckbrief. Unbekannte Elemente kannst du auf Englisch ergänzen. Ältere Pläne behalten bis zur Neuplanung die allgemeine Auswahl. Rechts erscheint der englische Text für Maestro. Die Auswahl funktioniert lokal ohne KI-Aufruf. Die Felder für eigene Formulierungen erwarten weiterhin Englisch. Eine feste Richtung aus dem Drehbuch bleibt gesperrt. Leere Folgefelder derselben Figur übernehmen die Auswahl bis zur nächsten eigenen Position. Eine Änderung am Drehbuch erfordert eine neue Planung.
 
 ## Abnahme auf dem Maestro-PC
 
@@ -81,7 +81,9 @@ Die Zeiten sind Vergleichswerte für dieses Drehbuch. Der Assistent gewichtet Re
 | Schritt 3 · Ortssteckbrief | A wooden winter market stall in a snowy park with solid wooden side walls, a solid back wall and a full front wall. A single open serving window above a wooden counter is the only opening facing the camera. Snow covers the roof, with garlands and warm lights. | Holzstand im verschneiten Park mit geschlossenen Seitenwänden, Rückwand und durchgehender Front. Nur das Verkaufsfenster über der Holztheke ist zur Kamera hin offen. Schnee, Girlanden und warmes Licht auf dem Dach. |
 | Schritt 6 · Ort | inside the wooden winter market stall | im hölzernen Wintermarktstand |
 
-Der Prompt soll beide Figuren bereits im ersten Bild zeigen und Bernd durch das Fenster rahmen. Der Assistent schneidet keine Clips automatisch. Für B3 sind die Promptregeln automatisiert geprüft. Die Bildwirkung bleibt offen.
+Der Prompt soll beide Figuren bereits im ersten Bild zeigen und Bernd durch das Fenster rahmen. Der Assistent schneidet keine Clips automatisch. **B3 · echter Render, Seed 336121964, 10,125 s.** Beide Figuren ab Bild 1. Bernd hebt das Herz im Stand an. Bei 3,0 s stimmt die Position noch, bei 3,21 s steht er bereits draußen. Zwischen ca. 6,5 und 7,3 s ist eine zusätzliche unverständliche Äußerung zu hören. Übergabe um 8 s, danach hält Dino das Herz. Der gelieferte Text enthält drei Dialoge und Bernds Stimmverweis. Eine Ursache für die zusätzliche Stimme lässt sich daraus nicht belegen.
+
+**B4 · noch nicht gerendert.** Gleiche Referenzen, Stimmen, 3D-Look und Zeitmarken beibehalten. Bei einem beschriebenen Verkaufsfenster verlangt die Standardregie in den Folgeshots den bisherigen Blickwinkel und Ausschnitt. Bei einer stillen Übergabe durch das Fenster muss die Übernahme vor der Rede abgeschlossen sein. Automatisiert geprüft wurde der Text. Prüfe im Video, ob Bernd durchgehend im Stand bleibt und genau drei Sätze hörbar sind.
 
 **Bei Neuanlage aus A**
 

@@ -11,6 +11,11 @@ const arbeit = (() => {
     test_pruefen:'test', 'benchmark/pruefen':'benchmark_pruefen'
   };
   const phasen = new Map(Object.entries({
+    'werkstatt/stimme':['Stimmbeschreibung wird geprüft','Checking voice description'],
+    'werkstatt/neues_bild':['Bildbeschreibung wird geprüft','Checking image description'],
+    'werkstatt/bild':['Bildänderung wird geprüft','Checking image edit'],
+    wsBild:['Maestro erzeugt das Bild','Maestro is generating the image'],
+    wsStimme:['Maestro erzeugt die Stimme','Maestro is generating the voice'],
     plan:['Szenen und Konzept werden geplant','Planning scenes and concept'],
     konzept:['Konzept wird erstellt','Creating concept'],
     prompts:['Prompts werden erstellt und geprüft','Preparing and checking prompts'],

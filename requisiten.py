@@ -354,7 +354,10 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                         if takt is x and p.get("hybrid") and x.get("dialog") and not re.search(
                                 r"\b(?:während|gleichzeitig|dabei|while|simultaneously)\b",takt["szene"],re.I):
                             pause="In silence, "
-                        aktion.append(f"{pause}{vorher} hands {ding} to {ziel}, who takes it{wie}")
+                        if pause and any(r.startswith("Seen from outside, ") for r in barrieren):
+                            aktion.append(f"{pause}{vorher} hands {ding} through the window to {ziel}, who takes it{wie} before anyone speaks")
+                        else:
+                            aktion.append(f"{pause}{vorher} hands {ding} to {ziel}, who takes it{wie}")
                         if vorher not in takt["nach"].values():
                             ende.append(vorher+" has empty hands")
                     elif takt["aktionen"].get(k) not in ("hält","holds","trägt","carries"):
@@ -438,6 +441,10 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                     break
         wahl=baukasten.effektiv(settings,x["nr"])
         kamera=wahl.get("camera")
+        fenster=any(r.startswith("Seen from outside, ") for r in barrieren)
+        if i and fenster and not kamera and not wahl.get("framing") and not re.search(
+                r"\b(?:Totale|wide shot|Nahaufnahme|close-up)\b",x["szene"],re.I):
+            vor.insert(0,"Keep the opening camera angle and framing through the same window")
         if kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
             vor.insert(0,kamera.capitalize())
         elif i==0 and (streng or p.get("art")=="kurzfilm"):

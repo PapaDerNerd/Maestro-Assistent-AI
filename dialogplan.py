@@ -48,27 +48,66 @@ def figuren(p):
         [n for n in kontinuitaet.rollen(p) if re.search(r"\b"+re.escape(n)+r"\b",quelle,re.I)]))
 
 
+# Deutsch, Englisch, weitere Schreibweisen, Präpositionen für fehlende Positionen
+ELEMENTE = [
+    ("Theke","counter","Tresen|Theken|bar counter",('vor', 'hinter', 'neben', 'an')),
+    ("Tisch","table","Tische|tables",('an', 'neben', 'vor', 'hinter')),
+    ("Sofa","sofa","couch",('auf', 'neben', 'vor')),
+    ("Bank","bench","Parkbank",('auf', 'neben', 'vor')),
+    ("Stuhl","chair","Stühle|chairs",('auf', 'neben', 'vor')),
+    ("Fenster","window","Verkaufsfenster|windows",('an', 'neben', 'vor')),
+    ("Tür","door","doorway",('vor', 'neben', 'hinter')),
+    ("Regal","shelf","shelves",('vor', 'neben')),
+    ("Bühne","stage","",('auf', 'vor', 'neben')),
+    ("Bett","bed","",('auf', 'neben', 'vor')),
+    ("Baum","tree","trees|Bäume",('neben', 'vor', 'hinter')),
+    ("Brunnen","fountain","",('neben', 'vor')),
+    ("Tor","gate","",('vor', 'hinter', 'neben')),
+    ("Wand","wall","",('an', 'vor')),
+    ("Bar","bar","",('an', 'vor', 'hinter')),
+    ("Kiosk","kiosk","",('vor', 'neben', 'in')),
+    ("Glühweinstand","mulled wine stall","",('vor', 'neben', 'in')),
+    ("Boden","floor","",('auf',)),
+]
+
+
+def auswahl(text, start):
+    """Sichtbare Anker zuerst. Niemals eine Position ohne Entscheidung setzen."""
+    ort={}
+    for _,_,a in start.values():
+        for name,en,alias,regeln in ELEMENTE:
+            if a.casefold() in (name+"|"+en+"|"+alias).casefold().split("|"):
+                ort[en]=(name,regeln)
+    for name,en,alias,regeln in ELEMENTE:
+        if re.search(r"\b(?:"+"|".join(filter(None,[name,en,alias]))+r")\b",text,re.I):
+            ort[en]=(name,regeln)
+    return ort
+
+
 def fragen(p):
     namen=figuren(p)
     sz=drehbuch.zerlegen(p["szenen"],namen)
     if not sz:
         return []
     start=ortsangaben(sz[0]["text"],namen)
-    anker=next((x[2] for x in start.values()),"")
     en=sprache.englisch()
     aus=[]
+    elemente=auswahl(sz[0]["text"]+" "+ortstexte(p),start)
     for n in namen:
         if n in start or entscheidung(p,n):
             continue
         frage=(f"Where is {n} in shot 1? Name a fixed landmark." if en else
                f"Wo ist {n} in Shot 1? Bitte ein festes Ortselement nennen.")
         optionen=[]
-        if anker:
-            artikel="der" if anker.endswith("e") else "dem"
-            optionen=[f"{n} steht {rel} {artikel} {anker}" for rel in ("vor","hinter","neben")]
-            if en:
-                optionen=[f"{n} stands {rel} the {requisiten.ORTE.get(anker.lower(),anker)}" for rel in ("in front of","behind","beside")]
-        aus.append(dict(frage=frage,optionen=optionen))
+        for ding,(anker,rels) in elemente.items():
+            artikel="der" if anker in ("Theke","Bank","Tür","Bühne","Wand","Bar") else "dem"
+            for rel in rels:
+                sitzen=rel=="auf" and ding in ("sofa","bench","chair","bed")
+                if en:
+                    optionen.append(f"{n} {'sits' if sitzen else 'stands'} {REL[rel]} the {ding}")
+                else:
+                    optionen.append(f"{n} {'sitzt' if sitzen else 'steht'} {rel} {artikel} {anker}")
+        aus.append(dict(frage=frage,optionen=optionen[:8]))
     return aus
 
 
@@ -78,7 +117,7 @@ def entscheidung(p,n):
             angabe=ortsangaben(zeile,[n]).get(n)
             if angabe:
                 return angabe
-            m=re.search(re.escape(n)+r" (stands|sits|is) (in front of|behind|beside|at|on) the ([A-Za-z-]+)\b",zeile)
+            m=re.search(re.escape(n)+r" (stands|sits|is) (in front of|behind|beside|at|on|in) the (mulled wine stall|[A-Za-z-]+)\b",zeile)
             if m:
                 return m.groups()
 
@@ -142,16 +181,29 @@ def entwurf(p,antwort):
         if isinstance(de,str) and not liste.get(de) and (de in liste or belegt(p,de)):
             liste[de]=x["en"]
     zeilen=raster(p)
+    profil=ortstexte(p)
+    texte={(f["index"],i):" ".join(x["szene"] for x in [*t.get("vorher",[]),t.get("kern",t),*t.get("nachher",[])])
+           for f in p["fenster"] for i,t in enumerate(requisiten.ablauf(p,f["index"]),1)}
     uebersetzt={}
     for z in zeilen:
         a=z["anker"]
-        en=requisiten.ORTE.get(a.lower()) or uebersetzt.get(a)
+        en=requisiten.ORTE.get(a.lower()) or next((e for name,e,_,_ in ELEMENTE if a in (name,e)),"") or uebersetzt.get(a)
         if a and not en:
             en=next((x["en"] for x in antwort["positionen"] if isinstance(x,dict) and
                      all(x.get(k)==v for k,v in z.items()) and englisch(x.get("en"))),"")
             if en:
                 uebersetzt[a]=en
         z["wert"]=z["relation"]+" the "+en if en else ""
+    for z in zeilen:
+        gruppe=[x for x in zeilen if (x["clip"],x["shot"])==(z["clip"],z["shot"])]
+        start={x["figur"]:(x["verb"],x["relation"],x["anker"]) for x in gruppe if x["anker"]}
+        elemente=auswahl(texte[z["clip"],z["shot"]]+" "+profil,start)
+        for x in gruppe:
+            if x["wert"]:
+                elemente.setdefault(x["wert"].partition(" the ")[2],(x["anker"],["vor","neben","hinter"]))
+        z["auswahl"]=[dict(en=k,de=name,rel=[REL[r] for r in rels
+            if not (r=="auf" and z["verb"]=="stands" and k in ("sofa","chair","bench","bed"))])
+            for k,(name,rels) in elemente.items()]
     bezuege={ortsbezug(p,z["wert"].partition(" the ")[2])[0] for z in zeilen}
     bezuege.discard("")
     p.update(ortsbezug=next(iter(bezuege)) if len(bezuege)==1 else "",

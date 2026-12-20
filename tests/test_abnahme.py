@@ -112,6 +112,9 @@ class Abnahme(unittest.TestCase):
         p["bilder"][-1]["steckbrief"]="A wooden kiosk with solid side walls and a single serving window above a wooden counter."
         t=planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]
         t=pruefung.doppelte_weg(t,t)[0]
+        self.assertEqual(t.count("Keep the opening camera angle and framing through the same window"),2)
+        self.assertIn("through the window to Dino",t)
+        self.assertIn("before anyone speaks",t)
         self.assertEqual(t.count("Bernd is visible only through the serving window above the wooden counter, facing Dino outside"),3)
         self.assertEqual(t.count("<d>"),3)
         self.assertEqual(t.count("<Audio 1>"),2)

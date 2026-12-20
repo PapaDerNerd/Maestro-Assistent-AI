@@ -4,6 +4,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 1.47.0 (20.12.2026)
 
+- Testfassung 7. KI-Regie und Konzept schlagen Positionen passend zum Drehbuch und Ortssteckbrief vor. Am Verkaufsfenster bleiben Blickwinkel und Bildausschnitt bei Standardkamera erhalten. Die Werkstatt zeigt Fehler bei der jeweiligen Beschreibung, sperrt Eingaben während Prüfung und Erzeugung und lernt auch die Dauer der Stimmerzeugung.
+
 - Testfassung 6. Maestro kann die Stimme wählen. Rot bleibt für Dateifehler und falsche Audioverweise. Neue Symbole für ChatGPT und externe Chats. Schritt 6 bietet deutsche Auswahlfelder für Ort und Position mit englischer Vorschau.
 
 - Testfassung 5 nach B2. Zwei Figuren an einer Barriere sollen vom ersten Bild an gemeinsam in der Szene sein. Bei ausdrücklich genanntem Verkaufsfenster sieht die Kamera die Person im Inneren durch dieses Fenster. B3 steht aus.

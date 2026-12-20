@@ -57,6 +57,7 @@ const laufzeitUI = (() => {
   function initialisieren(phasen,jobs) {
     const titel = {
       video:['Video / Testclip','Video / test clip'], 'image.edit':['Bild bearbeiten','Image editing'],
+      'audio.speech':['Stimme erzeugen','Voice generation'],
       'image.generate':['Bild erzeugen','Image generation']
     };
     $('zeitTitel').textContent=uiText('Gelernte Zeiten','Learned timings');

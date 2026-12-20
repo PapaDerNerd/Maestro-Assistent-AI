@@ -624,6 +624,7 @@ def paar_kandidaten(figuren: list[str] | None, nebenfiguren: dict | None) -> lis
 # Wiederholte Ortsbindungen gehören zu jedem Shot, auch nach der Auto-Korrektur.
 STANDORT_REGEL = (
     r"\bThe very first frame already shows [^.!?<>\[\]]{1,130} together at their assigned positions in the scene, already in motion\."
+    r"|\bKeep the opening camera angle and framing through the same window\."
     r"|\bSeen from outside, [^.!?<>\[\]]{1,300} outside\."
     r"|\bFrom outside, the same fixed [^.!?<>\[\]]{1,300} outside\."
     r"|\bThe [^.!?<>\[\]]{1,180} stays fixed between [^.!?<>\[\]]{1,100} and stays visible in every shot\."

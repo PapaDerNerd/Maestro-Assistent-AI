@@ -18,6 +18,7 @@ _jobs = {}
 _generation = 0
 
 AUFGABEN = {
+    "werkstatt/stimme", "werkstatt/neues_bild", "werkstatt/bild",
     "plan", "konzept_neu", "konzept_uebernehmen", "claude_antwort", "pruefen", "test_pruefen",
     "ki_regie", "steckbrief_aus_bild", "steckbrief_uebersetzen", "prompt_sprache", "prompt_fix",
     "briefing_vorschlag", "drehbuch_umschreiben", "song_analyse", "look", "duplizieren",
@@ -159,7 +160,7 @@ def profil(art, d):
                 if groesse:
                     groessen.append("%dx%d"%groesse)
         p.update(bilder=len(pfade), pixel=sorted(groessen), bildmodell=CONFIG.get("ollama_bildmodell"))
-    if art not in ("steckbrief_aus_bild","prompt_sprache","steckbrief_uebersetzen","prompt_fix"):
+    if not art.startswith("werkstatt/") and art not in ("steckbrief_aus_bild","prompt_sprache","steckbrief_uebersetzen","prompt_fix"):
         p.update(figuren=sum(b.get("rolle")=="character" for b in bilder), refs=len(bilder),
                  szenen=len(drehbuch.zerlegen(projekt.get("szenen") or "",planer.namen(projekt))),
                  clips=len(projekt.get("fenster") or []))
@@ -177,6 +178,8 @@ def profil(art, d):
         text += str(projekt.get("szenen") or "")+str(projekt.get("briefing") or "")
     p["text"] = math.ceil(len(text.strip())/500)
     modell = CONFIG.get("ollama_modell","")
+    if art.startswith("werkstatt/"):
+        p["text"]=math.ceil(len(d.get("beschreibung") or d.get("anweisung") or d.get("wunsch") or "")/100)
     if art=="steckbrief_aus_bild":
         p["text"]=math.ceil(len(d.get("beschreibung") or "")/500)
     if art=="song_analyse":

@@ -12,6 +12,9 @@ erst nach OK submit_authored_generation -> get_job -> Datei in den Medienordner 
 from __future__ import annotations
 
 import lernzeit
+import sprache
+from ollama_client import OllamaFehler
+from urllib.error import HTTPError
 
 import re
 import shutil
@@ -98,10 +101,13 @@ def _vorbereiten(mcp, art: str, body: dict, prompt: str, ziel: Path, info: list)
         "request_id": planer.neue_request_id("werkstatt-prepare")}, timeout=120)
     tabelle = [["Funktion", art], ["Modell", kontext.get("model_type") or ""]] + info + planer.einstellungen_tabelle(vorbereitet)
     ZUSTAND.clear()
-    ZUSTAND.update(art=art, status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"),
+    ZUSTAND.update(art=art, workflow=body["workflow"], status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"),
                    tabelle=tabelle, ziel=str(ziel), start=0.0, job_id=None, fehler="", datei="")
     if body.get("workflow","").startswith("image."):
         ZUSTAND["_zeitprofil"]=lernzeit.bildprofil(body["workflow"],kontext,vorbereitet,body)
+    elif body.get("workflow") == "audio.speech":
+        ZUSTAND["_zeitprofil"] = dict(lernzeit.basis("audio.speech"), modell=body["model_type"],
+                                      sprache=body["params"]["model_mode"], laenge=len(prompt)//50)
     if not ZUSTAND["prepared_id"]:
         raise MaestroFehler("Maestro hat keine prepared_id geliefert.")
     return oeffentlich()
@@ -114,10 +120,9 @@ def stimme_pruefen(mcp, ollama, cfg: dict, name: str, beschreibung: str, text: s
         raise MaestroFehler("Bitte Stimmbeschreibung und Probesatz eingeben.")
     anweisung = _englisch(ollama, beschreibung,
                           "Rewrite as a short English voice-design instruction for a TTS model "
-                          "(gender, age, pitch, timbre, accent, tempo, mood). One or two sentences.")
+                          "(gender, age, pitch, timbre, accent, tempo, mood). One or two sentences.", "Stimme")
     check = {"video_prompt": anweisung}
-    if prompt_sprache.pruefen(ollama, check):
-        raise MaestroFehler(prompt_sprache.FEHLER)
+    _check(ollama, check, "Stimme")
     anweisung = check["video_prompt"]
     ziel = Path(cfg["medien_ordner"]) / "Stimmen" / f"{name}.wav"
     body = {"workflow": "audio.speech", "brief": f"Voice sample for {name}",
@@ -187,10 +192,14 @@ def _aenderung_verstehen(ollama, wunsch: str) -> dict:
             f"User wish (German or English):\n{wunsch}",
             {"type": "object", "properties": {"area": {"type": "string"}, "new": {"type": "string"}},
              "required": ["area", "new"]}, temperatur=0.2, max_ausgabe=300)
+        if not isinstance(d,dict) or not isinstance(d.get("new"),str) or not d["new"].strip():
+            raise ValueError("Invalid JSON")
         bereich = str(d.get("area") or "other").strip().lower()
         return {"bereich": bereich if bereich in BEREICHE else "other", "neu": planer.eine_zeile(d.get("new")) or wunsch}
-    except Exception:
-        return {"bereich": "other", "neu": _englisch(ollama, wunsch, "Translate to English. Keep it concrete.")}
+    except (OllamaFehler, OSError, ValueError) as e:
+        if _direkt(wunsch):
+            return {"bereich":"other","neu":wunsch}
+        raise _fehler("Bild",e) from e
 
 
 def _darsteller_zu(pfad: Path) -> dict | None:
@@ -232,8 +241,7 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
                           "Plain light-grey studio background, soft even lighting.")
         anweisung += " No other people, no text."
     check = {"video_prompt": anweisung}
-    if prompt_sprache.pruefen(ollama, check):
-        raise MaestroFehler(prompt_sprache.FEHLER)
+    _check(ollama, check, "Bild")
     anweisung = check["video_prompt"]
     ref = planer.hochladen(mcp, pfad, melden)
     name = planer.sicherer_name(name or pfad.stem + "_neu")
@@ -270,10 +278,16 @@ def neues_bild(mcp, ollama, cfg, name, beschreibung):
     if re.fullmatch(r"CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]", name, re.I):
         name = "Bild_" + name
     ziel = bildgen.freier_name(ordner, name, ".png")
-    antwort = ollama.json_chat(
-        "Translate the user's description into a precise English image prompt. Preserve all details, "
-        "names, object counts, style and layout. Do not invent details. Also give its German translation.",
-        beschreibung, {"type": "object", "properties": {"en": {"type": "string"}, "de": {"type": "string"}},
+    if _direkt(beschreibung):
+        prompt = planer.eine_zeile(beschreibung)
+        check = {"video_prompt":prompt}
+        _check(ollama,check,"Bild")
+        antwort = {"en":prompt,"de":check["prompt_de"] or prompt_sprache.KEIN_DE}
+    else:
+        antwort = _chat(ollama, "Bild",
+            "Translate the user's description into a precise English image prompt. Preserve all details, "
+            "names, object counts, style and layout. Do not invent details. Also give its German translation.",
+            beschreibung, {"type": "object", "properties": {"en": {"type": "string"}, "de": {"type": "string"}},
                        "required": ["en", "de"]}, temperatur=0.15, max_ausgabe=900)
     if not isinstance(antwort, dict) or not all(isinstance(antwort.get(k), str) for k in ("en", "de")):
         raise ValueError("Die KI-Antwort ist unvollständig. Bitte erneut analysieren.")
@@ -282,25 +296,69 @@ def neues_bild(mcp, ollama, cfg, name, beschreibung):
         raise ValueError("Die KI-Antwort ist unvollständig. Bitte erneut analysieren.")
     if prompt_sprache.deutsch(prompt):
         check = {"video_prompt": prompt}
-        if prompt_sprache.pruefen(ollama, check):
-            raise MaestroFehler(prompt_sprache.FEHLER)
+        _check(ollama, check, "Bild")
         prompt, de = check["video_prompt"], check["prompt_de"] or de
     return _vorbereiten(mcp, "Bild erzeugen", {"workflow": "image.generate", "brief": prompt, "references": []},
-                         prompt, ziel, [["Prompt (EN)", prompt], ["Deutsch", de], ["Speichern als", str(ziel)]])
+                         prompt, ziel, [["Bildbeschreibung (EN)", prompt], ["Deutsch", de], ["Speichern als", str(ziel)]])
 
 
-def _englisch(ollama, text: str, auftrag: str) -> str:
-    text = " ".join(text.split())
-    if not planer._ist_deutsch(text) and len(text.split()) > 2:
-        return text
+def _fehler(art, exc):
+    en = sprache.englisch()
+    ursache = exc.__cause__ or exc
+    if isinstance(ursache, HTTPError):
+        detail = ursache.read(2048).decode("utf-8", "replace") if ursache.fp else ""
+        grund = f"Ollama HTTP {ursache.code} {detail[:180]}"
+    else:
+        grund = str(exc).split("JSON geliefert:")[0][:200]
+    if re.search(r"\bmodell?.*(not found|does not exist|fehlt|nicht gefunden)", grund, re.I):
+        grund = "Ollama model missing. Install or select the configured model." if en else "Ollama-Modell fehlt. Modell installieren oder in den Einstellungen wechseln."
+    elif isinstance(ursache, TimeoutError):
+        grund = "Ollama timed out." if en else "Zeitüberschreitung bei Ollama."
+    elif not isinstance(ursache, HTTPError) and (isinstance(ursache, OSError) or "nicht erreichbar" in grund):
+        grund = "Ollama unavailable. Start Ollama." if en else "Ollama nicht erreichbar. Bitte Ollama starten."
+    elif "JSON" in grund:
+        grund = "Invalid JSON from Ollama." if en else "Ollama hat ungültiges JSON geliefert."
+    label = ("Voice description" if art=="Stimme" else "Image description") if en else ("Stimmbeschreibung" if art=="Stimme" else "Bildbeschreibung")
+    hilfe = "Enter the description in English or retry." if en else "Beschreibung auf Englisch eingeben oder erneut prüfen."
+    return MaestroFehler(f"{label} · {grund} {hilfe}")
+
+
+def _direkt(text):
+    # Bei unklarer Sprache übersetzen, statt unprüfbaren Text weiterzureichen.
+    return (not planer._ist_deutsch(text) and not prompt_sprache.deutsch(text)
+            and not re.search(r"[äöüß]|stimme\b", text, re.I)
+            and bool(re.search(r"\b(?:a|an|the|of|with|and|voice|male|female|deep|soft|low|high|young|elderly|red|blue|white|black|green|portrait|photo|image)\b", text, re.I)))
+
+
+def _chat(ollama, art, *args, **kwargs):
     try:
-        d = ollama.json_chat("You write precise English instructions for generative AI models.",
+        d = ollama.json_chat(*args, **kwargs)
+        if not isinstance(d,dict):
+            raise ValueError("Invalid JSON")
+        return d
+    except (OllamaFehler, OSError, ValueError) as e:
+        raise _fehler(art,e) from e
+
+
+def _check(ollama, check, art):
+    try:
+        if prompt_sprache.pruefen(ollama, check, streng=True):
+            raise ValueError("English translation incomplete." if sprache.englisch() else "Die englische Übersetzung ist unvollständig.")
+    except (OllamaFehler, OSError, ValueError) as e:
+        raise _fehler(art,e) from e
+
+
+def _englisch(ollama, text: str, auftrag: str, art="Bild") -> str:
+    text = " ".join(text.split())
+    if _direkt(text):
+        return text
+    d = _chat(ollama, art, "You write precise English instructions for generative AI models.",
                              f"{auftrag}\n\nUser text (German or English):\n{text}",
                              {"type": "object", "properties": {"text": {"type": "string"}}, "required": ["text"]},
                              temperatur=0.2, max_ausgabe=300)
-        return planer.eine_zeile(d.get("text")) or text
-    except Exception:
-        return text
+    if not isinstance(d.get("text"),str) or not d["text"].strip():
+        raise _fehler(art, ValueError("Invalid JSON"))
+    return planer.eine_zeile(d["text"])
 
 
 def starten(mcp, ollama, bestaetigt: str) -> dict:
@@ -394,4 +452,4 @@ def oeffentlich() -> dict:
     elif p:
         lernzeit.job(ZUSTAND.get("job_id"),ZUSTAND["status"]=="fertig")
         ZUSTAND.pop("zeitprognose",None)
-    return {k: ZUSTAND.get(k) for k in ("zeitprognose","art", "status", "prepared_id", "tabelle", "ziel", "job_id", "fehler", "datei", "start", "fortschritt")}
+    return {k: ZUSTAND.get(k) for k in ("zeitprognose","workflow","art", "status", "prepared_id", "tabelle", "ziel", "job_id", "fehler", "datei", "start", "fortschritt")}

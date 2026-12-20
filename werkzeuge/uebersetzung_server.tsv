@@ -749,3 +749,17 @@ Bitte Drehbuch und Clipzuordnung prüfen.	Check script and clip assignment.
 der	the
 dem	the
 Bitte den Ort der festen Elemente in Schritt 6 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.	Complete the setting of fixed elements in step 6. The barrier between the characters has no setting.
+Bildbeschreibung (EN)	Image description (EN)
+Stühle|chairs	chairs
+Tür	Door
+Bühne	Stage
+trees|Bäume	trees
+Glühweinstand	Mulled wine stall
+Bild	Image
+Beschreibung auf Englisch eingeben oder erneut prüfen.	Enter the description in English or retry.
+Ollama-Modell fehlt. Modell installieren oder in den Einstellungen wechseln.	Ollama model missing. Install it or change models in settings.
+Zeitüberschreitung bei Ollama.	Ollama timed out.
+Ollama nicht erreichbar. Bitte Ollama starten.	Ollama unavailable. Start Ollama.
+Die englische Übersetzung ist unvollständig.	English translation incomplete.
+nicht erreichbar	unavailable
+Ollama hat ungültiges JSON geliefert.	Invalid JSON from Ollama.

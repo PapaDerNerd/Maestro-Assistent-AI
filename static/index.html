@@ -1047,6 +1047,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <p class="hinweis">Zeigt, welche Zusatzfunktionen in deinem Maestro installiert sind. Fehlende Modelle kann Maestro herunterladen (oft mehrere GB).</p>
     <button class="knopf zweit" id="wsPruefen">Funktionen prüfen</button>
     <div id="wsFunktionen"></div>
+    <p class="fehler" id="wsFehler" role="alert"></p>
   </details>
   <div class="zeile">
     <div class="karte">
@@ -1057,6 +1058,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
       <label>Probesatz (5–7 Sekunden, ca. 15 Wörter)</label><textarea id="wsStText" style="min-height:50px">Na, wie geht's dir? Ich bin gerade erst angekommen, aber die Stimmung hier ist echt großartig.</textarea>
       <label>Sprache</label><select id="wsStSprache"><option value="german">Deutsch</option><option value="english">Englisch</option><option value="auto">automatisch</option></select>
       <button class="knopf" id="wsStKnopf">Prüfen lassen</button>
+      <p class="fehler" id="wsStFehler" role="alert"></p>
     </div>
     <div class="karte">
       <h2>🖼 Bild bearbeiten</h2>
@@ -1067,6 +1069,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
       <label>Name des neuen Bildes</label><input id="wsBildName" placeholder="z. B. Anna_Weihnachten">
       <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wsBildRef" checked style="width:auto"> als gutes Referenzbild (Ganzkörper, aufrecht, neutraler Hintergrund, gleiches Gesicht)</label>
       <button class="knopf" id="wsBildKnopf">Prüfen lassen</button>
+      <p class="fehler" id="wsBildFehler" role="alert"></p>
       <div id="wsBildAnwBox" style="display:none;margin-top:10px">
         <label>Anweisung an Maestro (Englisch) – du kannst sie direkt ändern</label>
         <textarea id="wsBildAnw" style="min-height:90px"></textarea>
@@ -1077,10 +1080,11 @@ html:has(#arbeitDialog[open]){overflow:hidden}
   </div>
   <div class="karte">
     <h2>🖼 Bild erzeugen</h2>
-    <p class="hinweis">Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe den englischen Prompt und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.</p>
+    <p class="hinweis">Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe die englische Bildbeschreibung und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.</p>
     <label for="wsNeuName">Name des neuen Bildes</label><input id="wsNeuName">
     <label for="wsNeuText">Bildbeschreibung</label><textarea id="wsNeuText" rows="4"></textarea>
     <button class="knopf" id="wsNeuKnopf">Prüfen lassen</button>
+      <p class="fehler" id="wsNeuFehler" role="alert"></p>
   </div>
   <div class="karte" id="wsErgebnisKarte" style="display:none">
     <h2>Freigabe</h2>
@@ -1089,7 +1093,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <p class="hinweis" id="wsStatus"></p>
     <div id="wsErgebnis"></div>
   </div>
-  <p class="fehler" id="wsFehler" role="alert" aria-live="polite"></p>
+
 </section>
 
 <section class="seite" id="einstellungen">
@@ -3047,7 +3051,14 @@ function wsVerwerfen(){
 $('werkstatt').addEventListener('input', () => { if (!WS_TIMER) wsVerwerfen(); });
 $('wsNeuKnopf').onclick = () => wsAnfrage('/api/werkstatt/neues_bild',
   {name:$('wsNeuName').value,beschreibung:$('wsNeuText').value}, $('wsNeuKnopf'));
-function wsFehler(e){ $('wsFehler').textContent = e ? '❌ ' + (e.message || e) : ''; }
+let wsZiel='wsFehler';
+function wsFehler(e,id='wsFehler'){
+  if(!e){ for(const el of $('werkstatt').querySelectorAll('[role=alert]'))el.textContent=''; return; }
+  const feld=$(id);
+  feld.textContent='❌ '+(e.message||e);
+  const gruppe=feld.closest('details'); if(gruppe)gruppe.open=true;
+  feld.scrollIntoView({block:'nearest'});
+}
 $('wsPruefen').onclick = async () => {
   wsFehler(); $('wsFunktionen').textContent = '⏳ frage Maestro …';
   try {
@@ -3108,7 +3119,7 @@ function wsZeigen(z){
   $('wsOk').style.display = z.status === 'wartet_auf_ok' ? '' : 'none';
   const sek = z.start ? Math.round(Date.now()/1000 - z.start) : 0;
   $('wsStatus').textContent = {wartet_auf_ok:'Bitte prüfen und mit „OK – erzeugen“ starten.', laeuft:`⏳ Maestro arbeitet … ${sek} s`,
-    fertig:'✅ Fertig: ' + z.datei, fehler:'❌ ' + z.fehler}[z.status] || '';
+    fertig:'✅ Fertig: ' + z.datei, fehler:''}[z.status] || '';
   if (z.status==='laeuft' && z.fortschritt!=null){
     const f=z.fortschritt;
     const echt=typeof f==='object' ? (f.total_steps ? f.step+'/'+f.total_steps : f.message) : String(f);
@@ -3127,12 +3138,13 @@ function wsZeigen(z){
   } else $('wsErgebnis').innerHTML = '';
 }
 async function wsAnfrage(pfad, daten, knopf){
+  wsZiel=knopf.id.startsWith('wsBild')?'wsBildFehler':knopf.id.replace('Knopf','Fehler');
   wsFehler(); const alt = knopf.textContent; knopf.disabled = true; knopf.textContent = '⏳ Maestro prüft …';
-  if (WS_TIMER) { knopf.disabled=false; knopf.textContent=alt; return wsFehler(t('Bitte die laufende Aufgabe abwarten.')); }
+  if (WS_TIMER) { knopf.disabled=false; knopf.textContent=alt; return wsFehler(t('Bitte die laufende Aufgabe abwarten.'),wsZiel); }
   wsVerwerfen();
   const rev = WS_REV;
   try { const z = await api(pfad,daten); if (rev !== WS_REV) return; wsZeigen(z); $('wsErgebnisKarte').scrollIntoView({behavior:'smooth'}); }
-  catch(e) { wsFehler(e); } finally { knopf.disabled = false; knopf.textContent = alt; }
+  catch(e) { wsFehler(e,wsZiel); } finally { knopf.disabled = false; knopf.textContent = alt; }
 }
 $('wsStKnopf').onclick = () => wsAnfrage('/api/werkstatt/stimme', {name:$('wsStName').value, beschreibung:$('wsStBeschr').value,
   text:$('wsStText').value, sprache:$('wsStSprache').value}, $('wsStKnopf'));
@@ -3143,26 +3155,40 @@ function wsBildDaten(anweisung){ WS_QUELLE = $('wsBildQuelle').value;
 $('wsBildKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten(''), $('wsBildKnopf'));
 $('wsBildAnwKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten($('wsBildAnw').value), $('wsBildAnwKnopf'));
 $('wsBildQuelle').onchange = () => { $('wsBildVorschau').innerHTML = $('wsBildQuelle').value ? `<img src="/api/vorschau?pfad=${encodeURIComponent($('wsBildQuelle').value)}" style="max-height:140px;border-radius:6px">` : ''; };
-$('wsOk').onclick = async () => {
-  wsFehler(); $('wsOk').disabled = true;
-  try { wsZeigen(await api('/api/werkstatt/starten', {prepared_id:WS_ID})); wsVerfolgen();
-  } catch(e) { wsFehler(e); } finally { $('wsOk').disabled = false; }
-};
-function wsVerfolgen(){
-  clearTimeout(WS_TIMER);
-  WS_TIMER=setTimeout(async ()=>{
-    try {
-      const z=await api('/api/werkstatt/status',{});
+async function wsVerfolgen(z){
+  if(WS_TIMER)return;
+  WS_TIMER=true;
+  const phase=wsZiel==='wsStFehler'?'wsStimme':'wsBild';
+  try {
+    await arbeit.mit(phase,async info=>{
+      if(!z)z=await api('/api/werkstatt/starten',{prepared_id:WS_ID});
+      while(z.status==='laeuft'){
+        wsZeigen(z);
+        laufzeitUI.anzeigen(z.zeitprognose);
+        info(z.fortschritt?.message||'');
+        await new Promise(resolve=>setTimeout(resolve,3000));
+        z=await api('/api/werkstatt/status',{});
+      }
       wsZeigen(z);
-      if (z.status==='laeuft') wsVerfolgen(); else WS_TIMER=null;
-    } catch(e){ wsFehler(e); WS_TIMER=null; }
-  },4000);
+    });
+    if(z.status==='fertig')$('wsErgebnisKarte').scrollIntoView({block:'nearest'});
+    if(z.status==='fehler')wsFehler(z.fehler||uiText('Erzeugung fehlgeschlagen','Generation failed'),wsZiel);
+  } catch(e){ wsFehler(e,wsZiel); }
+  finally { WS_TIMER=null; }
 }
+$('wsOk').onclick = async () => {
+  if(!WS_ID||WS_TIMER)return;
+  wsFehler(); $('wsOk').disabled=true;
+  try { await wsVerfolgen(); } finally { $('wsOk').disabled=false; }
+};
 document.querySelector('nav button[data-seite="werkstatt"]').addEventListener('click', async ()=>{
   if (WS_TIMER) return;
   try {
     const z=await api('/api/werkstatt/status',{});
-    if (z.status==='laeuft'){ wsZeigen(z); wsVerfolgen(); }
+    if (z.status==='laeuft'&&!WS_TIMER){
+      wsZiel=({'audio.speech':'wsStFehler','image.edit':'wsBildFehler'})[z.workflow]||'wsNeuFehler';
+      await wsVerfolgen(z);
+    }
   } catch(e){ wsFehler(e); }
 });
 function wsBilderListe(){
@@ -3444,8 +3470,8 @@ artUmschalten();
 function ortAuswahlZeigen(p){
   const de=SPR.aktiv!=='en', zeilen=p.positionsliste||[];
   $('dialogHilfe').textContent=uiText(
-    'Wähle Position und Ortselement. Der englische Text für Maestro ist bearbeitbar. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
-    'Choose a position or edit the English text. Empty later positions for this character are filled in. Script directions are preserved.');
+    'Wähle zuerst ein Ortselement aus der Szene, dann die Position. Der englische Text für Maestro ist bearbeitbar. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
+    'Choose a landmark in the scene, then a position, or edit the English text. Empty later positions for this character are filled in. Script directions are preserved.');
   $('ortBezugLabel').textContent=uiText('Ort der festen Elemente · Bezeichnung mit dem Ortssteckbrief abgleichen','Setting of fixed elements · Match the location profile');
   const ort=$('ortBezug'), wahl=$('ortWahl');
   ort.value=p.konzept?.ortsbezug ?? p.ortsbezug ?? '';
@@ -3483,10 +3509,20 @@ function ortAuswahlZeigen(p){
     ding.setAttribute('aria-label',l.textContent+' · '+uiText('Ortselement','Landmark'));
     sel.add(new Option(uiText('Position wählen','Choose position'),''));
     ding.add(new Option(uiText('Ortselement wählen','Choose landmark'),''));
-    for(const [rel,wort] of relationen){
-      if(!z.relation || z.relation===rel)sel.add(new Option(de?wort:rel,rel));
+    const liste=z.auswahl??Array.from(elemente,([en,de])=>({en,de}));
+    for(const o of liste)ding.add(new Option(de?o.de:o.en,o.en));
+    function richtungen(wert){
+      const o=liste.find(x=>x.en===ding.value);
+      sel.options.length=1;
+      for(const [rel,wort] of relationen){
+        if(z.relation ? rel===z.relation : !o?.rel || o.rel.includes(rel) || rel.startsWith('to the ')){
+          sel.add(new Option(de?wort:rel,rel));
+        }
+      }
+      sel.value=z.relation||wert||'';
+      if(sel.selectedIndex<0)sel.value='';
+      sel.disabled=!!z.relation||!ding.value;
     }
-    for(const [en,name] of elemente)ding.add(new Option(de?name:en,en));
     e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position auf Englisch','Position in English');
     e.setAttribute('aria-label',l.textContent+' · Maestro English');
     const sync=()=>{
@@ -3496,7 +3532,7 @@ function ortAuswahlZeigen(p){
       ding.value=ort||'';
       if(ding.selectedIndex<0)ding.value='';
       ding.options[0].textContent=ort&&!ding.value?uiText('Eigene Angabe','Custom entry'):uiText('Ortselement wählen','Choose landmark');
-      sel.disabled=!!z.relation;
+      richtungen(rel);
     };
     const f={z,e,sync};
     function uebernehmen(){
@@ -3506,16 +3542,18 @@ function ortAuswahlZeigen(p){
         if(folge.quelle!==f && folge.e.value.trim())break;
         if(folge.z.relation&&!e.value.trim().startsWith(folge.z.relation+' the '))break;
         if(folge.z.anker && folge.z.anker!==z.anker)break;
+        if(folge.z.auswahl && ding.value && !folge.z.auswahl.some(o=>o.en===ding.value))break;
         folge.e.value=e.value.trim();folge.quelle=f;folge.sync();
       }
     }
-    sel.onchange=ding.onchange=()=>{
+    ding.onchange=()=>{richtungen(sel.value);if(sel.value||!ding.value)sel.onchange();else e.value='';};
+    sel.onchange=()=>{
       e.value=sel.value && ding.value ? sel.value+' the '+ding.value : '';
       uebernehmen();
     };
     e.oninput=sync;e.onchange=uebernehmen;
     felder.push(f);sync();
-    gruppe.append(sel,ding,e);root.append(l,gruppe);
+    gruppe.append(ding,sel,e);root.append(l,gruppe);
   }
 }
 function konzeptZeigen(p){

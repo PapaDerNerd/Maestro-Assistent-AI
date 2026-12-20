@@ -605,7 +605,7 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Entwurf prüfen oder unten antworten und erneut analysieren. Das Briefing bleibt bis zur Übernahme unverändert.": "Review the draft or answer below and analyse again. Your brief stays unchanged until you apply the draft.",
 "Briefing übernommen. Bitte das Projekt speichern.": "Brief applied. Please save your project.",
 "Bisheriges Briefing": "Previous brief",
-"Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe den englischen Prompt und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.": "Describe a character, place or prop. Review the English prompt and German translation before starting. The image is saved under Bilder in the media folder.",
+"Beschreibe eine Figur, einen Ort oder einen Gegenstand. Prüfe die englische Bildbeschreibung und die deutsche Übersetzung vor dem Start. Das Bild landet unter Bilder im Medienordner.": "Describe a character, place or prop. Review the English image description and German translation before starting. The image is saved under Bilder in the media folder.",
 "Bildbeschreibung": "Image description",
 "Konzept noch nicht übernommen": "Concept not yet accepted",
 "🖼 Bild erzeugen": "🖼 Generate image",
