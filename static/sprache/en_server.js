@@ -455,8 +455,8 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Contradicts the layout plan: according to the plan “$1” is $2 – H3 sees both the location image and the text and puts it here one time, there the next (Einer geht noch: carousel on the wrong side in 10 clips). The assistant adjusts the side when checking."
 ],
 [
-"Hello (.+?)! Attached is the reference image “(.+?)” of a location \\(“(.+?)”\\) for an AI music video \\(video model MiniMax H3\\)\\. Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands\\.\\\n\\\n=== TASK ===\\s*(.*)",
-"Hello $1! Attached is the reference image “$2” of a location (“$3”) for an AI music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK === $4"
+"Hello (.+?)! Attached is the reference image “(.+?)” of a location \\(“(.+?)”\\)\\. Project type: (.+?) \\(video model MiniMax H3\\)\\. Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands\\.\\\n\\\n=== TASK ===\\s*(.*)",
+"Hello $1! Attached is the reference image “$2” of a location (“$3”). Project type: $4 (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK === $5"
 ],
 [
 "„(.+?)“ ohne festes Aussehen – H3 gibt solchen Personen gern das Outfit der Hauptfigur \\(Doppelgänger\\)\\. Besser die Gruppe beim Namen nennen \\(z\\. B\\. „Party Friends“\\) und unter „Nebenfiguren“ ihr Aussehen festlegen\\.",

@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.46.1 - Quick guide (English)
+MAESTRO ASSISTENT AI 1.46.2 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -160,3 +160,8 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 - Shorter external requests for Claude, Gemini and ChatGPT. Concept planning distinguishes music videos from short films, respects the aspect ratio and uses one prop format. Sound suggestions reflect the location.
 - The AI director checks size and reach for handoffs across furniture. The cast and actor library store pronouns for directing, concept planning and retakes. External requests include microphone rules only when vocals or microphones are relevant.
 - Supporting character requests use the correct project type. Loading a pending project with saved context refreshes the requests.
+
+## 1.46.2
+
+- External requests for character images, location images and location layouts identify the project as a short film or music video in Claude, Gemini and ChatGPT.
+- The handover document shows separate comparison rows for request 05 and explains how the assistant selects location ambience.

@@ -2,6 +2,11 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 1.46.2 (20.12.2026)
+
+- Die externen Aufträge für Figurenbild, Ortsbild und Ortsplan nennen je nach Projekt „short film“ oder „music video“. Das gilt für Claude, Gemini und ChatGPT.
+- Die Übergabedatei zeigt den Vergleich von Auftrag 05 mit getrennten Tabellenzeilen und erklärt, wie der Assistent die Geräuschkulisse auswählt.
+
 ## 1.46.1 (19.12.2026)
 
 - Kürzere externe Aufträge für Claude, Gemini und ChatGPT. Die Konzeptplanung trennt Musikvideo und Kurzfilm, berücksichtigt das Bildformat und verwendet eine einheitliche Schreibweise für Requisiten. Der Tonvorschlag richtet sich nach dem Ort.

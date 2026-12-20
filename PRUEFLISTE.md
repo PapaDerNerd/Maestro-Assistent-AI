@@ -114,3 +114,8 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [ ] Kurzfilm im Hochformat und Musikvideo im Querformat bei allen drei Anbietern vergleichen. Bildaufbau, Ton und Endzustand kontrollieren.
 - [ ] Pronomen in der Darstellerbibliothek speichern, erneut laden und in Regie, Konzept sowie Nachdreh kontrollieren.
 - [ ] Mikrofonwahl bei Instrumentalmusik, Gesang und Handmikro prüfen. Nebenfigurenauftrag je Projektart kopieren.
+
+## 1.46.2 – Projektart in Bildaufträgen
+
+- [ ] Kurzfilm und Musikvideo abwechselnd öffnen. Vor der ersten Planung die Projektart im Auftrag für Figur und Ort prüfen, nach der Planung im Ortsplan.
+- [ ] Auftrag 05 mit Bar, Weihnachtsmarkt und Strand vergleichen. In der Übergabedatei vier Tabellenzeilen kontrollieren.

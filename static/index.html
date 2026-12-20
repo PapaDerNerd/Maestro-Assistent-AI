@@ -1746,7 +1746,7 @@ function besetzungZeigen(){
   $('besetzung').querySelectorAll('[data-sbbild]').forEach(b => b.onclick = async () => {
     const tr = b.closest('tr'), p = tr.dataset.p, g = GEWAEHLT[p], feld = tr.querySelector('[data-feld="steckbrief"]'),
           info = tr.querySelector('[data-sbinfo]'), ziel = b.dataset.sbbild, br = tr.querySelector('[data-sbbruecke]');
-    const daten = {pfad: p, name: g.label || '', beschreibung: g.beschreibung || '', ziel, ort: g.rolle === 'scene'};
+    const daten = {pfad: p, name: g.label || '', beschreibung: g.beschreibung || '', ziel, art: projektArt(), ort: g.rolle === 'scene'};
     if (ziel === 'ollama') {
       if (feld.value.trim() && !confirm('Den vorhandenen Steckbrief durch eine neue Beschreibung aus dem Bild ersetzen?')) return;
       tr.querySelectorAll('[data-sbbild]').forEach(x => x.disabled = true);

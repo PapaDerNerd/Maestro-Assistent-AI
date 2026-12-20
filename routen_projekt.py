@@ -130,7 +130,8 @@ def post(h, url, body):
             if not Path(body.get("pfad", "")).is_file():
                 return h._json({"fehler": "Bild nicht gefunden."}, 404)
             return h._json({"auftrag": steckbrief.bild_auftrag(info["name"], body.get("pfad", ""), body.get("name", ""),
-                                                               body.get("beschreibung", ""), ort=bool(body.get("ort"))),
+                                                               body.get("beschreibung", ""), ort=bool(body.get("ort")),
+                                                               art=body.get("art") or AKTUELL.get("art")),
                             "url": info["url"], "name": info["name"]})
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
@@ -150,7 +151,8 @@ def post(h, url, body):
                     return h._json({"fehler": str(e)[:500]}, 400)
                 return h._json(erg)
             info = claude_bruecke.ZIELE.get(ziel, claude_bruecke.ZIELE["claude"])
-            return h._json({"auftrag": steckbrief.ortsplan_auftrag(info["name"], pfad, ortsbild.get("label", "")), **info, "bild": pfad})
+            return h._json({"auftrag": steckbrief.ortsplan_auftrag(info["name"], pfad, ortsbild.get("label", ""),
+                                                                 art=AKTUELL.get("art")), **info, "bild": pfad})
         if body.get("antwort"):
             try:
                 plan = steckbrief.ortsplan({"ortsplan": claude_bruecke.json_lesen(body["antwort"]).get("plan") or []})
@@ -263,7 +265,7 @@ def post(h, url, body):
         if body.get("vorschlag") and body.get("ziel") in claude_bruecke.ZIELE:   # v1.27.3: Kopierbruecke
 
             besch = body.get("beschreibung") or konzept.get(name) or name
-            art = "short film" if AKTUELL.get("art")=="kurzfilm" else "music video"
+            art = steckbrief.projektart_en(AKTUELL.get("art"))
             system, nutzer = steckbrief.nebenfigur_anweisung(
                 name, besch, list(steckbrief.steckbriefe(AKTUELL)),
                 steckbrief.gruppen_anzahl(AKTUELL, name, besch) if steckbrief.ist_gruppe(name, besch) else 0, art=art)

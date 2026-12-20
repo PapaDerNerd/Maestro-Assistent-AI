@@ -605,18 +605,23 @@ def aus_bild(ollama_bild, pfad: str, name: str = "", beschreibung: str = "", ort
     return {"look": look, "unsicher": _nichts_leer(d.get("unsicher")), "modell": ollama_bild.modell, "bild": p.name}
 
 
+def projektart_en(art: str) -> str:
+    return "short film" if art == "kurzfilm" else "music video"
+
+
 @sprache.ki_text
-def bild_auftrag(ziel_name: str, pfad: str, name: str = "", beschreibung: str = "", ort: bool = False) -> str:
+def bild_auftrag(ziel_name: str, pfad: str, name: str = "", beschreibung: str = "", ort: bool = False,
+                 art: str = "musikvideo") -> str:
     """Text fuer Claude/Gemini im Browser; das Bild haengt der Nutzer selbst an."""
     p = Path(pfad or "")
     if ort:
-        return (f"Hallo {ziel_name}! Im Anhang ist das Referenzbild „{p.name}“ eines Drehorts („{name}“) für ein "
-                f"KI-Musikvideo (Maestro / H3). Bitte beschreibe den Ort so, dass das Videomodell ihn in jedem Clip "
+        return (f"Hallo {ziel_name}! Im Anhang ist das Referenzbild „{p.name}“ eines Drehorts („{name}“). "
+                f"Project type: {projektart_en(art)} (Maestro / H3). Bitte beschreibe den Ort so, dass das Videomodell ihn in jedem Clip "
                 f"gleich aufbaut.\n\nRegeln:\n{ORT_REGELN}\n\nAntworte NUR mit der einen englischen Zeile – ohne "
                 "Einleitung, ohne Anführungszeichen, ohne Markdown. Wenn etwas schwer zu erkennen war, schreib es "
                 "danach in einer zweiten Zeile, die mit „Hinweis:“ beginnt.")
-    return (f"Hallo {ziel_name}! Im Anhang ist das Referenzbild „{p.name}“ einer Figur für ein KI-Musikvideo "
-            f"(Maestro / H3). Bitte schreibe mir daraus einen Steckbrief für das feste Aussehen.\n\n"
+    return (f"Hallo {ziel_name}! Im Anhang ist das Referenzbild „{p.name}“ einer Figur. "
+            f"Project type: {projektart_en(art)} (Maestro / H3). Bitte schreibe mir daraus einen Steckbrief für das feste Aussehen.\n\n"
             f"{_kontext(name, beschreibung)}\n\nRegeln:\n{BILD_REGELN}\n\n"
             "Antworte NUR mit der einen englischen Zeile – ohne Einleitung, ohne Anführungszeichen, ohne Markdown. "
             "Wenn etwas schwer zu erkennen war, schreib es danach in einer zweiten Zeile, die mit „Hinweis:“ beginnt.")
@@ -1168,10 +1173,10 @@ def ortsplan_aus_bild(ollama_bild, pfad: str, name: str = "") -> dict:
     return {"plan": plan, "modell": ollama_bild.modell, "bild": p.name}
 
 
-def ortsplan_auftrag(ziel_name: str, pfad: str, name: str = "") -> str:
+def ortsplan_auftrag(ziel_name: str, pfad: str, name: str = "", art: str = "musikvideo") -> str:
     """Kopier-Auftrag fuer Claude/Gemini (Englisch; das Bild haengt der Nutzer an)."""
-    return (f"Hello {ziel_name}! Attached is the reference image “{Path(pfad or '').name}” of a location (“{name}”) for an AI "
-            "music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed "
+    return (f"Hello {ziel_name}! Attached is the reference image “{Path(pfad or '').name}” of a location (“{name}”). "
+            f"Project type: {projektart_en(art)} (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed "
             "plan of where each element stands.\n\n=== TASK ===\n" + ORTSPLAN_REGELN
             + '\n\n=== RESPONSE FORMAT (JSON only) ===\n```json\n{"plan": [{"ding": "the carousel", "lage": "in the left background"}]}\n```')
 

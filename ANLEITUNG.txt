@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 1.46.1 - Kurzanleitung
+MAESTRO ASSISTENT AI 1.46.2 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -269,3 +269,8 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 - Kürzere externe Aufträge für Claude, Gemini und ChatGPT. Die Konzeptplanung trennt Musikvideo und Kurzfilm, berücksichtigt das Bildformat und verwendet eine einheitliche Schreibweise für Requisiten. Der Tonvorschlag richtet sich nach dem Ort.
 - Die KI-Regie prüft Größe und Reichweite bei Übergaben über Möbel. Die Besetzung und Darstellerbibliothek speichern Pronomen für Regie, Konzept und Nachdreh. Mikrofonregeln erscheinen in externen Aufträgen nur bei Gesang oder Mikrofonbezug.
 - Nebenfiguren bekommen den richtigen Projekttyp. Beim Laden eines wartenden Projekts mit vorhandenem Kontext werden die Kopieraufträge aktualisiert.
+
+## 1.46.2
+
+- Die externen Aufträge für Figurenbild, Ortsbild und Ortsplan nennen je nach Projekt „short film“ oder „music video“. Das gilt für Claude, Gemini und ChatGPT.
+- Die Übergabedatei zeigt den Vergleich von Auftrag 05 mit getrennten Tabellenzeilen und erklärt, wie der Assistent die Geräuschkulisse auswählt.

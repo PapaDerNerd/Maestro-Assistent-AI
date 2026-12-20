@@ -750,6 +750,16 @@ class Auftraege1461Test(Basis):
         planung.kopierauftraege(self.p,"chatgpt")
         return list(self.p["konzept_auftraege"].values())
 
+    def test_ortston_im_antwortformat(self):
+        import claude_bruecke as cb
+        for ort,ton in [("Kneipe","Warm bar room ambience"),("Weihnachtsmarkt","Soft outdoor breeze"),
+                        ("Strand","Gentle waves on the shore"),("Atelier","Subtle natural ambience of the specified location")]:
+            self.p["bilder"]=[dict(rolle="scene",label=ort)]
+            for t in self.auftraege():
+                beispiel = cb.antwort_lesen(t.split("```json")[-1])
+                self.assertEqual(beispiel["clips"][0]["soundscape"],ton)
+        self.assertEqual(planer.ortston(dict(briefing="Tom am Strand")),"Gentle waves on the shore")
+
     def test_formate(self):
         import claude_bruecke as cb
         for format_ in ("16:9","4:3","9:16","3:4","1:1"):
@@ -1414,6 +1424,22 @@ class SteckbriefTest(Basis):
         r = self.senden("/api/steckbrief_aus_bild", {"pfad": str(bild), "ziel": "ollama"}, erwarte=500)
         self.assertIn("keine Bilder sehen", r["fehler"])
         self.assertEqual(fake.bilder, [])
+
+    def test_projektart_in_bildauftraegen(self):
+        bild, _ = self._bild()
+        for art,typ,falsch in [("kurzfilm","short film","music video"),("musikvideo","music video","short film")]:
+            p = self.projekt(art=art,bilder=[dict(label="Ort",rolle="scene",pfad=str(bild))])
+            for ziel in ("claude","gemini","chatgpt"):
+                plan = self.senden("/api/ortsplan",dict(vorschlag=True,ziel=ziel))
+                self.assertIn("Project type: "+typ,plan["auftrag"])
+                self.assertNotIn(falsch,plan["auftrag"])
+                for ort in (False,True):
+                    # Schritt 3 kann schon ein neues Formular vor dem ersten Plan anzeigen.
+                    neu = "musikvideo" if p["art"]=="kurzfilm" else "kurzfilm"
+                    r = self.senden("/api/steckbrief_aus_bild",dict(pfad=str(bild),ziel=ziel,ort=ort,art=neu))
+                    self.assertIn("Project type: "+falsch,r["auftrag"])
+                    self.assertNotIn(typ,r["auftrag"])
+                    self.assertNotIn("KI-Musikvideo",r["auftrag"])
 
     def test_steckbrief_aus_bild_bruecke(self):
         bild, _ = self._bild()

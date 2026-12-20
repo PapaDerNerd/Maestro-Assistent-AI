@@ -568,7 +568,7 @@ Maestro rendert gerade – das Bildmodell braucht den Grafikspeicher, bitte dana
 Das Bildmodell hat keinen Ortsplan geliefert – bitte noch einmal versuchen.	The image model returned no layout plan – please try again.
 links	left
 rechts	right
-Hello {}! Attached is the reference image “{}” of a location (“{}”) for an AI music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n	Hello {}! Attached is the reference image “{}” of a location (“{}”) for an AI music video (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n
+Hello {}! Attached is the reference image “{}” of a location (“{}”). Project type: {} (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n	Hello {}! Attached is the reference image “{}” of a location (“{}”). Project type: {} (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK ===\n
 Update bitte über Einstellungen → Update einspielen bestätigen.	Please confirm the update via Settings → Install update.
 Anfrage abgelehnt (nur über die Seite des Assistenten erlaubt).	Request refused (only allowed from the assistant's own page).
 ca. {} Std. {} Min. ({} Frames, Basis: {} fruehere Renders{})	approx. {} h {} min ({} frames, basis: {} earlier renders{})
