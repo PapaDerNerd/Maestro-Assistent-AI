@@ -1,6 +1,6 @@
 # Maestro Assistent AI 1.47.0 · Testfassung 3
 
-**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 wurde automatisiert geprüft. Ihre Wirkung im Video ist offen. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
+**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
 ## Was sich bei Dialogen und Übergaben ändert
 
@@ -23,9 +23,11 @@ Die Erkennung arbeitet mit deutschen Satzmustern. Ungewöhnliche Formulierungen,
 
 **A1 · echter Render der Testfassung 2 mit Seed 800726865, 10,125 s.** Beide Figuren stehen ab dem ersten Bild vor dem Stand an einem separaten Tisch. Zusätzlich zu den drei richtigen Sätzen ist von etwa 2,0 bis 3,1 s eine unverständliche Äußerung zu hören. Das einzige Weinglas wird sichtbar angehoben und übergeben. Im gesendeten Prompt stehen „red wine glass“ (Rotweinglas), nur „the counter“ (die Theke), beide Audioverweise für Bernd und die richtigen drei Zeitmarken. Der Ortssteckbrief beschreibt den Stand ohne Theke. Die Ursache der zusätzlichen Laute ist offen.
 
-**A2 · Testfassung 3.** Gleiche Figuren, Stimmen, 3D-Einstellung, Ortsbild und Drehbuch beibehalten. In Schritt 6 „inside the wooden mulled wine stall“ (im hölzernen Glühweinstand) und „Glühweinbecher = a single red mug“ (ein einzelner roter Becher) eintragen. Im neuen Prompt muss „built into the front of the wooden mulled wine stall“ (fest in die Front des Glühweinstands eingebaut) in allen drei Shots vorkommen. Vor Dinos Antwort auf eine Pause ohne zusätzliche Sprache achten. B bleibt zurückgestellt.
+**A2 · bestanden mit Testfassung 3.** Der echte 3D-Render mit Seed 26348457 dauert 10,125 s bei 544 × 960 und 24 fps. Bernd bleibt im Stand, Dino davor. Die eingebaute Theke trennt beide durchgehend. Der einzelne rote Becher steht zu Beginn auf der Theke. Bernd hebt ihn sichtbar an. Zwischen etwa 8 und 9 s übernimmt Dino ihn mit beiden Händen. Alle drei Sätze sind verständlich und den richtigen Figuren zugeordnet. Keine zusätzliche Äußerung nach der Frage.
 
- Die automatischen Tests verwenden simulierte Planerantworten und eine Testdatei für die Stimmzuordnung. Sie prüfen den Prompt, keine Ton- oder Bildqualität.
+Der gesendete Prompt verwendet „inside the wooden mulled wine stall“ (im hölzernen Glühweinstand) und „the single red cup“ (der einzige rote Becher). Alle drei Shots binden die Theke an die Standfront. Zeitmarken 0 / 3,3 / 6,3 s und beide Verweise auf `<Audio 1>` sind vorhanden. Die Ähnlichkeit mit der ursprünglichen Stimmprobe wurde nicht separat geprüft. Der Bildausschnitt ist weiter als ab der Taille gewünscht. Wegen des geänderten Seeds lässt sich die Verbesserung keiner einzelnen Änderung sicher zuschreiben.
+
+Die automatischen Tests verwenden simulierte Planerantworten und eine Testdatei für die Stimmzuordnung. Sie prüfen den Prompt, keine Ton- oder Bildqualität.
 
 Entpacke das ZIP in einen eigenen Ordner und öffne START.bat. Übernimm deine lokalen Einstellungen und prüfe die Medienpfade. Plane neu, damit keine alten Prompts oder Audioverweise wiederverwendet werden. Gib jeden vollständigen Clip erst nach deiner Prüfung einzeln frei. Eine auf fünf Sekunden gekürzte Vorschau reicht für die Abnahme nicht aus.
 

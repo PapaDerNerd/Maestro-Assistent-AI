@@ -4,7 +4,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 1.47.0 (20.12.2026)
 
-- Testfassung 3 nach dem ersten 3D-Render. Bei fehlender Zuordnung einer Barriere zum Ortssteckbrief fragt Schritt 6 nach. Innen und außen werden getrennt. Stilles Anheben vor der Rede und Pause danach werden im Prompt angefordert. Erneuter Render A steht aus.
+- Testfassung 3 nach dem ersten 3D-Render. Bei fehlender Zuordnung einer Barriere zum Ortssteckbrief fragt Schritt 6 nach. Innen und außen werden getrennt. Stilles Anheben vor der Rede und Pause danach werden im Prompt angefordert. Echter Render A mit Seed 26348457 bestanden. Die Kamera zeigt mehr als den gewünschten Ausschnitt. Test B am Parkkiosk steht aus.
 
 - Testfassung 2 bindet feste Elemente an den Ort und hält Barrieren in jedem Shot sichtbar im Prompt. Aktionen vor dem Sprechen erhalten Zeit. Die Stimmprüfung warnt rot bei fehlender Zuordnung, nicht geladener Probe oder falschem Audioverweis. Beide 3D-Render stehen aus.
 
