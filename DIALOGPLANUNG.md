@@ -1,6 +1,6 @@
 # Maestro Assistent AI 1.47.0 · Testfassung 7
 
-**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 zeigt beide ab Bild 1, verliert aber ab ca. 3,2 Sekunden Bernds Position. B4 steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
+**Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 zeigt beide ab Bild 1, verliert aber ab ca. 3,2 Sekunden Bernds Position. B4 hat die Prüfung von Position, Übergabe und Dialog im echten Render bestanden. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
 ## Was sich bei Dialogen und Übergaben ändert
 
@@ -83,7 +83,9 @@ Die Zeiten sind Vergleichswerte für dieses Drehbuch. Der Assistent gewichtet Re
 
 Der Prompt soll beide Figuren bereits im ersten Bild zeigen und Bernd durch das Fenster rahmen. Der Assistent schneidet keine Clips automatisch. **B3 · echter Render, Seed 336121964, 10,125 s.** Beide Figuren ab Bild 1. Bernd hebt das Herz im Stand an. Bei 3,0 s stimmt die Position noch, bei 3,21 s steht er bereits draußen. Zwischen ca. 6,5 und 7,3 s ist eine zusätzliche unverständliche Äußerung zu hören. Übergabe um 8 s, danach hält Dino das Herz. Der gelieferte Text enthält drei Dialoge und Bernds Stimmverweis. Eine Ursache für die zusätzliche Stimme lässt sich daraus nicht belegen.
 
-**B4 · noch nicht gerendert.** Gleiche Referenzen, Stimmen, 3D-Look und Zeitmarken beibehalten. Bei einem beschriebenen Verkaufsfenster verlangt die Standardregie in den Folgeshots den bisherigen Blickwinkel und Ausschnitt. Bei einer stillen Übergabe durch das Fenster muss die Übernahme vor der Rede abgeschlossen sein. Automatisiert geprüft wurde der Text. Prüfe im Video, ob Bernd durchgehend im Stand bleibt und genau drei Sätze hörbar sind.
+**B4 · Testfassung 7, echter Render, Seed 35748736.** Der Nutzer bewertet den Clip als gelungen und merkt eine leicht veränderte Hütte an. Im Video (544 × 960, 24 fps, 10,125 s) sind beide Figuren ab dem ersten Bild zu sehen. Bernd hebt das einzige Lebkuchenherz von der Theke und bleibt auch beim weiteren Bildausschnitt im Stand. Dino steht draußen. Um 9,5 s hält Dino das Herz allein und Bernds Hände sind leer. Alle drei Sätze sind verständlich. Zwischen dem zweiten und dritten Satz ist die deutliche Zusatzäußerung aus B3 nicht mehr hörbar.
+
+Der Prompt setzt die Shots bei 0 / 3,3 / 6,3 s. Im Video beginnt Bernds letzter Satz schon vor Abschluss der Übergabe. Die Positionen und der Endzustand stimmen, die genaue Reihenfolge und der Bildausschnitt weichen ab. Anders als bei B3 sind zwei Stimmproben zugeordnet (Dino Audio 1, Bernd Audio 2). Auch der Seed und die Ortsbeschreibung haben sich geändert. Der Test belegt das Ergebnis dieser Kombination. Der Anteil der einzelnen Änderungen bleibt offen.
 
 **Bei Neuanlage aus A**
 

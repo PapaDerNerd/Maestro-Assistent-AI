@@ -133,7 +133,7 @@ Für unbekannte Namen ohne Bild die Zeile in der Form Name: „Gesprochener Text
 - [x] B1 ausgewertet. Bernd steht draußen, Zusatzlaute vor dem letzten Satz.
 - [x] B2 ausgewertet. Saubere Dialoge und Übergabe, sieben Bilder Porträt und Überblendung, offene Hütte.
 - [x] B3 ausgewertet. Anfang und Übergabe gelungen, Position und Ton fehlerhaft.
-- [ ] B4 mit Testfassung 7 am selben Ort prüfen. Bleibt Bernd durchgehend im Stand und sind nur die drei Sätze hörbar?
+- [x] B4 mit Testfassung 7 geprüft (Seed 35748736). Bernd bleibt im Stand, drei verständliche Sätze, sichtbare Übergabe. Abweichungen bei Hütte, Ausschnitt und Zeitpunkt der Übergabe siehe DIALOGPLANUNG.md.
 - [ ] Lokal in der Werkstatt mit und ohne Ollama prüfen. Eingabesperre bei Prüfung und Erzeugung, freie Eingabe beim Warten auf OK. Fehler direkt im jeweiligen Block.
 - [ ] Für beide Durchläufe den tatsächlich übermittelten Prompt, das MP4 und die Beobachtungen sichern.
 - [ ] Erst nach bestandener Abnahme über die Veröffentlichung entscheiden.
