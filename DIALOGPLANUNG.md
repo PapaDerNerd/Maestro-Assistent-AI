@@ -1,4 +1,4 @@
-# Maestro Assistent AI 1.47.0 · Testfassung 5
+# Maestro Assistent AI 1.47.0 · Testfassung 6
 
 **Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 steht aus. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 
@@ -18,6 +18,10 @@ Der Assistent berechnet Shot-Zahl, Zeitmarken, Mundregeln, Sprecher, Übergaben 
 Das Projekt speichert bestätigte Namen. Beim erneuten Planen werden sie mitgegeben. Namen im gesprochenen Text bleiben beim Ersetzen geschützt. Die Positionsfelder erwarten kurze englische Angaben wie „behind the counter“ oder „on the sofa“. Die Haltung kommt aus dem Drehbuch. Der Assistent ergänzt im Hochformat einen Hinweis zur Tiefenstaffelung. Er schreibt keine bestimmte Figur allein wegen des Orts in den Vordergrund.
 
 Die Erkennung arbeitet mit deutschen Satzmustern. Ungewöhnliche Formulierungen, die Bedeutung englischer Begriffe und die tatsächliche Reichweite der Figuren lassen sich nicht vollständig automatisch prüfen. Fehlende Übersetzungen in Schritt 6 ergänzen. Eigene Requisiten können mit dem exakten Hauptwort aus der Handlung ergänzt werden. Vor der Bestätigung den Prompt prüfen, besonders bei Ortswechseln und mehreren Requisiten. Die alte Reparatur eines beschädigten deutschen Drehbuchexports bleibt für den Import erhalten.
+
+## Auswahl in Schritt 6
+
+Wähle beispielsweise „Im Wintermarktstand“ und für Dino „Vor“ und „Theke“. Rechts erscheint der englische Text für Maestro. Die Auswahl funktioniert lokal ohne KI-Aufruf. Die Felder für eigene Formulierungen erwarten weiterhin Englisch. Eine feste Richtung aus dem Drehbuch bleibt gesperrt. Leere Folgefelder derselben Figur übernehmen die Auswahl bis zur nächsten eigenen Position. Eine Änderung am Drehbuch erfordert eine neue Planung.
 
 ## Abnahme auf dem Maestro-PC
 
@@ -96,6 +100,6 @@ Prüfe denselben Ablauf mit genau einem Herz und sichtbarer Kiosktheke. Achte au
 
 ### Stimme und Protokoll
 
-In den Schritten 7 bis 9 die Stimmprüfung lesen. Bei Bernd muss für beide Sätze `<Audio 1>` stehen, wenn er die erste Stimmreferenz ist. Bei einer roten Meldung für Bernd in Schritt 3 Zuordnung und Dateipfad prüfen und neu planen. Fehlt bei Dino absichtlich eine Probe, bleibt sein roter Hinweis sichtbar. Die Warnung blockiert die Freigabe nicht. Ein korrekter Verweis bestätigt keine hörbare Ähnlichkeit.
+In den Schritten 7 bis 9 die Stimmprüfung lesen. Bei Bernd muss für beide Sätze `<Audio 1>` stehen, wenn er die erste Stimmreferenz ist. Bei einer roten Meldung für Bernd in Schritt 3 Zuordnung und Dateipfad prüfen und neu planen. Bei „Maestro wählt“ ist keine Probe nötig. Eine eigene Stimmprobe kann den Klang über mehrere Clips stabilisieren. Nur nicht geladene Dateien oder fehlerhafte Audioverweise erscheinen rot. Die Warnung blockiert die Freigabe nicht. Ein korrekter Verweis bestätigt keine hörbare Ähnlichkeit.
 
 Bitte jeweils den tatsächlich gesendeten englischen Prompt und das fertige MP4 sichern. Modell, Auflösung, Dauer, Stimmen und Abweichungen notieren. Bei einem Fehler in A zuerst diesen klären.

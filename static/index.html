@@ -368,6 +368,16 @@ html:has(#arbeitDialog[open]){overflow:hidden}
 #arbeitBasis:not(:empty){margin-top:8px}
 #zeitListe{max-height:340px;overflow:auto;overflow-wrap:anywhere}
 #zeitListe details{padding:10px 0;border-bottom:1px solid var(--rand)}
+/* Lokale Vektorsymbole, unabhängig von installierten Emoji-Schriften. */
+:is(button[data-briefing="chatgpt"],button[data-planvon="chatgpt"],button[data-ziel="chatgpt"],button[data-sbbild="chatgpt"],button[data-neben-akt="chatgpt"],#regieLink)::before {
+  content:"";display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:.42em;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8 3h8a6 6 0 0 1 6 6v4a6 6 0 0 1-6 6h-5l-6 3v-4a6 6 0 0 1-3-5V9a6 6 0 0 1 6-6Z' fill='%235fe4bf'/%3E%3Cpath stroke='%230b1721' stroke-width='2.6' stroke-linecap='round' d='M7 11h.1m4.9 0h.1m4.9 0h.1'/%3E%3C/svg%3E");
+}
+#regieLink {display:inline-flex;align-items:center;margin:10px 0 14px;text-decoration:none}
+#regieLink::after {content:"";width:1em;height:1em;margin-left:.55em;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237cddff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 3h7v7M21 3 10 14M10 5H4v15h15v-6'/%3E%3C/svg%3E")}
+.regieAuswahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:6px 0 13px}
+.regieAuswahl>*{margin:0;min-width:0;width:100%}
+.regieAuswahl input{color:#abd2e8}
 </style>
 </head>
 <body>
@@ -604,7 +614,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <textarea id="regieAntwort" rows="2"></textarea>
     <select id="regieZiel" aria-label="KI"><option value="ollama">Ollama</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select>
     <div hidden id="regieExtern"><p id="regieHinweis"></p><textarea id="regieAuftrag" readonly></textarea>
-    <a target="_blank" rel="noopener noreferrer" id="regieLink"></a>
+    <a target="_blank" rel="noopener noreferrer" id="regieLink" class="knopf zweit"></a>
     <textarea id="regieExternText"></textarea><button class="knopf" id="regieImport">Antwort prüfen</button></div>
     <button class="knopf zweit" id="regieStart">Projekt analysieren</button>
     <span class="hinweis" id="regieInfo" role="status"></span>
@@ -635,7 +645,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <section id="dialogFelder" hidden>
       <h3 id="dialogTitel"></h3>
       <p class="hinweis" id="dialogHilfe"></p>
-      <label id="ortBezugLabel" for="ortBezug"></label><input id="ortBezug">
+      <label id="ortBezugLabel" for="ortBezug"></label><div class="regieAuswahl"><select id="ortWahl"></select><input id="ortBezug"></div>
       <div id="positionFelder"></div>
       <p role="alert" id="dialogFehler" class="fehler"></p>
     </section>
@@ -1262,7 +1272,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
       <li><b>Werkstatt:</b> „Funktionen prüfen“ zeigt, welche Maestro-Zusatzmodelle installiert sind, und lädt fehlende auf Wunsch herunter. <b>Stimme erzeugen:</b> Stimme beschreiben, Probesatz eingeben, prüfen, mit OK erzeugen – die Datei landet im Ordner Stimmen. <b>Bild bearbeiten:</b> Referenzbild wählen und beschreiben, was anders sein soll (z. B. Outfit); mit Haken „als gutes Referenzbild“ wird es Ganzkörper, aufrecht, neutraler Hintergrund. Auch hier gilt: erst Tabelle, dann OK.</li>
       <li><b>Titelkarten:</b> Im Projekt Vor- und/oder Abspann eintragen. Maestro rendert den Text exakt (ohne KI) und hängt die Karten an den Film. Für Text <i>im</i> Bild weiterhin „✎ Text einblenden“ nutzen.</li>
       <li><b>Texteinblendung:</b> Im Drehbuch eine Zeile <code>Text: schöne Tage euch allen</code> schreiben – sie geht nicht an H3 (das macht Buchstabensalat). Nach dem Render beim Video auf „✎ Text einblenden“ klicken: Text, Position, Zeit, Farbe wählen. ffmpeg schreibt ihn sauber ins Video, das Original bleibt erhalten. Findet der Assistent ffmpeg nicht, in den Einstellungen den Pfad eintragen.</li>
-      <li><b>Stimmproben:</b> In der Besetzung (nur Kurzfilm) pro Figur eine Audiodatei als „Stimme“ wählen – am besten aus dem Ordner <code>Stimmen</code>. 5–7 Sekunden, nur diese eine Person spricht, keine Musik, wenig Hall. H3 übernimmt nur den Klang der Stimme, gesprochen wird dein Drehbuch-Text. Pro Clip höchstens 2 Stimmen. Keine Stimmen echter Personen ohne deren Erlaubnis.</li>
+      <li><b>Stimmproben:</b> Maestro kann die Stimme wählen. Für einen gleichbleibenden Klang kannst du im Kurzfilm pro Figur eine Audiodatei auswählen – am besten aus dem Ordner <code>Stimmen</code>. 5–7 Sekunden, nur diese eine Person spricht, keine Musik, wenig Hall. H3 übernimmt nur den Klang der Stimme, gesprochen wird dein Drehbuch-Text. Pro Clip höchstens 2 Stimmen. Keine Stimmen echter Personen ohne deren Erlaubnis.</li>
       <li><b>Kurzfilm mit Dialogen:</b> Im Feld „Drehbuch“ jede Szene nummeriert („1. …“), die Dialoge ohne Nummer darunter als <code>Name: Text</code>. Der Name muss genau wie in der Besetzung heißen (z. B. „Tom“ statt „Figur 1“). Die KI erfindet keine Dialoge: der Assistent setzt jede Zeile wörtlich in den passenden Clip (Maestro-Format <code>Tom says, &lt;d&gt;[German] …&lt;/d&gt;</code>). Faustregel: 2,8 Wörter pro Sekunde, also höchstens ca. 20 Wörter pro 8–10-s-Clip. Kurze Sätze klingen am besten. Englisch funktioniert laut Maestro-Leitfaden am zuverlässigsten.</li>
       <li><b>Profi</b> · Prompts in Schritt 2 prüfen. In Schritt 3 die Einstellungen bestätigen und den Render starten.</li>
       <li><b>Rendern:</b> Ollama wird vorher automatisch entladen, damit die Grafikkarte frei ist.</li>
@@ -1686,7 +1696,7 @@ function stimmenAuswahl(gewaehlt){
 function stimmepruefen(tr){
   const sel = tr.querySelector('select[data-feld="stimme"]'), info = tr.querySelector('[data-stimminfo]');
   if (!sel || !info) return;
-  if (!sel.value) { info.textContent = ''; return; }
+  if (!sel.value) { info.style.color=''; info.textContent=uiText('Stimmprobe optional','Voice sample optional'); return; }
   info.style.color='';
   const pfad=sel.value;
   const a = new Audio('/api/vorschau?pfad=' + encodeURIComponent(sel.value));
@@ -2213,7 +2223,7 @@ async function regieAuswerten(importieren) {
       kopieStand = JSON.stringify(daten);
       $('regieExtern').hidden = false; $('regieAuftrag').value = r.auftrag;
       $('regieExternText').placeholder = uiText('JSON-Antwort hier einfügen','Paste JSON response here');
-      $('regieLink').href = KI[ziel].url; $('regieLink').textContent = KI[ziel].name + ' ↗';
+      $('regieLink').href = KI[ziel].url; $('regieLink').textContent = uiText(KI[ziel].name+' öffnen','Open '+KI[ziel].name);
       $('regieHinweis').textContent = uiText('Auftrag im Chat einfügen, Bilder selbst anhängen und die JSON-Antwort unten einfügen.','Paste the request into chat, attach images manually and paste the JSON response below.');
       try { await navigator.clipboard.writeText(r.auftrag); }
       catch { $('regieAuftrag').select(); info.textContent = 'Ctrl+C'; }
@@ -2459,14 +2469,14 @@ function stimmStatusZeigen(id, daten){
   const box=$(id);
   box.replaceChildren();box.hidden=!daten?.length;
   const texte={
-    missing:uiText('Keine Stimmprobe zugeordnet. In Schritt 3 auswählen und neu planen.','No voice sample assigned. Select one in step 3 and replan.'),
+    auto:uiText('Maestro wählt die Stimme. Eine Stimmprobe ist optional. Sie hilft, den Klang über mehrere Clips beizubehalten.','Maestro chooses the voice. An optional sample helps keep it consistent.'),
     file:uiText('Stimmprobe nicht geladen. Dateipfad in Schritt 3 prüfen und neu planen.','Voice sample not loaded. Check the file path in step 3 and replan.'),
     tag:uiText('Stimmverweis im Prompt fehlt oder ist falsch. Bitte prüfen.','Missing or incorrect voice reference in the prompt. Please check.')
   };
   for(const z of daten||[]){
-    const ok=z.status==='ok', zeile=document.createElement('p');
-    zeile.style.cssText='font-weight:600;margin:6px 0;color:'+(ok?'#61dbad':'#ff7777');
-    zeile.textContent=(ok?'✓ ':'🔴 ')+ 'Clip '+z.clip+' · '+z.name+' · '+(ok?'<Audio '+z.nr+'>':texte[z.status]);
+    const ok=z.status==='ok', auto=z.status==='auto', zeile=document.createElement('p');
+    zeile.style.cssText='font-weight:600;margin:6px 0;color:'+(ok?'#61dbad':auto?'#a6cbe2':'#ff7777');
+    zeile.textContent=(ok?'✓ ':auto?'ⓘ ':'🔴 ')+ 'Clip '+z.clip+' · '+z.name+' · '+(ok?'<Audio '+z.nr+'>':texte[z.status]);
     box.append(zeile);
   }
 }
@@ -3431,6 +3441,83 @@ artUmschalten();
 
 
 // --- Regie-Konzept
+function ortAuswahlZeigen(p){
+  const de=SPR.aktiv!=='en', zeilen=p.positionsliste||[];
+  $('dialogHilfe').textContent=uiText(
+    'Wähle Position und Ortselement. Der englische Text für Maestro ist bearbeitbar. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
+    'Choose a position or edit the English text. Empty later positions for this character are filled in. Script directions are preserved.');
+  $('ortBezugLabel').textContent=uiText('Ort der festen Elemente · Bezeichnung mit dem Ortssteckbrief abgleichen','Setting of fixed elements · Match the location profile');
+  const ort=$('ortBezug'), wahl=$('ortWahl');
+  ort.value=p.konzept?.ortsbezug ?? p.ortsbezug ?? '';
+  ort.placeholder=uiText('Eigener Ort auf Englisch','Custom setting in English');
+  ort.setAttribute('aria-label',ort.placeholder);
+  wahl.setAttribute('aria-label',$('ortBezugLabel').textContent);
+  wahl.replaceChildren(new Option(uiText('Ort wählen oder rechts eintragen','Choose or enter setting'),''));
+  for(const [name,en] of [['Im Glühweinstand','inside the wooden mulled wine stall'],['Im Wintermarktstand','inside the wooden winter market stall'],['Im Holzkiosk','inside the wooden kiosk'],['Im Pavillon','inside the wooden pavilion'],['In der Bar','inside the bar'],['Wohnzimmer','living room'],['Küche','kitchen'],['Park','park']]){
+    wahl.add(new Option(de?name:en,en));
+  }
+  function abgleich(select,input){
+    const val=input.value.trim();
+    const bekannt=Array.from(select.options).some(o=>o.value===val);
+    select.options[0].textContent=val&&!bekannt?uiText('Eigene Angabe · Englisch','Custom entry'):select.dataset.leer;
+    select.value=bekannt?val:'';
+  }
+  wahl.dataset.leer=wahl.options[0].textContent;
+  ort.oninput=()=>abgleich(wahl,ort);
+  wahl.onchange=()=>{ort.value=wahl.value;ort.oninput();};
+  ort.oninput();
+  const elemente=new Map([['counter','Theke'],['table','Tisch'],['sofa','Sofa'],['bench','Bank'],['chair','Stuhl'],['window','Fenster'],['door','Tür'],['bar','Bar'],['shelf','Regal'],['floor','Boden']]);
+  for(const z of zeilen){
+    const en=z.wert?.split(' the ')[1];
+    if(en && z.anker && !elemente.has(en))elemente.set(en,z.anker);
+  }
+  const relationen=[['in front of','Vor'],['behind','Hinter'],['beside','Neben'],['at','An'],['on','Auf'],['by','Bei'],['in','In'],['to the left of','Links von'],['to the right of','Rechts von']];
+  const root=$('positionFelder');root.replaceChildren();
+  const felder=[];
+  for(const [i,z] of zeilen.entries()){
+    const l=document.createElement('label'), gruppe=document.createElement('div'), sel=document.createElement('select'), e=document.createElement('input');
+    l.textContent='Clip '+z.clip+' · Shot '+z.shot+' · '+z.figur+(z.anker?' · '+uiText('Drehbuch','Script')+' – '+z.anker:'');
+    gruppe.className='regieAuswahl';
+    sel.id='posWahl'+i;l.htmlFor=sel.id;
+    const ding=document.createElement('select');
+    ding.setAttribute('aria-label',l.textContent+' · '+uiText('Ortselement','Landmark'));
+    sel.add(new Option(uiText('Position wählen','Choose position'),''));
+    ding.add(new Option(uiText('Ortselement wählen','Choose landmark'),''));
+    for(const [rel,wort] of relationen){
+      if(!z.relation || z.relation===rel)sel.add(new Option(de?wort:rel,rel));
+    }
+    for(const [en,name] of elemente)ding.add(new Option(de?name:en,en));
+    e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position auf Englisch','Position in English');
+    e.setAttribute('aria-label',l.textContent+' · Maestro English');
+    const sync=()=>{
+      const [rel,ort]=e.value.trim().split(' the ');
+      sel.value=z.relation||rel||'';
+      if(sel.selectedIndex<0)sel.value='';
+      ding.value=ort||'';
+      if(ding.selectedIndex<0)ding.value='';
+      ding.options[0].textContent=ort&&!ding.value?uiText('Eigene Angabe','Custom entry'):uiText('Ortselement wählen','Choose landmark');
+      sel.disabled=!!z.relation;
+    };
+    const f={z,e,sync};
+    function uebernehmen(){
+      f.quelle=null;
+      for(const folge of felder.slice(i+1)){
+        if(folge.z.figur!==z.figur)continue;
+        if(folge.quelle!==f && folge.e.value.trim())break;
+        if(folge.z.relation&&!e.value.trim().startsWith(folge.z.relation+' the '))break;
+        if(folge.z.anker && folge.z.anker!==z.anker)break;
+        folge.e.value=e.value.trim();folge.quelle=f;folge.sync();
+      }
+    }
+    sel.onchange=ding.onchange=()=>{
+      e.value=sel.value && ding.value ? sel.value+' the '+ding.value : '';
+      uebernehmen();
+    };
+    e.oninput=sync;e.onchange=uebernehmen;
+    felder.push(f);sync();
+    gruppe.append(sel,ding,e);root.append(l,gruppe);
+  }
+}
 function konzeptZeigen(p){
   const hybrid=!!p.hybrid;
   $('konzeptKarte').dataset.hybrid=hybrid?'1':'0';
@@ -3438,18 +3525,8 @@ function konzeptZeigen(p){
   $('dialogFelder').hidden=!hybrid;
   $('dialogFehler').textContent='';
   $('dialogTitel').textContent=uiText('Figuren am Drehort','Characters on set');
-  $('dialogHilfe').textContent=uiText('Prüfe jede Position. Fehlt ein Ort, entscheide selbst oder gehe zur KI-Regie zurück. Verwende Englisch, z. B. „beside the window“. Die erste Angabe gilt auch für leere Folgefelder derselben Figur.','Review each position. Fill gaps yourself or return to AI direction. Use English, e.g. “beside the window”. The first entry also fills empty later positions for the same character.');
-  $('ortBezugLabel').textContent=uiText('Ort der festen Elemente (Englisch). Verwende denselben Namen wie im Ortssteckbrief. Für die Figur im Inneren „inside the …“ voranstellen.','Use the same place name as in the location profile. Prefix it with “inside the …” if the person behind the barrier is inside.');
-  $('ortBezug').value=p.konzept?.ortsbezug ?? p.ortsbezug ?? '';
-  $('ortBezug').placeholder=uiText('Bei einer Barriere den zugehörigen Ort angeben, z. B. inside the wooden pavilion','For a barrier, enter its setting, e.g. inside the wooden pavilion');
-  const root=$('positionFelder'); root.replaceChildren();
-  for(const z of p.positionsliste||[]){
-    const l=document.createElement('label'), e=document.createElement('input');
-    l.textContent='Clip '+z.clip+' · Shot '+z.shot+' · '+z.figur+' · '+(z.anker||uiText('Wo genau?','Where exactly?'));
-    e.value=z.wert;e.dataset.figur=z.figur;e.placeholder=uiText('Position auf Englisch','Position in English');
-    e.onchange=()=>{for(const t of root.querySelectorAll('input'))if(t.dataset.figur===z.figur&&!t.value&&t!==e&&e.compareDocumentPosition(t)&4)t.value=e.value;};
-    l.append(e);root.append(l);
-  }
+  if(hybrid) ortAuswahlZeigen(p);
+  else { $('positionFelder').replaceChildren(); $('ortBezug').value=''; }
   for(const id of ['k_grundidee','k_story_bogen','k_look']){
     $(id).hidden=hybrid;$(id).previousElementSibling.hidden=hybrid;
   }

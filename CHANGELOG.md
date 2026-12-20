@@ -4,6 +4,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 1.47.0 (20.12.2026)
 
+- Testfassung 6. Maestro kann die Stimme wählen. Rot bleibt für Dateifehler und falsche Audioverweise. Neue Symbole für ChatGPT und externe Chats. Schritt 6 bietet deutsche Auswahlfelder für Ort und Position mit englischer Vorschau.
+
 - Testfassung 5 nach B2. Zwei Figuren an einer Barriere sollen vom ersten Bild an gemeinsam in der Szene sein. Bei ausdrücklich genanntem Verkaufsfenster sieht die Kamera die Person im Inneren durch dieses Fenster. B3 steht aus.
 
 - Testfassung 4 nach Kiosktest B1. Die Kamera sieht von außen auf die feste Barriere, die den Unterkörper der Person im Inneren verdeckt. Übergaben vor dem Satz beginnen still. B2 im echten Render steht aus.

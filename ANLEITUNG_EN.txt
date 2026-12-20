@@ -173,6 +173,8 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 
 ## 1.47.0
 
+- Test build 6. Maestro can choose voices. Red alerts flag file and audio reference errors. New icons for ChatGPT and external chats. Step 6 offers location and position selectors with an editable English preview.
+
 - Test build 5 after B2. Paired characters at a barrier should appear together from frame one. An explicit serving window frames the person inside. B3 is pending.
 
 - Test build 4 after kiosk test B1. The outside view shows the fixed barrier hiding the lower body of the person inside. Handoffs before speech start silently. A real B2 render is pending.

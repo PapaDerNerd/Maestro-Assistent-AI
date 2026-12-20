@@ -47,9 +47,11 @@ class Stimme(unittest.TestCase):
         p=dict(art="kurzfilm",bilder=[dict(label="A",stimme="a.wav")],
                dialog_plan={"1":[dict(name="A"),dict(name="B"),dict(name="A")]},
                prompts=[dict(video_prompt="A (S1) says in the voice referenced from <Audio 1>, <d>Hi</d> B (S2) says, <d>Hello</d> A (S1) says in the voice referenced from <Audio 2>, <d>Bye</d>")])
-        self.assertEqual([x["status"] for x in drehbuch.stimmstatus(p)],["file","missing"])
+        self.assertEqual([x["status"] for x in drehbuch.stimmstatus(p)],["file","auto"])
+        p["bilder"]=[]
+        self.assertEqual([x["status"] for x in drehbuch.stimmstatus(p)],["tag","auto"])
         p["stimmen_audio"]={"a":1}
-        self.assertEqual([x["status"] for x in drehbuch.stimmstatus(p)],["ok","missing","tag"])
+        self.assertEqual([x["status"] for x in drehbuch.stimmstatus(p)],["ok","auto","tag"])
 
 
 class Abnahme(unittest.TestCase):

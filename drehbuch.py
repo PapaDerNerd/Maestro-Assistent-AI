@@ -277,7 +277,7 @@ def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfin
 
 
 def stimmstatus(projekt):
-    """Prüft jede Replik separat. Optionale Stimmen bleiben eine Warnung."""
+    """Prüft jede Replik separat. Maestro darf die Stimme ohne Probe wählen."""
     import planer
     if projekt.get("art")!="kurzfilm":
         return []
@@ -296,7 +296,7 @@ def stimmstatus(projekt):
             m=re.search(r"(?<![\w'-])"+re.escape(name)+r"\s+\(S\d+\)\s+says in the voice referenced from <Audio (\d+)>,\s*$",
                         teile[j] if j<len(teile)-1 else "",re.I)
             if not nr:
-                grund="file" if dateien.get(key) else "missing"
+                grund="file" if dateien.get(key) else ("tag" if m else "auto")
             elif not m or int(m[1])!=nr:
                 grund="tag"
             else:
