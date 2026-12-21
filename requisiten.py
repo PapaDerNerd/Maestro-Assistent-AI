@@ -263,6 +263,31 @@ def zusatzaktion(p,takt,texte,obj):
     return m[1]+(" slowly" if m[2] else "")+" turns around" if m else ""
 
 
+FESTE_KAMERA = "Static locked-off camera"
+
+
+def _ortsfester_dialog(p, nr, takte, settings):
+    import baukasten
+    if p.get("art") != "kurzfilm" or sum(bool(t["dialog"]) for t in takte) < 2:
+        return False
+    orte = (p.get("standorte") or {}).get(str(nr), {})
+    ausschnitt = set()
+    for i, gruppe in enumerate(takte, 1):
+        for x in [*gruppe.get("vorher", []), gruppe.get("kern", gruppe), *gruppe.get("nachher", [])]:
+            w = baukasten.effektiv(settings, x["nr"])
+            if (w.get("camera") not in (None, "", "static camera")
+                    or w.get("transition") not in (None, "", "continuous shot")):
+                return False
+            if x["ankunft"] or re.search(
+                    r"\b(?:schwenk\w*|kamera\w*fahrt\w*|kameraschwenk\w*|zoom\w*|schnitt|gegenschuss|"
+                    r"totale|nahaufnahme|wide shot|close-up|pan|tracking shot|pullback|cut|"
+                    r"geht|läuft|verlässt|betritt|walks?|runs?|steps?|enters?|exits?)\b", x["szene"], re.I):
+                return False
+            stand = orte.get(str(i), {}) if p.get("hybrid") else x["position"]
+            ausschnitt.add((w.get("framing") or "", w.get("angle") or "", tuple(sorted(stand.items()))))
+    return len(ausschnitt) == 1
+
+
 def geruest(p,nr,shots,dauer,aktionen=None):
     import planer, baukasten
     takte=ablauf(p,nr)
@@ -274,6 +299,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
     settings = baukasten.daten(p)
     gewichte=[max(1,drehbuch.sprechdauer([x["dialog"]])) if x["dialog"] else 1 for x in takte]
     figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
+    kurz = any((t["dialog"] or {}).get("emotion") not in (None, "neutral") for t in takte)
+    fest = _ortsfester_dialog(p, nr, takte, settings)
+    vorige_position = None
     phasenliste=[]
     aus=[]
     for i,gruppe in enumerate(takte):
@@ -292,7 +320,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 continue
             if x["position"] and re.search(r"\b(?:stands|sits|walks|steps|moves|foreground|background|behind|in front)\b",s,re.I):
                 continue
-            if re.search(r"\b(?:says|speaks|replies|asks)\b",s,re.I):
+            if re.search(r"\b(?:says|speaks|replies|asks|exclaims|whispers)\b",s,re.I):
                 continue
             if s.strip():
                 teile.append(s.strip(" ."))
@@ -353,9 +381,10 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                         pause=""
                         if takt is x and p.get("hybrid") and x.get("dialog") and not re.search(
                                 r"\b(?:während|gleichzeitig|dabei|while|simultaneously)\b",takt["szene"],re.I):
-                            pause="In silence, "
+                            pause="Before speaking, " if kurz else "In silence, "
                         if pause and any(r.startswith("Seen from outside, ") for r in barrieren):
-                            aktion.append(f"{pause}{vorher} hands {ding} through the window to {ziel}, who takes it{wie} before anyone speaks")
+                            ende_fenster = "" if kurz else " before anyone speaks"
+                            aktion.append(f"{pause}{vorher} hands {ding} through the window to {ziel}, who takes it{wie}{ende_fenster}")
                         else:
                             aktion.append(f"{pause}{vorher} hands {ding} to {ziel}, who takes it{wie}")
                         if vorher not in takt["nach"].values():
@@ -365,7 +394,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                             frei=" with empty hands" if ziel not in takt["vor"].values() else ""
                             if takt is x and p.get("hybrid") and x.get("dialog"):
                                 stille_vor_rede=True
-                            ruhig=" in silence" if takt is x and stille_vor_rede else ""
+                            ruhig=(" before speaking" if kurz else " in silence") if takt is x and stille_vor_rede else ""
                             aktion.append(f"Initially {ding} rests {vorher}. {ziel} pauses{frei}. {ziel} then lifts {ding}{ruhig}")
                         else:
                             aktion.append(f"{ziel} lifts {ding}")
@@ -408,7 +437,11 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
         if x["ankunft"] or re.search(r"\bmustert\b",x["szene"],re.I):
             teile=[]
-        vor=vorlauf+position+barrieren+aktion+teile[:1]
+        # Nur ein durchgehender Take erbt die räumliche Aufstellung.
+        gleich = (fest or kurz) and vorige_position == (position, barrieren)
+        vorige_position = (position, barrieren)
+        raum = [] if fest and gleich else position + barrieren
+        vor = vorlauf + ([] if kurz else raum) + aktion + teile[:1]
         if folge:
             ende.extend(e for e in kernende if e.endswith(" has empty hands") and e.split(" has ")[0] not in gruppe["nach"].values())
         # Beim Beginn einer Übergabe beide Hände nur bei eindeutiger Belegung beschreiben.
@@ -442,27 +475,45 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         wahl=baukasten.effektiv(settings,x["nr"])
         kamera=wahl.get("camera")
         fenster=any(r.startswith("Seen from outside, ") for r in barrieren)
-        if i and fenster and not kamera and not wahl.get("framing") and not re.search(
+        if i and not fest and fenster and not kamera and not wahl.get("framing") and not re.search(
                 r"\b(?:Totale|wide shot|Nahaufnahme|close-up)\b",x["szene"],re.I):
             vor.insert(0,"Keep the opening camera angle and framing through the same window")
-        if kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
+        if fest:
+            if i == 0:
+                winkel = "" if wahl.get("angle") else " at eye level"
+                bild = wahl.get("framing") or ("medium two-shot" if len(figuren)==2 else "medium shot")
+                vor.insert(0, FESTE_KAMERA + winkel + ", the same " + bild + " for the whole video")
+        elif kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
             vor.insert(0,kamera.capitalize())
         elif i==0 and (streng or p.get("art")=="kurzfilm"):
             vor.insert(0,"The camera stays steady")
-        if wahl.get("framing") in ("wide shot","medium shot","close-up","extreme close-up"):
+        if not fest and wahl.get("framing") in ("wide shot","medium shot","close-up","extreme close-up"):
             vor.insert(0,wahl["framing"].capitalize())
-        elif i==0 and any(t["dialog"] for t in takte):
+        elif not fest and i==0 and any(t["dialog"] for t in takte):
             vor.insert(0,"Wide shot" if re.search(r"\b(?:Totale|wide shot)\b",x["szene"],re.I) else "Medium close framing from the waist up")
-        if p.get("hybrid") and p.get("format") in ("9:16","3:4") and len(position)>1:
+        if not gleich and p.get("hybrid") and p.get("format") in ("9:16","3:4") and len(position)>1:
             vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
-        if i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
+        if not fest and i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
             vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
         if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
+        if kurz:
+            vor = raum + vor
         if not vor:
             vor=[name+" stays in place" if name else "The camera stays steady"]
-        aus.append(dict(dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,stille_vor_rede=stille_vor_rede,
-                        beschreibung=". ".join(vor)+". Final state: "+", ".join(position+ende)+"."))
+        schluss = position + ende
+        if fest:
+            # Bei echter Übergabe/Ablage den neuen Zustand sichern. Ein
+            # eindeutiges Anheben ist bereits im Handlungssatz belegt.
+            schluss = ende or position or ["The characters remain in place"]
+            if i < len(takte)-1 and ((not obj or (i > 0 and gruppe["vor"] == gruppe["nach"])) or
+                    (len(obj)==1 and any(" lifts the single " in s for s in vor) and not wechsel)):
+                schluss = []
+        beschreibung = ". ".join(vor)+"."
+        if schluss:
+            beschreibung += " Final state: "+", ".join(schluss)+"."
+        aus.append(dict(_ohne_schnitt=fest and i > 0, dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,stille_vor_rede=stille_vor_rede,
+                        beschreibung=beschreibung))
     # Erst Sprechzeit sichern. Restzeit nach sichtbaren Handlungsphasen
     # verteilen. Bei knappen Clips die Dialogproportionen beibehalten.
     rede=sum(gewichte)

@@ -1,4 +1,77 @@
-# Maestro Assistent AI 2.0.0 · Dialogplanung und Render-Tests
+# Maestro Assistent AI 2.1.0 · Dialogplanung und Render-Tests
+
+## Vergleich mit Bernd und Dino für 2.1.0
+
+**Erster echter Vergleich abgeschlossen, Emotionen noch nicht abgenommen.** Beide MP4s enthalten denselben Dialog. Die B-Fassung enthält alle drei zusätzlichen Regieangaben. Bernds letzte Zeile ist in beiden Videos normal gesprochen. In B ist nach Dinos Antwort ein zusätzliches Sprachfragment hörbar. Dinos empörtes Aufplustern steht schon in der neutralen Handlung. Beide Prompts weisen das Modell an, auch Emotion und Vortragsweise der Stimmproben zu übernehmen. Ob das die abweichende Regie überlagert, ist offen.
+
+| Messung | A – neutral | B – emotional |
+|---|---|---|
+| Seed | 308700587 | 632550484 |
+| Mittlerer Pegel im Fenster 7,3–9,3 s (gesamte Tonspur, ffmpeg volumedetect) | −13,5 dBFS | −12,8 dBFS |
+
+### Test I · kompakte Bildregie
+
+[Prüfbericht und Testablauf](docs/Test-I.md) für die separate Testfassung nach H2-B.
+
+### Test H2 · eine Einstellung mit mehreren Dialogtakten
+
+Für die aktuelle Abnahme gilt [G gegen zwei Durchläufe mit H2](docs/Test-H2.md). Die Einzelheiten stehen im Prüfbericht. H entfällt. Die folgenden älteren Versuche dienen als Vergleich.
+
+Die neutralen Referenzprompts aus 2.0.0 werden bei ausdrücklich gewähltem hartem Schnitt weiterhin bytegenau getestet. Ohne Schnittwunsch erhalten auch ortsfeste neutrale Dialoge bei einer Neuplanung die neuen Zeitmarken. „Neutral“ und eine Zeile ohne Emotionsklammer erzeugen denselben Text.
+
+| Einstellung | Für beide Durchläufe |
+|---|---|
+| Projekt | Kurzfilm, 10 Sekunden, 9:16, 3D-Animation |
+| Ort | Weihnachtsmarkt, Bernd im Glühweinstand hinter der Theke, Dino davor |
+| Besetzung | Dieselben Bilder und dieselbe Stimmzuordnung in beiden Projekten |
+| Shot-Starts im Test | 0,000 / 3,300 / 6,300 Sekunden |
+| Seed | Maestro 4.6.0 Director setzt −1. Die tatsächlichen Seeds beider Videos aufschreiben. |
+
+### A · Neutral
+
+In Easy in Schritt 2 einsetzen. In Schritt 7 Wortlaut, Stimmen und Zeiten prüfen. Erst nach eigener Freigabe rendern.
+
+```text
+1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.
+Bernd: Einen Glühwein, kleiner Dino?
+2. Dino plustert sich auf und zeigt auf sich.
+Dino: Klein? Ich bin ein T-Rex!
+3. Bernd reicht ihm den Becher über die Theke. Dino nimmt ihn mit beiden Ärmchen.
+Bernd: Dann zahlst du auch wie ein Großer!
+```
+
+### B · Mit Emotionen
+
+Projekt A duplizieren. In Schritt 2 nacheinander frech, empört und flüsternd wählen. So sollte das Drehbuch danach aussehen.
+
+```text
+1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.
+Bernd (frech): Einen Glühwein, kleiner Dino?
+2. Dino plustert sich auf und zeigt auf sich.
+Dino (empört): Klein? Ich bin ein T-Rex!
+3. Bernd reicht ihm den Becher über die Theke. Dino nimmt ihn mit beiden Ärmchen.
+Bernd (flüsternd): Dann zahlst du auch wie ein Großer!
+```
+
+Erneut planen und prüfen. Erst nach erneuter Freigabe rendern. Beim Vergleich auf Bernds hochgezogene Augenbraue, Dinos empörte Stimme und Bernds leise, verständliche Pointe achten. Bleiben Sprecher, Übergabe und Endposition korrekt? Bei verschiedenen Seeds kann auch der Zufall Unterschiede verursachen.
+
+### Regie im englischen Prompt
+
+| Klammer | Englisch ohne Stimmreferenz | Bedeutung |
+|---|---|---|
+| neutral oder leer | says | ohne Zusatz |
+| fröhlich | says cheerfully, smiling brightly | spricht fröhlich und lächelt breit |
+| frech | says cheekily, raising one eyebrow | spricht frech und zieht eine Augenbraue hoch |
+| empört | says indignantly, puffing up | spricht empört und plustert sich auf |
+| traurig | says sadly, lowering his/her gaze | spricht traurig und senkt den Blick |
+| wütend | says angrily, frowning | spricht wütend und runzelt die Stirn |
+| ängstlich | says nervously, eyes widening | spricht nervös und reißt die Augen auf |
+| flüsternd | whispers softly, lips barely parted | flüstert mit kaum geöffneten Lippen |
+| rufend | says in a loud call, chin raised | ruft mit erhobenem Kinn |
+
+Bei „traurig“ steht im Prompt nur die passende Form oder der Figurenname. Der Text zwischen den Dialogmarken bleibt unverändert.
+
+## Frühere Render bis 2.0.0
 
 **Stand** · Vier Drehbücher werden mit simulierten Planerantworten im Hoch- und Querformat geprüft. Die Prompt-Erzeugung läuft mit dem Programmcode. Testfassung 2 scheiterte bei A. Testfassung 3 hat A im echten Render bestanden. B1 scheiterte bei Bild und Ton. B2 hatte sauberen Dialog, aber ein vorgeschaltetes Porträt und einen offenen Stand. B3 zeigt beide ab Bild 1, verliert aber ab ca. 3,2 Sekunden Bernds Position. B4 hat die Prüfung von Position, Übergabe und Dialog im echten Render bestanden. Die vier früheren Tom/Mallemaus-Videos gehören zu 1.46.2.
 

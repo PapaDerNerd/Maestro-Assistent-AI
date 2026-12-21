@@ -46,8 +46,38 @@ def im_szenentext(name: str, szene: str) -> bool:
         re.search(rf"(?<![\w'-]){re.escape(n)}(?![\w'-])", szene))
 
 
+# Adverb and a visible cue. Empty/neutral deliberately leave the v2.0 text alone.
+EMOTIONEN = {
+    "neutral": ("", ""),
+    "fröhlich": ("cheerfully", "smiling brightly"),
+    "frech": ("cheekily", "raising one eyebrow"),
+    "empört": ("indignantly", "puffing up"),
+    "traurig": ("sadly", "lowering {poss} gaze"),
+    "wütend": ("angrily", "frowning"),
+    "ängstlich": ("nervously", "eyes widening"),
+    "flüsternd": ("in a whisper", "lips barely parted"),
+    "rufend": ("in a loud call", "chin raised"),
+}
+KLAMMER = re.compile(r"^([^:()]+?)\s*\(([^()]*)\)\s*:(.*)$")
+AUSDRUCK = "(?:" + "|".join(" "+re.escape(a) for a,_ in EMOTIONEN.values() if a) + ")"
+# Frühere 2.1-Entwürfe mit "says in a whisper" bleiben lesbar.
+KLANG = {"flüsternd": "For this line, {name} uses a very quiet, breathy, unvoiced delivery."}
+SPIEL = {"flüsternd": "whispers softly"}  # empört verwendet den Standard „says indignantly“
+# Test D beim Lesen alter Projekte und im Nachdreh akzeptieren.
+EMOTIONSREDE = "(?:says" + AUSDRUCK + "|exclaims indignantly|whispers with a hushed, breathy delivery|" + "|".join(map(re.escape, SPIEL.values())) + ")"
+REDE = "(?:" + EMOTIONSREDE + "|says)"
+GESTE = "(?:, (?:" + "|".join(g.replace("{poss}",r"(?:his|her|[\w .'-]+?['’]s)") for _,g in EMOTIONEN.values() if g) + "))?"
+AUDIO = r"(?: in the voice referenced from <Audio (\d+)>)?"
+REPLIK = re.compile(r"\(S\d+\) "+REDE+AUDIO+GESTE+r",\s*<d>.*?</d>",re.I|re.S)
+
+
+def zeilentext(d):
+    klammer = f" ({d['emotion']})" if d.get("emotion") not in (None,"neutral") else ""
+    return f"{d['name']}{klammer}: {d['text']}"
+
+
 def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
-    """Gibt [{'text': Szenenbeschreibung, 'dialoge': [{'name','text'}]}] zurueck."""
+    """Trennt Szene und Dialog. Eine optionale Emotion bleibt außerhalb der Rede."""
     bekannte = {n.strip().lower() for n in (namen or []) if n and n.strip()}
     szenen: list[dict] = []
     # Alte Regie-Exporte enthalten nach dem Drehbuch Anweisungen und Kameravorschläge.
@@ -64,14 +94,23 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
         inhalt = NUMMER.sub("", zeile).strip()
         if EINBLENDUNG.match(inhalt):
             continue  # Texteinblendung: kommt nach dem Render per ffmpeg ins Video
-        m = DIALOG.match(inhalt)
-        if not hat_nummer and m and (_ist_dialog(m.group(1), m.group(2), bekannte)
+        kl = KLAMMER.match(inhalt) if not hat_nummer else None
+        emotion = kl[2].strip().lower() if kl else ""
+        if (kl and emotion not in EMOTIONEN) or re.match(r"^[^:()]+\([^:]*\)\s*\([^:]*\)\s*:",inhalt):
+            import sprache
+            raise ValueError("Choose one valid emotion per line." if sprache.englisch()
+                             else "Bitte genau eine gültige Emotion je Dialogzeile wählen.")
+        m = DIALOG.match(kl[1]+":"+kl[3] if kl else inhalt)
+        if not hat_nummer and m and (kl or _ist_dialog(m.group(1), m.group(2), bekannte)
                                        or (szenen and im_szenentext(m.group(1), szenen[-1]["text"]))):
             rede = m.group(2).strip().strip(ANFUEHRUNG).strip()
             if rede:
                 if not szenen:
                     szenen.append({"text": "", "dialoge": []})
-                szenen[-1]["dialoge"].append({"name": m.group(1).strip(), "text": rede})
+                d = {"name": m.group(1).strip(), "text": rede}
+                if emotion:
+                    d["emotion"] = emotion
+                szenen[-1]["dialoge"].append(d)
             continue
         if inhalt:
             szenen.append({"text": inhalt, "dialoge": []})
@@ -154,19 +193,25 @@ def sprachwarnungen(projekt, prompt):
     return ergebnis
 
 
-def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int = 0) -> str:
+def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int = 0, pronomen: str = "") -> str:
     """Maestros Dialog-Format (minimax_h3_ref2va_video.md): nur die gesprochenen Worte in <d>."""
     worte = d["text"].strip()
     if worte and worte[-1] not in ".!?…":
         worte += "."
     sid = f" ({sprecher_id})" if sprecher_id else ""
     stimme = f" in the voice referenced from <Audio {audio_nr}>" if audio_nr else ""
-    return f"{d['name']}{sid} says{stimme}, <d>[{sprache_fest or sprache(worte)}] {worte}</d>"
+    ton, geste = EMOTIONEN[d.get("emotion") or "neutral"]
+    verb = SPIEL.get(d.get("emotion"), "says " + ton if ton else "says")
+    if ton:
+        poss = pronomen if pronomen in ("his","her") else d["name"]+"'s"
+        stimme += ", "+geste.format(poss=poss)
+    return f"{d['name']}{sid} {verb}{stimme}, <d>[{sprache_fest or sprache(worte)}] {worte}</d>"
 
 
 def dialog_check(projekt: dict, nr, prompt: str) -> list:
     """H3-Dialoge inklusive Wiederholungen in der vorgesehenen Reihenfolge vergleichen."""
     import planer
+    definitionen = (prompt or "").partition("detailed_description:")[0] if (prompt or "").lstrip().startswith("subject_definitions:") else ""
     prompt = planer.prueftext(prompt)
     if (projekt.get("art") != "kurzfilm" and not projekt.get("dialog_plan")) or nr is None:
         return []
@@ -177,6 +222,16 @@ def dialog_check(projekt: dict, nr, prompt: str) -> list:
         warnungen.append(dict(regel="dialog_abgleich", stufe="rot", text=text, fund=fund))
     if len(re.findall(r"</?d>", prompt, re.I)) != len(teile) - 1:
         rot("Dialogmarken sind unvollständig.", "")
+    if soll and any(m[0].startswith("At ") for m in planer.taktmarken(prompt)):
+        takte = planer.takttexte(prompt)
+        erwartet = [1] * len(soll)
+        if len(takte) > len(soll):
+            import requisiten
+            einzeln = requisiten.ablauf(projekt, nr, einzeln=True)
+            if sum(bool(t["dialog"]) for t in einzeln) == len(soll):
+                erwartet = [int(bool(t["dialog"])) for t in einzeln]
+        if [t.lower().count("<d>") for t in takte] != erwartet:
+            rot("Jede Dialogzeile braucht einen eigenen Takt mit genau einem Dialog.", "without a cut")
     sprecher = {}
     for i in range(max(len(soll), len(teile)//2)):
         tag = teile[2*i+1] if 2*i+1 < len(teile) else ""
@@ -194,7 +249,10 @@ def dialog_check(projekt: dict, nr, prompt: str) -> list:
         if " ".join(rede.split()) != " ".join(erwartet.split()):
             rot("Dialogtext oder Reihenfolge weicht vom Drehbuch ab.", fund)
         sid = sprecher.setdefault(name.lower(), len(sprecher) + 1)
-        prefix = rf"(?<![\w'-]){re.escape(name)}\s+\(S{sid}\)\s+says(?: in the voice referenced from <Audio \d+>)?,\s*$"
+        # In H3-Exporten sind Bildnummer und Sprecher-ID unabhängig.
+        bild = re.search(r"<Subject (\d+)> is "+re.escape(name)+r"(?=,|\.)", definitionen, re.I)
+        zusatz = rf"(?:<Subject {bild[1]}>\s+)?" if bild else ""
+        prefix = rf"(?<![\w'-]){re.escape(name)}\s+{zusatz}\(S{sid}\)\s+"+REDE+AUDIO+GESTE+r",\s*$"
         if not re.search(prefix, teile[2*i], re.I):
             rot("Sprecher im Prompt prüfen.", fund)
     return warnungen
@@ -293,7 +351,7 @@ def stimmstatus(projekt):
             name=d["name"].strip()
             key=name.lower()
             nr=nummern.get(key)
-            m=re.search(r"(?<![\w'-])"+re.escape(name)+r"\s+\(S\d+\)\s+says in the voice referenced from <Audio (\d+)>,\s*$",
+            m=re.search(r"(?<![\w'-])"+re.escape(name)+r"\s+\(S\d+\)\s+"+REDE+r" in the voice referenced from <Audio (\d+)>"+GESTE+r",\s*$",
                         teile[j] if j<len(teile)-1 else "",re.I)
             if not nr:
                 grund="file" if dateien.get(key) else ("tag" if m else "auto")

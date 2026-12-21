@@ -3,9 +3,10 @@ import json
 import re
 
 from ollama_client import OllamaFehler
+import planer
 
 # Referenzen, Zeitmarken und Rede gelangen beim Übersetzen nie in den Modelltext.
-MARKEN = re.compile(
+MARKEN = re.compile(planer.OHNE_SCHNITT + "|" +
     r"\[Shot \d+\](?:\s*At \d+:\d+\.\d+,)?|<d>.*?</d>|<[^>]+>|\(S\d+\)|"
     r"Final state:|Soundscape:|\b\d+(?:[.:]\d+)*\b", re.I | re.S)
 DE = re.compile(r"\b(?:der|das|den|dem|des|und|ist|nicht|mit|sich|ihre?|seine?|wird|eine[mnrs]?|ein|auf|zu|im|"
@@ -133,7 +134,7 @@ def uebersetzen(client, text, ziel, namen=(), einzeln=False):
 
 
 def pruefen(client, p, namen=(), *, streng=False):
-    namen = list(namen) + re.findall(r"\b([\w'-]+)\s+\(S\d+\)\s+says", p.get("video_prompt", ""))
+    namen = list(namen) + re.findall(r"\b([\w'-]+)\s+\(S\d+\)\s+(?:says|exclaims|whispers)", p.get("video_prompt", ""))
     fehler = []
     p["sprachstellen"] = {}
     for feld, anzeige in (("video_prompt", "prompt_de"), ("image_prompt", "image_de")):

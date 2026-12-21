@@ -162,17 +162,18 @@ def _pipeline_status(pid: str) -> dict | None:
 
 # ------------------------------------------------------------ Testlauf (Probeclip)
 TEST: dict = {}
-SCHWANZ = re.compile(r"\s(?=(?:\S+ (?:and \S+ )?(?:each )?appears? exactly once|Vertical \d|Soundscape:|While talking,|Only the written|No dialogue:))")
+SCHWANZ = re.compile(r"\s(?=(?:\S+ (?:and \S+ )?(?:each )?appears? exactly once|Vertical \d|Soundscape:|While talking,|Only the tagged|Only the written|No dialogue:))")
 
 
 def prompt_kuerzen(prompt: str, dauer: float) -> tuple[str, list[str]]:
     """Shots entfernen, die nach der neuen Laenge beginnen. Rueckgabe (prompt, entfallene Dialoge)."""
     m = SCHWANZ.search(prompt)
     kopf, schwanz = (prompt[:m.start()], prompt[m.start():]) if m else (prompt, "")
-    teile = re.split(r"(?=\[Shot \d+\])", kopf)
+    grenzen = [0, *(m.start() for m in planer.taktmarken(kopf)), len(kopf)]
+    teile = [kopf[a:b] for a,b in zip(grenzen,grenzen[1:])]
     behalten, weg = [], []
     for t in teile:
-        z = re.match(r"\[Shot \d+\] At (\d+):(\d+(?:\.\d+)?)", t)
+        z = re.match(r"(?:\[Shot \d+\] )?At (\d+):(\d+(?:\.\d+)?)", t)
         if z and int(z.group(1)) * 60 + float(z.group(2)) >= dauer - 0.8:
             weg += re.findall(r"<d>(?:\[[^\]]*\])?\s*(.*?)</d>", t)
             continue
@@ -181,6 +182,8 @@ def prompt_kuerzen(prompt: str, dauer: float) -> tuple[str, list[str]]:
 
 
 def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_refiner=None, seed=None) -> None:
+    if TEST.get("status") == "wartet_auf_ok":
+        TEST.clear()  # Ein fehlgeschlagener neuer Test darf keine alte Freigabe zurücklassen.
     haupt = AKTUELL
     prompts, fenster = haupt.get("prompts") or [], haupt.get("fenster") or []
     if not prompts or not fenster:
@@ -190,6 +193,8 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     f = fenster[idx]
     voll = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
     dauer = round(min(voll, 5.0) if kurz else voll, 2)
+    if dauer < voll and "<d>" in prompts[idx].get("video_prompt", "").lower():
+        raise MaestroFehler("Dieser Clip enthält Dialog. Bitte „auf 5 s kürzen“ ausschalten, damit alle Zeilen vollständig bleiben.")
     aufl = aufl_wahl or aufloesung.test_aufloesung(haupt.get("format", "16:9"))
     refiner = bool(haupt.get("self_refiner")) if self_refiner is None else bool(self_refiner)
     seed = None   # Maestro 4.6.0: der Director setzt seed=-1 fest (director_pipeline.py) – ein fester Seed wirkt nicht
@@ -202,6 +207,8 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
         test["baukasten"] = haupt["baukasten"]
     kontext = kontext_holen(test)
     tf = planer.fenster_aus_kontext(kontext)
+    if len(tf) != 1:
+        raise MaestroFehler("Der Testclip braucht genau ein Maestro-Zeitfenster. Bitte eine kleinere Auflösung oder einen kürzeren Clip wählen.")
     p = dict(prompts[idx])
     planer.bildfelder_anpassen(p, kontext)
     # v1.21.3: wie beim Nachdreh Steckbriefe, Ort und Nebenfiguren (mit Gruppen-Unschaerfe) frisch einsetzen –
@@ -221,12 +228,10 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     weg = []
     if dauer < voll - 0.3:
         p["video_prompt"], weg = prompt_kuerzen(p["video_prompt"], dauer)
-    if len(tf) > 1:
-        melden(f"Hinweis: Maestro teilt den Test in {len(tf)} Clips – alle bekommen denselben Prompt.")
     import prompt_sprache, drehbuch
     if prompt_sprache.pruefen(ollama(), p, planer.namen(haupt) + list(steckbrief.nebenfiguren(haupt))):
         raise MaestroFehler(prompt_sprache.FEHLER)
-    plan = planer.plan_bauen(kontext, tf, [p] * len(tf))
+    plan = planer.plan_bauen(kontext, tf, [p])
     vorbereitet = mcp().aufruf("prepare_authored_generation", {
         "context_id": kontext["context_id"], "plan": plan, "request_id": planer.neue_request_id("test-prepare")})
     tabelle = [["Testlauf", f"Clip {idx + 1} von {len(fenster)}"], ["Länge", f"{dauer:.1f} s (Original {voll:.1f} s)"],

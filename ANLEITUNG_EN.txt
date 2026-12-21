@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 2.0.0 - Quick guide (English)
+MAESTRO ASSISTENT AI 2.1.0 - Quick guide (English)
 ================================================
 
 Maestro Assistent AI plans music videos and short films for Maestro (Pinokio, by Blizaine): it suggests
@@ -170,6 +170,13 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 
 - Before copying, a note explains how the assistant builds dialogue shots and when local Ollama is enough. See DIALOGPLANUNG.md for details in German.
 - Silent follow-up actions receive part of the spare clip time. Shot 2 starts earlier for Tom and Mallemaus. Both characters are named when laughing. The first final state includes the second character’s empty hands when ownership is clear.
+
+## 2.1.0
+
+- Use one delivery cue per dialogue line in the script or Easy step 2. Example “Dino (empört): Klein? Ich bin ein T-Rex!” Neutral removes the cue. Spoken words and estimated speech time stay the same.
+- English directions use the character's pronoun, or the name if needed. Copy requests and retakes retain the cues.
+- External replies are scanned for the first JSON object. Common punctuation errors are repaired. Incomplete replies show a continuation hint. Errors show line, column and the field when identifiable.
+- Enable “Offer external AI chats” in Settings. Easy uses Ollama for dialogue and handovers when reachable. Chats are available offline as a fallback. Pro keeps all providers.
 
 ## 2.0.0
 

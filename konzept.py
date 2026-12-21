@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 
+import drehbuch
 import planer
 import suno
 
@@ -61,7 +62,7 @@ def shot_infos(projekt: dict, fenster: list[dict]) -> list[dict]:
             "suno_abschnitt": ", ".join(lied["abschnitte"]), "zeilen": lied["zeilen"],
             "zeilen_geschaetzt": lied.get("geschaetzt", False),
             "szene_nr": nummern, "szene": szene,
-            "dialoge": [f"{d['name']}: {d['text']}" for d in dialog_plan.get(str(f["index"])) or []],
+            "dialoge": [drehbuch.zeilentext(d) for d in dialog_plan.get(str(f["index"])) or []],
         })
     return infos
 

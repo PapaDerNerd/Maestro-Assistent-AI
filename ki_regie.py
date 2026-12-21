@@ -248,7 +248,7 @@ def mit_drehbuch(text, daten, bilder, regel):
     auftrag = regel + """The screenplay in szenen is authoritative. Never rewrite it. Select one camera
 code per scene in order, respecting explicit directions. Default to medium framing, never wide unless requested. Spoken lines are not separate scenes.
 The kamera array contains one primary code per scene. The shots array follows takte exactly,
-one shot per spoken line. Keep silent actions in sequence within adjacent dialogue shots.
+one shot per spoken line. Parentheses after speaker names indicate delivery only. Never include these cues in speech or change them. Keep silent actions in sequence within adjacent dialogue shots.
 Only for scripts without dialogue use one shot per scene. Keep the camera static unless explicitly requested.
 sekunden is estimated speech time only.
 If the script needs body features not described, ask for clarification instead of assuming they are absent.

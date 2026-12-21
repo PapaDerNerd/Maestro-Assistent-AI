@@ -72,11 +72,11 @@ class Abnahme(unittest.TestCase):
                 t=pruefung.korrigieren(clip["video_prompt"],["person","nebenfigur","paar","saetze"],None,planer.namen(p),dauer=999)["prompt"]
                 t=steckbrief.alles_einfuegen(t,dict(p,stil=dict(look="animation3d")))
                 self.assertIn("stylized 3D animated film",t)
-                self.assertEqual(t.count("behind its wooden counter"),6)
+                self.assertEqual(t.count("behind its wooden counter"),1)
                 for i,zeit in enumerate(["00:00.000","00:03.300","00:06.300"],1):
-                    self.assertIn(f"[Shot {i}] At {zeit},",t)
+                    self.assertIn(f"[Shot 1] At {zeit}," if i==1 else f"At {zeit}, without a cut,",t)
                 self.assertEqual(t.count("<Audio 1>"),2)
-                self.assertEqual(t.count("stays fixed between Bernd and Dino"),3)
+                self.assertEqual(t.count("stays fixed between Bernd and Dino"),1)
                 self.assertIn("inside the wooden mulled wine stall, behind its wooden counter",t)
                 self.assertIn("rests on the wooden counter",t)
                 self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
@@ -98,24 +98,25 @@ class Abnahme(unittest.TestCase):
         t=pruefung.doppelte_weg(t,t)[0]
         t=steckbrief.alles_einfuegen(t,dict(p,stil=dict(look="animation3d")))
         self.assertIn("stylized 3D animated film",t)
-        self.assertEqual(t.count("inside the wooden kiosk, behind its wooden counter"),6)
-        self.assertEqual(t.count("stays fixed between Bernd and Dino"),3)
+        self.assertEqual(t.count("inside the wooden kiosk, behind its wooden counter"),1)
+        self.assertEqual(t.count("stays fixed between Bernd and Dino"),1)
         self.assertEqual(t.count("<Audio 1>"),2)
         self.assertIn("the single gingerbread heart",t)
-        self.assertEqual(t.count("hides the lower body of Bernd inside while Dino remains outside"),3)
-        self.assertIn("In silence, Bernd hands the single gingerbread heart",t.split("[Shot 3]")[1])
+        self.assertEqual(t.count("hides the lower body of Bernd inside while Dino remains outside"),1)
+        self.assertIn("In silence, Bernd hands the single gingerbread heart",planer.takttexte(t)[2])
         self.assertEqual(t.count("<d>"),3)
         self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
 
-        self.assertIn("The very first frame already shows Bernd and Dino together",t)
+        self.assertIn("the same medium two-shot",t)
         self.assertNotIn("serving window",t)
         p["bilder"][-1]["steckbrief"]="A wooden kiosk with solid side walls and a single serving window above a wooden counter."
         t=planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]
         t=pruefung.doppelte_weg(t,t)[0]
-        self.assertEqual(t.count("Keep the opening camera angle and framing through the same window"),2)
+        self.assertEqual(t.count("Static locked-off camera"),1)
+        self.assertEqual(t.count("without a cut,"),2)
         self.assertIn("through the window to Dino",t)
         self.assertIn("before anyone speaks",t)
-        self.assertEqual(t.count("Bernd is visible only through the serving window above the wooden counter, facing Dino outside"),3)
+        self.assertEqual(t.count("Bernd is visible only through the serving window above the wooden counter, facing Dino outside"),1)
         self.assertEqual(t.count("<d>"),3)
         self.assertEqual(t.count("<Audio 1>"),2)
         self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
@@ -156,7 +157,7 @@ class Abnahme(unittest.TestCase):
         p.update(dialogplan.pruefen(p,k))
         t=planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]
         t=pruefung.doppelte_weg(t)[0]
-        self.assertEqual(t.count("built into the front of the wooden mulled wine stall"),3)
+        self.assertEqual(t.count("built into the front of the wooden mulled wine stall"),1)
         self.assertNotIn("wine glass",t)
         self.assertIn("lifts the single red mug in silence.",t)
         self.assertIn("waits silently.",t)

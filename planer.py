@@ -144,7 +144,22 @@ FREMDE_ZEIT = re.compile(
     r"(?:\(\s*)?\b(?:at|from|until|by|around|after|before)\s+"
     r"(?:\d+[:.]\d+(?:[:.]\d+)?\s*(?:s|sec|secs|seconds?)?|\d+\s*(?:s|sec|secs|seconds?))\b(?:\s*\))?\s*,?\s*",
     re.I)
-EIGENE_MARKE = re.compile(r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?")
+# H3 unterscheidet einen Kameraschnitt von einer Aktion innerhalb derselben Einstellung.
+TAKT_ZEIT = r"At \d{2}:[0-5]\d\.\d{3},"
+OHNE_SCHNITT = r"\b" + TAKT_ZEIT + r" without a cut,"
+EIGENE_MARKE = re.compile(r"\[Shot \d+\](?: " + TAKT_ZEIT + r")?|" + OHNE_SCHNITT)
+
+
+def taktmarken(text):
+    """Marken mit Originalpositionen, auch wenn im gesprochenen Text Zeiten vorkommen."""
+    maske = re.sub(r"<d>.*?</d>", lambda m: " " * len(m[0]), text or "", flags=re.S | re.I)
+    return list(EIGENE_MARKE.finditer(maske))
+
+
+def takttexte(text):
+    marken = taktmarken(text)
+    return [text[m.end():marken[i+1].start() if i+1 < len(marken) else None].strip()
+            for i,m in enumerate(marken)]
 
 
 def zeiten_saeubern(text: str) -> str:
@@ -176,7 +191,7 @@ def prueftext(prompt):
 
 def prompt_zeiten_saeubern(prompt: str) -> str:
     """Kompletten H3-Prompt saeubern, aber die eigenen Marken "[Shot N] At MM:SS.mmm," behalten."""
-    stuecke, letzte, aus = list(EIGENE_MARKE.finditer(prompt or "")), 0, []
+    stuecke, letzte, aus = taktmarken(prompt), 0, []
     for m in stuecke:
         aus.append(zeiten_saeubern(prompt[letzte:m.start()]))
         aus.append(m.group(0))
@@ -408,6 +423,8 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
     if alle:
         import drehbuch
         clip_sprache = drehbuch.sprache(alle)
+    kurz = mit_ton and antwort.get("_dialogtakt") and any(
+        x.get("emotion") not in (None, "neutral") for s in shots for x in s.get("dialoge") or [])
     hat_dialog = False
     for i, s in enumerate(shots):
         text = (zeiten_saeubern(_ohne_rede(s.get("beschreibung"))) or "The speaker in clear view").rstrip(".") + "."
@@ -416,12 +433,18 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             stuecke = []
             for x in s["dialoge"]:
                 sid = sprecher.setdefault(x["name"].lower(), f"S{len(sprecher) + 1}")
+                klang = drehbuch.KLANG.get(x.get("emotion"))
+                if kurz and klang:
+                    stuecke.append(klang.format(name=x["name"]))
                 if antwort.get("_kurzfilm"):
                     pronomen = antwort.get("_pronomen",{}).get(x["name"],"their")
-                    stuecke.append(f"Only {x['name']} moves {pronomen} mouth for this line. All listeners keep their mouths closed.")
+                    if pronomen=="their" and x.get("emotion") not in (None,"neutral"):
+                        stuecke.append(f"Only {x['name']}'s mouth moves for this line. All listeners keep their mouths closed.")
+                    else:
+                        stuecke.append(f"Only {x['name']} moves {pronomen} mouth for this line. All listeners keep their mouths closed.")
                 tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
-                stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0)))
-            if (i+1<len(shots) and len(s["dialoge"])==1 and not s.get("danach")
+                stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0), antwort.get("_pronomen",{}).get(x["name"])))
+            if (not kurz and i+1<len(shots) and len(s["dialoge"])==1 and not s.get("danach")
                     and s.get("stille_vor_rede") and antwort.get("_dialogtakt")):
                 stuecke.append(f"{x['name']} finishes the line once and waits silently.")
             if s.get("danach"):
@@ -450,21 +473,33 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             teile[-1] += " " + text  # passt nicht mehr: an den vorherigen Shot anhaengen
             continue
         letzte = start
-        teile.append(f"[Shot {len(teile) + 1}] At {_zeitmarke(start)}, {text}")
-    if format_ in HOCHFORMAT and teile:
+        if s.get("_ohne_schnitt") and antwort.get("_dialogtakt"):
+            teile.append(f"At {_zeitmarke(start)}, without a cut, {text}")
+        else:
+            teile.append(f"[Shot {len(teile) + 1}] At {_zeitmarke(start)}, {text}")
+    if format_ in HOCHFORMAT and teile and not kurz:
         teile[0] = EIGENE_MARKE.sub(lambda m: m[0]+" Upright vertical portrait shot.", teile[0], count=1)
     figuren = [n for n in (antwort.get("_figuren") or []) if n and re.search(rf"\b{re.escape(n)}\b", " ".join(teile))]
     if figuren:
         teile[-1] += (f" {figuren[0]} appears exactly once; no other person joins in the foreground." if len(figuren) == 1 else
                       f" {', '.join(figuren[:-1])} and {figuren[-1]} each appear exactly once; no other person joins them in the foreground.")
+        if kurz and not antwort.get("_nebenrollen"):
+            teile[-1] += " No other people are visible in the background."
     prompt = " ".join(teile)
-    if format_ in FORMAT_SATZ:
+    if kurz and format_ in HOCHFORMAT:
+        prompt += f" Vertical {format_} portrait frame, upright and level."
+    elif format_ in FORMAT_SATZ:
         prompt += " " + FORMAT_SATZ[format_]
     if mit_ton:
         klang = _ohne_stimmen(antwort.get("soundscape"))
         if klang:
             prompt += " Soundscape: " + klang.rstrip(".") + "."
-        if antwort.get("_kurzfilm"):
+        if kurz and hat_dialog:
+            if "look at each other in three-quarter profile" not in prompt:
+                prompt += " Speakers maintain eye contact, not looking at the camera."
+            # Maestro erkennt diesen Präfix und hängt keine zweite Schweigeregel an.
+            prompt += " Only the tagged lines are spoken, once each, with silence otherwise."
+        elif antwort.get("_kurzfilm"):
             prompt += (" While talking, the characters look at each other and keep eye contact, never into the camera."
                        " Only the written dialogue lines are spoken; everyone else stays quiet." if hat_dialog
                        else " No dialogue: nobody speaks in this clip.")
@@ -691,6 +726,7 @@ MODEL GUIDE EXCERPT:
 
 
 def _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
+    import drehbuch
     figuren = figuren_text(projekt) or "none"
     szenen = szenen_liste(projekt.get("szenen", ""), namen(projekt))
     nummern, szene = szenen_fuer_shot(szenen, fenster["index"], gesamt)
@@ -698,7 +734,7 @@ def _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
     dialog_block = ("DIALOGUE IN THIS CLIP (inserted automatically, word for word - do not write it yourself; "
                     "stage it: speaker clearly visible, face and mouth unobstructed, speaker looks at the listener (not into the camera), listener reacts, leave about "
                     f"{sum(len(d['text'].split()) for d in dialoge) / 2.8:.0f} s for speaking):\n"
-                    + "\n".join(f"{d['name']}: {d['text']}" for d in dialoge)) if dialoge else "DIALOGUE IN THIS CLIP: none (nobody speaks)"
+                    + "\n".join(drehbuch.zeilentext(d) for d in dialoge)) if dialoge else "DIALOGUE IN THIS CLIP: none (nobody speaks)"
     uebersicht = "\n".join(f"{i}. {t}" for i, t in enumerate(szenen, start=1)) or "- (no scene list, invent from the story)"
     konzept_block = ""
     if projekt.get("konzept"):
@@ -830,6 +866,8 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     nummern, _ = szenen_fuer_shot(szenen, fenster["index"], gesamt)
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
     ergebnis["_figuren"] = list(dict.fromkeys(namen(projekt) + [d["name"] for d in dialoge]))
+    import steckbrief
+    ergebnis["_nebenrollen"] = bool(steckbrief.nebenfiguren(projekt) or steckbrief.nebenfiguren_konzept(projekt))
     # Dialoge nie von der KI: deren Felder leeren und die echten Zeilen auf die Shots verteilen
     shots = [x for x in (ergebnis.get("shots") or []) if isinstance(x, dict)] or [{"start_sek": 0, "beschreibung": ""}]
     for x in shots:

@@ -81,6 +81,8 @@ def get(h, url):
     if url.path == "/api/benchmark":
         import benchmark
         return h._json(benchmark.stand())
+    if url.path == "/api/ollama_status":
+        return h._json({"erreichbar": _ollama_da()})
     if url.path == "/api/hardware_empfehlung":   # v1.25.0
         import benchmark
         import hardware
@@ -258,7 +260,7 @@ def post(h, url, body):
             if k in body:
                 if k in ("port", "vram_gb", "ram_gb"):
                     CONFIG[k] = int(float(body[k]))
-                elif k in ("whisper_aktiv", "konzept_pruefen", "self_refiner_standard", "update_pruefen_start"):
+                elif k in ("externe_chats", "whisper_aktiv", "konzept_pruefen", "self_refiner_standard", "update_pruefen_start"):
                     CONFIG[k] = bool(body[k])
                 elif k == "sprache":
                     CONFIG[k] = body[k] if body[k] in ("auto", "de", "en") else "auto"

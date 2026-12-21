@@ -453,7 +453,14 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Ollama nicht erreichbar. Bitte Ollama starten.": "Ollama unavailable. Start Ollama.",
 "Die englische Übersetzung ist unvollständig.": "English translation incomplete.",
 "nicht erreichbar": "unavailable",
-"Ollama hat ungültiges JSON geliefert.": "Invalid JSON from Ollama."
+"Ollama hat ungültiges JSON geliefert.": "Invalid JSON from Ollama.",
+"Nachdreh hat Emotion oder Dialog geändert. Bitte erneut prüfen.": "Retake changed delivery or dialogue. Please check again.",
+"Dieser Clip enthält Dialog. Bitte „auf 5 s kürzen“ ausschalten, damit alle Zeilen vollständig bleiben.": "This clip contains dialogue. Turn off the 5-second cut to keep all lines intact.",
+"Der Testclip braucht genau ein Maestro-Zeitfenster. Bitte eine kleinere Auflösung oder einen kürzeren Clip wählen.": "A test clip requires exactly one Maestro window. Select a lower resolution or a shorter clip.",
+"Beim Nachdreh müssen Dialogtakte, Zeitmarken und Dialogtexte erhalten bleiben.": "Keep the original dialogue beats, timestamps and dialogue when reshooting.",
+"Dialogzeiten müssen innerhalb des Clips liegen und in aufsteigender Reihenfolge auf Shot 1 folgen.": "Dialogue timestamps must fall inside the clip and increase from shot 1 onward.",
+"Jede Dialogzeile braucht einen eigenen Takt mit genau einem Dialog.": "Each dialogue line needs its own beat with exactly one spoken line.",
+"Anzahl der Abschnitte weicht vom Drehbuch ab.": "Beat count differs from the script."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

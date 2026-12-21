@@ -1,4 +1,4 @@
-MAESTRO ASSISTENT AI 2.0.0 - Kurzanleitung
+MAESTRO ASSISTENT AI 2.1.0 - Kurzanleitung
 ========================================
 
 1. Ordner "MaestroAssistentAI" an einen beliebigen Ort entpacken (z. B. C:\MaestroAssistentAI).
@@ -279,6 +279,13 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 
 - Vor dem Kopieren erklärt ein Hinweis, welche Teile der Dialogshots der Assistent selbst baut. Für die Planung reicht dann auch lokales Ollama. Details stehen in DIALOGPLANUNG.md.
 - Stumme Folgehandlungen bekommen einen Teil der freien Clipzeit. Bei Tom und Mallemaus beginnt Shot 2 früher. Beide werden beim Lachen namentlich genannt. Im ersten Endzustand stehen bei eindeutiger Zuordnung auch die leeren Hände der zweiten Figur.
+
+## 2.1.0
+
+- Drehbuch und Easy-Schritt 2 unterstützen eine Emotion pro Dialogzeile. Beispiel „Dino (empört): Klein? Ich bin ein T-Rex!“ Neutral entfernt die Klammer. Der Wortlaut und die berechnete Sprechzeit bleiben gleich.
+- Die englische Regie verwendet das Pronomen der Figur. Kopieraufträge und Nachdreh übernehmen die Vorgaben. Bei unbekanntem Pronomen kann der Name die Zuordnung klären.
+- Der Import externer KI-Antworten erkennt das erste JSON-Objekt, korrigiert typische Zeichenfehler und meldet abgeschnittene Antworten. Bei Fehlern erscheinen Zeile, Spalte und das erkennbare Feld.
+- Unter Einstellungen kannst du „Externe KI-Chats anbieten“ einschalten. Easy plant Dialoge und Übergaben automatisch mit erreichbarem Ollama. Ohne Verbindung werden Chats angeboten. Profi behält alle Anbieter.
 
 ## 2.0.0
 

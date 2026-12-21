@@ -10,9 +10,15 @@ import re
 
 SPRECHTEMPO = 2.8
 
+def _verneinte_anordnung(regel, treffer):
+    return regel == "nebeneinander" and re.search(
+        r"\b(?:never|not|no|avoid|without|don't)\s+(?:(?:stand|sit|standing|sitting|positioned|placed|directly)\s+){0,2}$",
+        treffer.string[:treffer.start()], re.I)
+
+
 REGELN = [
     # (regel, stufe, nur_hochformat, muster, erklaerung)
-    ("nebeneinander", "gelb", True, r"\b(next to (him|her|each other|them)|side by side|beside each other|shoulder to shoulder|"
+    ("nebeneinander", "gelb", True, r"\b(next to (him|her|each other|them)|side[\s-]+by[\s-]+side|beside each other|shoulder to shoulder|"
                    r"lined up|in a (row|line)|row of|panoram\w*|wide (establishing )?shot|tracks? (sideways|laterally)|"
                    r"lateral\w*|pans? (across|along))\b",
      "Personen nebeneinander / breite Szene im Hochformat – H3 kippt dann oft das ganze Bild. Besser: voreinander in der Tiefe oder über die Schulter."),
@@ -165,7 +171,9 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
     for regel, stufe, nur_hoch, muster, erkl in REGELN:
         if nur_hoch and not hochformat:
             continue
-        treffer = [t.group(0) for t in re.finditer(muster, text_pruef, re.I)]
+        # Markierte Sprecheranweisung ist kein Hintergrundgeräusch.
+        basis = re.sub(r"\(S\d+\)\s+whispers\b", "", text_pruef, flags=re.I) if regel == "stimmen" else text_pruef
+        treffer = [t.group(0) for t in re.finditer(muster, basis, re.I) if not _verneinte_anordnung(regel, t)]
         if treffer:
             fund = treffer[0]
             if "Unbenannte Person" in erkl and figuren and any(re.search(rf"\b{re.escape(f)}\b", text_pruef) for f in figuren) \
@@ -185,6 +193,17 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
     import planer as _pl
     ohne_marken = _pl.EIGENE_MARKE.sub(" ", _ohne_dialog(prompt))
     treffer = [t.group(0).strip(" ,") for t in _pl.FREMDE_ZEIT.finditer(ohne_marken)] + re.findall(r"\[Shot \d+\](?! At \d{2}:\d{2}\.\d{3},)(?=\s)", ohne_marken)
+    marken = _pl.taktmarken(prompt)
+    if any(m[0].startswith("At ") for m in marken):
+        vorher = -1
+        for i,m in enumerate(marken):
+            zeit = re.search(r"At (\d+):(\d+\.\d+)",m[0])
+            sek = int(zeit[1])*60 + float(zeit[2]) if zeit else 0
+            if (not i and not m[0].startswith("[Shot 1]")) or sek <= vorher or (dauer and sek >= dauer):
+                warnungen.append(dict(regel="zeit", stufe="rot", fund=m[0], stellen=[m[0]],
+                    text="Dialogzeiten müssen innerhalb des Clips liegen und in aufsteigender Reihenfolge auf Shot 1 folgen."))
+                break
+            vorher = sek
     if treffer:
         warnungen.append({"regel": "zeit", "stufe": "rot", "fund": treffer[0], "stellen": sorted(set(treffer)),
                           "text": "Zeitangabe im Text (z. B. „At 7.0s“) – Maestro bricht den Render damit ab. Wird beim Prüfen automatisch entfernt."})
@@ -544,7 +563,8 @@ def seiten_fehlen(prompt: str, namen: list[str]) -> bool:
     start, shot1 = _start_und_shot1(prompt)
     if start is None or sum(1 for n in namen if n and sb._kommt_vor(n, start)) < 2:
         return False
-    return bool(BEWEGUNG.search(shot1)) and not SEITE.search(start + " " + shot1)
+    bewegung = re.sub(r"\bmoves? (?:his|her|their) mouth\b", "", _ohne_dialog(shot1), flags=re.I)
+    return bool(BEWEGUNG.search(bewegung)) and not SEITE.search(start + " " + shot1)
 
 
 UNTEN = re.compile(r"\b(?:seated|sitting|sits|sit|kneel(?:s|ing)?|knelt|lying|lies|lie down|crouch(?:es|ing)?)\b", re.I)
@@ -663,8 +683,11 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
                                      "Opening state (continues from the previous clip):")]
     import stil as _stil
     marken.append(re.escape(_stil.MARKE_STIL))
-    muster = [STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
-              r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\) says[^.]*?,\s*)?<d>[\s\S]*?</d>",
+    import planer
+    import requisiten
+    muster = [re.escape(requisiten.FESTE_KAMERA) + r"[^.!?]{0,100}\.",
+              r"\b[^.!?<>\[\]]{1,80}\b(?:lifts|hands|takes|places|holds) the single [^.!?<>\[\]]{1,230}\.", planer.OHNE_SCHNITT, STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
+              r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\)\s+(?:says|exclaims|whispers)[^.]*?,\s*)?(?:<d>[\s\S]*?</d>|⟦D\d+⟧)",
               r"Soundscape:[\s\S]*$", r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]
     if mit_final:
         muster.append(r"Final state:[^.\[]*\.?")
@@ -778,7 +801,7 @@ def sb_eigene(text: str) -> str:
 AUTO = {"person", "nebenfigur", "saetze", "stil", "spur", "tisch", "paar", "name", "zeit", "nebeneinander", "stimmen", "lachen", "lippen", "schrift", "kamera", "zitat", "deutsch"}
 ERSETZEN_NEBEN = [
     (r"\bnext to (him|her)\b", r"facing \1 at a slight angle, one step closer to the camera"),
-    (r"\b(next to each other|side by side|beside each other|shoulder to shoulder|next to them)\b",
+    (r"\b(next to each other|side[\s-]+by[\s-]+side|beside each other|shoulder to shoulder|next to them)\b",
      "facing each other at different depths, one nearer the camera (over-the-shoulder framing)"),
     (r"\b(lined up|in a (row|line))\b", "one behind the other in depth"),
     (r"\brow of\b", "group of"),
@@ -895,9 +918,13 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
     def ersetzen(liste, regel):
         nonlocal text
         for muster, neu in liste:
-            for m in list(re.finditer(muster, text, re.I)):
-                aenderungen.append({"regel": regel, "alt": m.group(0), "neu": m.expand(neu) if "\\" in neu else neu})
-            text = re.sub(muster, neu, text, flags=re.I)
+            def tauschen(m):
+                if _verneinte_anordnung(regel, m):
+                    return m.group(0)
+                wert = m.expand(neu)
+                aenderungen.append({"regel": regel, "alt": m.group(0), "neu": wert})
+                return wert
+            text = re.sub(muster, tauschen, text, flags=re.I)
 
     if "zeit" in regeln:
         import planer as _pl
@@ -928,7 +955,7 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
                           ("lippen", r"lips? (?:form|move|part)\w*|mouths? (?:form|move)\w*|mouths? the words|silently says"),
                           ("schrift", r"text (?:appears|reads|says)|sign (?:reads|says)|caption|subtitle|lettering|title appears|written on|words? appears?|logo")):
         if regel in regeln:
-            frei,fest = _schuetzen(text,mit_final=False) if regel=="schrift" else (text,[])
+            frei,fest = _schuetzen(text,mit_final=False) if regel in ("schrift", "stimmen") else (text,[])
             frei, weg = _satz_entfernen(frei, muster)
             text = _zurueck_s(frei,fest) if fest else frei
             aenderungen += [{"regel": regel, "alt": w, "neu": ""} for w in weg]
@@ -964,7 +991,8 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
         else:
             offen.append("Immer noch sehr viele Sätze – zum Kürzen wird Ollama gebraucht, oder selbst kürzen.")
     # Letzte Sicherung auch für regelbasierte Korrekturen und die Übersetzung.
-    schutz = r"\[Shot\s+\d+\](?: At \d+:\d+\.\d+,)?|(?:[\w'-]+ \(S\d+\) says[^.]*?,\s*)?<d>.*?</d>|Final state:[^.\[]*\.?"
+    import planer
+    schutz = planer.OHNE_SCHNITT + r"|\[Shot\s+\d+\](?: At \d+:\d+\.\d+,)?|(?:[\w'-]+ \(S\d+\) (?:says|exclaims|whispers)[^.]*?,\s*)?<d>.*?</d>|Final state:[^.\[]*\.?"
     if re.findall(schutz, original, re.S|re.I) != re.findall(schutz, neu, re.S|re.I):
         return {"prompt": original, "aenderungen": [], "offen": ["Die KI hat feste Teile verändert – Kürzung verworfen. Bitte selbst kürzen."]}
     return {"prompt": neu, "aenderungen": aenderungen, "offen": offen}

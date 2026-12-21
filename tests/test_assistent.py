@@ -369,9 +369,11 @@ async function anfrage(path){
             self.holen(pfad)
 
     def test_config_speichern(self):
-        self.senden("/api/config", {"vram_gb": "8", "ollama_modell": "qwen3:8b"})
+        self.assertFalse(self.holen("/api/config")["externe_chats"])
+        self.senden("/api/config", {"vram_gb": "8", "ollama_modell": "qwen3:8b", "externe_chats": True})
         gespeichert = json.loads((self.tmp / "config.json").read_text(encoding="utf-8"))
         self.assertEqual(gespeichert["vram_gb"], 8)
+        self.assertIs(gespeichert["externe_chats"], True)
 
 
 # ------------------------------------------------------------------ Prompt-Pruefung
@@ -1000,11 +1002,14 @@ class Drehbuch1421Test(Basis):
             t=steckbrief.alles_einfuegen(t,p)
             self.assertEqual(planer.prompt_zeiten_saeubern(t),t)
             self.assertTrue(t.startswith("[Shot 1] At 00:00.000, "))
-            teile=re.split(r"\[Shot \d+\] At \d\d:\d\d\.\d{3}, ",t)[1:]
+            teile=planer.takttexte(t)
             self.assertEqual(len(teile),len(ds))
             for i,(teil,d) in enumerate(zip(teile,ds),1):
-                self.assertIn(f"[Shot {i}] At ",t)
+                self.assertRegex(planer.taktmarken(t)[i-1][0],rf"^(?:\[Shot {i}\] At |At [\d:.]+, without a cut,)")
                 self.assertEqual(teil.count("Only "+d["name"]+" moves "+("her" if d["name"]=="Mallemaus" else "his")+" mouth"),1)
+                if i < len(ds) and "without a cut," in t:
+                    self.assertNotIn("Final state:",teil)
+                    continue
                 self.assertEqual(teil.count("Final state:"),1)
                 self.assertLess(teil.index(d["text"]+"</d>"),teil.index("Final state:"))
                 self.assertIn("the single "+ding,teil.split("Final state:")[1])
@@ -1032,7 +1037,7 @@ class Drehbuch1421Test(Basis):
         falsch = dict(shots=[dict(beschreibung="Tom takes a second candy cane."),
                              dict(beschreibung="Mallemaus prepares to take the candy cane. Final state: Mallemaus holds it.")])
         text = planer.kurzfilm_nachbearbeiten(falsch,self.p,self.f)["video_prompt"]
-        self.assertEqual(text.count("Final state:"),2)
+        self.assertEqual(text.count("Final state:"),1)
         self.assertLess(text.index("Danke!"),text.index("Tom hands"))
         self.assertEqual(text.count("<d>"),2)
         self.assertNotIn("prepares",text)
@@ -1040,9 +1045,9 @@ class Drehbuch1421Test(Basis):
         self.assertEqual(ko.bericht(self.p,1,text)["hinweise"],[])
         self.assertIn(self.cane,planung.clip_details(self.p,text,"")["requisiten"])
         for bad in [text.replace("Tom then lifts","Tom lifts a second candy cane and lifts"),
-                    text.replace("Tom holds","Mallemaus holds",1),
+                    text.replace("Tom then lifts","Mallemaus then lifts",1),
                     text.replace("Tom hands the single "+self.cane+" to Mallemaus","Tom smiles"),
-                    text.replace("Tom holds the single "+self.cane,"Tom holds the candy",1)]:
+                    text.replace("Tom then lifts the single "+self.cane,"Tom then lifts the candy",1)]:
             self.assertTrue(any(w["stufe"]=="rot" for w in ko.bericht(self.p,1,bad)["hinweise"]),bad)
 
     def test_beliebiger_name(self):
@@ -2658,6 +2663,24 @@ class GalerieSchnittTest(Basis):
     def _datei(self, name, meta):
         (self.tmp / "ausgabe" / name).write_bytes(b"x")
         (self.tmp / "ausgabe" / (Path(name).stem + ".meta.json")).write_text(json.dumps(meta), encoding="utf-8")
+
+    def test_originalprompt_mp4(self):
+        def box(typ, payload):
+            return (8 + len(payload)).to_bytes(4, "big") + typ + payload
+        text = 'Tom says, <d>[German] Schöne Grüße!</d>'
+        data = json.dumps({"prompt": text, "seed": 123}, ensure_ascii=False).encode()
+        atom = box(b"data", bytes(8) + data)
+        for typ in (b"\xa9cmt", b"ilst", b"meta", b"udta", b"moov"):
+            atom = box(typ, (bytes(4) if typ == b"meta" else b"") + atom)
+        self._datei("probe.mp4", {"prompt": "Anderer Text"})
+        datei = self.tmp / "ausgabe" / "probe.mp4"
+        datei.write_bytes(box(b"mdat", b"abc") + atom)
+        url = "/api/renderprompt?name=probe.mp4"
+        self.assertEqual(self.holen(url), {"prompt": text})
+        for kaputt in [atom[:-1], bytes(8), b"", box(b"mdat", atom)]:
+            datei.write_bytes(kaputt)
+            self.assertEqual(self.holen(url), {"prompt": ""})
+        self.assertEqual(self.holen("/api/renderprompt?name=../probe.mp4"), {"prompt": ""})
 
     def test_galerie_clipnummern(self):
         self.projekt(job_id="PG")

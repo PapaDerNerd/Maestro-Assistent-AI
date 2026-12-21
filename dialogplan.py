@@ -150,6 +150,10 @@ def auftrag(p):
     slots=[dict(x,en="") for x in raster(p)]
     daten=dict(script=kontinuitaet.quelle(p),fixed={k:v for k,v in bekannt.items() if v},
                response=dict(requisiten=ziel,positionen=slots))
+    hinweise=[drehbuch.zeilentext(d) for s in drehbuch.zerlegen(p["szenen"],figuren(p))
+              for d in s["dialoge"] if d.get("emotion") not in (None,"neutral")]
+    if hinweise:
+        daten["fixed_dialogue_cues"]=hinweise
     return ("Return only the JSON object under response. Fill en with an English noun phrase without articles. "
             "Translate each missing physical prop once, preserving the type of object, material and explicit colours. Translate the head noun of a compound literally. Never substitute a different container based on its contents. Add missing handled props using their exact German noun. Never add scenery, people or body parts. "
             "For positions translate only the fixed landmark in anker. Leave missing anchors blank. "
@@ -175,11 +179,17 @@ def entwurf(p,antwort):
         raise ValueError("Expected requisiten and positionen." if sprache.englisch() else "Im JSON fehlen requisiten oder positionen.")
     liste=namen(p)
     for x in antwort["requisiten"]:
-        if not isinstance(x,dict) or not englisch(x.get("en")):
+        if not isinstance(x,dict) or not isinstance(x.get("en"),str):
+            continue
+        en = re.sub(r"^(?:(?:a|the) )?single ", "", x["en"].strip(), flags=re.I)
+        if not englisch(en):
             continue
         de=x.get("de")
         if isinstance(de,str) and not liste.get(de) and (de in liste or belegt(p,de)):
-            liste[de]=x["en"]
+            # Gefäß statt Getränk. Nur neue Übersetzungen, keine Nutzerwerte.
+            if de.casefold().endswith("becher") and re.search(r"\b(?:wine)?glass$",en,re.I):
+                en = re.sub(r"\b(?:(?:mulled )?wine\s*)?glass$", "mug", en, flags=re.I)
+            liste[de]=en
     zeilen=raster(p)
     profil=ortstexte(p)
     texte={(f["index"],i):" ".join(x["szene"] for x in [*t.get("vorher",[]),t.get("kern",t),*t.get("nachher",[])])

@@ -95,6 +95,8 @@ def antwort_lesen(text: str) -> dict:
         briefing = daten.get("briefing") or ""
         titel = daten.get("titel_idee") or ""
     except ValueError:
+        if "{" in text:
+            raise
         briefing, titel = text, ""
     briefing = aufraeumen(briefing)
     if len(briefing) < 40:

@@ -78,13 +78,17 @@ class HybridTest(unittest.TestCase):
                     if s==MARKT:
                         self.assertIn("Soft outdoor breeze",t)
                     ds=p["dialog_plan"]["1"]
-                    self.assertEqual(t.count("Final state:"),len(ds))
+                    self.assertEqual(t.count("Final state:"),1 if s in (BECHER,MARKT) else len(ds))
                     self.assertEqual(t.count("moves "),len(ds))
-                    for sh,d in zip(t.split("[Shot ")[1:],ds):
+                    self.assertEqual(len(planer.takttexte(t)),len(ds))
+                    for sh,d in zip(planer.takttexte(t),ds):
                         self.assertIn(d["text"],sh)
                         self.assertIn("Only "+d["name"],sh)
-                        for wert in (hier,dort,"the single "+ding):
-                            self.assertIn(wert,sh.split("Final state:")[1])
+                    for wert in (hier,dort):
+                        self.assertIn(wert,planer.takttexte(t)[0])
+                        if s != BAR:
+                            self.assertEqual(t.count(wert),1)
+                    self.assertIn("the single "+ding,t.rsplit("Final state:",1)[1])
                     self.assertIn(ds[0]["name"]+" hands the single "+ding+" to "+ds[1]["name"],t)
                     self.assertFalse(kontinuitaet.bericht(p,1,t)["hinweise"])
 

@@ -378,6 +378,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
 .regieAuswahl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px;margin:6px 0 13px}
 .regieAuswahl>*{margin:0;min-width:0;width:100%}
 .regieAuswahl input{color:#abd2e8}
+body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt],[data-ziel]):is([data-briefing]:not([data-briefing="ollama"]),[data-planvon]:not([data-planvon="ollama"]),[data-sbbild]:not([data-sbbild="ollama"]),[data-neben-akt="claude"],[data-neben-akt="gemini"],[data-neben-akt="chatgpt"],[data-ziel]:not([data-ziel="ollama"])){display:none!important}
 </style>
 </head>
 <body>
@@ -498,6 +499,8 @@ html:has(#arbeitDialog[open]){overflow:hidden}
         <button class="knopf zweit" style="margin:0;display:none" id="rueckKnopf">↶ Rückgängig</button>
       </div>
       <p class="hinweis" id="umschreibInfo" role="status" aria-live="polite"></p>
+      <div id="emotionListe"></div>
+      <p class="w-rot" role="alert" id="emotionFehler"></p>
       <div id="sprecherText" role="status"></div>
       <p class="hinweis" id="szenenInfo" role="status" aria-live="polite"></p>
     </div>
@@ -676,7 +679,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <div class="rechts">
       <span class="hinweis">Es wird noch nichts gerendert.</span>
       <span id="kPlaner" class="planer-wahl"><label class="hinweis" for="planerWahl">Planen mit</label>
-      <select id="planerWahl" style="width:auto"><option value="ollama">Ollama (lokal, automatisch)</option><option value="claude">Claude (claude.ai, kostenlos per Kopieren)</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini (gemini.google.com, kostenlos per Kopieren)</option></select></span>
+      <select id="planerWahl" style="width:auto"><option value="ollama">Ollama (lokal, automatisch)</option><option value="claude">Claude (claude.ai, kostenlos per Kopieren)</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini (gemini.google.com, kostenlos per Kopieren)</option></select><small class="hinweis" id="planerAuto"></small></span>
       <button class="knopf" id="planKnopf">Plan erstellen lassen →</button>
     </div>
   </div>
@@ -762,7 +765,8 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     <p class="hinweis">Teste einen Clip vor dem ganzen Film. Für Vergleiche jeweils nur eine Einstellung ändern. Auch bei gleichen Einstellungen kann das Bild variieren.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label style="margin:0">Clip</label><select id="testClip" style="width:auto;min-width:200px"></select>
-      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="testKurz" style="width:auto"> auf 5 s kürzen (noch schneller, spätere Shots/Dialoge entfallen)</label>
+      <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="testKurz" style="width:auto"> auf 5 s kürzen (nur ohne Dialog)</label>
+      <span class="hinweis" id="testVoll" hidden>Dialog erkannt – der Test behält alle Zeilen und die volle Länge.</span>
       <button class="knopf zweit" style="margin:0" id="testPruefen">Testlauf prüfen</button>
     </div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px">
@@ -1169,6 +1173,8 @@ html:has(#arbeitDialog[open]){overflow:hidden}
     </div>
     <p class="hinweis">Wirkt sofort als Vorschau; mit „Einstellungen speichern“ bleibt es dauerhaft.</p>
     <h3>Ablauf</h3>
+    <label><input type="checkbox" id="c_externe_chats" style="width:auto"> Externe KI-Chats anbieten</label>
+    <p class="hinweis">Im Easy-Modus stehen externe Chats bei einem Ollama-Ausfall als Alternative bereit. Im Profi-Modus sind alle Anbieter verfügbar.</p>
     <label><input type="checkbox" id="c_konzept_pruefen" style="width:auto"> Regie-Konzept vor den Prompts zum Prüfen anzeigen</label>
   </div>
   <div class="karte">
@@ -1255,7 +1261,7 @@ html:has(#arbeitDialog[open]){overflow:hidden}
       <li><b>Planen mit Claude:</b> Neben „Plan erstellen lassen“ „Claude“ wählen. Der Assistent holt Maestros Zeitfenster, baut einen kompletten Auftrag (Regeln, Drehbuch, Besetzung, Clips) und zeigt die Claude-Karte: „📋 Auftrag kopieren &amp; claude.ai öffnen“, dort Strg+V und abschicken, Claudes Antwort kopieren, hier einfügen, „Antwort übernehmen“. Dialoge, Stimmen, Format-Sätze und Prompt-Check ergänzt der Assistent selbst; danach geht es wie gewohnt mit der Freigabe weiter. Kostenlos, eine Nachricht pro Projekt, Ollama und Grafikkarte werden nicht gebraucht.</li>
       <li><b>🔧 Automatisch korrigieren:</b> Unter den Hinweisen gibt es „🔧 automatisch korrigieren“ (alle Stellen) bzw. 🔧 neben einem einzelnen Hinweis. Korrigiert werden: Personen nebeneinander (→ voreinander in der Tiefe), Lachen/Stimmen in der Geräuschkulisse (entfernt), Lippenbewegung ohne Dialog, Schrift im Bild, gekippte Kamera (→ gerade), Zitate außerhalb von Dialogen und – mit Ollama – deutsche Beschreibung (→ Englisch). Dialoge bleiben immer unverändert. Jede Änderung wird angezeigt und lässt sich rückgängig machen. Danach „Änderungen prüfen lassen“. Hinweise ohne 🔧 (z. B. unbenannte Person, zu viel Dialog) entscheidest du selbst.</li>
       <li><b>Markierung im Prompt:</b> Was der Prompt-Check findet, ist direkt im Prompt farbig hinterlegt (rot/gelb). Ein Klick auf einen Hinweis springt zur Stelle und markiert sie.</li>
-      <li><b>🧪 Testlauf:</b> Auf „Prompts &amp; Testclip“ einen Clip wählen (Clips mit Dialog sind mit 💬 markiert und vorausgewählt), „Testlauf prüfen“, dann „OK – Testclip rendern“. Gerendert wird nur dieser Clip in der kleinsten Auflösung, optional auf 5 s gekürzt. So siehst du in wenigen Minuten, ob Gesichter, Stimmen, Hochformat und Dialog stimmen. Der Hauptplan bleibt unverändert; danach wie gewohnt „Rendern starten“.</li>
+      <li><b>🧪 Testlauf:</b> Auf „Prompts &amp; Testclip“ einen Clip wählen (Clips mit Dialog sind mit 💬 markiert und vorausgewählt), „Testlauf prüfen“, dann „OK – Testclip rendern“. Der Test verwendet die gewählte Auflösung. Clips ohne Dialog kannst du auf 5 s kürzen. Dialoge behalten die volle Cliplänge. So siehst du in wenigen Minuten, ob Gesichter, Stimmen, Hochformat und Dialog stimmen. Der Hauptplan bleibt unverändert; danach wie gewohnt „Rendern starten“.</li>
       <li><b>Darsteller-Bibliothek:</b> In der Besetzung mit ★ eine Figur (Bild, Name, „Wer ist das?“, Stimme) für alle Projekte merken. Später oben in der Besetzung auswählen und „＋ Einsetzen“ (oder „Alle einsetzen“). 🗑 entfernt nur den Eintrag, nicht die Dateien.</li>
       <li><b>Nach einer Maestro-Neuinstallation:</b> Alte Projekte gehören dem alten MCP-Client. Der Assistent zeigt sie als „frühere Maestro-Verbindung“: Ansehen, Fassungen wählen, neu schneiden und exportieren geht weiter, Nachdrehen nicht mehr.</li>
       <li><b>Zeitleiste:</b> Unter „Clips &amp; Schnitt“ zeigt sie die Song-Wellenform, darüber die Abschnitte (Intro, Strophe, Refrain … – aus dem Liedtext und den Whisper-Zeiten, Refrains farbig) und je Clip ein Standbild aus der Mitte. Der farbige Streifen unten am Clip ist sein Stand (grün fertig, blau läuft, lila Nachdreh, gelb Vergleich). Klick auf ein Standbild spielt den Clip ab. Die Bilder rechnet ffmpeg einmal aus und merkt sie sich.</li>
@@ -1493,7 +1499,7 @@ function zuSeite(id){
 // --- Einstellungen
 const CFG_FELDER = ['maestro_app_ordner','client_id','ollama_url','ollama_modell','ollama_bildmodell','medien_ordner','ausgabe_ordner','vram_gb','ram_gb','ffmpeg_pfad','whisper_modell','whisper_geraet','whisper_sprache','sprache','farbschema'];
 let SPRACHE = 'de';   // v1.20: wirksame Sprache (de/en) laut Server
-const CFG_HAKEN = ['whisper_aktiv','konzept_pruefen','update_pruefen_start'];
+const CFG_HAKEN = ['externe_chats','whisper_aktiv','konzept_pruefen','update_pruefen_start'];
 async function configLaden(){
   const c = await api('/api/config');
   $('version').textContent = 'v' + c.version;
@@ -1502,6 +1508,7 @@ async function configLaden(){
   if ($('c_sprache')) $('c_sprache').options[0].textContent = 'automatisch (Windows-Sprache: ' + (c.sprache_system === 'en' ? 'English' : 'Deutsch') + ')';
   CFG_FELDER.forEach(k => $('c_'+k).value = c[k] ?? '');
   CFG_HAKEN.forEach(k => $('c_'+k).checked = c[k] !== false);
+  chatOptionen();
   window.SR_STANDARD = !!c.self_refiner_standard;   // v1.25: Vorgabe fuer neue Projekte
   if (!CFG_GEAENDERT) farbschemaSetzen(c.farbschema || 'standard');
   $('ffmpegStatus').textContent = c.ffmpeg ? '✅ ffmpeg gefunden: ' + c.ffmpeg : '⚠️ ffmpeg nicht gefunden – Texteinblendungen gehen erst, wenn hier der Pfad eingetragen ist.';
@@ -1545,6 +1552,7 @@ $('testKnopf').onclick = async () => {
   $('testErgebnis').textContent = 'Verbinde …';
   try {
     const r = await api('/api/verbinden', {});
+    ollamaDa=r.ollama;chatOptionen();
     $('vpunkt').classList.add('an'); $('vtext').textContent = 'Maestro verbunden' + (r.ollama ? ' · Ollama bereit' : ' · Ollama AUS');
     $('testErgebnis').innerHTML = 'Verbunden mit ' + esc(JSON.stringify(r.server||{})) + '<br>Ollama: ' + (r.ollama ? 'bereit' : 'nicht erreichbar');
     modelleFuellen(r.defaults);
@@ -1728,7 +1736,7 @@ function besetzungZeigen(){
       (['character','scene'].includes(g.rolle) ? `<tr data-p="${esc(p)}" class="sb-zeile"><td></td><td colspan="6" style="padding-top:0">
         ${g.rolle === 'character' ? `<div style="display:flex;gap:8px;align-items:center;margin:2px 0 4px"><span class="hinweis">🎤 Mikrofon:</span>
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
-          <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${v||'Auto'}</option>`).join('')}</select></label>
+          <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${uiText(({'':'Automatisch',his:'er / sein',her:'sie / ihr',their:'geschlechtsneutral'})[v],v||'Auto')}</option>`).join('')}</select></label>
           <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
         <details ${g.steckbrief ? '' : 'open'}><summary class="hinweis">${g.rolle === 'scene' ? '🏭 Ort-Steckbrief – so sieht der Ort in jedem Clip aus' : '👕 Steckbrief – festes Aussehen'} ${g.steckbrief ? '✓ <span style="color:var(--leise)">' + esc(g.steckbrief.slice(0, 90)) + (g.steckbrief.length > 90 ? '…' : '') + '</span>' : '(empfohlen)'}</summary>
         <textarea data-feld="steckbrief" style="min-height:54px" placeholder="${g.rolle === 'scene' ? 'Art des Ortes, Wände, Decke, Boden, Licht, Nebel … – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt.' : `Haare, Brille, Oberteil, Hose, Schuhe, Accessoires – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt, in dem ${esc(g.label)} vorkommt.`}">${esc(g.steckbrief || '')}</textarea>
@@ -2186,9 +2194,12 @@ function regieLeeren(){
   kopieStand = ''; $('regieExternText').value = $('regieAuftrag').value = '';
   $('regieExtern').hidden = true;
 }
-$('regieZiel').onchange = () => {
-  regieLeeren(); regieStatus();
+$('regieZiel').onchange = (event, automatisch=false) => {
   const lokal = $('regieZiel').value === 'ollama';
+  // Beim Moduswechsel oder einer Statusmeldung den angefangenen Import behalten.
+  if(automatisch) $('regieExtern').hidden = lokal || !kopieStand;
+  else regieLeeren();
+  regieStatus();
   $('regieVision').checked = false; $('regieVision').disabled = !lokal;
   $('regieStart').textContent = lokal ? t('Projekt analysieren') : uiText('Auftrag kopieren','Copy request');
 };
@@ -2330,6 +2341,9 @@ $('briefingAntwortNehmen').onclick = async () => {
 $('briefingBrueckeZu').onclick = () => { $('briefingBruecke').style.display = 'none'; };
 
 $('planKnopf').onclick = async () => {
+  if(projektArt()==='kurzfilm' && $('emotionFehler').textContent){
+    $('fehler').textContent=$('emotionFehler').textContent;return;
+  }
   if (nurLook()) return variante(false);
   $('fehler').textContent = '';
   eingabenSpeichern(true).catch(() => {});
@@ -2351,9 +2365,10 @@ $('planKnopf').onclick = async () => {
       liedtext:$('liedtext').value, style:$('style').value, gesang:$('gesang').value});
     if (!daten.briefing.trim()) { $('fehler').textContent = 'Bitte ein kurzes Briefing schreiben.'; return; }
   }
+  chatOptionen();
   daten.planer = $('planerWahl').value;
   daten.ausschnitt = projektArt() === 'kurzfilm' ? [] : auswahlBereiche();
-  try { localStorage.setItem('planerWahl', daten.planer); } catch(e) {}
+  try { if(!$('planerWahl').dataset.vorher)localStorage.setItem('planerWahl', daten.planer); } catch(e) {}
   $('claudeKarte').style.display = 'none';
   if (film && (!$('dauer').checkValidity() || !$('dauer').value))
     return $('fehler').textContent = uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.');
@@ -2445,13 +2460,14 @@ function shotStand(c){
   const fehlt=uiText('Endzustand fehlt.','Missing final state.');
   if(!c.zustaende?.length) return titel+esc(c.ende||fehlt);
   const soll=c.zustaende.some(s=>s.soll);
+  const einheit=(c.video_prompt||'').includes(', without a cut,')?uiText('Dialogtakt','Dialogue beat'):'Shot';
   const zeilen=c.zustaende.map(s=>{
     const inhalt=en ? s.ende : s.de || s.kurz;
     const englisch=!en && s.ende ? '<details><summary>English</summary>'+esc(s.ende)+'</details>' : '';
-    return '<tr><td>Shot '+Number(s.nr)+'</td>'+(soll?'<td>'+esc((en?s.soll:s.soll_de)||'–')+'</td>':'')+
+    return '<tr><td>'+einheit+' '+Number(s.nr)+'</td>'+(soll?'<td>'+esc((en?s.soll:s.soll_de)||'–')+'</td>':'')+
       '<td>'+esc(!s.ende?fehlt:inhalt||uiText('Übersetzung fehlt.','Translation unavailable.'))+englisch+'</td></tr>';
   });
-  return titel+'<div class="shotStand"><table><thead><tr><th>Shot</th>'+
+  return titel+'<div class="shotStand"><table><thead><tr><th>'+einheit+'</th>'+
     (soll?'<th>'+uiText('Laut Drehbuch','Script')+'</th>':'')+
     '<th>'+uiText('Endzustand im Prompt','Final state in prompt')+'</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
 }
@@ -2537,7 +2553,7 @@ function planZeigen(p){
       + shotStand(c)
       + (c.anschluss ? '<p class="w-gelb">'+uiText('Übergang prüfen. Der vorige Endzustand fehlt oder weicht im ersten Shot ab.','Check continuity. The previous final state is missing or different in the first shot.')+'</p>' : '')
       + '</div><label>'+uiText('Titel','Title')+'</label>'+`<input data-feld="label" value="${esc(c.label)}">
-      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div>
+      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="hinweis" data-token></div><div class="warnliste">${warnHtml(c.warnungen)}</div>
       ${sprachHinweis(c,'video_prompt')}
       ${c.image_prompt ? '<label>'+t('Bildprompt')+'</label><textarea data-feld="image_prompt">'+esc(c.image_prompt)+'</textarea>' : ''}
       ${sprachHinweis(c,'image_prompt')}</div>
@@ -2563,6 +2579,9 @@ function planZeigen(p){
   testClipsFuellen(p); nebenLaden(); reiheFuellen(p); window.PLAN_DA = true; window.PLAN_BILDER = p.bilder || []; dingLaden(); planLaden();
   document.querySelectorAll('#clipTab textarea[data-feld="video_prompt"]').forEach((ta, i) => {
     const w = (p.clips_anzeige[i] || {}).warnungen || [];
+    const tokenBox=ta.parentElement.querySelector('[data-token]');
+    const zaehlen=()=>tokenStand(tokenBox,ta.value,true);
+    zaehlen(); ta.addEventListener('input',zaehlen);
     ta._w = w; markieren(ta, w); warnBinden(ta);
   });
   document.querySelectorAll('#clipTab tr[data-nr]').forEach((row,i)=>{
@@ -2623,10 +2642,18 @@ function testClipsFuellen(p){
   $('frRefiner').checked = !!p.self_refiner;
   testAuflFuellen(p); testVerlaufZeigen(p.testlaeufe);
   const alt = $('testClip').value;
-  $('testClip').innerHTML = (p.clips_anzeige || []).map(c => `<option value="${c.nr}">Clip ${c.nr} · ${esc(c.zeit)}${/<d>/.test(c.video_prompt) ? ' · 💬' : ''}${c.label ? ' · ' + esc(c.label) : ''}</option>`).join('');
+  $('testClip').innerHTML = (p.clips_anzeige || []).map(c => `<option data-dialog="${/<d>/i.test(c.video_prompt)?'1':'0'}" value="${c.nr}">Clip ${c.nr} · ${esc(c.zeit)}${/<d>/.test(c.video_prompt) ? ' · 💬' : ''}${c.label ? ' · ' + esc(c.label) : ''}</option>`).join('');
   const mitDialog = (p.clips_anzeige || []).find(c => /<d>/.test(c.video_prompt));
   $('testClip').value = alt && [...$('testClip').options].some(o => o.value === alt) ? alt : (mitDialog ? mitDialog.nr : 1);
+  testLaengeAktualisieren();
 }
+function testLaengeAktualisieren(){
+  const dialog=$('testClip').selectedOptions[0]?.dataset.dialog==='1';
+  if(dialog) $('testKurz').checked=false;
+  $('testKurz').disabled=dialog;
+  $('testVoll').hidden=!dialog;
+}
+$('testClip').addEventListener('change',testLaengeAktualisieren);
 function testZeigen(t){
   if (t?.status === 'fertig') EASY.testBesucht = true;
   if (t && t.verlauf) testVerlaufZeigen(t.verlauf);
@@ -2780,6 +2807,20 @@ function zurStelle(div){
   const zeilen = ta.value.slice(0, i).split('\n').length, lh = parseFloat(getComputedStyle(ta).lineHeight) || 16;
   ta.scrollTop = Math.max(0, ta.scrollHeight * (i / Math.max(1, ta.value.length)) - ta.clientHeight / 2);
 }
+// Maestro services/h3_prompt_budget.py fallback, without local Qwen tokenizer.
+function h3Schaetzung(text){
+  if (!text.trim()) return 0;
+  const teile = text.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*|[^\p{L}\p{N}_\s]/gu);
+  return Math.ceil((teile?.length || 0)*1.25)+8;
+}
+function tokenStand(box,text,entwurf=false){
+  const n=h3Schaetzung(text);
+  box.hidden=!n;
+  box.style.color=n>1024?'#ffc65c':'';
+  box.textContent=uiText('Ca. '+n+' Tokens · Qualitätsziel 1.024 · kein Limit',
+    'Approx. '+n+' tokens · quality target 1,024 · not a limit')+
+    (entwurf?uiText(' · vor Maestro-Ergänzungen',' · before Maestro additions'):'');
+}
 function warnHtml(liste, mitKnoepfen = true){
   const auto = (liste || []).filter(w => w.korrigierbar).length;
   return (liste || []).map(w => `<div class="w-${w.stufe}"${w.stellen && w.stellen.length ? ` data-stelle="${esc(JSON.stringify(w.stellen))}" title="Klicken: Stelle im Prompt markieren"` : ''}>${w.stufe === 'rot' ? '🔴' : '🟡'} <span>${esc(w.text)}</span>${w.fund ? ` <i>(„${esc(w.fund)}“)</i>` : ''}${mitKnoepfen && w.korrigierbar ? ` <button class="knopf zweit" style="margin:0 0 0 4px;padding:0 6px;font-size:11px" data-fix="${w.regel}" title="Nur diese Stelle korrigieren">🔧</button>` : ''}</div>`).join('')
@@ -2811,6 +2852,7 @@ function neuPruefen(){
   renderKnopfPruefen();
 }
 $('zurFreigabe').onclick = () => { if (!pruefHinweis()) zuSeite('freigabe'); };
+let renderStartLaeuft = false;
 function renderKnopfPruefen(){
   const geaendert = document.querySelector('#clipTab tr[data-geaendert]');
   document.querySelectorAll('#clipTab tr[data-geaendert] .volltext').forEach(e=>e.textContent=t('Übersetzung nach erneuter Prüfung verfügbar.'));
@@ -2818,7 +2860,7 @@ function renderKnopfPruefen(){
   const grund = pruefHinweis();
   if (grund) $('okHaken').checked = false;
   $('okHaken').disabled = !!grund;
-  $('renderKnopf').disabled = !!grund || !$('okHaken').checked;
+  $('renderKnopf').disabled = renderStartLaeuft || !!grund || !$('okHaken').checked;
   $('zurFreigabe').disabled = !!grund;
   $('testPruefen').disabled = !!grund;
   $('pruefKnopf').disabled = offeneTabellen.size > 0 || basisAnders() || !window.PLAN_DA || $('planKnopf').disabled;
@@ -2861,10 +2903,12 @@ $('abbruchJa').onclick = async () => {   // v1.27.1: laufendes Rendern in Maestr
 };
 $('renderKnopf').onclick = async () => {
   renderKnopfPruefen(); if ($('renderKnopf').disabled) return;
-  if (!confirm('Jetzt mit genau diesen Einstellungen rendern?')) return;
+  renderStartLaeuft = true;
+  $('okHaken').checked = false;  // Freigabe mit dem Start verbrauchen, auch bei Doppelklick.
   $('renderInfo').innerHTML = '⏳ <span>' + t('Rendern wird gestartet …') + '</span>'; $('renderKnopf').disabled = true;   // v1.22.2: sichtbare Rückmeldung (auch im Easy-Modus)
   try { await api('/api/rendern', {bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); }
   catch(e) { $('fehler2').textContent = e.message; $('renderInfo').innerHTML = '❌ <span>' + esc(e.message) + '</span>'; renderKnopfPruefen(); }
+  finally { renderStartLaeuft = false; renderKnopfPruefen(); }
 };
 
 // --- Job
@@ -3236,12 +3280,66 @@ function mediumKarte(d){
   return `<div class="medium ${d.komplett?'komplett':''} ${d.nachgedreht?'karte-neu':''} ${d.aeltere_fassung?'karte-alt':''}" ${d.clip_nr && !d.aeltere_fassung ? `data-clip="${d.clip_nr}"` : ''}><div class="bildrahmen">${nr}${medium}</div>
     ${titel}<div class="name">${esc(d.name)}</div>
     <div class="zeile2">${etiketten}<span class="hinweis" style="font-size:11px">${esc(d.datum)} · ${d.groesse_mb} MB</span></div>
+    ${d.typ==='video' && /\.mp4$/i.test(d.name) ? `<details data-mp4="${esc(d.name)}"><summary>${uiText('Originalprompt der MP4','Original MP4 prompt')}</summary>
+      <select hidden aria-label="${uiText('Promptfassung','Prompt version')}"></select>
+      <div class="hinweis" data-token hidden></div>
+      <div class="hinweis" data-bindungen style="white-space:pre-line;overflow-wrap:anywhere"></div>
+      <p class="hinweis" role="status"></p><textarea readonly hidden rows="10" aria-label="Maestro · English"></textarea>
+      <button type="button" class="klein" hidden>${uiText('Prompt kopieren','Copy prompt')}</button></details>` : ''}
     <div class="symbolleiste"><a class="sym s-blau" href="${url}&download=1" title="Herunterladen" aria-label="Herunterladen">⬇</a>
     <button class="sym s-grau" data-ordner="${esc(d.name)}" title="Im Ordner zeigen (Explorer öffnen)" aria-label="Im Ordner zeigen">📂</button>
     ${d.typ === 'video' ? `<button class="sym s-lila" data-text="${esc(d.name)}" title="Text einblenden (ffmpeg schreibt Text ins Video, Original bleibt)" aria-label="Text einblenden">✎</button>` : ''}
     <button class="sym s-rot" data-loeschen="${esc(d.name)}" title="Löschen (in den Papierkorb verschieben)" aria-label="Löschen">🗑</button></div></div>`;
 }
+function bindungenZeigen(f){
+  const zeilen=[];
+  if(f.voice_total===0) zeilen.push(uiText('Keine Stimmproben · Maestro wählt','No voice samples · Maestro chooses'));
+  else if(Number.isInteger(f.voice_kept) && Number.isInteger(f.voice_total))
+    zeilen.push(uiText('Verwendete Stimmproben','Voice samples used')+' · '+f.voice_kept+' / '+f.voice_total);
+  if(f.voice_omitted>0) zeilen.push(uiText('Ausgelassene Stimmproben','Omitted voice samples')+' · '+f.voice_omitted);
+  for(const [i,d] of f.dialog.entries()){
+    const status=d.binding_status==='bound'?uiText('zugeordnet','bound'):uiText('Zuordnung prüfen','check binding');
+    const audio=d.audio_label || (f.voice_total===0?'':uiText('Audio unbekannt','Audio unknown'));
+    zeilen.push([i+1,d.name,d.local_speaker,d.compiled_subject,audio,status].filter(Boolean).join(' · '),d.text);
+  }
+  if(!f.dialog.length) zeilen.push(uiText('Keine Angaben zu Dialogzeilen.','No dialogue data available.'));
+  return zeilen.join('\n');
+}
 function ordnerKnoepfe(el){
+  el.querySelectorAll('details[data-mp4]').forEach(box => {
+    const feld=box.querySelector('textarea'), btn=box.querySelector('button'), info=box.querySelector('p');
+    box.ontoggle=async()=>{
+      if(!box.open || box.dataset.fertig || box.dataset.laden) return;
+      box.dataset.laden='1';
+      info.textContent=uiText('Lese MP4 …','Reading MP4 …');
+      try{
+        const r=await api('/api/renderprompt?name='+encodeURIComponent(box.dataset.mp4));
+        const auswahl=box.querySelector('select'), diagnose=box.querySelector('[data-bindungen]');
+        const fenster=r.fenster||[];
+        auswahl.replaceChildren();
+        if(r.prompt) auswahl.add(new Option(uiText('Gespeicherter Prompt','Saved prompt'),'-1'));
+        fenster.forEach((f,i)=>auswahl.add(new Option(uiText('H3 · Fenster ','H3 · Window ')+f.nr+' · '+r.quelle,String(i))));
+        auswahl.hidden=!fenster.length;
+        auswahl.onchange=()=>{
+          const f=fenster[Number(auswahl.value)];
+          feld.value=(f?f.prompt:r.prompt)||'';
+          feld.hidden=btn.hidden=!feld.value;
+          tokenStand(box.querySelector('[data-token]'),feld.value);
+          diagnose.textContent=f?bindungenZeigen(f):fenster.length?
+            uiText('Für die Sprecherzuordnung oben ein H3-Fenster wählen.','Select an H3 window above for speaker assignments.'):
+            uiText('Keine Angaben zur H3-Zuordnung.','No H3 binding information.');
+          info.textContent=feld.value?'':uiText('Kein lesbarer Prompt vorhanden.','No readable prompt available.');
+        };
+        auswahl.onchange();
+        if(auswahl.length) box.dataset.fertig='1';
+      }catch(e){info.textContent=e.message;}
+      finally{delete box.dataset.laden;}
+    };
+    btn.onclick=async()=>{
+      try{await navigator.clipboard.writeText(feld.value); info.textContent=uiText('Kopiert','Copied');}
+      catch(e){feld.select();info.textContent=uiText('Mit Strg+C kopieren','Press Ctrl+C to copy');}
+    };
+  });
   el.querySelectorAll('[data-text]').forEach(b => b.onclick = () => textDialog(b.dataset.text, b.closest('.medium').querySelector('video')));
   el.querySelectorAll('[data-loeschen]').forEach(b => b.onclick = async () => {
     if (!confirm('„' + b.dataset.loeschen + '“ löschen?\n\nDie Datei wird in den Windows-Papierkorb verschoben und kann von dort wiederhergestellt werden.')) return;
@@ -3368,34 +3466,44 @@ $('rueckKnopf').onclick = () => { if (DREHBUCH_VORHER === null) return; $('szene
 function figurenNamen(){
   return Object.values(GEWAEHLT).filter(g => g.rolle === 'character').map(g => (g.label||'').trim().toLowerCase()).filter(Boolean);
 }
-const SPRECHER_ZEILE = /^\s*([\p{L}_][\p{L}\p{N}_ .'\-]{0,30}?)\s*(?:\b(?:sagt|fragt|ruft|flüstert|fluestert|says|asks|shouts)\b)?\s*:\s*(.+)$/iu;
+const EMOTIONEN = {neutral:'Neutral',fröhlich:'Happy',frech:'Cheeky',empört:'Indignant',traurig:'Sad',wütend:'Angry',ängstlich:'Fearful',flüsternd:'Whispering',rufend:'Calling out'};
+const SPRECHER_ZEILE = /^\s*([\p{L}_][\p{L}\p{N}_ .'\-]{0,30}?)\s*(?:\b(?:sagt|fragt|ruft|flüstert|fluestert|says|asks|shouts)\b)?\s*(?:\(([^()]*)\)\s*)?:\s*(.+)$/iu;
 function drehbuchZerlegen(text, namen = figurenNamen()){
   const unklar = new Set();
   // gleiche Regeln wie drehbuch.py: nummerierte Zeile = Szene, "Name: Text" = Dialog
   const zitat = /^["„“”»«']/;
   const szenen = [], dialoge = [], fremde = new Set(), texte = [];
-  for (const roh of text.split('\n')) {
+  const fehler=[],auswahl=[];
+  for (const [nr,roh] of text.split('\n').entries()) {
     const z = roh.trim(); if (!z) continue;
     const nummer = /^(szene\s*)?\d+\s*[:.)-]\s*/i.test(z);
     const inhalt = z.replace(/^(szene\s*)?\d+\s*[:.)-]\s*/i, '');
     const tz = inhalt.match(/^(text|einblendung|titel|schrift)\s*:\s*(.+)$/i);
     if (tz) { texte.push(tz[2].trim().replace(/^["„“”»«']+|["„“”»«']+$/g,'')); continue; }
     const m = inhalt.match(SPRECHER_ZEILE);
+    if (!nummer && /^[^:()]+\([^:]*\)\s*:/.test(inhalt) &&
+        (!m || !Object.hasOwn(EMOTIONEN,m[2]?.trim().toLowerCase()))) {
+      fehler.push(nr+1); continue;
+    }
     if (!nummer && m) {
       const name = m[1].trim(), bekannt = namen.includes(name.toLowerCase());
       const imText = /^\p{Lu}/u.test(name) && name.split(/\s+/).length <= 2 &&
         !/^(kamera|ort|szene|ton|licht|musik|zeit|aktion|regie|stimmung|dialog|beschreibung|camera|sound|scene)$/i.test(name) &&
         (' '+(szenen[szenen.length-1]||'').replace(/[^\p{L}\p{N}_'-]+/gu,' ')+' ').includes(' '+name+' ');
-      if (bekannt || imText || (zitat.test(m[2].trim()) && name.split(/\s+/).length <= 2)) {
+      if (m[2] || bekannt || imText || (zitat.test(m[3].trim()) && name.split(/\s+/).length <= 2)) {
         if (!bekannt) fremde.add(name);
-        dialoge.push({name, text:m[2].trim()}); continue;
+        const d={name,nr,emotion:m[2]?.trim().toLowerCase()||"neutral",text:m[3].trim()};
+        dialoge.push(d);auswahl.push(d); continue;
       }
       if (name.split(/\s+/).length<=2 &&
-          !/^(kamera|ort|szene|ton|licht|musik|zeit|aktion|regie|stimmung|dialog|beschreibung|camera|sound|scene|requisiten|ende|anfang|stil|hinweis)$/i.test(name)) unklar.add(name);
+          !/^(kamera|ort|szene|ton|licht|musik|zeit|aktion|regie|stimmung|dialog|beschreibung|camera|sound|scene|requisiten|ende|anfang|stil|hinweis)$/i.test(name)){
+        unklar.add(name);
+        auswahl.push({name,nr,emotion:"neutral",text:m[3].trim()});
+      }
     }
     szenen.push(inhalt);
   }
-  return {szenen, dialoge, fremde:[...fremde], unklar:[...unklar], texte};
+  return {szenen, dialoge, fremde:[...fremde], unklar:[...unklar], texte,fehler,auswahl};
 }
 function sprecherPruefen(db){
   const figuren = echteNamen();
@@ -3403,6 +3511,7 @@ function sprecherPruefen(db){
     const box = $(id);
     box.replaceChildren();
     if (projektArt() !== 'kurzfilm') continue;
+    if (EASY.aktiv && id === 'sprecherText') continue; // Bildzuordnung folgt in Schritt 3
     for (const n of new Set([...db.fremde,...db.unklar])){
       const zeile = document.createElement('div');
       zeile.className = 'w-gelb';
@@ -3440,6 +3549,38 @@ function sprecherErsetzen(text,alt,neu){
     return z.slice(0,i)+neu+z.slice(i+alt.length);
   }).join('\n');
 }
+function emotionZeilen(db){
+  const box=$('emotionListe');
+  box.replaceChildren();
+  $('emotionFehler').textContent=db.fehler.length ? uiText('Bitte genau eine gültige Emotion wählen. Zeile ','Choose one valid emotion. Line ')+db.fehler.join(', ') : '';
+  if(projektArt()!=='kurzfilm')return;
+  if(!EASY?.aktiv){
+    box.className='hinweis';
+    box.textContent=uiText('Optional pro Zeile, z. B. „Name (empört): Text“. Ohne Klammer bleibt die Zeile neutral.',
+      'Optional per line, e.g. “Name (empört): Text”. An unmarked line stays neutral.')+' '+Object.entries(EMOTIONEN).slice(1).map(([k,v])=>uiText(k,v+' ('+k+')')).join(' · ');
+    return;
+  }
+  box.className='';
+  for(const d of db.auswahl){
+    const row=document.createElement('label'), sel=document.createElement('select'), desc=document.createElement('span');
+    row.style.cssText='display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0';
+    desc.style.cssText='flex:1 1 200px;overflow-wrap:anywhere';
+    desc.textContent=d.name+' · '+d.text;
+    sel.style.width='auto';
+    sel.setAttribute('aria-label',uiText('Emotion in Zeile ','Emotion on line ')+(d.nr+1)+' · '+d.name);
+    for(const [key,en] of Object.entries(EMOTIONEN))sel.add(new Option(uiText(key[0].toUpperCase()+key.slice(1),en),key));
+    sel.value=d.emotion;
+    sel.onchange=()=>{
+      const feld=$('szenen'), zeilen=feld.value.split('\n');
+      const wert=sel.value==='neutral'?'':' ('+sel.value+')';
+      zeilen[d.nr]=zeilen[d.nr].replace(/(?:[ \t]*\([^():]*\))?([ \t]*:)/,(_,colon)=>wert+colon);
+      feld.value=zeilen.join('\n');
+      feld.dispatchEvent(new Event('input',{bubbles:true}));
+      projGeaendert();
+    };
+    row.append(desc,sel);box.append(row);
+  }
+}
 function szenenInfo(){
   const db = drehbuchZerlegen($('szenen').value);
   const n = db.szenen.length || (db.dialoge.length ? 1 : 0);
@@ -3457,6 +3598,7 @@ function szenenInfo(){
   if (db.szenen.some(z => /text erscheint|schriftzug|einblendung|untertitel|titel erscheint|logo/i.test(z)))
     t += ' ⚠️ Texteinblendungen kann H3 nicht zuverlässig. Schreib sie stattdessen als eigene Zeile „Text: …“ – die wird nach dem Render sauber eingeblendet.';
   if (db.texte.length) t += ` ✎ ${db.texte.length} Texteinblendung(en): wird nicht von H3 gerendert, sondern nach dem Render über „✎ Text einblenden“ sauber ins Video geschrieben.`;
+  emotionZeilen(db); chatOptionen(db);
   sprecherPruefen(db);
   $('szenenInfo').textContent = d && $('dauer').checkValidity() ? t : uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.');
 }
@@ -4108,6 +4250,7 @@ function hwWert(v){ return v === true ? t('an') : v === false ? t('aus') : esc(S
 async function hwLaden(){
   try {
     HW = await api('/api/hardware_empfehlung');
+    ollamaDa=HW.ollama_erreichbar;chatOptionen();
     const h = HW.hardware, e = HW.empfehlung;
     $('hwInfo').innerHTML = `<b>${esc(h.gpu)}</b> · ${h.vram_gb} GB VRAM · ${h.ram_gb} GB RAM · ${esc(h.cpu)}<br>` +
       `${t('Stufe')}: <b>${esc(t(e.stufe))}</b> ${e.getestet ? '✅ <span>' + t('getestet') + '</span>' : '🟡 <span>' + t('Startwert, ungetestet') + '</span>'}`;
@@ -4462,6 +4605,34 @@ function hinweiseKuerzen(){
 hinweiseKuerzen();
 
 // Easy-Modus mit gemeinsamen Formularfeldern
+var ollamaDa;
+function chatOptionen(db){
+  const easy=!!EASY?.aktiv;
+  const offline=ollamaDa===false;
+  const lokal=easy && !$('c_externe_chats').checked && !offline;
+  document.body.classList.toggle('lokalEasy',lokal);
+  if(!db)db=drehbuchZerlegen($('szenen').value);
+  const kompakt=projektArt()==='kurzfilm' && (db.dialoge.length ||
+    db.szenen.some(z=>/(?:^|[^\p{L}])(gibt|übergibt|reicht|hands|passes|gives|übernimmt|receives|accepts)(?!\p{L})/iu.test(z)));
+  const auto=easy && !offline && !!kompakt;
+  for(const id of ['planerWahl','regieZiel']){
+    const sel=$(id), sperre=lokal||(id==='planerWahl'&&auto);
+    for(const o of sel.options)if(o.value!=='ollama')o.hidden=o.disabled=sperre;
+    const vorher=sel.value;
+    if(sperre && vorher!=='ollama'){
+      sel.dataset.vorher=vorher;sel.value='ollama';
+    }else if(!sperre && sel.dataset.vorher){
+      sel.value=sel.dataset.vorher;delete sel.dataset.vorher;
+    }
+    if(id==='regieZiel'&&sel.value!==vorher)sel.onchange(null,true);
+    if(id==='planerWahl')sel.disabled=sperre;
+  }
+  $('planerAuto').textContent=auto?uiText('Dialog oder Übergabe · automatisch mit Ollama','Dialogue or handover · automatic with Ollama'):
+    easy&&offline?uiText('Ollama nicht erreichbar. Alternativ einen Chat wählen.','Ollama offline. You can choose a chat instead.'):'';
+}
+async function chatStatus(){
+  try{ollamaDa=(await api('/api/ollama_status')).erreichbar;chatOptionen();}catch(e){}
+}
 var EASY = {aktiv:false, schritt:1, bewegt:[], timer:null};
 const easyMusik = () => projektArt() !== 'kurzfilm';
 const easyFehlerText = t => { $('easyFehler').textContent = t || ''; return t || ''; };
@@ -4474,7 +4645,7 @@ const EASY_SCHRITTE = [
     text: () => easyMusik() ? 'Den Song wählst du aus deinem Medienordner. Den Suno-Text kannst du komplett einfügen (mit [Verse], [Chorus] …) – dann passen die Bilder genauer zu den Zeilen. Ohne Text geht es auch.'
                             : 'Länge in Sekunden und die Szenen als nummerierte Liste. Dialoge als „Name: Text“ darunter.',
     teile:['feldSong','feldLiedtext','musikExtras','feldDauer','feldSzenen'],
-    pruefen: () => easyMusik() ? (!$('song').value ? 'Bitte einen Song wählen.' : '') : (!$('dauer').value || !$('dauer').checkValidity() ? uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.') : '') },
+    pruefen: () => !easyMusik() && $('emotionFehler').textContent || (easyMusik() ? (!$('song').value ? 'Bitte einen Song wählen.' : '') : (!$('dauer').value || !$('dauer').checkValidity() ? uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.') : '')) },
   { titel:'Figuren & Ort', frage:'Wer spielt mit, und wo?',
     text:()=>uiText('Wähle ein Bild pro Figur. Ergänze Namen, Steckbriefe, Stimmen und bei Bedarf ein Bild vom Ort.','Choose one image per character. Add names, profiles, voices and an optional location image.'),
     teile:['kBesetzung'],
@@ -4581,6 +4752,8 @@ function easyZeigen(n){
   n = Math.min(10, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
   const st = EASY_SCHRITTE[n - 1];
   easyZurueckLegen(); st.teile.forEach(easyHolen);
+  szenenInfo();
+  if([2,3,5].includes(n))chatStatus();
   $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = uiText('Schritt '+n+' von 10','Step '+n+' of 10')+' · '+t(easyWert(st.titel));
   $('easyText').textContent = easyWert(st.text);
   if(n===6 && $('konzeptKarte').dataset.hybrid==='1'){
@@ -4627,7 +4800,7 @@ function easyBetreten(n){
 }
 function easyVerlassen(){
   if (!EASY.aktiv) return;
-  EASY.aktiv = false; clearInterval(EASY.timer); easyZurueckLegen();
+  EASY.aktiv = false; clearInterval(EASY.timer); easyZurueckLegen(); szenenInfo();
 }
 function easyNach(seite){
   if (seite === 'pruefung') return easyZeigen(7);

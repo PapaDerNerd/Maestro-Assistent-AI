@@ -196,7 +196,7 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
         "sprachstellen": p.get("sprachstellen", {}),
         "zeilen": (AKTUELL.get("_shot_infos", {}).get(f["index"]) or {}).get("zeilen") or [],
         "idee": konzept.shot_idee(AKTUELL.get("konzept") or {}, f["index"]),
-        "dialoge": [d["name"] + ": " + d["text"] for d in (AKTUELL.get("dialog_plan") or {}).get(str(f["index"]), [])],
+        "dialoge": [drehbuch.zeilentext(d) for d in (AKTUELL.get("dialog_plan") or {}).get(str(f["index"]), [])],
         "dauer": float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
         "warnungen": drehbuch.dialog_check(AKTUELL, f["index"], p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
                                       AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)),

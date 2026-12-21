@@ -154,9 +154,12 @@ def post(h, url, body):
             return h._json({"fehler": "Bitte zuerst den Clip pruefen lassen."}, 400)
         if not ollama().erreichbar():
             return h._json({"fehler": "Ollama laeuft nicht."}, 500)
-        return h._json(nachdreh.prompt_ueberarbeiten(ollama(), body.get("prompt") or pr["prompt"],
-                                                        body.get("problem", ""), AKTUELL.get("format", ""),
-                                                        nachdreh.figuren_info(AKTUELL), planer.namen(AKTUELL)))
+        try:
+            return h._json(nachdreh.prompt_ueberarbeiten(ollama(), body.get("prompt") or pr["prompt"],
+                                body.get("problem", ""), AKTUELL.get("format", ""),
+                                nachdreh.figuren_info(AKTUELL,pr.get("clip_index")), planer.namen(AKTUELL)))
+        except ValueError as e:
+            return h._json({"fehler":str(e)},400)
     if url.path == "/api/nachdreh/starten":
         pr = AKTUELL.get("_nachdreh_pruefung")
         if body.get("bestaetigt") is not True:
@@ -185,7 +188,7 @@ def post(h, url, body):
             return h._json({"fehler": "Bitte zuerst den Clip prüfen lassen."}, 400)
         ziel = body.get("ziel") if body.get("ziel") in claude_bruecke.ZIELE else "claude"
         auftrag = nachdreh.ki_auftrag(body.get("prompt") or pr["prompt"], body.get("problem", ""),
-                                      AKTUELL.get("format", ""), nachdreh.figuren_info(AKTUELL), ziel)
+                                      AKTUELL.get("format", ""), nachdreh.figuren_info(AKTUELL,pr.get("clip_index")), ziel)
         return h._json({"auftrag": auftrag, **claude_bruecke.ZIELE[ziel]})
     if url.path == "/api/nachdreh/ki_antwort":
         try:
