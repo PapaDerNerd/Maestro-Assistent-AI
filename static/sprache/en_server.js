@@ -1472,6 +1472,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Clip $1: $2 – $3."
 ],
 [
+"(.+?) steht (.+?) dem (.*)",
+"$1 stands $2 the $3"
+],
+[
 "„(.+?)“ statt „(.+?)“",
 "“$1” instead of “$2”"
 ],
