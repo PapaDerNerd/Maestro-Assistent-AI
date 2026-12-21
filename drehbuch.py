@@ -61,6 +61,7 @@ EMOTIONEN = {
 KLAMMER = re.compile(r"^([^:()]+?)\s*\(([^()]*)\)\s*:(.*)$")
 AUSDRUCK = "(?:" + "|".join(" "+re.escape(a) for a,_ in EMOTIONEN.values() if a) + ")"
 # Frühere 2.1-Entwürfe mit "says in a whisper" bleiben lesbar.
+KLANG = {"flüsternd": "For this line, {name} uses a very quiet, breathy, unvoiced delivery."}
 SPIEL = {"flüsternd": "whispers softly"}  # empört verwendet den Standard „says indignantly“
 # Test D beim Lesen alter Projekte und im Nachdreh akzeptieren.
 EMOTIONSREDE = "(?:says" + AUSDRUCK + "|exclaims indignantly|" + "|".join(map(re.escape, SPIEL.values())) + ")"

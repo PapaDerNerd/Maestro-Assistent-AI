@@ -9,9 +9,9 @@
 | Seed | 308700587 | 632550484 |
 | Mittlerer Pegel im Fenster 7,3–9,3 s (gesamte Tonspur, ffmpeg volumedetect) | −13,5 dBFS | −12,8 dBFS |
 
-### Test E · kürzerer Dialogprompt
+### Test F · Positionen pro Shot und Flüstern
 
-Der echte Test D zeigte eine gute Becherübergabe. Bernd sprach die Pointe normal. Für E das emotionale Projekt neu planen und den [Prüfbericht mit Testanleitung](docs/Test-E.md) verwenden. In der Promptprüfung steht die Schätzung für den Entwurf. Nach dem Rendern zeigt die Galerie die Werte für den gespeicherten Prompt und jedes verfügbare H3-Fenster.
+Bei E standen beide Figuren vor der Theke. Für F das emotionale Projekt E duplizieren und neu planen. Der [Prüfbericht mit Testanleitung](docs/Test-F.md) zeigt den Vergleich. In der Promptprüfung steht die Schätzung für den Entwurf. Nach dem Rendern zeigt die Galerie die Werte für den gespeicherten Prompt und jedes verfügbare H3-Fenster.
 
 Die automatischen Tests verwenden simulierte Planerantworten. Sie vergleichen die UTF-8-Bytes der neutralen Prompts für Bernd/Dino und Tom/Mallemaus mit den in 2.0.0 erzeugten Fassungen. Das gilt auch für eine ausdrücklich eingetragene Klammer „(neutral)“.
 

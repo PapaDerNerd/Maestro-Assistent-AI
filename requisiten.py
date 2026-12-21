@@ -411,10 +411,11 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
         if x["ankunft"] or re.search(r"\bmustert\b",x["szene"],re.I):
             teile=[]
-        # Nur identische Ortsanweisungen einsparen. Der Endzustand bleibt vollständig.
+        # Die räumliche Trennung in jedem Shot erhalten, auch bei unverändertem Stand.
         gleich = kurz and vorige_position == (position, barrieren)
         vorige_position = (position, barrieren)
-        vor=vorlauf+([] if gleich else position+barrieren)+aktion+teile[:1]
+        raum = position + barrieren
+        vor = vorlauf + ([] if kurz else raum) + aktion + teile[:1]
         if folge:
             ende.extend(e for e in kernende if e.endswith(" has empty hands") and e.split(" has ")[0] not in gruppe["nach"].values())
         # Beim Beginn einer Übergabe beide Hände nur bei eindeutiger Belegung beschreiben.
@@ -465,11 +466,10 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
         if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
+        if kurz:
+            vor = raum + vor
         if not vor:
             vor=[name+" stays in place" if name else "The camera stays steady"]
-        if gleich:
-            # Der Ortsbezug steht bereits in Shot 1. Seiten und Namen bleiben explizit.
-            position = [n+" "+v for n,v in x["position"].items()]
         aus.append(dict(dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,stille_vor_rede=stille_vor_rede,
                         beschreibung=". ".join(vor)+". Final state: "+", ".join(position+ende)+"."))
     # Erst Sprechzeit sichern. Restzeit nach sichtbaren Handlungsphasen

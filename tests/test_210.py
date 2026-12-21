@@ -231,12 +231,12 @@ class TestfassungD(unittest.TestCase):
             self.assertFalse(render.TEST)
 
 
-class TestfassungE(unittest.TestCase):
+class TestfassungF(unittest.TestCase):
     def test_kurz_ohne_verlust(self):
         p,t = build(EMOTIONAL)
         self.assertLess(len(t),len(build(BECHER)[1]))
         for s in ("Only the tagged lines", "look at each other", "Vertical 9:16",
-                  "stays visible in every shot", "Stagger the characters"):
+                  "Stagger the characters"):
             self.assertEqual(t.count(s),1,s)
         self.assertNotRegex(t,r"waits silently|in silence|In silence|While talking|Upright vertical")
         self.assertEqual(t.count("Final state:"),3)
@@ -246,6 +246,39 @@ class TestfassungE(unittest.TestCase):
         self.assertIn("through the window to Dino", t)
         import kontinuitaet
         self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
+
+    def test_raum_in_jedem_shot(self):
+        p,t=build(EMOTIONAL)
+        for shot in re.split(r"\[Shot \d+\] At [\d:.]+, ", t)[1:]:
+            self.assertTrue(shot.startswith("Bernd stands inside the wooden mulled wine stall"))
+            vor,ende=shot.split("Final state:")
+            for teil in (vor,ende):
+                self.assertIn("behind its wooden counter",teil)
+                self.assertIn("Dino stands in front of the wooden counter",teil)
+            self.assertIn("stays visible in every shot",vor)
+        self.assertIn("No other people are visible in the background",t)
+        self.assertEqual(t.count("breathy, unvoiced"),1)
+        self.assertIn("Bernd uses a very quiet",t.split("[Shot 3]")[1])
+        p["nebenfiguren"]={"Lea":"red coat"}
+        self.assertNotIn("No other people",planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"])
+
+    def test_eigene_regie_und_echte_warnungen(self):
+        import pruefung
+        _,t=build(EMOTIONAL)
+        def regeln(prompt):
+            return {w["regel"] for w in pruefung.pruefen(prompt,10.125,"9:16",["Bernd","Dino"])}
+        beide={"nebeneinander","stimmen"}
+        self.assertFalse(regeln(t) & beide)
+        self.assertTrue(beide <= regeln(t+" They stand side by side. Background whispers."))
+
+    def test_andere_szene(self):
+        from test_dialogplan import SOFA
+        p,t=build(SOFA.replace("Lisa:", "Lisa (flüsternd):"))
+        self.assertIn("Lisa uses a very quiet",t)
+        self.assertNotIn("counter",t)
+        for shot in t.split("[Shot ")[1:]:
+            self.assertIn("sofa",shot.split("Only Lisa")[0].lower())
+        self.assertNotIn("breathy",build(SOFA)[1])
 
     def test_grundriss_und_bewegung(self):
         import steckbrief

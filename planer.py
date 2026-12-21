@@ -418,6 +418,9 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             stuecke = []
             for x in s["dialoge"]:
                 sid = sprecher.setdefault(x["name"].lower(), f"S{len(sprecher) + 1}")
+                klang = drehbuch.KLANG.get(x.get("emotion"))
+                if kurz and klang:
+                    stuecke.append(klang.format(name=x["name"]))
                 if antwort.get("_kurzfilm"):
                     pronomen = antwort.get("_pronomen",{}).get(x["name"],"their")
                     if pronomen=="their" and x.get("emotion") not in (None,"neutral"):
@@ -462,6 +465,8 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
     if figuren:
         teile[-1] += (f" {figuren[0]} appears exactly once; no other person joins in the foreground." if len(figuren) == 1 else
                       f" {', '.join(figuren[:-1])} and {figuren[-1]} each appear exactly once; no other person joins them in the foreground.")
+        if kurz and not antwort.get("_nebenrollen"):
+            teile[-1] += " No other people are visible in the background."
     prompt = " ".join(teile)
     if kurz and format_ in HOCHFORMAT:
         prompt += f" Vertical {format_} portrait frame, upright and level."
@@ -843,6 +848,8 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     nummern, _ = szenen_fuer_shot(szenen, fenster["index"], gesamt)
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
     ergebnis["_figuren"] = list(dict.fromkeys(namen(projekt) + [d["name"] for d in dialoge]))
+    import steckbrief
+    ergebnis["_nebenrollen"] = bool(steckbrief.nebenfiguren(projekt) or steckbrief.nebenfiguren_konzept(projekt))
     # Dialoge nie von der KI: deren Felder leeren und die echten Zeilen auf die Shots verteilen
     shots = [x for x in (ergebnis.get("shots") or []) if isinstance(x, dict)] or [{"start_sek": 0, "beschreibung": ""}]
     for x in shots:

@@ -12,7 +12,7 @@ SPRECHTEMPO = 2.8
 
 REGELN = [
     # (regel, stufe, nur_hochformat, muster, erklaerung)
-    ("nebeneinander", "gelb", True, r"\b(next to (him|her|each other|them)|side by side|beside each other|shoulder to shoulder|"
+    ("nebeneinander", "gelb", True, r"\b(next to (him|her|each other|them)|(?<!never )side by side|beside each other|shoulder to shoulder|"
                    r"lined up|in a (row|line)|row of|panoram\w*|wide (establishing )?shot|tracks? (sideways|laterally)|"
                    r"lateral\w*|pans? (across|along))\b",
      "Personen nebeneinander / breite Szene im Hochformat – H3 kippt dann oft das ganze Bild. Besser: voreinander in der Tiefe oder über die Schulter."),
@@ -165,7 +165,9 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
     for regel, stufe, nur_hoch, muster, erkl in REGELN:
         if nur_hoch and not hochformat:
             continue
-        treffer = [t.group(0) for t in re.finditer(muster, text_pruef, re.I)]
+        # Markierte Sprecheranweisung ist kein Hintergrundgeräusch.
+        basis = re.sub(r"\(S\d+\) whispers softly\b", "", text_pruef, flags=re.I) if regel == "stimmen" else text_pruef
+        treffer = [t.group(0) for t in re.finditer(muster, basis, re.I)]
         if treffer:
             fund = treffer[0]
             if "Unbenannte Person" in erkl and figuren and any(re.search(rf"\b{re.escape(f)}\b", text_pruef) for f in figuren) \
@@ -778,7 +780,7 @@ def sb_eigene(text: str) -> str:
 AUTO = {"person", "nebenfigur", "saetze", "stil", "spur", "tisch", "paar", "name", "zeit", "nebeneinander", "stimmen", "lachen", "lippen", "schrift", "kamera", "zitat", "deutsch"}
 ERSETZEN_NEBEN = [
     (r"\bnext to (him|her)\b", r"facing \1 at a slight angle, one step closer to the camera"),
-    (r"\b(next to each other|side by side|beside each other|shoulder to shoulder|next to them)\b",
+    (r"\b(next to each other|(?<!never )side by side|beside each other|shoulder to shoulder|next to them)\b",
      "facing each other at different depths, one nearer the camera (over-the-shoulder framing)"),
     (r"\b(lined up|in a (row|line))\b", "one behind the other in depth"),
     (r"\brow of\b", "group of"),
@@ -928,7 +930,7 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
                           ("lippen", r"lips? (?:form|move|part)\w*|mouths? (?:form|move)\w*|mouths? the words|silently says"),
                           ("schrift", r"text (?:appears|reads|says)|sign (?:reads|says)|caption|subtitle|lettering|title appears|written on|words? appears?|logo")):
         if regel in regeln:
-            frei,fest = _schuetzen(text,mit_final=False) if regel=="schrift" else (text,[])
+            frei,fest = _schuetzen(text,mit_final=False) if regel in ("schrift", "stimmen") else (text,[])
             frei, weg = _satz_entfernen(frei, muster)
             text = _zurueck_s(frei,fest) if fest else frei
             aenderungen += [{"regel": regel, "alt": w, "neu": ""} for w in weg]
