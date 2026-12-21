@@ -228,7 +228,7 @@ def mit_drehbuch(text, daten, bilder, regel):
     en = sprache.englisch()
     namen = [str(b["label"]).strip().casefold() for b in bilder if b["rolle"] == "character"]
     original = daten["szenen"].strip()
-    szenen = drehbuch.zerlegen(original, namen)
+    szenen = drehbuch.zerlegen(original, [b["label"] for b in bilder if b["rolle"] == "character"])
     takte = [dict(szene=i, sprecher=d["name"], sekunden=round(drehbuch.sprechdauer([d]), 1) if d["text"] else 0)
              for i, sz in enumerate(szenen,1) for d in sz["dialoge"] or [dict(name="", text="")]]
     if any(t["sprecher"] for t in takte):

@@ -6,7 +6,7 @@ const laufzeitUI = (() => {
   }
   function basis(z) {
     if (!z?.n) return uiText('Lernphase · noch keine Vergleichszeit','Learning · no comparable run yet');
-    const art = z.n<4 ? uiText('Erste Schätzung','Early estimate') : uiText('Erfahrungswert','Learned estimate');
+    const art = z.grob ? uiText("Grobe Schätzung aus ähnlichen Aufgaben","Rough estimate from similar tasks") : z.n<4 ? uiText('Erste Schätzung','Early estimate') : uiText('Erfahrungswert','Learned estimate');
     const spanne=z.n>=10 ? ' · '+dauer(z.von)+' – '+dauer(z.bis) : '';
     return art+' · '+z.n+' '+(z.n===1?uiText('Messung','run'):uiText('Messungen','runs'))+spanne;
   }

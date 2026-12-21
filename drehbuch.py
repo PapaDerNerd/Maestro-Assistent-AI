@@ -78,6 +78,7 @@ def zeilentext(d):
 
 def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
     """Trennt Szene und Dialog. Eine optionale Emotion bleibt außerhalb der Rede."""
+    schreibweise = {n.strip().casefold(): n.strip() for n in (namen or []) if n and n.strip()}
     bekannte = {n.strip().lower() for n in (namen or []) if n and n.strip()}
     szenen: list[dict] = []
     # Alte Regie-Exporte enthalten nach dem Drehbuch Anweisungen und Kameravorschläge.
@@ -107,7 +108,9 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
             if rede:
                 if not szenen:
                     szenen.append({"text": "", "dialoge": []})
-                d = {"name": m.group(1).strip(), "text": rede}
+                name = m.group(1).strip()
+                d = {"name": schreibweise.setdefault(name.casefold(), name), "text": rede}
+                bekannte.add(name.lower())
                 if emotion:
                     d["emotion"] = emotion
                 szenen[-1]["dialoge"].append(d)

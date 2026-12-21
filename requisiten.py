@@ -168,13 +168,13 @@ def ablauf(p,nr,einzeln=False):
                 namen.append(d["name"])
     for s in sz:
         for actor in re.findall(r"\b([A-ZÄÖÜ][\w-]*)\s+(?:"+GREIFEN+"|"+GEBEN+"|"+ABLEGEN+r"|steht|sitzt|stands|sits)\b",s["text"]):
-            if actor not in namen and actor not in ("Dann","Er","Sie","He","She","The"):
+            if actor.casefold() not in {n.casefold() for n in namen} and actor not in ("Dann","Er","Sie","He","She","The"):
                 namen.append(actor)
     obj=inventar(p)
     plan=p.get("dialog_plan") or {}
     ziele=[int(i) for i in sorted(plan,key=int) for d in plan[i]]
-    if plan and [(d["name"],d["text"]) for s in sz for d in s["dialoge"]] != [
-            (d.get("name"),d.get("text")) for i in sorted(plan,key=int) for d in plan[i]]:
+    if plan and [(d["name"].casefold(),d["text"]) for s in sz for d in s["dialoge"]] != [
+            (str(d.get("name")).casefold(),d.get("text")) for i in sorted(plan,key=int) for d in plan[i]]:
         return []
     anzahl=len(p.get("fenster") or []) or len(plan) or 1
     personen=r"\b(?:"+"|".join(map(re.escape,sorted(namen,key=len,reverse=True)))+r")\b" if namen else r"(?!)"

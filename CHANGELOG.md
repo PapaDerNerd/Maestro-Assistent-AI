@@ -2,6 +2,13 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.2.0 (21.12.2026)
+
+- Schritt 6 funktioniert ohne Ortsbild und ohne Ortsangabe. Prüfe die vorgeschlagenen Bildebenen oder wähle passende Elemente aus Drehbuch, Briefing und Ortssteckbrief. Die Besetzung gibt die Schreibweise vor.
+- Easy zeigt die Konzeptübernahme nur unten. Der Renderbalken wechselt von Rot über Gelb zu Grün. Schätzungen sind gekennzeichnet. 100 % erscheint erst nach Abschluss.
+- Zeitprognosen nutzen bei fehlenden direkten Treffern ähnliche Aufgaben anderer Projekte auf demselben Rechner. Die Messwerte bleiben lokal.
+- In der Galerie kannst du Bilder den Gruppen Orte, Personen und Gegenstände zuordnen und danach filtern. Die Zuordnung bleibt im jeweiligen Browser gespeichert.
+
 ## 2.1.0 (20.12.2026)
 
 - Dialogtests behalten die volle Länge. Test I setzt bei ortsfesten Dialogen die Kamera, Positionen und Barrieren einmal am Anfang. Prüfung und Nachdreh erhalten die Dialogtakte. Die Prüfung verfolgt das Anheben und Weitergeben auch ohne wiederholte Endzustände. Promptprüfung und Galerie zeigen geschätzte Tokens. Galerie und Ergebnis zeigen bei verfügbaren H3-Daten die Fassung je Zeitfenster und die Sprecherzuordnung.
