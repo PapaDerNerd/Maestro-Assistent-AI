@@ -1736,7 +1736,7 @@ function besetzungZeigen(){
       (['character','scene'].includes(g.rolle) ? `<tr data-p="${esc(p)}" class="sb-zeile"><td></td><td colspan="6" style="padding-top:0">
         ${g.rolle === 'character' ? `<div style="display:flex;gap:8px;align-items:center;margin:2px 0 4px"><span class="hinweis">🎤 Mikrofon:</span>
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
-          <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${v||'Auto'}</option>`).join('')}</select></label>
+          <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${uiText(({'':'Automatisch',his:'er / sein',her:'sie / ihr',their:'geschlechtsneutral'})[v],v||'Auto')}</option>`).join('')}</select></label>
           <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
         <details ${g.steckbrief ? '' : 'open'}><summary class="hinweis">${g.rolle === 'scene' ? '🏭 Ort-Steckbrief – so sieht der Ort in jedem Clip aus' : '👕 Steckbrief – festes Aussehen'} ${g.steckbrief ? '✓ <span style="color:var(--leise)">' + esc(g.steckbrief.slice(0, 90)) + (g.steckbrief.length > 90 ? '…' : '') + '</span>' : '(empfohlen)'}</summary>
         <textarea data-feld="steckbrief" style="min-height:54px" placeholder="${g.rolle === 'scene' ? 'Art des Ortes, Wände, Decke, Boden, Licht, Nebel … – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt.' : `Haare, Brille, Oberteil, Hose, Schuhe, Accessoires – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt, in dem ${esc(g.label)} vorkommt.`}">${esc(g.steckbrief || '')}</textarea>
@@ -2852,6 +2852,7 @@ function neuPruefen(){
   renderKnopfPruefen();
 }
 $('zurFreigabe').onclick = () => { if (!pruefHinweis()) zuSeite('freigabe'); };
+let renderStartLaeuft = false;
 function renderKnopfPruefen(){
   const geaendert = document.querySelector('#clipTab tr[data-geaendert]');
   document.querySelectorAll('#clipTab tr[data-geaendert] .volltext').forEach(e=>e.textContent=t('Übersetzung nach erneuter Prüfung verfügbar.'));
@@ -2859,7 +2860,7 @@ function renderKnopfPruefen(){
   const grund = pruefHinweis();
   if (grund) $('okHaken').checked = false;
   $('okHaken').disabled = !!grund;
-  $('renderKnopf').disabled = !!grund || !$('okHaken').checked;
+  $('renderKnopf').disabled = renderStartLaeuft || !!grund || !$('okHaken').checked;
   $('zurFreigabe').disabled = !!grund;
   $('testPruefen').disabled = !!grund;
   $('pruefKnopf').disabled = offeneTabellen.size > 0 || basisAnders() || !window.PLAN_DA || $('planKnopf').disabled;
@@ -2902,10 +2903,12 @@ $('abbruchJa').onclick = async () => {   // v1.27.1: laufendes Rendern in Maestr
 };
 $('renderKnopf').onclick = async () => {
   renderKnopfPruefen(); if ($('renderKnopf').disabled) return;
-  if (!confirm('Jetzt mit genau diesen Einstellungen rendern?')) return;
+  renderStartLaeuft = true;
+  $('okHaken').checked = false;  // Freigabe mit dem Start verbrauchen, auch bei Doppelklick.
   $('renderInfo').innerHTML = '⏳ <span>' + t('Rendern wird gestartet …') + '</span>'; $('renderKnopf').disabled = true;   // v1.22.2: sichtbare Rückmeldung (auch im Easy-Modus)
   try { await api('/api/rendern', {bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); }
   catch(e) { $('fehler2').textContent = e.message; $('renderInfo').innerHTML = '❌ <span>' + esc(e.message) + '</span>'; renderKnopfPruefen(); }
+  finally { renderStartLaeuft = false; renderKnopfPruefen(); }
 };
 
 // --- Job
@@ -3508,6 +3511,7 @@ function sprecherPruefen(db){
     const box = $(id);
     box.replaceChildren();
     if (projektArt() !== 'kurzfilm') continue;
+    if (EASY.aktiv && id === 'sprecherText') continue; // Bildzuordnung folgt in Schritt 3
     for (const n of new Set([...db.fremde,...db.unklar])){
       const zeile = document.createElement('div');
       zeile.className = 'w-gelb';

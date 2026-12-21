@@ -423,3 +423,29 @@ class TestI(unittest.TestCase):
         self.assertFalse(pruefung.pruefen(t,10.125,"9:16",["Bernd","Dino"]))
         self.assertEqual(planer.prompt_zeiten_saeubern(t),t)
         self.assertTrue(drehbuch.dialog_check(p,1,t.replace("Bernd (S1) whispers","Dino (S2) whispers")))
+
+class TestIUI(unittest.TestCase):
+    def test_ausrichtung(self):
+        import pruefung
+        for nein in ('never side by side','not standing side-by-side','never  side by side'):
+            t = 'Keep depth, '+nein+'.'
+            self.assertFalse(any(w['regel']=='nebeneinander' for w in pruefung.pruefen(t,10,'9:16')))
+            self.assertEqual(' '.join(t.split()),pruefung.korrigieren(t,['nebeneinander'])['prompt'])
+            beide = t+' They stand side by side.'
+            self.assertTrue(any(w['regel']=='nebeneinander' for w in pruefung.pruefen(beide,10,'9:16')))
+            self.assertEqual(pruefung.korrigieren(beide,['nebeneinander'])['prompt'].count('side by side'),t.count('side by side'))
+
+    def test_fluestern(self):
+        import pruefung
+        t = 'Bernd (S1) whispers softly, lips barely parted, <d>[German] Dann zahlst du auch wie ein Großer!</d>'
+        for dialog in (t,t.replace(' softly',''),t.replace('softly','quietly')):
+            self.assertFalse(any(w['regel']=='stimmen' for w in pruefung.pruefen(dialog)))
+            mix = 'Background whispers. '+dialog
+            self.assertTrue(any(w['regel']=='stimmen' for w in pruefung.pruefen(mix)))
+            self.assertIn(dialog,pruefung.korrigieren(mix,['stimmen'])['prompt'])
+
+    def test_mundbewegung(self):
+        import pruefung
+        t = 'Opening state (continues from the previous clip): Bernd and Dino at the stall. Only Dino moves his mouth for this line.'
+        self.assertFalse(pruefung.seiten_fehlen(t,['Bernd','Dino']))
+        self.assertTrue(pruefung.seiten_fehlen(t+' Dino moves forward.',['Bernd','Dino']))
