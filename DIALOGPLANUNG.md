@@ -29,7 +29,7 @@ Die neutralen Referenzprompts aus 2.0.0 werden bei ausdrücklich gewähltem hart
 
 ### A · Neutral
 
-In Easy in Schritt 2 einsetzen. In Schritt 7 Wortlaut, Stimmen und Zeiten prüfen. Erst nach eigener Freigabe rendern.
+In Easy in Schritt 2 einsetzen. In Schritt 8 Wortlaut, Stimmen und Zeiten prüfen. Erst nach eigener Freigabe rendern.
 
 ```text
 1. Bernd steht hinter der Theke, hebt den einzigen roten Glühweinbecher und lächelt Dino an.
@@ -77,22 +77,23 @@ Bei „traurig“ steht im Prompt nur die passende Form oder der Figurenname. De
 
 ## Was sich bei Dialogen und Übergaben ändert
 
-Der Assistent berechnet Shot-Zahl, Zeitmarken, Mundregeln, Sprecher, Übergaben und Endzustände aus dem Drehbuch. Ollama erhält dieselbe Aufgabe wie Claude, Gemini und ChatGPT. Die externen Chats funktionieren per Kopieren. Das Programm übernimmt ausschließlich englische Requisitennamen und Ortsbezüge aus den beiden Listen. Freie Shot-Texte, Dialoge und Zeiten aus der Antwort werden ignoriert. Die KI-Regie in Schritt 5 kann weiterhin Rückfragen stellen. Reine Musikvideos behalten ihre bisherige Planung.
+Der Assistent berechnet Shot-Zahl, Zeitmarken, Mundregeln, Sprecher, Übergaben und Endzustände aus dem Drehbuch. Ollama erhält dieselbe Aufgabe wie Claude, Gemini und ChatGPT. Die externen Chats funktionieren per Kopieren. Das Programm übernimmt ausschließlich englische Requisitennamen und Ortsbezüge aus den beiden Listen. Freie Shot-Texte, Dialoge und Zeiten aus der Antwort werden ignoriert. Die KI-Regie in Schritt 6 kann weiterhin Rückfragen stellen. Reine Musikvideos behalten ihre bisherige Planung.
 
 | Schritt | Was du prüfst |
 |---|---|
 | 2 · Drehbuch | Bezeichne jede Figur und das feste Element, an dem sie steht oder sitzt. Beschreibe Übergaben sichtbar. |
 | 3 · Figuren und Ort | Pro Figur ein eindeutiges Bild. Für einen Außenstand einen passenden Ortssteckbrief verwenden. |
-| 5 · KI-Regie | Fehlt eine Startposition, beantworte die Frage und übernimm die Regieentscheidungen ins Briefing. |
-| 6 · Konzept | Prüfe die englischen Namen und Positionen. Fehlende Angaben ergänzen. Auch externe Antworten führen zuerst hierher. |
-| 7 · Promptprüfung | Vergleiche jeden Endzustand mit dem Drehbuch. Bei einer Namensänderung in Schritt 6 oder 7 ersetzt der Assistent den Namen und verlangt eine erneute Prüfung. |
-| 8 und 9 | Den Testclip ausdrücklich freigeben. Die vollständige Produktion bleibt separat freigabepflichtig. |
+| 4 · Ortsplan | Optional feste Elemente und Gegenstände für alle Clips prüfen. |
+| 6 · KI-Regie | Fehlt eine Startposition, beantworte die Frage und übernimm die Regieentscheidungen ins Briefing. |
+| 7 · Konzept | Prüfe die englischen Namen und Positionen. Fehlende Angaben ergänzen. Auch externe Antworten führen zuerst hierher. |
+| 8 · Promptprüfung | Vergleiche jeden Endzustand mit dem Drehbuch. Bei einer Namensänderung in Schritt 7 oder 8 ersetzt der Assistent den Namen und verlangt eine erneute Prüfung. |
+| 9 und 10 | Den Testclip ausdrücklich freigeben. Die vollständige Produktion bleibt separat freigabepflichtig. |
 
 Das Projekt speichert bestätigte Namen. Beim erneuten Planen werden sie mitgegeben. Namen im gesprochenen Text bleiben beim Ersetzen geschützt. Die Positionsfelder erwarten kurze englische Angaben wie „behind the counter“ oder „on the sofa“. Die Haltung kommt aus dem Drehbuch. Der Assistent ergänzt im Hochformat einen Hinweis zur Tiefenstaffelung. Er schreibt keine bestimmte Figur allein wegen des Orts in den Vordergrund.
 
-Die Erkennung arbeitet mit deutschen Satzmustern. Ungewöhnliche Formulierungen, die Bedeutung englischer Begriffe und die tatsächliche Reichweite der Figuren lassen sich nicht vollständig automatisch prüfen. Fehlende Übersetzungen in Schritt 6 ergänzen. Eigene Requisiten können mit dem exakten Hauptwort aus der Handlung ergänzt werden. Vor der Bestätigung den Prompt prüfen, besonders bei Ortswechseln und mehreren Requisiten. Die alte Reparatur eines beschädigten deutschen Drehbuchexports bleibt für den Import erhalten.
+Die Erkennung arbeitet mit deutschen Satzmustern. Ungewöhnliche Formulierungen, die Bedeutung englischer Begriffe und die tatsächliche Reichweite der Figuren lassen sich nicht vollständig automatisch prüfen. Fehlende Übersetzungen in Schritt 7 ergänzen. Eigene Requisiten können mit dem exakten Hauptwort aus der Handlung ergänzt werden. Vor der Bestätigung den Prompt prüfen, besonders bei Ortswechseln und mehreren Requisiten. Die alte Reparatur eines beschädigten deutschen Drehbuchexports bleibt für den Import erhalten.
 
-## Auswahl in Schritt 6
+## Auswahl in Schritt 7
 
 Bei neu geplanten Projekten schlägt die KI-Regie passende Positionen zum ersten Shot vor. Im Konzept wählst du pro Shot zuerst das Ortselement, dann die Richtung. Am Sofa kannst du zum Beispiel „Neben“ auswählen, am Verkaufsstand „Theke“ und „Vor“. Grundlage sind erkannte Elemente des Drehbuchs, übersetzte Anker und ein eindeutig zugeordneter Ortssteckbrief. Unbekannte Elemente kannst du auf Englisch ergänzen. Ältere Pläne behalten bis zur Neuplanung die allgemeine Auswahl. Rechts erscheint der englische Text für Maestro. Die Auswahl funktioniert lokal ohne KI-Aufruf. Die Felder für eigene Formulierungen erwarten weiterhin Englisch. Eine feste Richtung aus dem Drehbuch bleibt gesperrt. Leere Folgefelder derselben Figur übernehmen die Auswahl bis zur nächsten eigenen Position. Eine Änderung am Drehbuch erfordert eine neue Planung.
 
@@ -115,10 +116,10 @@ Entpacke das ZIP in einen eigenen Ordner und öffne START.bat. Übernimm deine l
 | Schritt 3 | Bernds Stimmdatei auswählen. Bei Dino die bisherige Zuordnung beibehalten. | identische Stimmdateien und Reihenfolge prüfen |
 | Ortssteckbrief | A Christmas market with a wooden mulled wine stall with a wooden counter. | A park with a wooden kiosk with a wooden counter. |
 | Bedeutung | Weihnachtsmarkt mit hölzernem Glühweinstand und Holztheke | Park mit Holzkiosk und Holztheke |
-| Schritt 6 · Ort der festen Elemente | inside the wooden mulled wine stall (im Glühweinstand) | inside the wooden kiosk (im Holzkiosk) |
+| Schritt 7 · Ort der festen Elemente | inside the wooden mulled wine stall (im Glühweinstand) | inside the wooden kiosk (im Holzkiosk) |
 | Requisite | Glühweinbecher = a single red mug | Lebkuchenherz = a single gingerbread heart |
 
-Der Assistent schlägt den Ortsbezug aus dem Steckbrief vor. Prüfe ihn in Schritt 6 und ergänze „inside the …“, wenn Bernd im Stand stehen soll. Die Positionen „behind the counter“ (hinter der Theke) und „in front of the counter“ (vor der Theke) halten die Theke als Barriere zwischen beiden sichtbar im Prompt. Die Erkennung einfacher englischer Beschreibungen kann bei mehreren Orten oder unklaren Formulierungen eine manuelle Angabe erfordern.
+Der Assistent schlägt den Ortsbezug aus dem Steckbrief vor. Prüfe ihn in Schritt 7 und ergänze „inside the …“, wenn Bernd im Stand stehen soll. Die Positionen „behind the counter“ (hinter der Theke) und „in front of the counter“ (vor der Theke) halten die Theke als Barriere zwischen beiden sichtbar im Prompt. Die Erkennung einfacher englischer Beschreibungen kann bei mehreren Orten oder unklaren Formulierungen eine manuelle Angabe erfordern.
 
 ### A · Weihnachtsmarkt
 
@@ -152,7 +153,7 @@ Die Zeiten sind Vergleichswerte für dieses Drehbuch. Der Assistent gewichtet Re
 | Feld | Englisch | Deutsch |
 |---|---|---|
 | Schritt 3 · Ortssteckbrief | A wooden winter market stall in a snowy park with solid wooden side walls, a solid back wall and a full front wall. A single open serving window above a wooden counter is the only opening facing the camera. Snow covers the roof, with garlands and warm lights. | Holzstand im verschneiten Park mit geschlossenen Seitenwänden, Rückwand und durchgehender Front. Nur das Verkaufsfenster über der Holztheke ist zur Kamera hin offen. Schnee, Girlanden und warmes Licht auf dem Dach. |
-| Schritt 6 · Ort | inside the wooden winter market stall | im hölzernen Wintermarktstand |
+| Schritt 7 · Ort | inside the wooden winter market stall | im hölzernen Wintermarktstand |
 
 Der Prompt soll beide Figuren bereits im ersten Bild zeigen und Bernd durch das Fenster rahmen. Der Assistent schneidet keine Clips automatisch. **B3 · echter Render, Seed 336121964, 10,125 s.** Beide Figuren ab Bild 1. Bernd hebt das Herz im Stand an. Bei 3,0 s stimmt die Position noch, bei 3,21 s steht er bereits draußen. Zwischen ca. 6,5 und 7,3 s ist eine zusätzliche unverständliche Äußerung zu hören. Übergabe um 8 s, danach hält Dino das Herz. Der gelieferte Text enthält drei Dialoge und Bernds Stimmverweis. Eine Ursache für die zusätzliche Stimme lässt sich daraus nicht belegen.
 

@@ -133,9 +133,10 @@ MENSCHENGRUPPEN (ab 1.17.1)
   der Prompt-Check warnt, die Einstellungstabelle empfiehlt den Refiner.
 
 EASY-MODUS (ab 1.18.0)
-- ★ Easy führt in 10 Schritten zum Ergebnis.
-  1 Projekt  2 Song oder Drehbuch  3 Figuren & Ort  4 Stil & Technik  5 KI-Regie
-  6 Konzept  7 Promptprüfung  8 Testclip (optional)  9 Freigabe  10 Ergebnis
+- ★ Easy führt in 11 Schritten zum Ergebnis.
+  1 Projekt  2 Song oder Drehbuch  3 Figuren & Ort  4 Ortsplan (optional)  5 Stil & Technik
+  6 KI-Regie  7 Konzept  8 Promptprüfung  9 Testclip (optional)  10 Freigabe  11 Ergebnis
+- In Schritt 4 feste Elemente vor der Planung eintragen oder mit Ollama vorschlagen und prüfen. Bewegliche Requisiten bleiben im Drehbuch.
 - Profi erlaubt freie Navigation zwischen Projekt, Prompts & Testclip, Freigabe und Rendern & Export.
 - Der Assistent startet in der zuletzt benutzten Ansicht.
 
@@ -224,13 +225,13 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 
 ## 1.42.0
 
-- Der optionale Szenenbaukasten steht in Easy bei Schritt 4 „Stil & Technik“ und in Profi im Projekt. Wähle Tageszeit, Licht, Wetter, Kamerabewegung, Bildausschnitt, Perspektive, Übergang, Stimmung, Bewegung der Figuren, Geräusche und Positionen. Eigene Angaben und „KI entscheidet“ sind in jedem Bereich möglich.
+- Der optionale Szenenbaukasten steht in Easy bei Schritt 5 „Stil & Technik“ und in Profi im Projekt. Wähle Tageszeit, Licht, Wetter, Kamerabewegung, Bildausschnitt, Perspektive, Übergang, Stimmung, Bewegung der Figuren, Geräusche und Positionen. Eigene Angaben und „KI entscheidet“ sind in jedem Bereich möglich.
 - Die Vorschau zeigt Vorgaben für das gesamte Video. Bei Kurzfilmen kannst du einzelne Szenen auswählen und mit „Wie Video“ wieder die allgemeinen Vorgaben verwenden. Nach Änderungen am Szenentext bitte die Zuordnung erneut prüfen. Übergänge sind Regievorgaben. Der Schnitt bleibt beim Export einstellbar.
 - Vorschläge aus Drehbuch, Briefing, Stil, Steckbriefen und vorhandenen lokalen Bildanalysen zeigen ihre Quelle. Nur ausgewählte Angaben werden gespeichert. Die KI-Regie, die Kopieraufträge und der Planer erhalten diese Vorgaben. Die KI-Regie soll nur offene Punkte und Konflikte nachfragen. Änderungen erfordern eine neue Prüfung vor dem Rendern.
 
 ## 1.42.1
 
-- Easy Schritt 6 und Profi bieten bei externen Konzeptaufträgen Claude, Gemini und ChatGPT direkt zur Auswahl. Beim Wechsel bleiben eingefügte Antworten je Anbieter bis zum Verlassen des Auftrags erhalten. Der Austausch läuft weiterhin über Kopieren und Einfügen.
+- Easy Schritt 7 und Profi bieten bei externen Konzeptaufträgen Claude, Gemini und ChatGPT direkt zur Auswahl. Beim Wechsel bleiben eingefügte Antworten je Anbieter bis zum Verlassen des Auftrags erhalten. Der Austausch läuft weiterhin über Kopieren und Einfügen.
 - Der Kurzfilmplaner baut Shot-Marken, Dialoge, Mundregeln und Endzustände aus dem Drehbuch. Erkannte Positionen und Übergaben werden fortgeschrieben. Bei roten Kontinuitätsfehlern wird ein neu erzeugter Entwurf ohne die freien KI-Beschreibungen erneut geprüft. Verbleibende rote Fehler sperren die Freigabe.
 - Neue Gegenstände im Konzept mit einem festen englischen Namen angeben, zum Beispiel „Zuckerstange = a single red-and-white striped candy cane: Tisch → Tom → Mallemaus“. Sichtbare Handlungen im Drehbuch bestimmen den Besitzer. Die Erkennung nutzt Textmuster. Bitte mehrdeutige Aktionen und alle Übergaben im Testclip kontrollieren.
 - Der Szenenbaukasten meldet klare Widersprüche zu Tageszeit, Wetter, Licht und Bildstil vor der Planung. Feste Steckbriefe bleiben erhalten. Die deutsche Anzeige vereinheitlicht erkannte Requisitennamen.
@@ -290,7 +291,7 @@ Profi hat vier frei anwählbare Schritte. Prompts und Testclip haben eine eigene
 ## 2.0.0
 
 - Bei Dialogen und Übergaben liefert der Planer englische Requisitennamen und Ortsangaben. Der Assistent setzt Shots, Zeitmarken, Sprecher, Übergaben und Endzustände aus dem Drehbuch zusammen.
-- Die KI-Regie fragt nach fehlenden Startpositionen. In Schritt 6 wählst du Ortselement und Position mit englischer Vorschau. Requisiten lassen sich ohne Neuplanung umbenennen. Prüfe die Änderungen vor der Freigabe.
+- Die KI-Regie fragt nach fehlenden Startpositionen. In Schritt 7 wählst du Ortselement und Position mit englischer Vorschau. Requisiten lassen sich ohne Neuplanung umbenennen. Prüfe die Änderungen vor der Freigabe.
 - Die Regie berücksichtigt Aktionen vor dem Sprechen und verankert feste Elemente wie Theken am Drehort. Bei Verkaufsfenstern fordert sie einen gleichbleibenden Blickwinkel an.
 - Maestro kann die Stimme wählen. Eigene Stimmproben bleiben optional. Fehlerhafte Dateien und Audioverweise werden rot markiert. Neue Symbole kennzeichnen externe Chats.
 - Die Werkstatt zeigt Fehler direkt bei der Stimm- oder Bildbeschreibung an. Beim Prüfen und Erzeugen sind Eingaben gesperrt. Die Anzeige zeigt die Laufzeit und lernt jetzt auch die Dauer der Stimmerzeugung.

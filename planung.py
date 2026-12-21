@@ -263,7 +263,7 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
         if neu:
             melden("Nebenfiguren bekommen ein festes Aussehen: " + ", ".join(neu)
                    + " (änderbar auf Seite 2 unter „Nebenfiguren“).")
-    if not projekt.get("gegenstaende_abgelehnt"):   # v1.29.0: Statuen fest; v1.30.0: auch Baeume/Brunnen, neue dazu
+    if not projekt.get("kulisse_fest") and not projekt.get("gegenstaende_abgelehnt"):   # v1.29.0: Statuen fest; v1.30.0: auch Baeume/Brunnen, neue dazu
         bekannt = {g.get("name") for g in projekt.get("gegenstaende") or []} | set(projekt.get("gegenstaende_entfernt") or [])
         def schon_da(g):   # v1.30.2: "the fir tree" ist schon als "the small fir tree" angelegt
             kurz = g["name"].lower().removeprefix("the ")
@@ -313,7 +313,7 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
                 bereinigt.append(f"{i + 1} ({', '.join(dict.fromkeys(funde))})")
         if bereinigt:
             melden("Stil: widersprechende Look-Angaben entfernt in Clip " + "; ".join(bereinigt) + ".")
-    if briefe or orte or neben or dinge or steckbrief.ohne_mikro(projekt) or stil.aktiv(projekt):
+    if plan or projekt.get("kulisse_fest") or briefe or orte or neben or dinge or steckbrief.ohne_mikro(projekt) or stil.aktiv(projekt):
         for p in prompts:   # Aussehen, Ort, Stil und Mikro-Regel wortgleich in jeden Clip
             p["video_prompt"] = steckbrief.alles_einfuegen(p.get("video_prompt", ""), projekt)
         teile = (["Figuren: " + ", ".join(briefe)] if briefe else []) + (["Ort: " + ", ".join(orte)] if orte else []) \

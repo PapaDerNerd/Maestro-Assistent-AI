@@ -305,7 +305,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #dingTab td:nth-child(4) .knopf{width:100%;margin-bottom:4px;text-align:left}
 #dingTab td .hinweis{display:block;font-size:12px;line-height:1.35;overflow-wrap:anywhere}
 @media (max-width:900px){#dingTab td:nth-child(1),#dingTab th:nth-child(1){width:22%}#dingTab td:nth-child(4){width:20%}}
-.easy-schritte{position:sticky;top:0;z-index:39;background:var(--panel);padding:6px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.easy-schritte{position:sticky;top:0;z-index:39;background:var(--panel);padding:6px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}
 .easy-schritte button{min-width:0;overflow-wrap:anywhere}
 .easy-schritte .offen{color:var(--warn)}
 @media(max-width:630px){.easy-schritte{display:flex;flex-wrap:nowrap;overflow-x:auto}.easy-schritte button{min-width:110px}}
@@ -384,6 +384,10 @@ html:has(#arbeitDialog[open]){overflow:hidden}
 .regieAuswahl>*{margin:0;min-width:0;width:100%}
 .regieAuswahl input{color:#abd2e8}
 body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt],[data-ziel]):is([data-briefing]:not([data-briefing="ollama"]),[data-planvon]:not([data-planvon="ollama"]),[data-sbbild]:not([data-sbbild="ollama"]),[data-neben-akt="claude"],[data-neben-akt="gemini"],[data-neben-akt="chatgpt"],[data-ziel]:not([data-ziel="ollama"])){display:none!important}
+.kulZeile,.kulBar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
+.kulZeile label,.kulBar select{flex:1 1 155px;min-width:0}
+.kulZeile input{display:block;width:100%;margin-top:5px}
+#kulKorrektur>summary{cursor:pointer;color:var(--akzent);padding:12px}
 </style>
 </head>
 <body>
@@ -535,6 +539,16 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <input type="file" id="importDatei" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp,audio/*,.mp3,.wav,.flac,.m4a,.ogg" style="display:none">
     </div>
     <div class="bilder" id="bilder"></div>
+  </div>
+  <div class="karte" id="kKulisse">
+    <h2 id="kulTitel"></h2><p class="hinweis" id="kulText"></p>
+    <div class="kulBar"><select id="kulBildwahl"></select><button class="knopf zweit klein" id="kulBildBtn"></button><button class="knopf zweit klein" id="kulTextBtn"></button></div>
+    <div class="kulBar"><select id="kulProjekt"></select><button class="knopf zweit klein" id="kulKopie"></button></div>
+    <div id="kulWarn" style="color:var(--warn)"></div>
+    <div id="kulortsplan"></div><button id="neuortsplan" class="knopf zweit klein"></button>
+    <div id="kulgegenstaende"></div><button id="neugegenstaende" class="knopf zweit klein"></button>
+    <div class="kulBar"><button id="kulEng" class="knopf klein"></button></div>
+    <div role="status" id="kulInfo"></div>
   </div>
   <div class="karte" id="kBaukasten"></div>
   <div class="karte" id="kTechnik">
@@ -718,6 +732,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <table id="nebenTab"></table>
     <p class="fehler" id="nebenFehler" role="alert" aria-live="polite"></p>
   </div>
+  <details id="kulKorrektur"><summary id="kulSpaeter"></summary>
   <div class="karte" id="planKarte" style="display:none">
     <h2>🗺 Fester Ortsplan – wo steht was?</h2>
     <p class="hinweis">Große feste Elemente des Ortes (Buden, Karussell, Bäume, Bühne) mit ihrem Platz im Bild, so wie im Ortsbild von vorn gesehen. Der Plan kommt wortgleich in jeden Clip; widersprechende Seiten im Text („carousel on the right“) gleicht der Assistent beim Prüfen an. Text auf Englisch. Danach „Änderungen prüfen lassen“.</p>
@@ -763,6 +778,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     </div>
     <p class="fehler" id="dingFehler" role="alert" aria-live="polite"></p>
   </div>
+  </details>
   <div class="karte" id="testKarte">
     <div id="stimmeTest" role="status" hidden></div>
     <h2>🧪 Testlauf (Probeclip)</h2>
@@ -1724,6 +1740,7 @@ function stimmepruefen(tr){
   a.onerror = () => { if(sel.value===pfad) {info.style.color='var(--rot)';info.textContent = '⚠️ Datei kann nicht gelesen werden';} };
 }
 function besetzungZeigen(){
+  kulQuellen();
   bau?.zeigen();
   const eintraege = Object.entries(GEWAEHLT), nr = nummern();
   if (!eintraege.length) { $('besetzung').innerHTML = ''; return; }
@@ -1987,8 +2004,122 @@ $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); a
 // --- Projekt speichern / öffnen
 const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner',
   'tk_vorspann','tk_vorspann_unter','tk_abspann','tk_abspann_unter','tk_stil','tk_hintergrund','tk_textfarbe','tk_dauer'];
+// Der Entwurf gehört zum Formular, auch wenn noch kein Maestro-Projekt existiert.
+const kulFelder = {ortsplan:['ding','lage'], gegenstaende:['name','aussehen','lage','haltung']};
+let kulBild='',kulLeer=false;
+function kulDaten(){
+  const d={};
+  for(const [k,felder] of Object.entries(kulFelder)){
+    d[k]=Array.from($('kul'+k).children, row=>{
+      const e={};
+      for(const x of felder)e[x]=row.querySelector('[name="'+x+'"]').value.trim();
+      if(row.dataset.bild)e.bild=row.dataset.bild;
+      return e;
+    }).filter(e=>felder.some(x=>e[x]));
+  }
+  if(!d.ortsplan.length && !d.gegenstaende.length)return kulLeer?{kulisse_leer:true}:{};
+  return {...d,ortsplan_bild:kulBild,kulisse_fest:true};
+}
+function kulFehler(){
+  const d=kulDaten();
+  for(const [k,f] of Object.entries(kulFelder))
+    if(d[k]?.some(e=>!e[f[0]]||!e[f[1]]))return uiText('Bitte die ersten beiden Felder jeder Zeile ausfüllen oder die Zeile entfernen.','Fill in the first two fields of each row or remove the row.');
+  return '';
+}
+function kulZeile(k,e={}){
+  const row=document.createElement('div');
+  row.className='kulZeile';
+  if(e.bild)row.dataset.bild=e.bild;
+  const labels={ding:uiText('Ortselement','Landmark'),lage:uiText('Position','Position'),name:uiText('Name','Name'),aussehen:uiText('Aussehen','Appearance'),haltung:uiText('Haltung','Pose')};
+  for(const x of kulFelder[k]){
+    const label=document.createElement('label'), input=document.createElement('input');
+    label.textContent=labels[x]+(kulFelder[k].indexOf(x)<2?' *':'');
+    input.name=x;input.value=e[x]||'';label.append(input);row.append(label);
+  }
+  const b=document.createElement('button');b.className='knopf zweit klein';b.textContent='✕';
+  b.title=uiText('Zeile entfernen','Remove row');
+  b.onclick=()=>{row.remove();kulLeer=true;projGeaendert();};
+  row.append(b);$('kul'+k).append(row);
+  return row;
+}
+function kulLaden(d){
+  for(const k of Object.keys(kulFelder)){
+    $('kul'+k).replaceChildren();
+    for(const e of d[k]||[])kulZeile(k,e);
+  }
+  kulLeer=!!d.kulisse_leer;
+  kulBild=d.ortsplan_bild||'';
+  $('kulInfo').textContent='';
+  kulQuellen();
+}
+function kulQuellen(){
+  const bilder=Object.keys(GEWAEHLT).filter(p=>GEWAEHLT[p].rolle==='scene');
+  const sel=$('kulBildwahl'), vorher=sel.value;
+  sel.replaceChildren(...bilder.map(p=>new Option(GEWAEHLT[p].label||name(p),p)));
+  if(bilder.includes(vorher))sel.value=vorher;
+  sel.hidden=bilder.length<2;$('kulBildBtn').disabled=!bilder.length;
+  $('kulWarn').textContent=kulBild&&!bilder.includes(kulBild)?uiText('Das ursprüngliche Ortsbild ist nicht ausgewählt. Bitte den Plan abgleichen.','The original location image is not selected. Review the layout.'):'';
+  const liste=$('kulProjekt'), alt=liste.value;
+  liste.replaceChildren(...Array.from($('eingabenListe').options,o=>new Option(o.text,o.value)));
+  if(alt)liste.value=alt;
+}
+async function kulAktion(aktion){
+  const info=$('kulInfo'), vorher=kulDaten(), bild=$('kulBildwahl').value;
+  info.textContent='';
+  try{
+    let r;
+    if(aktion==='copy'){
+      const name=$('kulProjekt').value;
+      if(!name)throw Error(uiText('Bitte ein Projekt auswählen.','Select a project.'));
+      const quelle=await api('/api/eingaben_laden',{name});
+      r=(quelle.eingaben?.kulisse_leer||quelle.eingaben?.kulisse_fest)?quelle.eingaben:quelle.projekt||{};
+    }else{
+      const szenen=[$('szenen').value,$('briefing').value].join('\n').trim();
+      if(aktion==='script'&&!szenen)throw Error(uiText('Bitte zuerst Drehbuch oder Briefing eintragen.','Enter a script or brief first.'));
+      if(aktion==='translate'&&(!vorher.kulisse_fest||kulFehler()))throw Error(kulFehler()||uiText('Noch keine Einträge.','No entries yet.'));
+      r=await api('/api/kulisse',{aktion,...vorher,bild,szenen:aktion==='script'?szenen:'',ort:GEWAEHLT[bild]?.steckbrief||''});
+    }
+    if(aktion==='translate'){
+      r.gegenstaende.forEach((g,i)=>g.bild=vorher.gegenstaende[i].bild);
+      kulLaden({...r,ortsplan_bild:kulBild});
+    }else{
+      let neu=0;
+      for(const [k,[x]] of Object.entries(kulFelder)){
+        const key=e=>e[x].toLowerCase().trim().replace(/^the /,'');
+        const bekannt=new Set((vorher[k]||[]).map(key));
+        for(const e of r[k]||[])if(e[x]&&!bekannt.has(key(e))){
+          kulZeile(k,e);bekannt.add(key(e));neu++;
+        }
+      }
+      if(!neu)throw Error(uiText('Keine neuen festen Elemente gefunden.','No new fixed elements found.'));
+      if(!kulBild)kulBild=aktion==='image'?bild:r.ortsplan_bild||'';
+    }
+    kulQuellen();projGeaendert();
+    info.textContent=uiText('Bitte die Einträge prüfen.','Please review the entries.');
+  }catch(e){info.textContent=e.message;}
+}
+function kulStart(){
+  $('kulTitel').textContent=uiText('Ortsplan & feste Gegenstände','Layout & fixed objects');
+  $('kulText').textContent=uiText('Optional für alle Clips. Trage feste Elemente auf Englisch ein oder übersetze deine deutschen Angaben vor dem Weitergehen. Bewegliche Requisiten bleiben im Drehbuch.','Optional for all clips. Enter fixed details in English or translate German entries before continuing. Keep movable props in the script.');
+  $('kulSpaeter').textContent=uiText('Ortsplan und feste Gegenstände nachträglich korrigieren','Correct layout and fixed objects');
+  for(const [id,aktion,de,en] of [['kulBildBtn','image','Aus Ortsbild','From location image'],['kulTextBtn','script','Aus Drehbuch & Briefing','From script & brief'],['kulEng','translate','Ins Englische übersetzen','Translate to English'],['kulKopie','copy','Einträge ergänzen','Add entries']]){
+    $(id).textContent=uiText(de,en)+(aktion!=='copy'?' · Ollama':'');
+    $(id).onclick=()=>kulAktion(aktion);
+  }
+  for(const [k,de,en] of [['ortsplan','Ortselement','Landmark'],['gegenstaende','Fester Gegenstand','Fixed object']]){
+    const b=$('neu'+k);b.textContent='＋ '+uiText(de,en);
+    b.onclick=()=>kulZeile(k).querySelector('input').focus();
+  }
+  kulQuellen();
+}
+function kulKorrektur(d){
+  if(basisAnders())return;
+  kulLaden({...kulDaten(),...d,kulisse_leer:true});
+  planBasis=entwurf();projGeaendert();
+}
+
 function formularDaten(){
-  const d = {...bau?.daten(), art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
+  const d = {...kulDaten(), ...bau?.daten(), art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
   FELDER.forEach(f => { const el = $(f); if (el) d[f] = el.type === 'checkbox' ? el.checked : el.value; });
   return d;
 }
@@ -2005,6 +2136,7 @@ async function formularSetzen(d){
   await aufloesungenLaden();
   if (d.aufloesung) $('aufloesung').value = d.aufloesung;
   GEWAEHLT = {}; Object.entries(d.besetzung || {}).forEach(([p, g]) => GEWAEHLT[p] = {...g});
+  kulLaden(d);
   ABSCHNITTE = d.abschnitte || []; AUSWAHL = new Set(d.auswahl || []); abschnitteZeigen();
   const fehlen = Object.keys(GEWAEHLT).filter(p => !BILDER.includes(p));
   bilderZeigen(); szenenInfo(); if (typeof sunoInfo === 'function') sunoInfo();
@@ -2036,7 +2168,7 @@ async function eingabenSpeichern(still){
   if (!$('name').value.trim()) $('name').value = n;
   d.name = n;
   const r = await api('/api/eingaben_speichern', {name: n, daten: d});
-  await eingabenListe(r.name);
+  await eingabenListe(r.name); kulQuellen();
   if (!still) $('speicherInfo').textContent = `✅ gespeichert als „${r.name}“ (${new Date().toLocaleTimeString('de-DE', {timeStyle:'short'})})`;
   return r.name;
 }
@@ -2053,6 +2185,8 @@ $('oeffnenKnopf').onclick = async () => {
     const r = await api('/api/eingaben_laden', {name: n});
     const d = r.eingaben || (r.projekt ? ausAltemProjekt(r.projekt) : null);
     if (!d) { $('speicherInfo').textContent = '❌ Projekt nicht gefunden.'; return; }
+    if(!d.kulisse_leer && !d.kulisse_fest && r.projekt && (r.projekt.ortsplan?.length||r.projekt.gegenstaende?.length))
+      Object.assign(d,{ortsplan:r.projekt.ortsplan,gegenstaende:r.projekt.gegenstaende,ortsplan_bild:r.projekt.ortsplan_bild});
     const fehlen = await formularSetzen(d);
     $('speicherInfo').textContent = `📂 „${n}“ geöffnet` + (d.gespeichert ? ` (Stand ${d.gespeichert})` : ' (aus dem letzten Plan übernommen)') +
       (fehlen.length ? ` ⚠️ ${fehlen.length} Bild(er) nicht mehr im Medienordner: ` + fehlen.map(name).join(', ') : '');
@@ -2189,7 +2323,7 @@ function regieZuruecksetzen(){
 }
 function regieDaten(){
   const d = briefingDaten(), film = d.art === 'kurzfilm';
-  return {...d, dauer:film ? $('dauer').value : null, song:film ? '' : name($('song').value),
+  return {...d, ...kulDaten(), dauer:film ? $('dauer').value : null, song:film ? '' : name($('song').value),
     abschnitte:film ? [] : ABSCHNITTE.filter(a => !AUSWAHL.size || AUSWAHL.has(a.nr)),
     bildanalyse:$('regieVision').checked, gesang:!film && !!$('gesang').value,
     bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad,rolle:g.rolle,label:g.label||name(pfad),
@@ -2354,7 +2488,7 @@ $('planKnopf').onclick = async () => {
   $('fehler').textContent = '';
   eingabenSpeichern(true).catch(() => {});
   const film = projektArt() === 'kurzfilm';
-  const daten = { art: projektArt(), format:$('format').value, modell:$('modell').value, aufloesung:$('aufloesung').value,
+  const daten = { ...kulDaten(), art: projektArt(), format:$('format').value, modell:$('modell').value, aufloesung:$('aufloesung').value,
     self_refiner: $('selfRefiner').checked,
     briefing:$('briefing').value, ...bau.daten(), stil: stilWert(),
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
@@ -2570,7 +2704,7 @@ function planZeigen(p){
     if (pruefHinweis()) { b.previousElementSibling.textContent = pruefHinweis(); return; }
     $('testClip').value = b.closest('tr').dataset.nr;
     renderKnopfPruefen();
-    if (EASY.aktiv) easyZeigen(8);
+    if (EASY.aktiv) easyZeigen(9);
     else $('testKarte').scrollIntoView();
     $('testClip').focus();
   });
@@ -4195,7 +4329,7 @@ function planZeigenTab(r){
 $('planNeuZeile').onclick = () => { ORTSPLAN.push({ding:'', lage:''}); planZeigenTab(); };
 $('planSpeichern').onclick = async () => {
   $('planFehler').textContent = '';
-  try { const r = await api('/api/ortsplan', {plan: ORTSPLAN}); ORTSPLAN = r.plan; await planLaden(); offeneTabellen.delete('planTab');
+  try { const r = await api('/api/ortsplan', {plan: ORTSPLAN}); ORTSPLAN = r.plan; await planLaden(); offeneTabellen.delete('planTab'); kulKorrektur({ortsplan:ORTSPLAN,ortsplan_bild:r.bild});
     $('planFehler').textContent = t('Gespeichert – jetzt „Änderungen prüfen lassen“.'); neuPruefen();
   } catch(e) { $('planFehler').textContent = e.message; }
 };
@@ -4261,7 +4395,7 @@ $('dingVorschlag').onclick = async () => {
 };
 $('dingSpeichern').onclick = async () => {
   $('dingFehler').textContent = '';
-  try { const r = await api('/api/gegenstaende', {liste: DINGE}); DINGE = r.liste; dingZeigen(); offeneTabellen.delete('dingTab');
+  try { const r = await api('/api/gegenstaende', {liste: DINGE}); DINGE = r.liste; dingZeigen(); offeneTabellen.delete('dingTab'); kulKorrektur({gegenstaende:DINGE});
     $('dingFehler').textContent = t('Gespeichert – jetzt „Änderungen prüfen lassen“.'); neuPruefen();
   } catch(e) { $('dingFehler').textContent = e.message; }
 };
@@ -4721,6 +4855,9 @@ const EASY_SCHRITTE = [
       return '';
     },
   },
+  { titel:()=>uiText('Ortsplan','Layout'), frage:()=>uiText('Was bleibt am Drehort fest?','What stays in place?'),
+    text:()=>uiText('Du kannst diesen Schritt auch ohne Ortsbild nutzen oder überspringen.','Use this step without an image or skip it.'),
+    teile:['kKulisse'], pruefen:kulFehler, beimZeigen:kulQuellen },
   { titel:()=>uiText('Stil & Technik','Style & settings'), frage:()=>uiText('Wie soll das Video aussehen?','How should the video look?'),
     text:()=>uiText('Wähle Stil, Modell und Auflösung. Beachte die VRAM-Ampel.','Choose style, model and resolution. Check the VRAM indicator.'),
     teile:['kBaukasten','kTechnik','titelKlapp'] },
@@ -4731,7 +4868,7 @@ const EASY_SCHRITTE = [
     weiter: async () => {
       await $('planKnopf').onclick();
       if ($('fehler').textContent) return easyFehlerText($('fehler').textContent);
-      easyZeigen(6);
+      easyZeigen(7);
     } },
   { titel:'Konzept', frage:'Passt die Idee fürs ganze Video?',
     text:'Die KI schlägt Grundidee, Story-Bogen, Look, Orte, Figuren und eine Idee je Shot vor. Ändere, was dir nicht gefällt – dann schreibt sie daraus die Prompts für Maestro. „Neues Konzept vorschlagen“ würfelt neu.',
@@ -4743,7 +4880,7 @@ const EASY_SCHRITTE = [
     weiter: async () => { $('konzeptOk').click(); } },
   { titel:()=>uiText('Promptprüfung','Prompts'), frage:'Stimmen die Shots?',
     text:()=>uiText('Prüfe Dialoge, Figuren und Übergänge. Lass Änderungen erneut prüfen.','Review dialogue, characters and continuity. Recheck after edits.'),
-    teile:['kShotliste','nebenKarte','planKarte','dingKarte'],
+    teile:['kShotliste','nebenKarte','kulKorrektur'],
     pruefen:pruefHinweis },
   { titel:()=>uiText('Testclip','Test clip'), frage:()=>uiText('Einen Clip testen?','Test a clip?'),
     text:()=>uiText('Optional. Weiter zur Freigabe startet keinen Test.','Optional. Continuing to approval does not start a test.'),
@@ -4758,25 +4895,26 @@ const EASY_SCHRITTE = [
     beimZeigen: () => { try { jobVerfolgen(); exportInfo(); } catch(e) {} } },
 ];
 function easyErreichbar(){
-  if (['rendert','fertig','fehler'].includes(STAND.status) && !basisAnders() && planBasis !== null) return 10;
+  if (['rendert','fertig','fehler'].includes(STAND.status) && !basisAnders() && planBasis !== null) return 11;
   for (const i of [1,2]) if (EASY_SCHRITTE[i-1].pruefen()) return i;
   if (!Object.values(GEWAEHLT).some(x => x.rolle === 'character')) return 3;
-  if (basisAnders() || EASY_SCHRITTE[4].pruefen()) return 5;
-  if (!pruefHinweis()) return 9;
-  if (window.PLAN_DA && (korrekturOffen || window.PLAN_OK || ['abgelehnt','ungeprueft'].includes(STAND.status))) return 7;
-  return $('planKnopf').disabled || ['neu','konzept_wartet','claude_wartet'].includes(STAND.status) ? 6 : 5;
+  if (kulFehler()) return 4;
+  if (basisAnders() || EASY_SCHRITTE[5].pruefen()) return 6;
+  if (!pruefHinweis()) return 10;
+  if (window.PLAN_DA && (korrekturOffen || window.PLAN_OK || ['abgelehnt','ungeprueft'].includes(STAND.status))) return 8;
+  return $('planKnopf').disabled || ['neu','konzept_wartet','claude_wartet'].includes(STAND.status) ? 7 : 6;
 }
 function easyStartSchritt(){
   if (basisAnders() || planBasis === null) return 1;
-  if (['rendert','fertig','fehler'].includes(STAND.status)) return 10;
-  if (window.PLAN_OK || ['abgelehnt','ungeprueft'].includes(STAND.status)) return 7;
-  return ['neu','konzept_wartet','claude_wartet'].includes(STAND.status) ? 6 : 1;
+  if (['rendert','fertig','fehler'].includes(STAND.status)) return 11;
+  if (window.PLAN_OK || ['abgelehnt','ungeprueft'].includes(STAND.status)) return 8;
+  return ['neu','konzept_wartet','claude_wartet'].includes(STAND.status) ? 7 : 1;
 }
 function easyStatus(){
   if (!EASY.aktiv) return;
   const max = easyErreichbar(), n = EASY.schritt;
-  const fehler = STAND.status === 'abgelehnt' ? 7 : STAND.status === 'fehler' ? 10 : 0;
-  const erneut = basisAnders() ? 5 : korrekturOffen || document.querySelector('#clipTab tr[data-geaendert]') ? 7 : 0;
+  const fehler = STAND.status === 'abgelehnt' ? 8 : STAND.status === 'fehler' ? 11 : 0;
+  const erneut = basisAnders() ? 6 : korrekturOffen || document.querySelector('#clipTab tr[data-geaendert]') ? 8 : 0;
   const key = [max,n,fehler,erneut,SPRACHE,easyMusik(),PROJ_GEAENDERT,EASY.testBesucht].join('/');
   if (key === EASY.status) return;
   EASY.status = key;
@@ -4784,8 +4922,8 @@ function easyStatus(){
   $('easyBalken').replaceChildren();
   EASY_SCHRITTE.forEach((st,i) => {
     const k = i+1, b = document.createElement('button'), balken = document.createElement('span');
-    const ok = k < Math.min(n,max+1) && (k!==8 || EASY.testBesucht);
-    const hinweis = k===fehler ? '⚠ ' : k===erneut ? '↻ ' : k===max && max<6 && k!==n ? '… ' : ok ? '✓ ' : '';
+    const ok = k < Math.min(n,max+1) && (k!==9 || EASY.testBesucht);
+    const hinweis = k===fehler ? '⚠ ' : k===erneut ? '↻ ' : k===max && max<7 && k!==n ? '… ' : ok ? '✓ ' : '';
     b.dataset.easy = k;
     b.disabled = k>max && k>n;
     b.textContent = hinweis+k+' · '+t(easyWert(st.titel));
@@ -4810,16 +4948,16 @@ function easyZurueckLegen(){
 }
 const easyWert = v => typeof v === 'function' ? v() : v;
 function easyZeigen(n){
-  if ([4,8,9].includes(n)) lookInfo();
-  if (n===4) bau?.zeigen();
-  n = Math.min(10, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
+  if ([5,9,10].includes(n)) lookInfo();
+  if (n===5) bau?.zeigen();
+  n = Math.min(11, Math.max(1, n)); EASY.schritt = n; EASY.ohneSteckbriefOk = false;
   const st = EASY_SCHRITTE[n - 1];
   easyZurueckLegen(); st.teile.forEach(easyHolen);
   szenenInfo();
-  if([2,3,5].includes(n))chatStatus();
-  $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = uiText('Schritt '+n+' von 10','Step '+n+' of 10')+' · '+t(easyWert(st.titel));
+  if([2,3,6].includes(n))chatStatus();
+  $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = uiText('Schritt '+n+' von 11','Step '+n+' of 11')+' · '+t(easyWert(st.titel));
   $('easyText').textContent = easyWert(st.text);
-  if(n===6 && $('konzeptKarte').dataset.hybrid==='1'){
+  if(n===7 && $('konzeptKarte').dataset.hybrid==='1'){
     $('easyTitel').textContent=uiText('Stimmen Requisiten und Positionen?','Are props and positions correct?');
     $('easyText').textContent=uiText('Prüfe die Namen und die Position jeder Figur. Der Assistent setzt Dialoge, Zeiten und Übergaben ein.','Review names and character positions. The assistant inserts speech, timing and handovers.');
   }
@@ -4837,16 +4975,16 @@ function easySpiegeln(){
   if (!EASY.aktiv) return;
   const st = EASY_SCHRITTE[EASY.schritt - 1];
   easyStatus();
-  const uebernommen = EASY.schritt===6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none';
-  if (EASY.schritt===6) $('easyWeiter').textContent = $('claudeKarte').style.display!=='none' ?
+  const uebernommen = EASY.schritt===7 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none';
+  if (EASY.schritt===7) $('easyWeiter').textContent = $('claudeKarte').style.display!=='none' ?
     uiText('Antwort übernehmen →','Accept response →') : uebernommen ? uiText('Zur Promptprüfung →','Check prompts →') : st.weiterText;
   const leer = uebernommen ? uiText('Konzept bereits übernommen. Für einen neuen Entwurf zurück zur KI-Regie.','Concept accepted. Return to AI director for a new draft.') : st.leer ? st.leer() : '';
   $('easyLeer').style.display = leer ? 'block' : 'none'; $('easyLeer').textContent = leer;
   const log = ($('log').textContent || '').trim();
   $('easyLog').textContent = log && log !== '–' ? log.split('\n').slice(-4).join('\n') : '';
   const info = ($('speicherInfo').textContent || '').trim();
-  if (info && EASY.schritt <= 5) $('easyLog').textContent = info + ($('easyLog').textContent ? '\n' + $('easyLog').textContent : '');
-  const f = EASY.schritt <= 6 ? $('fehler').textContent : EASY.schritt <= 9 ? $('fehler2').textContent : '';
+  if (info && EASY.schritt <= 6) $('easyLog').textContent = info + ($('easyLog').textContent ? '\n' + $('easyLog').textContent : '');
+  const f = EASY.schritt <= 7 ? $('fehler').textContent : EASY.schritt <= 10 ? $('fehler2').textContent : '';
   if (EASY.letzterFehler && $('easyFehler').textContent === EASY.letzterFehler) easyFehlerText('');
   if (f && !$('easyFehler').textContent) EASY.letzterFehler = easyFehlerText(f);
   $('easyWeiter').disabled = $('planKnopf').disabled;   // waehrend die KI arbeitet
@@ -4866,40 +5004,40 @@ function easyVerlassen(){
   EASY.aktiv = false; clearInterval(EASY.timer); easyZurueckLegen(); szenenInfo();
 }
 function easyNach(seite){
-  if (seite === 'pruefung') return easyZeigen(7);
-  if (seite === 'freigabe') return easyZeigen(pruefHinweis() ? 7 : 9);
-  if (seite === 'render') return easyZeigen(10);
+  if (seite === 'pruefung') return easyZeigen(8);
+  if (seite === 'freigabe') return easyZeigen(pruefHinweis() ? 8 : 10);
+  if (seite === 'render') return easyZeigen(11);
   const s = STAND.status || '';   // 'projekt': nicht aus laufenden Schritten herausreissen
-  if (EASY.schritt >= 5 && EASY.schritt <= 9) return easySpiegeln();
-  if (['konzept_wartet','claude_wartet'].includes(s)) return easyZeigen(6);
-  if (EASY.schritt > 4) easyZeigen(1);
+  if (EASY.schritt >= 6 && EASY.schritt <= 10) return easySpiegeln();
+  if (['konzept_wartet','claude_wartet'].includes(s)) return easyZeigen(7);
+  if (EASY.schritt > 5) easyZeigen(1);
 }
 document.querySelectorAll('nav button').forEach(b => b.addEventListener('click', () => {
   if (b.dataset.seite === 'easy') { if (!EASY.aktiv) easyBetreten(); return; }
   easyVerlassen();
   if (['projekt','pruefung','freigabe','render'].includes(b.dataset.seite)) { try { localStorage.setItem('uiModus', 'profi'); } catch(e) {} }
 }));
-$('easyProfi').onclick = () => { const z = EASY.schritt <= 6 ? 'projekt' : EASY.schritt <= 8 ? 'pruefung' : EASY.schritt === 9 ? 'freigabe' : 'render';
+$('easyProfi').onclick = () => { const z = EASY.schritt <= 7 ? 'projekt' : EASY.schritt <= 9 ? 'pruefung' : EASY.schritt === 10 ? 'freigabe' : 'render';
   easyVerlassen(); try { localStorage.setItem('uiModus', 'profi'); } catch(e) {} zuSeite(z); };
 $('easyZurueck').onclick = () => easyZeigen(EASY.schritt - 1);
 $('easyWeiter').onclick = async () => {
-  if ([4,5].includes(EASY.schritt) && nurLook()) return variante(false);
+  if ([5,6].includes(EASY.schritt) && nurLook()) return variante(false);
   const st = EASY_SCHRITTE[EASY.schritt - 1];
-  if (EASY.schritt === 6 && $('claudeKarte').style.display!=='none'){
+  if (EASY.schritt === 7 && $('claudeKarte').style.display!=='none'){
     if (!$('claudeAntwort').value.trim()) return $('claudeAntwort').focus();
     return $('claudeUebernehmen').click();
   }
-  if (EASY.schritt === 6 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none') return easyZeigen(7);
+  if (EASY.schritt === 7 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none') return easyZeigen(8);
   if (easyFehlerText(st.pruefen ? st.pruefen() : '')) return;
   if (st.weiter) { await st.weiter(); return; }
   const von = EASY.schritt;
-  if (EASY.schritt < 5) {
+  if (EASY.schritt < 6) {
     try { await eingabenSpeichern(true); } catch(e) { return easyFehlerText(e.message); }
   }
   if (EASY.aktiv && EASY.schritt === von) easyZeigen(von + 1);
 };
-// Konzept fertig (Status konzept_wartet) -> im Easy-Modus Schritt 6 neu aufbauen, damit die Karte erscheint
-new MutationObserver(() => { if (EASY.aktiv && EASY.schritt === 6) easySpiegeln(); })
+// Konzept fertig (Status konzept_wartet) -> im Easy-Modus Schritt 7 neu aufbauen, damit die Karte erscheint
+new MutationObserver(() => { if (EASY.aktiv && EASY.schritt === 7) easySpiegeln(); })
   .observe($('konzeptKarte'), {attributes:true, attributeFilter:['style']});
 
 
@@ -4989,7 +5127,7 @@ async function variante(kopie){
     lookInfo();
     await eingabenListe(p.name); await projekteLaden(); await standHolen();
     $('speicherInfo').textContent = '✓ ' + p.name;
-    if (EASY.aktiv) easyZeigen(p.prompts?7:p.konzept?6:1);
+    if (EASY.aktiv) easyZeigen(p.prompts?8:p.konzept?7:1);
     else zuSeite(p.prompts?'pruefung':'projekt');
   } catch(e){ alert(e.message); }
 }
@@ -5010,7 +5148,8 @@ document.addEventListener('input',e=>{
   if(e.target.closest('#szenen,#briefing,#besetzung,#format,[name=art]'))bau.zeigen();
 });
 renderKnopfPruefen();
-configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(darstellerLaden)
+kulStart();
+configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(kulQuellen).then(darstellerLaden)
   .then(standHolen).then(() => { let m = 'easy'; try { m = localStorage.getItem('uiModus') || 'easy'; } catch(e) {}
     if (m === 'easy' && document.querySelector('nav button.aktiv')?.dataset.seite === 'projekt') easyBetreten(); })
   .catch(e => $('fehler').textContent = e.message);

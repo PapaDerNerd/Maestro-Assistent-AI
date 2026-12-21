@@ -2,6 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.2.1 (21.12.2026)
+
+- Im neuen Easy-Schritt 4 und in der Profi-Ansicht unter der Besetzung kannst du Ortsplan und feste Gegenstände vor der KI-Regie festlegen. Der Schritt ist optional.
+- Übernimm Einträge aus einem gespeicherten Projekt oder lass Ollama Vorschläge aus Ortsbild oder Drehbuch machen. Deutsche Angaben kannst du vor der Planung ins Englische übersetzen.
+- Die KI-Regie und die Konzeptplanung erhalten die Angaben. Der Assistent setzt sie auch ohne Ortsbild in die Clips ein. Nachträgliche Korrekturen findest du aufklappbar in der Promptprüfung.
+
 ## 2.2.0 (21.12.2026)
 
 - Schritt 6 funktioniert ohne Ortsbild und ohne Ortsangabe. Prüfe die vorgeschlagenen Bildebenen oder wähle passende Elemente aus Drehbuch, Briefing und Ortssteckbrief. Die Besetzung gibt die Schreibweise vor.

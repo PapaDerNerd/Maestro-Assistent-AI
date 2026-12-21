@@ -748,7 +748,7 @@ Bitte Requisitennamen und Positionen prüfen.	Check prop names and positions.
 Bitte Drehbuch und Clipzuordnung prüfen.	Check script and clip assignment.
 der	the
 dem	the
-Bitte den Ort der festen Elemente in Schritt 6 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.	Complete the setting of fixed elements in step 6. The barrier between the characters has no setting.
+Bitte den Ort der festen Elemente in Schritt 7 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.	Complete the setting of fixed elements in step 7. The barrier between the characters has no setting.
 Bildbeschreibung (EN)	Image description (EN)
 Stühle|chairs	chairs
 Tür	Door
@@ -776,3 +776,7 @@ Doppelter Figurenname in Schritt 3. Bitte die Besetzung prüfen.	Duplicate cast 
 Wo im Bild soll {} sein? (optional)	Optional framing for {}?
 {} im Vordergrund	{} is in the foreground
 {} im Hintergrund	{} is in the background
+Bitte Ortsplan und Gegenstände vollständig auf Englisch eintragen oder übersetzen.	Complete the layout and fixed objects in English or translate them.
+Unvollständige Antwort von Ollama.	Incomplete response from Ollama.
+Bitte ein Ortsbild im Medienordner wählen.	Choose a location image in the media folder.
+{} steht {} dem {}	{} stands {} the {}

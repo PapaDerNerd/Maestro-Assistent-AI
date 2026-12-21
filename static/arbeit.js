@@ -11,6 +11,7 @@ const arbeit = (() => {
     test_pruefen:'test', 'benchmark/pruefen':'benchmark_pruefen'
   };
   const phasen = new Map(Object.entries({
+    kulisse:['Ortsplan und Gegenstände werden vorbereitet','Preparing layout and objects'],
     'werkstatt/stimme':['Stimmbeschreibung wird geprüft','Checking voice description'],
     'werkstatt/neues_bild':['Bildbeschreibung wird geprüft','Checking image description'],
     'werkstatt/bild':['Bildänderung wird geprüft','Checking image edit'],

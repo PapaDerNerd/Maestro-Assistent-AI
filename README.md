@@ -27,7 +27,7 @@ Agent-Access-Schnittstelle (Local MCP)**, ohne Klick-Automatisierung.
 ## Was er kann
 
 **Planen**
-- **★ Easy-Modus** in zehn Schritten oder **Profi-Ansicht** in vier Schritten – beide frei anwählbar, mit gemeinsamen Eingaben.
+- **★ Easy-Modus** in elf Schritten oder **Profi-Ansicht** in vier Schritten – beide frei anwählbar, mit gemeinsamen Eingaben.
 - **Musikvideo** aus Song und Suno-Text (Liedzeilen-Timing mit Whisper) oder **Kurzfilm** aus einem Drehbuch mit Dialogen.
 - **KI-Regie:** analysiert Projekt, Figuren und Bilder, stellt Rückfragen und schlägt einen bearbeitbaren Regieplan vor –
   lokal mit Ollama oder per Kopier-Brücke mit Claude, Gemini oder ChatGPT im Browser.
@@ -170,7 +170,7 @@ and checks the prompts and then drives Maestro **exclusively through Maestro's b
 invalidates the approval.
 
 **Features**
-- ★ Easy mode (10 steps) and Pro view (4 steps) · music videos from song and Suno lyrics (Whisper timing) or short
+- ★ Easy mode (11 steps) and Pro view (4 steps) · music videos from song and Suno lyrics (Whisper timing) or short
   films from a script with dialogue.
 - AI director with questions and an editable plan – local Ollama or copy bridge to Claude, Gemini or ChatGPT.
 - 🎨 Style selection (genre & mood plus visual look) and a scene kit (time of day, light, weather, camera, transitions, sound).
