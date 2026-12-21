@@ -193,6 +193,10 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     f = fenster[idx]
     voll = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
     dauer = round(min(voll, 5.0) if kurz else voll, 2)
+    if dauer < voll and haupt.get("beats"):
+        import handlung
+        raise MaestroFehler(handlung.msg("Bestätigte Handlungen erfordern den vollständigen Clip.",
+                                       "Confirmed actions require the full clip."))
     if dauer < voll and "<d>" in prompts[idx].get("video_prompt", "").lower():
         raise MaestroFehler("Dieser Clip enthält Dialog. Bitte „auf 5 s kürzen“ ausschalten, damit alle Zeilen vollständig bleiben.")
     aufl = aufl_wahl or aufloesung.test_aufloesung(haupt.get("format", "16:9"))

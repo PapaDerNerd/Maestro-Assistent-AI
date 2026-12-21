@@ -112,18 +112,21 @@ def get(h, url):
 
 
 def post(h, url, body):
-    if url.path in ("/api/kulisse", "/api/ki_regie"):
+    if url.path in ("/api/kulisse", "/api/ki_regie") or (url.path=="/api/handlung" and body.get("analyse")):
         if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
             return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
         try:
-            if url.path == "/api/kulisse":
+            if url.path=="/api/handlung":
+                import handlung
+                daten=dict(beats=handlung.vorschlag(ollama(),body))
+            elif url.path == "/api/kulisse":
                 daten = kulisse.vorschlag(body, CONFIG.get("medien_ordner"), ollama, ollama_bild)
             elif body.get("ziel") in claude_bruecke.ZIELE:
                 daten = ki_regie.kopieren(body)
             else:
                 daten = ki_regie.analysieren(body, ollama(), ollama_bild(), CONFIG)
             code = 200
-        except (ValueError, OllamaFehler, OSError) as exc:
+        except (ValueError, OllamaFehler, OSError, TypeError, KeyError) as exc:
             daten, code = {"fehler": str(exc)}, 400
         finally:
             ARBEIT.release()
@@ -408,6 +411,15 @@ def post(h, url, body):
             return h._json(briefing.antwort_lesen(body.get("text", "")))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
+    if url.path == "/api/handlung":
+        import handlung
+        try:
+            handlung.pruefen(body,entwurf=True)
+            rede=[d for s in handlung.struktur(body) for d in s["dialoge"]]
+            info,rot=handlung.zeit(body["beats"],rede,float(body.get("dauer") or 10))
+            return h._json(dict(info=info,rot=rot,dauer=handlung.schaetzung(body["beats"],rede)))
+        except (ValueError,TypeError,KeyError,OllamaFehler) as e:
+            return h._json({"fehler":str(e)},400)
     if url.path == "/api/drehbuch_umschreiben":
         text = (body.get("text") or "").strip()
         if len(text) < 10:
@@ -421,6 +433,8 @@ def post(h, url, body):
             return h._json({"fehler": str(e)}, 500)
     if url.path == "/api/plan":
         try:
+            import handlung
+            handlung.pruefen(body)
             kulisse.pruefen(body)
         except ValueError as exc:
             return h._json({"fehler": str(exc)}, 400)

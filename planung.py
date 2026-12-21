@@ -551,7 +551,12 @@ def plan_erstellen(eingabe: dict) -> None:
     if projekt.get("art") == "kurzfilm" or requisiten.kompakt(projekt):
         projekt["einblendungen"] = drehbuch.texte(projekt.get("szenen", ""))
         struktur = drehbuch.zerlegen(projekt.get("szenen", ""), planer.namen(projekt))
-        verteilung, warnungen = drehbuch.verteilen(struktur, fenster)
+        if projekt.get("beats"):
+            import handlung
+            handlung.pruefen(projekt)
+            verteilung, warnungen = handlung.verteilen(projekt,struktur,fenster), []
+        else:
+            verteilung, warnungen = drehbuch.verteilen(struktur, fenster)
         projekt["dialog_plan"] = {str(k): v for k, v in verteilung.items()}
         anzahl = sum(len(v) for v in verteilung.values())
         if anzahl:
@@ -559,7 +564,13 @@ def plan_erstellen(eingabe: dict) -> None:
         for w in warnungen:
             melden("Achtung: " + w)
     projekt.pop("dynamik",None)
-    projekt["hybrid"]=dialogplan.aktiv(projekt)
+    import handlung
+    projekt["hybrid"]=dialogplan.aktiv(projekt) or bool(projekt.get("beats"))
+    if projekt.get("beats"):
+        handlung.pruefen(projekt)
+        handlung.budget(projekt)
+        for w in projekt["zeitbudget"]:
+            melden(w["text"])
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
     if projekt.get("planer") in claude_bruecke.ZIELE:
         ziel = projekt["planer"]
@@ -673,6 +684,13 @@ def prompts_schreiben(konzept_neu_daten) -> None:
         fenster = neu
         projekt.update(_kontext=kontext, fenster=fenster, context_id=kontext["context_id"])
     if projekt.get("hybrid"):
+        import handlung
+        handlung.pruefen(projekt)
+        if projekt.get("beats"):
+            handlung.budget(projekt)
+            for w in projekt["zeitbudget"]:
+                if w["rot"]:
+                    raise ValueError(w["text"])
         projekt.update(dialogplan.pruefen(projekt,konzept_neu_daten or {}))
         prompts=[planer.kurzfilm_nachbearbeiten({},projekt,f) for f in fenster]
         for f,clip in zip(fenster,prompts):
@@ -747,6 +765,8 @@ def umbenennen(projekt, wahl):
             clip[feld] = "".join(teile)
     if not funde:
         raise ValueError("Requisitenname nicht im Prompt gefunden.")
+    for a in projekt.get("beats",[]):
+        a["en"]=rx.sub(neu,a["en"])
     for row in (projekt.get("dynamik") or {}).get("regie",[]):
         for feld in ("vor","nach"):
             row[feld]=rx.sub(neu,row[feld])

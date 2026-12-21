@@ -64,6 +64,13 @@ class RegieTest(unittest.TestCase):
     def test_kamera(self):
         p=projekt(FILM)
         t=bauen(p,[dict(REGIE[0],kamera="slow pan"),*REGIE[1:]])
+        self.assertNotIn("Slow pan",t)
+        self.assertIn("locked-off",t)
+        k=formular(p)
+        k["regie"]=p["dynamik"]["regie"]
+        k["regie"][0]["angenommen"]=True
+        p.update(dialogplan.pruefen(p,k))
+        t=planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]
         self.assertIn("Slow pan",t)
         self.assertNotIn("locked-off",t)
 

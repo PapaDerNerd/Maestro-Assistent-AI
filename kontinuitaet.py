@@ -183,6 +183,9 @@ def bericht(p, nr, text, vorher="", de=""):
         warn.append(dict(regel="kontinuitaet", stufe="rot" if rot else "gelb", fund=fund,
                          text=f"{einheit} {i} · "+(englisch if en else deutsch), korrigierbar=fix,
                          stellen=[fund] if fund else []))
+    if p.get("beats"):
+        import handlung
+        handlung.abdeckung(p,nr,planer.takttexte(text),hinweis)
     if p.get("dynamik"):
         import dynamik
         dynamik.pruefen(p,takte,planer.takttexte(text),hinweis)
@@ -302,7 +305,7 @@ def bericht(p, nr, text, vorher="", de=""):
 
 
 def kamera_geplant(p):
-    if any(r.get("kamera") not in (None,"","static camera") for r in (p.get("dynamik") or {}).get("regie",[])):
+    if any(r.get("angenommen") and r.get("kamera") not in (None,"","static camera") for r in (p.get("dynamik") or {}).get("regie",[])):
         return True
     if re.search(r"\b(?:slow (?:pan|zoom|pullback)|tracking shot)\b", belege(p), re.I):
         return True
@@ -334,6 +337,16 @@ def kamera_beruhigen(p, text):
 
 def pruefe_freigabe(projekt, nur=None):
     from mcp_client import MaestroFehler
+    if projekt.get("beats"):
+        import handlung
+        try:
+            handlung.pruefen(projekt)
+            handlung.budget(projekt)
+        except ValueError as exc:
+            raise MaestroFehler(str(exc)) from exc
+        for w in projekt["zeitbudget"]:
+            if w["rot"] and nur in (None,w["clip"]):
+                raise MaestroFehler(w["text"])
     vorher = ""
     import baukasten
     if konflikt := baukasten.konflikt(projekt):

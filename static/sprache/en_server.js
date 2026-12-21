@@ -469,7 +469,18 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Ungültige Szenenliste.": "Invalid scene list.",
 "Szenennummern prüfen.": "Check scene numbers.",
 "KI-Antwort fehlt. Handlung prüfen.": "Missing AI response. Check actions.",
-"Handlungsprüfung nicht verfügbar.": "Action review unavailable."
+"Handlungsprüfung nicht verfügbar.": "Action review unavailable.",
+"Text zu lang für einen Durchgang. Handlungsliste manuell anlegen.": "Too long for one pass. Enter actions manually.",
+"Keine Handlungen erkannt.": "No actions detected.",
+"Handlungsliste zum aktuellen Drehbuch bestätigen.": "Confirm actions for this script.",
+"Szene oder Dialogzeile fehlt.": "Missing scene or line.",
+"Reihenfolge der Handlungen prüfen.": "Check action order.",
+"Ungültige Handlung.": "Invalid action.",
+"Handlung und englische Bewegung prüfen.": "Check action and English movement.",
+"Handlungen und Clipzuordnung prüfen.": "Check actions and clip assignment.",
+"Ungültige oder doppelte ID.": "Invalid or duplicate ID.",
+"Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.": "More clips than beats. Split scenes or shorten the film.",
+"Bestätigte Handlungen erfordern den vollständigen Clip.": "Confirmed actions require the full clip."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -817,6 +828,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Style: contradicting look terms removed in clip $1"
 ],
 [
+"Voraussetzung (.+?) fehlt, ist optional oder kommt zu spät\\.",
+"Prerequisite $1 missing, optional or too late."
+],
+[
 "Clip (.+?): (.+?) – das erste gute Bild wird so lange gehalten\\.",
 "Clip $1: $2 – the first good frame is held until then."
 ],
@@ -839,6 +854,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Version (.+?) ist nicht neuer als die installierte \\((.+?)\\)\\.",
 "Version $1 is not newer than the installed one ($2)."
+],
+[
+"Sprache (.+?) s, gesamt ca\\. (.+?) s bei (.+?) s\\. Vorschlag (.+?) Clips",
+"Speech $1 s, estimated total $2 s in $3 s. Consider $4 clips"
 ],
 [
 "ffmpeg konnte die Abschnitte nicht ausschneiden:\\s*(.*)",
@@ -1085,6 +1104,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Optional framing for $1?"
 ],
 [
+"(.*?) – fehlt, geändert oder verschoben\\.",
+"$1 – missing, changed or moved."
+],
+[
 "Modell: H3 Fused 4\\-Step, (.+?), Clip (.+?) s",
 "Model: H3 Fused 4-Step, $1, clip $2 s"
 ],
@@ -1291,6 +1314,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?) – Bitte Position prüfen\\.",
 "$1 – Check position."
+],
+[
+"(.*?) · möglicher Schnitt nach (.*)",
+"$1 · possible cut after $2"
 ],
 [
 "Benchmark C: fertig nach (.*)",

@@ -790,3 +790,18 @@ Szene {} · Handlung fehlt oder geändert: 	Scene {} · Action missing or edited
 Handlungen manuell prüfen: 	Check actions manually:
 Handlungsprüfung · 	Checking actions ·
 Handlungsprüfung nicht verfügbar.	Action review unavailable.
+ · möglicher Schnitt nach {}	 · possible cut after {}
+Text zu lang für einen Durchgang. Handlungsliste manuell anlegen.	Too long for one pass. Enter actions manually.
+Keine Handlungen erkannt.	No actions detected.
+Handlungsliste zum aktuellen Drehbuch bestätigen.	Confirm actions for this script.
+Szene oder Dialogzeile fehlt.	Missing scene or line.
+Reihenfolge der Handlungen prüfen.	Check action order.
+Ungültige Handlung.	Invalid action.
+Handlung und englische Bewegung prüfen.	Check action and English movement.
+Sprache {} s, gesamt ca. {} s bei {} s. Vorschlag {} Clips	Speech {} s, estimated total {} s in {} s. Consider {} clips
+Handlungen und Clipzuordnung prüfen.	Check actions and clip assignment.
+Ungültige oder doppelte ID.	Invalid or duplicate ID.
+Voraussetzung {} fehlt, ist optional oder kommt zu spät.	Prerequisite {} missing, optional or too late.
+ – fehlt, geändert oder verschoben.	 – missing, changed or moved.
+Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.	More clips than beats. Split scenes or shorten the film.
+Bestätigte Handlungen erfordern den vollständigen Clip.	Confirmed actions require the full clip.

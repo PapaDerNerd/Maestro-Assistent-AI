@@ -228,9 +228,11 @@ def ablauf(p,nr,einzeln=False):
                     aktionen[k]=m[1].lower()
         for j,d in enumerate(s["dialoge"] or [None]):
             clip=ziele.pop(0) if d and ziele else ((index+1)*anzahl-1)//len(sz)+1
+            if p.get("beats"):
+                clip=p.get("beat_slots",{}).get(f"{index+1}.{j+1}",clip)
             if clip==nr:
                 folge.append(dict(vor=dict(start if not j else stand),nach=dict(stand),position=dict(pos),
-                                  dialog=d,szene=t if not j else "",ankunft=ankunft if not j else None,nr=index+1,aktionen=aktionen if not j else {}))
+                                  zeile=j+1,dialog=d,szene=t if not j else "",ankunft=ankunft if not j else None,nr=index+1,aktionen=aktionen if not j else {}))
     # Stumme Aktionen gehören zum benachbarten Dialog. Die einzelnen
     # Übergänge bleiben erhalten, auch bei mehreren Besitzerwechseln.
     if einzeln or not any(x["dialog"] for x in folge):
@@ -289,7 +291,7 @@ def _ortsfester_dialog(p, nr, takte, settings):
 
 
 def geruest(p,nr,shots,dauer,aktionen=None):
-    import planer, baukasten, dynamik
+    import planer, baukasten, dynamik, handlung
     takte=ablauf(p,nr)
     if not takte:
         return shots
@@ -301,7 +303,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
     figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
     kurz = any((t["dialog"] or {}).get("emotion") not in (None, "neutral") for t in takte)
     fest = _ortsfester_dialog(p, nr, takte, settings)
-    if any(dynamik.takt(p,t).get("kamera") not in (None,"","static camera") and
+    def angenommen(regie):
+        return regie.get("kamera") if regie.get("angenommen") else ""
+    if any(angenommen(dynamik.takt(p,t)) not in (None,"","static camera") and
            not baukasten.effektiv(settings,t["nr"]).get("camera") for t in ablauf(p,nr,einzeln=True)):
         fest=False
     vorige_position = None
@@ -408,9 +412,11 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                     aktion.append(satz)
             regie=dynamik.takt(p,takt)
             if takt is not x and not fest:
-                kamera_stumm=baukasten.effektiv(settings,takt["nr"]).get("camera") or regie.get("kamera")
+                kamera_stumm=baukasten.effektiv(settings,takt["nr"]).get("camera") or angenommen(regie)
                 if kamera_stumm in dynamik.KAMERAS and kamera_stumm:
                     aktion.insert(0,kamera_stumm.capitalize())
+            if takt is not x:
+                handlung.ergaenzen(aktion,handlung.am_takt(p,takt))
             if regie.get("vor"):
                 aktion.append(regie["vor"])
             if (takt is not x or not takt["dialog"]) and regie.get("nach"):
@@ -445,6 +451,10 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             empfaenger=[n for k,n in x["nach"].items() if n!=x["vor"].get(k) and not n.startswith("on ")]
             if len(empfaenger)==1:
                 nach=(nach+" "+empfaenger[0]+"'s proud grin freezes.").strip()
+        handlung.ergaenzen(aktion,handlung.am_takt(p,x))
+        danach=[nach] if nach else []
+        handlung.ergaenzen(danach,handlung.am_takt(p,x,True))
+        nach=". ".join(danach)
         regie=dynamik.takt(p,x)
         if x["dialog"] and regie.get("nach"):
             nach=". ".join(filter(None,[nach.rstrip("."),regie["nach"]]))
@@ -488,7 +498,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                         vor=[re.sub(r"\bon the "+re.escape(ding)+r"\b","on the "+voll,s) for s in vor]
                     break
         wahl=baukasten.effektiv(settings,x["nr"])
-        kamera=wahl.get("camera") or regie.get("kamera")
+        kamera=wahl.get("camera") or angenommen(regie)
         fenster=any(r.startswith("Seen from outside, ") for r in barrieren)
         if i and not fest and fenster and not kamera and not wahl.get("framing") and not re.search(
                 r"\b(?:Totale|wide shot|Nahaufnahme|close-up)\b",x["szene"],re.I):
@@ -514,6 +524,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if kurz:
             vor = raum + vor
+        if not vor and nach and p.get("beats"):
+            vor=["The speaker is visible"]
         if not vor:
             vor=[name+" stays in place" if name else "The camera stays steady"]
         schluss = position + ende

@@ -33,6 +33,7 @@ const arbeit = (() => {
     vision:['Bilder und Projekt werden analysiert','Analysing images and project'],
     briefing_vorschlag:['Briefing wird erstellt','Preparing brief'],
     briefing_antwort:['Briefing wird geprüft','Checking brief'],
+    handlung:['Handlungsliste wird geprüft','Checking actions'],
     drehbuch_umschreiben:['Drehbuch wird überarbeitet','Revising screenplay'],
     prompt_fix:['Prompt wird korrigiert','Correcting prompt'],
     prompt_sprache:['Prompt wird übersetzt','Translating prompt'],

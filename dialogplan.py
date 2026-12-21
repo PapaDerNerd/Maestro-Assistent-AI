@@ -221,7 +221,7 @@ def auftrag(p, regie=False):
     if regie:
         import dynamik
         daten.update(rows=dynamik.zeilen(p),cameras=dynamik.KAMERAS,fixed_actions=dynamik.basis(p),
-                     idea=p.get("briefing",""),cast=[dict(name=b.get("label"),look=b.get("steckbrief","")) for b in p.get("bilder",[]) if b.get("rolle")=="character"],language="English" if sprache.englisch() else "German")
+                     idea=p.get("idee_original") or p.get("briefing",""),confirmed=p.get("beats",[]),cast=[dict(name=b.get("label"),look=b.get("steckbrief","")) for b in p.get("bilder",[]) if b.get("rolle")=="character"],language="English" if sprache.englisch() else "German")
         daten["response"].update(bogen="",regie=[dict(nr=z["nr"],vor="",nach="",gast=False,kamera="",hinweis="") for z in daten["rows"]])
         zusatz=" Summarize the dramatic arc in bogen in UI language. For regie only: "+" ".join(dynamik.REGEL.split())+" "
     return (zusatz+"Return only the JSON object under response. Fill en with an English noun phrase without articles. "
@@ -313,6 +313,9 @@ def entwurf(p,antwort):
 def pruefen(p,k):
     def fehler():
         raise ValueError("Check prop names and positions." if sprache.englisch() else "Bitte Requisitennamen und Positionen prüfen.")
+    for w in p.get("zeitbudget",[]):
+        if w["rot"]:
+            raise ValueError(w["text"])
     liste={}
     if not isinstance(k,dict) or not isinstance(k.get("motive"),list):
         fehler()
@@ -350,7 +353,7 @@ def pruefen(p,k):
     regie=p.get("dynamik") or {}
     if regie and "regie" in k:
         import dynamik
-        regie=dynamik.lesen(p,dict(regie=k["regie"],bogen=regie["bogen"]))
+        regie=dynamik.lesen(p,dict(regie=k["regie"],bogen=regie["bogen"]),formular=True)
     return dict(dynamik=regie,requisit_namen=liste,standorte=stand,ortsbezug=ort,positionsliste=[dict(z,wert=w.strip()) for z,w in zip(zeilen,werte)],
                 konzept=dict(motive=list(k["motive"]),shots=[]))
 

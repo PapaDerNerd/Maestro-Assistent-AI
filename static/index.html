@@ -508,6 +508,15 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
         <button class="knopf zweit" style="margin:0;display:none" id="rueckKnopf">↶ Rückgängig</button>
       </div>
       <p class="hinweis" id="umschreibInfo" role="status" aria-live="polite"></p>
+      <section id="beatPanel">
+        <h3 id="beatTitel"></h3><details id="beatQuelle"><summary></summary><p id="beatOriginal" style="white-space:pre-wrap"></p></details>
+        <p id="beatHilfe" class="hinweis"></p><div id="beatRows"></div>
+        <button id="beatAnalyse" class="knopf zweit"></button>
+        <button id="beatPlus" class="knopf zweit"></button>
+        <button id="beatOk" class="knopf"></button>
+        <button id="beatDauer" class="knopf zweit" hidden></button>
+        <p id="beatStatus" role="status" class="hinweis"></p>
+      </section>
       <div id="emotionListe"></div>
       <p class="w-rot" role="alert" id="emotionFehler"></p>
       <div id="sprecherText" role="status"></div>
@@ -2120,7 +2129,7 @@ function kulKorrektur(d){
 }
 
 function formularDaten(){
-  const d = {...kulDaten(), ...bau?.daten(), art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
+  const d = {...beatDaten(), ...kulDaten(), ...bau?.daten(), art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
   FELDER.forEach(f => { const el = $(f); if (el) d[f] = el.type === 'checkbox' ? el.checked : el.value; });
   return d;
 }
@@ -2134,6 +2143,7 @@ async function formularSetzen(d){
   if (art) { art.checked = true; artUmschalten(); }
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
     if (el.type === 'checkbox') el.checked = !!d[f]; else el.value = d[f]; });
+  beatLaden(d);
   await aufloesungenLaden();
   if (d.aufloesung) $('aufloesung').value = d.aufloesung;
   GEWAEHLT = {}; Object.entries(d.besetzung || {}).forEach(([p, g]) => GEWAEHLT[p] = {...g});
@@ -2148,7 +2158,7 @@ async function formularSetzen(d){
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
@@ -2482,6 +2492,12 @@ $('briefingAntwortNehmen').onclick = async () => {
 $('briefingBrueckeZu').onclick = () => { $('briefingBruecke').style.display = 'none'; };
 
 $('planKnopf').onclick = async () => {
+  if(projektArt()==='kurzfilm' && beatRows.length && (!beatScript||beatScript!==$('szenen').value)){
+    $('fehler').textContent=uiText('Bitte Handlungsliste im Drehbuch bestätigen.','Confirm the action list in the script.');
+    if(EASY.aktiv)easyZeigen(2);
+    $('beatStatus').textContent=$('fehler').textContent;
+    $('beatPanel').scrollIntoView();return;
+  }
   if(projektArt()==='kurzfilm' && $('emotionFehler').textContent){
     $('fehler').textContent=$('emotionFehler').textContent;return;
   }
@@ -2499,7 +2515,7 @@ $('planKnopf').onclick = async () => {
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
-    Object.assign(daten, {dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
+    Object.assign(daten, {...beatDaten(),dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
     if (!daten.briefing.trim() && !daten.szenen.trim()) { $('fehler').textContent = 'Bitte Story oder Szenen beschreiben.'; return; }
   } else {
     Object.assign(daten, {song:$('song').value, name:$('name').value || name($('song').value).replace(/\.[^.]+$/,''),
@@ -3619,6 +3635,114 @@ const VORLAGEN = {
   action: "1. Totale: Ort, Wetter, Stimmung, {A} läuft auf die Kamera zu\n2. Nahaufnahme: {A} bleibt stehen und blickt sich um\n3. Etwas passiert: eine Tür fliegt auf, ein Verfolger taucht auf\n4. {A} rennt los, die Kamera folgt von der Seite\n5. Schlussbild: {A} in Sicherheit, atmet durch",
   werbung: "1. Problem: {A} ärgert sich über etwas Alltägliches\n2. Das Produkt erscheint groß im Bild\n3. {A} benutzt es und lächelt\n{A}: Kurzer Werbesatz!\n4. Produkt in der Mitte, ruhiger Hintergrund"
 };
+let beatOriginal='', beatScript='', beatRows=[], beatNext=1;
+function beatDaten(){
+  if(projektArt()!=='kurzfilm')return {};
+  return {idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
+}
+function beatLaden(p){
+  beatOriginal=p.idee_original||'';
+  beatRows=structuredClone(p.beats||[]);
+  beatScript=p.beat_script||'';
+  beatNext=Math.max(p.beat_next||1,...beatRows.map(a=>1+Number(a.id.slice(1))));
+  beatZeigen();
+}
+function beatAendern(){
+  beatScript='';
+  $('beatDauer').hidden=true;
+  $('beatStatus').textContent=beatRows.length?uiText('Liste erneut bestätigen.','Confirm the list again.'):'';
+  projGeaendert();
+}
+function beatZeigen(){
+  const area=$('beatRows'), t=uiText;
+  $('beatDauer').hidden=true;
+  $('beatTitel').textContent=t('Handlung und Reihenfolge','Actions and sequence');
+  $('beatAnalyse').textContent=t('Mit Ollama vorschlagen','Suggest with Ollama');
+  $('beatPlus').textContent=t('+ Handlung','+ Action');
+  $('beatOk').textContent=t('Liste prüfen und bestätigen','Review and confirm');
+  $('beatOk').hidden=!beatRows.length;
+  $('beatOriginal').textContent=beatOriginal;
+  $('beatQuelle').hidden=!beatOriginal;
+  $('beatQuelle').querySelector('summary').textContent=t('Originalidee ansehen','View original idea');
+  $('beatHilfe').textContent=t('Die erste Analyse sichert den Originaltext. 0 bedeutet vor dem Dialog oder stumm. 2 bedeutet nach der zweiten Zeile dieser Szene. Voraussetzungen mit Komma trennen.','The first analysis saves the source. 0 means before speech or silent. 2 means after line two of this scene. Separate prerequisites with commas.');
+  area.replaceChildren();
+  $('beatStatus').textContent=beatRows.length?(beatScript=== $('szenen').value && beatScript?t('✓ Bestätigt','✓ Confirmed'):t('Bitte Liste bestätigen.','Please confirm.')):'';
+  beatRows.forEach((a,i)=>{
+    const row=document.createElement('div');
+    row.className='karte';
+    const field=(k,label,type='text')=>`<label>${label}<input name="${k}" type="${type}" ${type==='number'?'min="0" step="1"':''}></label>`;
+    row.innerHTML=`<strong>${esc(a.id)}</strong>
+      <label style="display:inline"><input type="checkbox" name="pflicht" style="width:auto"> ${t('Pflicht','Required')}</label>
+      <button type="button" class="knopf zweit" data-dir="-1" aria-label="${t('Nach oben','Up')}">↑</button>
+      <button type="button" class="knopf zweit" data-dir="1" aria-label="${t('Nach unten','Down')}">↓</button>
+      <button type="button" class="knopf zweit" data-dir="0">${t('Entfernen','Remove')}</button>
+      <div class="zeile3">${field('text',t('Handlung','Action'))}${field('en',t('Sichtbare Aktion · Englisch','Visible action · English'))}${field('typ',t('Bedeutung','Purpose'))}</div>
+      <div class="zeile3">${field('szene',t('Szene','Scene'),'number')}${field('nach',t('Nach Dialogzeile','After line'),'number')}${field('voraus',t('Benötigt z. B. B1, B2','Requires e.g. B1, B2'))}</div>
+      <label>${t('Zeitbedarf','Timing')}<select name="zeit"></select></label>`;
+    if(a.szene===0)row.querySelector('[name=szene]').style.borderColor='var(--rot,red)';
+    const sel=row.querySelector('select');
+    [['parallel','Gleichzeitig','Simultaneous'],['teil','Teilweise gleichzeitig','Overlap'],['solo','Eigene Zeit','Separate'],['wechsel','Übergabe oder Tausch','Transfer or swap']].forEach(([v,de,en])=>sel.add(new Option(t(de,en),v)));
+    for(const el of row.querySelectorAll('[name]')){
+      const k=el.name;
+      if(k==='pflicht')el.checked=a[k];else el.value=k==='voraus'?a[k].join(', '):a[k];
+      el.oninput=()=>{
+        a[k]=k==='pflicht'?el.checked:k==='voraus'?el.value.toUpperCase().split(/[,\s]+/).filter(Boolean):el.type==='number'?Number(el.value):el.value;
+        beatAendern();
+      };
+    }
+    for(const b of row.querySelectorAll('button')){
+      const dir=Number(b.dataset.dir);
+      b.disabled=i+dir<0||i+dir>=beatRows.length;
+      b.onclick=()=>{
+        if(!dir && !confirm(t('Diese Handlung entfernen?','Remove this action?')))return;
+        beatRows.splice(i,1);
+        if(dir)beatRows.splice(i+dir,0,a);
+        beatAendern();beatZeigen();
+      };
+    }
+    area.append(row);
+  });
+}
+async function beatPruefen(analyse){
+  const script=$('szenen').value;
+  if(!script.trim())return $('beatStatus').textContent=uiText('Erst Drehbuch eintragen.','Enter a script first.');
+  if(analyse&&beatRows.length&&!confirm(uiText('Liste durch neue Vorschläge ersetzen?','Replace list with new suggestions?')))return;
+  beatOriginal ||= script;
+  const before=JSON.stringify(beatRows);
+  try{
+    const r=await api('/api/handlung',{...beatDaten(),analyse,szenen:script,namen:echteNamen(),dauer:+$('dauer').value});
+    if(script!==$('szenen').value||before!==JSON.stringify(beatRows))return;
+    if(analyse){
+      beatRows=r.beats;beatNext=beatRows.length+1;beatAendern();beatZeigen();
+      if(beatRows.some(a=>a.szene===0)){
+        $('beatStatus').className='w-rot';
+        $('beatStatus').textContent=uiText('Szene 0 bedeutet, dass die Handlung fehlt oder abweicht. Drehbuch prüfen und zuordnen.','Scene 0 means missing or changed action. Review the script and assign a scene.');
+      }
+    }else{
+      beatScript=script;projGeaendert();
+      const dauer=Math.ceil(r.dauer);
+      $('beatDauer').hidden=!r.info||dauer>300;
+      $('beatDauer').textContent=uiText('Für Neuplanung übernehmen · ','Use for replanning · ')+dauer+' s';
+      $('beatDauer').onclick=()=>{
+        $('dauer').value=dauer;$('dauer').dispatchEvent(new Event('input',{bubbles:true}));
+        $('beatDauer').hidden=true;beatPruefen(false);
+      };
+      $('beatStatus').textContent=uiText('✓ Bestätigt. ','✓ Confirmed. ')+(r.info||'');
+      $('beatStatus').className=r.rot?'w-rot':r.info?'w-gelb':'hinweis';
+    }
+  }catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
+}
+$('beatAnalyse').onclick=()=>beatPruefen(true);
+$('beatOk').onclick=()=>beatPruefen(false);
+$('beatPlus').onclick=()=>{
+  beatOriginal ||= $('szenen').value;
+  const last=beatRows.at(-1);
+  beatRows.push({id:'B'+beatNext++,text:'',en:'',typ:'',pflicht:true,szene:last?.szene||1,nach:last?.nach||0,voraus:[],zeit:'solo'});
+  beatAendern();beatZeigen();
+};
+$('szenen').addEventListener('input',()=>{if(beatRows.length)beatAendern();});
+beatZeigen();
+
 function echteNamen(){ return Object.values(GEWAEHLT).filter(g => g.rolle === 'character').map(g => (g.label||'').trim()).filter(Boolean); }
 let DREHBUCH_VORHER = null;
 $('vorlage').onchange = () => {
@@ -3638,7 +3762,10 @@ $('umschreibKnopf').onclick = async () => {
   try {
     const d = await api('/api/drehbuch_umschreiben', {text, namen: echteNamen(), dauer: +$('dauer').value || 30, erfinden: $('erfinden').checked});
     DREHBUCH_VORHER = $('szenen').value; $('rueckKnopf').style.display = '';
+    beatOriginal ||= $('szenen').value.trim()?$('szenen').value:$('briefing').value;
     $('szenen').value = d.text;
+    beatAendern();beatZeigen();
+    if(!beatRows.length) await beatPruefen(true);
     $('umschreibInfo').textContent = '✅ Umgeschrieben. Bitte durchlesen und anpassen. ' + (d.hinweis ? 'KI: ' + d.hinweis + ' ' : '') + (d.warnungen || []).map(w => '⚠️ ' + w).join(' ');
     szenenInfo();
   } catch (e) { $('umschreibInfo').textContent = '❌ ' + e; }
@@ -3764,6 +3891,7 @@ function emotionZeilen(db){
   }
 }
 function szenenInfo(){
+  if($('beatRows').children.length && beatScript && beatScript!==$('szenen').value)beatAendern();
   const db = drehbuchZerlegen($('szenen').value);
   const n = db.szenen.length || (db.dialoge.length ? 1 : 0);
   const d = +$('dauer').value || 0;
@@ -3918,6 +4046,13 @@ function regieZeigen(plan){
     row.querySelector('[name=nach]').value=z.nach;
     row.querySelector('[name=gast]').checked=z.gast;
     const select=row.querySelector('select');
+    const accept=document.createElement('label');
+    accept.innerHTML='<input name="angenommen" type="checkbox" style="width:auto"> '+uiText('Kameravorschlag übernehmen','Accept camera suggestion');
+    const check=accept.firstChild;
+    check.checked=!!z.angenommen;
+    select.onchange=()=>{check.checked=!!select.value;accept.hidden=!select.value;};
+    accept.hidden=!z.kamera;
+    select.parentNode.after(accept);
     kameras.forEach((v,i)=>select.add(new Option(labels[i],v,false,z.kamera===v)));
     block.append(row);
   }
@@ -3926,11 +4061,27 @@ function regieLesen(){
   return [...$('bewegungen').children].filter(e=>e.dataset.scene).map(row=>{
     const feld=k=>row.querySelector('[name='+k+']');
     return {nr:Number(row.dataset.scene),vor:feld('vor').value,nach:feld('nach').value,
-      kamera:feld('kamera').value,gast:feld('gast').checked,hinweis:row.querySelector('.w-gelb').textContent};
+      kamera:feld('kamera').value,angenommen:feld('angenommen').checked,gast:feld('gast').checked,hinweis:row.querySelector('.w-gelb').textContent};
   });
 }
 function konzeptZeigen(p){
   regieZeigen(p.hybrid && p.dynamik);
+  if(p.beat_plan?.length){
+    const summary=document.createElement('div');
+    summary.className='karte';
+    for(const slot of p.beat_plan){
+      const a=p.beats.find(x=>x.id===slot.id);
+      if(!a)continue;
+      const line=document.createElement('p');
+      line.textContent=a.id+' · Clip '+slot.clip+uiText(' · Takt ',' · Beat ')+slot.takt+' · '+a.text+' → '+a.en;
+      summary.append(line);
+    }
+    $('bewegungen').prepend(summary);
+  }
+  for(const w of p.zeitbudget||[]){
+    const info=document.createElement('p');info.className=w.rot?'w-rot':'w-gelb';
+    info.textContent='Clip '+w.clip+' · '+w.text;$('bewegungen').prepend(info);
+  }
   const hybrid=!!p.hybrid;
   $('konzeptKarte').dataset.hybrid=hybrid?'1':'0';
   $('konzeptKarte').querySelector('p.hinweis').hidden=hybrid;
