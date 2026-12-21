@@ -60,8 +60,17 @@ def figuren(p):
     return list(namen.values())
 
 
+def kulissenanker(p):
+    import steckbrief
+    for e in steckbrief.ortsplan(p):
+        yield e["ding"], e["lage"]
+    for e in steckbrief.gegenstaende(p):
+        yield e["name"], e["lage"] + " " + e["aussehen"] + " " + e["haltung"]
+
+
 def kontext(p):
     return " ".join([p.get("briefing") or "", ortstexte(p),
+        *(name+" "+lage for name,lage in kulissenanker(p)),
         *(b.get("label","") for b in p.get("bilder",[]) if b.get("rolle")=="scene")])
 
 
@@ -107,7 +116,7 @@ ELEMENTE = [
 ]
 
 
-def auswahl(text, start):
+def auswahl(text, start, projekt=None):
     """Sichtbare Anker zuerst. Niemals eine Position ohne Entscheidung setzen."""
     ort={}
     for _,_,a in start.values():
@@ -117,6 +126,10 @@ def auswahl(text, start):
     for name,en,alias,regeln in ELEMENTE:
         if re.search(r"\b(?:"+"|".join(filter(None,[name,en,alias]))+r")\b",text,re.I):
             ort[en]=(name,regeln)
+    for ding, _ in kulissenanker(projekt or {}):
+        en = ding.removeprefix("the ")
+        if englisch(en):
+            ort.setdefault(en, (en, ["vor","neben","hinter"]))
     return ort
 
 
@@ -128,7 +141,7 @@ def fragen(p):
     start=ortsangaben(sz[0]["text"],namen)
     en=sprache.englisch()
     aus=[]
-    elemente=auswahl(sz[0]["text"]+" "+kontext(p),start)
+    elemente=auswahl(sz[0]["text"]+" "+kontext(p),start,p)
     for n in namen:
         if n in start or entscheidung(p,n):
             continue
@@ -157,6 +170,13 @@ def entscheidung(p,n):
             for de,en in (("Vordergrund","foreground"),("Hintergrund","background")):
                 if re.search(r"\b"+re.escape(n)+rf" (?:im {de}|is in the {en})\b",zeile,re.I):
                     return ("is","in",en)
+            for ding, _ in kulissenanker(p):
+                anker=ding.removeprefix("the ")
+                if not englisch(anker):
+                    continue
+                for de in ("vor","neben","hinter"):
+                    if zeile.strip() in (f"{n} steht {de} dem {anker}", f"{n} stands {REL[de]} the {anker}"):
+                        return ("stands",REL[de],anker)
             angabe=ortsangaben(zeile,[n]).get(n)
             if angabe:
                 return angabe
@@ -243,7 +263,7 @@ def entwurf(p,antwort):
     for z in zeilen:
         a=z["anker"]
         en=requisiten.ORTE.get(a.lower()) or next((e for name,e,_,_ in ELEMENTE if a in (name,e)),"") or uebersetzt.get(a)
-        if a in ("foreground","background"):
+        if a in ("foreground","background") or any(a==ding.removeprefix("the ") and englisch(a) for ding,_ in kulissenanker(p)):
             en=a
         if a and not en:
             en=next((x["en"] for x in antwort["positionen"] if isinstance(x,dict) and
@@ -254,7 +274,7 @@ def entwurf(p,antwort):
     for z in zeilen:
         gruppe=[x for x in zeilen if (x["clip"],x["shot"])==(z["clip"],z["shot"])]
         start={x["figur"]:(x["verb"],x["relation"],x["anker"]) for x in gruppe if x["anker"]}
-        elemente=auswahl(texte[z["clip"],z["shot"]]+" "+profil,start)
+        elemente=auswahl(texte[z["clip"],z["shot"]]+" "+profil,start,p)
         for o in vorschlaege:
             elemente.setdefault(o["en"].removeprefix("inside the "),(o["de"],["in","vor","neben"]))
         for x in gruppe:
@@ -317,7 +337,7 @@ def pruefen(p,k):
         for shots in stand.values():
             for positionen in shots.values():
                 if verankern(dict(p,ortsbezug=""),positionen)[1]:
-                    raise ValueError("Complete the setting of fixed elements in step 6. The barrier between the characters has no setting." if sprache.englisch() else "Bitte den Ort der festen Elemente in Schritt 6 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.")
+                    raise ValueError("Complete the setting of fixed elements in step 7. The barrier between the characters has no setting." if sprache.englisch() else "Bitte den Ort der festen Elemente in Schritt 7 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.")
     return dict(requisit_namen=liste,standorte=stand,ortsbezug=ort,positionsliste=[dict(z,wert=w.strip()) for z,w in zip(zeilen,werte)],
                 konzept=dict(motive=list(k["motive"]),shots=[]))
 

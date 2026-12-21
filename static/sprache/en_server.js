@@ -439,7 +439,7 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Bitte Drehbuch und Clipzuordnung prüfen.": "Check script and clip assignment.",
 "der": "the",
 "dem": "the",
-"Bitte den Ort der festen Elemente in Schritt 6 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.": "Complete the setting of fixed elements in step 6. The barrier between the characters has no setting.",
+"Bitte den Ort der festen Elemente in Schritt 7 ergänzen. Die Barriere zwischen den Figuren ist keinem Ort zugeordnet.": "Complete the setting of fixed elements in step 7. The barrier between the characters has no setting.",
 "Bildbeschreibung (EN)": "Image description (EN)",
 "Stühle|chairs": "chairs",
 "Tür": "Door",
@@ -461,7 +461,10 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Dialogzeiten müssen innerhalb des Clips liegen und in aufsteigender Reihenfolge auf Shot 1 folgen.": "Dialogue timestamps must fall inside the clip and increase from shot 1 onward.",
 "Jede Dialogzeile braucht einen eigenen Takt mit genau einem Dialog.": "Each dialogue line needs its own beat with exactly one spoken line.",
 "Anzahl der Abschnitte weicht vom Drehbuch ab.": "Beat count differs from the script.",
-"Doppelter Figurenname in Schritt 3. Bitte die Besetzung prüfen.": "Duplicate cast name in step 3."
+"Doppelter Figurenname in Schritt 3. Bitte die Besetzung prüfen.": "Duplicate cast name in step 3.",
+"Bitte Ortsplan und Gegenstände vollständig auf Englisch eintragen oder übersetzen.": "Complete the layout and fixed objects in English or translate them.",
+"Unvollständige Antwort von Ollama.": "Incomplete response from Ollama.",
+"Bitte ein Ortsbild im Medienordner wählen.": "Choose a location image in the media folder."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

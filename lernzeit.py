@@ -20,7 +20,7 @@ _generation = 0
 AUFGABEN = {
     "werkstatt/stimme", "werkstatt/neues_bild", "werkstatt/bild",
     "plan", "konzept_neu", "konzept_uebernehmen", "claude_antwort", "pruefen", "test_pruefen",
-    "ki_regie", "steckbrief_aus_bild", "steckbrief_uebersetzen", "prompt_sprache", "prompt_fix",
+    "kulisse", "ki_regie", "steckbrief_aus_bild", "steckbrief_uebersetzen", "prompt_sprache", "prompt_fix",
     "briefing_vorschlag", "drehbuch_umschreiben", "song_analyse", "look", "duplizieren",
     "nachdreh/prompt", "nachdreh/pruefen", "nachdreh/reihe_pruefen",
 }
@@ -200,9 +200,11 @@ def profil(art, d):
     p = basis(art)
     projekt = d if art in ("plan","ki_regie","briefing_vorschlag","drehbuch_umschreiben") else AKTUELL
     bilder = projekt.get("bilder") or []
-    vision = art=="steckbrief_aus_bild" or (art=="ki_regie" and d.get("bildanalyse") and bilder)
+    if art == "kulisse":
+        p["aktion"] = d.get("aktion")
+    vision = (art=="kulisse" and d.get("aktion")=="image") or art=="steckbrief_aus_bild" or (art=="ki_regie" and d.get("bildanalyse") and bilder)
     if vision:
-        pfade = [d.get("pfad")] if art=="steckbrief_aus_bild" else [b.get("pfad") for b in bilder]
+        pfade = [d.get("bild")] if art=="kulisse" else [d.get("pfad")] if art=="steckbrief_aus_bild" else [b.get("pfad") for b in bilder]
         root = CONFIG.get("medien_ordner")
         groessen = []
         for pfad in pfade:
@@ -211,7 +213,7 @@ def profil(art, d):
                 if groesse:
                     groessen.append("%dx%d"%groesse)
         p.update(bilder=len(pfade), pixel=sorted(groessen), bildmodell=CONFIG.get("ollama_bildmodell"))
-    if not art.startswith("werkstatt/") and art not in ("steckbrief_aus_bild","prompt_sprache","steckbrief_uebersetzen","prompt_fix"):
+    if not art.startswith("werkstatt/") and art not in ("kulisse","steckbrief_aus_bild","prompt_sprache","steckbrief_uebersetzen","prompt_fix"):
         p.update(figuren=sum(b.get("rolle")=="character" for b in bilder), refs=len(bilder),
                  szenen=len(drehbuch.zerlegen(projekt.get("szenen") or "",planer.namen(projekt))),
                  clips=len(projekt.get("fenster") or []))

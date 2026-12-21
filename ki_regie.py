@@ -175,6 +175,10 @@ def analysieren(d, text, vision, config):
             vision.entladen()
     if refs and d.get("bildanalyse") is True:
         lernzeit.bild(0,len(bilder))
+    if d.get("ortsplan") or d.get("gegenstaende"):
+        import kulisse
+        daten.update(kulisse.textdaten(d))
+        regel += " Respect the fixed layout (ortsplan) and stationary objects (gegenstaende). "
     daten["referenzen"] = bilder
     regel += PRUEFUNG.format(
         ton=("dialog: speaker, mouth movement and silent listeners' reactions, no additional speech.\n"

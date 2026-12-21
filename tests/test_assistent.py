@@ -3357,8 +3357,8 @@ class Ablauf140Test(unittest.TestCase):
     def test_schritte(self):
         html = (BASIS / "static" / "index.html").read_text(encoding="utf-8")
         teile = re.findall(r"teile:\[([^\]]*)\]", html)
-        self.assertEqual(len(teile), 10)
-        for nr, name in enumerate(["kArt", "musikExtras", "kBesetzung", "kTechnik", "kRegie", "konzeptKarte",
+        self.assertEqual(len(teile), 11)
+        for nr, name in enumerate(["kArt", "musikExtras", "kBesetzung", "kKulisse", "kTechnik", "kRegie", "konzeptKarte",
                                    "kShotliste", "testKarte", "goBox", "ergebnisKarte"]):
             self.assertIn(name, teile[nr])
         profi = html.split('id="pruefung">')[1].split('id="freigabe">')[0]

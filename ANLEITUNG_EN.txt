@@ -29,7 +29,8 @@ note at the top asking the AI to answer in English.
 Try English without changing the setting: http://127.0.0.1:8766/?lang=en
 
 WORKFLOW
-- Easy mode (far left in the bar): 10 steps from project to result.
+- Easy mode (far left in the bar): 11 steps from project to result.
+- Optional step 4 lets you enter the fixed layout or ask Ollama for suggestions before planning. Keep movable props in the script.
 - Pro view: 1 · Project -> 2 · Prompts & test clip -> 3 · Approval -> 4 · Render & Export.
 - Nothing is rendered until you tick "I have checked everything" and click "Start rendering".
 - Test run: render one clip quickly at a small resolution before the whole film.
@@ -181,7 +182,7 @@ Pro has four freely accessible steps. Prompts and the optional test clip precede
 ## 2.0.0
 
 - For dialogue and handovers the planner supplies English prop names and location details. The assistant builds shots, timing, speaker cues, handovers and final states from the script.
-- AI direction asks about missing starting positions. Step 6 offers scene landmarks and positions with an English preview. Rename props without replanning and check changes before approval.
+- AI direction asks about missing starting positions. Step 7 offers scene landmarks and positions with an English preview. Rename props without replanning and check changes before approval.
 - Timing accounts for action before speech. Fixed elements such as counters are tied to the location. At a serving window, directions request a consistent camera angle.
 - Maestro can choose voices. Personal voice samples are optional. Invalid files and audio references are flagged in red. New icons identify external chats.
 - Workshop errors appear next to the voice or image description. Input locks during checks and generation. The timer shows elapsed time and now learns voice generation times.

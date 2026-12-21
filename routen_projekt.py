@@ -4,6 +4,7 @@ Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
 import steckbrief
+import kulisse
 import kontinuitaet
 
 import briefing
@@ -111,6 +112,23 @@ def get(h, url):
 
 
 def post(h, url, body):
+    if url.path in ("/api/kulisse", "/api/ki_regie"):
+        if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
+            return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
+        try:
+            if url.path == "/api/kulisse":
+                daten = kulisse.vorschlag(body, CONFIG.get("medien_ordner"), ollama, ollama_bild)
+            elif body.get("ziel") in claude_bruecke.ZIELE:
+                daten = ki_regie.kopieren(body)
+            else:
+                daten = ki_regie.analysieren(body, ollama(), ollama_bild(), CONFIG)
+            code = 200
+        except (ValueError, OllamaFehler, OSError) as exc:
+            daten, code = {"fehler": str(exc)}, 400
+        finally:
+            ARBEIT.release()
+        # Erst antworten, wenn die nächste Anfrage die Sperre übernehmen kann.
+        return h._json(daten, code)
     if url.path == "/api/steckbrief_uebersetzen":
         text = body.get("text", "")
         if body.get("ort"):
@@ -172,9 +190,10 @@ def post(h, url, body):
             return h._json({"fehler": "Ortsplan bitte auf Englisch (er kommt so in jeden Prompt)."}, 400)
         AKTUELL["ortsplan"] = steckbrief.ortsplan({"ortsplan": roh})
         AKTUELL["ortsplan_bild"] = pfad
+        kulisse.korrektur(AKTUELL, "ortsplan")
         planer.projekt_speichern(AKTUELL)
         protokoll.eintragen(AKTUELL, "info", "Ortsplan: " + (steckbrief.plan_text(AKTUELL["ortsplan"]) or "keiner"))
-        return h._json({"ok": True, "plan": AKTUELL["ortsplan"]})
+        return h._json({"ok": True, "bild": pfad, "plan": AKTUELL["ortsplan"]})
     if url.path == "/api/gegenstaende":   # v1.29.0
         if body.get("vorschlag"):
             return h._json({"liste": steckbrief.gegenstaende_vorschlagen(AKTUELL.get("prompts") or [])})
@@ -201,6 +220,7 @@ def post(h, url, body):
         weg = {g.get("name") for g in AKTUELL.get("gegenstaende") or []} - {g["name"] for g in neu}
         AKTUELL["gegenstaende_entfernt"] = sorted(set(AKTUELL.get("gegenstaende_entfernt") or []) | weg)   # v1.30.0
         AKTUELL["gegenstaende"] = neu
+        kulisse.korrektur(AKTUELL, "gegenstaende")
         AKTUELL["gegenstaende_abgelehnt"] = not neu   # leer gespeichert = keinen Vorschlag mehr aufdraengen
         planer.projekt_speichern(AKTUELL)
         protokoll.eintragen(AKTUELL, "info", "Feste Gegenstände: " + (", ".join(g["name"] for g in neu) or "keine"))
@@ -373,17 +393,6 @@ def post(h, url, body):
             return h._json({"fehler": "Bild nicht gefunden."}, 404)
         galerie.im_explorer_zeigen(p)
         return h._json({"ok": True})
-    if url.path == "/api/ki_regie":
-        if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
-            return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
-        try:
-            if body.get("ziel") in claude_bruecke.ZIELE:
-                return h._json(ki_regie.kopieren(body))
-            return h._json(ki_regie.analysieren(body, ollama(), ollama_bild(), CONFIG))
-        except ValueError as e:
-            return h._json({"fehler": str(e)}, 400)
-        finally:
-            ARBEIT.release()
     if url.path == "/api/briefing_vorschlag":
         ziel = body.get("ziel") or "ollama"
         try:
@@ -411,6 +420,10 @@ def post(h, url, body):
         except (OllamaFehler, ValueError) as e:
             return h._json({"fehler": str(e)}, 500)
     if url.path == "/api/plan":
+        try:
+            kulisse.pruefen(body)
+        except ValueError as exc:
+            return h._json({"fehler": str(exc)}, 400)
         import baukasten
         if konflikt := baukasten.konflikt(body):
             return h._json({"fehler": konflikt}, 400)

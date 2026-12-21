@@ -185,7 +185,7 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
     if dinge:   # v1.29.0: volle Beschreibung im Text -> kurzer Name (genau einmal beschrieben, im festen Satz)
         prompt = dinge_kuerzen(_dinge_weg(prompt or ""), dinge)
     plan = ortsplan(projekt)
-    if plan and not _ortsplan_noetig(projekt, _alten_satz_weg(prompt or "")):
+    if plan and not projekt.get("kulisse_fest") and not _ortsplan_noetig(projekt, _alten_satz_weg(prompt or "")):
         plan = []
     if plan:   # v1.30.0: Seitenangaben im Handlungstext an den Ortsplan angleichen
         prompt = seiten_angleichen(prompt or "", plan)[0]
@@ -195,10 +195,14 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
     einzeln = einzelstuecke(rest)
     if ort_satz and einzeln:   # v1.24.0: doppelte Kerzenleuchter u. Ae. vermeiden
         ort_satz = ort_satz.rstrip()[:-1] + "; exactly one " + " and one ".join(einzeln) + " in the whole scene. "
-    if ort_satz and plan:   # v1.30.0: fester Ortsplan – wo jedes feste Element steht
+    if plan and projekt.get("kulisse_fest"):
+        basis = ort_satz.rstrip()[:-1] + "; " if ort_satz else MARKE_ORT + " "
+        ort_satz = basis + "fixed layout: " + ", ".join(
+            _satzteile(e["ding"] + " " + e["lage"]) for e in plan) + ". "
+    elif ort_satz and plan:   # v1.30.0: fester Ortsplan – wo jedes feste Element steht
         ort_satz = ort_satz.rstrip()[:-1] + "; " + plan_text(plan) + ". "
     satz = ort_satz + stil.satz(projekt) + neben_satz(rest, nebenfiguren(projekt), list(steckbriefe(projekt))) \
-        + dinge_satz(rest + " " + _start_text(prompt), dinge)   # v1.33.0: Stil-Satz hinter dem Ort
+        + dinge_satz(rest + " " + _start_text(prompt), dinge, projekt.get("kulisse_fest", False))   # v1.33.0: Stil-Satz hinter dem Ort
     if not satz:
         return neu
     m = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", neu)
@@ -955,11 +959,11 @@ def dinge_kuerzen(prompt: str, liste: list[dict]) -> str:
     return prompt
 
 
-def dinge_satz(prompt: str, liste: list[dict]) -> str:
+def dinge_satz(prompt: str, liste: list[dict], alle=False) -> str:
     """'Fixed objects (identical in every clip): the Santa statue = …; it stands …, facing …; it never moves … .'"""
     teile = []
     for g in liste:
-        if not _ding_kommt_vor(g, prompt, liste):
+        if not alle and not _ding_kommt_vor(g, prompt, liste):
             continue
         t = f"{g['name']} = {_satzteile(g['aussehen'])}"
         lage = re.sub(r"^(?:it\s+)?", "", g.get("lage") or "", flags=re.I)
