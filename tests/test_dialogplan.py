@@ -80,7 +80,8 @@ class HybridTest(unittest.TestCase):
                     ds=p["dialog_plan"]["1"]
                     self.assertEqual(t.count("Final state:"),len(ds))
                     self.assertEqual(t.count("moves "),len(ds))
-                    for sh,d in zip(t.split("[Shot ")[1:],ds):
+                    self.assertEqual(len(planer.takttexte(t)),len(ds))
+                    for sh,d in zip(planer.takttexte(t),ds):
                         self.assertIn(d["text"],sh)
                         self.assertIn("Only "+d["name"],sh)
                         for wert in (hier,dort,"the single "+ding):

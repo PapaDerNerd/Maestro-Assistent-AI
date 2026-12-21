@@ -211,6 +211,7 @@ def als_h3(d: dict, sprecher_id: str = "", sprache_fest: str = "", audio_nr: int
 def dialog_check(projekt: dict, nr, prompt: str) -> list:
     """H3-Dialoge inklusive Wiederholungen in der vorgesehenen Reihenfolge vergleichen."""
     import planer
+    definitionen = (prompt or "").partition("detailed_description:")[0] if (prompt or "").lstrip().startswith("subject_definitions:") else ""
     prompt = planer.prueftext(prompt)
     if (projekt.get("art") != "kurzfilm" and not projekt.get("dialog_plan")) or nr is None:
         return []
@@ -221,6 +222,16 @@ def dialog_check(projekt: dict, nr, prompt: str) -> list:
         warnungen.append(dict(regel="dialog_abgleich", stufe="rot", text=text, fund=fund))
     if len(re.findall(r"</?d>", prompt, re.I)) != len(teile) - 1:
         rot("Dialogmarken sind unvollständig.", "")
+    if soll and any(m[0].startswith("At ") for m in planer.taktmarken(prompt)):
+        takte = planer.takttexte(prompt)
+        erwartet = [1] * len(soll)
+        if len(takte) > len(soll):
+            import requisiten
+            einzeln = requisiten.ablauf(projekt, nr, einzeln=True)
+            if sum(bool(t["dialog"]) for t in einzeln) == len(soll):
+                erwartet = [int(bool(t["dialog"])) for t in einzeln]
+        if [t.lower().count("<d>") for t in takte] != erwartet:
+            rot("Jede Dialogzeile braucht einen eigenen Takt mit genau einem Dialog.", "without a cut")
     sprecher = {}
     for i in range(max(len(soll), len(teile)//2)):
         tag = teile[2*i+1] if 2*i+1 < len(teile) else ""
@@ -238,7 +249,10 @@ def dialog_check(projekt: dict, nr, prompt: str) -> list:
         if " ".join(rede.split()) != " ".join(erwartet.split()):
             rot("Dialogtext oder Reihenfolge weicht vom Drehbuch ab.", fund)
         sid = sprecher.setdefault(name.lower(), len(sprecher) + 1)
-        prefix = rf"(?<![\w'-]){re.escape(name)}\s+\(S{sid}\)\s+"+REDE+AUDIO+GESTE+r",\s*$"
+        # In H3-Exporten sind Bildnummer und Sprecher-ID unabhängig.
+        bild = re.search(r"<Subject (\d+)> is "+re.escape(name)+r"(?=,|\.)", definitionen, re.I)
+        zusatz = rf"(?:<Subject {bild[1]}>\s+)?" if bild else ""
+        prefix = rf"(?<![\w'-]){re.escape(name)}\s+{zusatz}\(S{sid}\)\s+"+REDE+AUDIO+GESTE+r",\s*$"
         if not re.search(prefix, teile[2*i], re.I):
             rot("Sprecher im Prompt prüfen.", fund)
     return warnungen

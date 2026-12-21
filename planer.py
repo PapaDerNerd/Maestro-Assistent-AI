@@ -144,7 +144,22 @@ FREMDE_ZEIT = re.compile(
     r"(?:\(\s*)?\b(?:at|from|until|by|around|after|before)\s+"
     r"(?:\d+[:.]\d+(?:[:.]\d+)?\s*(?:s|sec|secs|seconds?)?|\d+\s*(?:s|sec|secs|seconds?))\b(?:\s*\))?\s*,?\s*",
     re.I)
-EIGENE_MARKE = re.compile(r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?")
+# H3 unterscheidet einen Kameraschnitt von einer Aktion innerhalb derselben Einstellung.
+TAKT_ZEIT = r"At \d{2}:[0-5]\d\.\d{3},"
+OHNE_SCHNITT = r"\b" + TAKT_ZEIT + r" without a cut,"
+EIGENE_MARKE = re.compile(r"\[Shot \d+\](?: " + TAKT_ZEIT + r")?|" + OHNE_SCHNITT)
+
+
+def taktmarken(text):
+    """Marken mit Originalpositionen, auch wenn im gesprochenen Text Zeiten vorkommen."""
+    maske = re.sub(r"<d>.*?</d>", lambda m: " " * len(m[0]), text or "", flags=re.S | re.I)
+    return list(EIGENE_MARKE.finditer(maske))
+
+
+def takttexte(text):
+    marken = taktmarken(text)
+    return [text[m.end():marken[i+1].start() if i+1 < len(marken) else None].strip()
+            for i,m in enumerate(marken)]
 
 
 def zeiten_saeubern(text: str) -> str:
@@ -176,7 +191,7 @@ def prueftext(prompt):
 
 def prompt_zeiten_saeubern(prompt: str) -> str:
     """Kompletten H3-Prompt saeubern, aber die eigenen Marken "[Shot N] At MM:SS.mmm," behalten."""
-    stuecke, letzte, aus = list(EIGENE_MARKE.finditer(prompt or "")), 0, []
+    stuecke, letzte, aus = taktmarken(prompt), 0, []
     for m in stuecke:
         aus.append(zeiten_saeubern(prompt[letzte:m.start()]))
         aus.append(m.group(0))
@@ -458,7 +473,10 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             teile[-1] += " " + text  # passt nicht mehr: an den vorherigen Shot anhaengen
             continue
         letzte = start
-        teile.append(f"[Shot {len(teile) + 1}] At {_zeitmarke(start)}, {text}")
+        if s.get("_ohne_schnitt") and antwort.get("_dialogtakt"):
+            teile.append(f"At {_zeitmarke(start)}, without a cut, {text}")
+        else:
+            teile.append(f"[Shot {len(teile) + 1}] At {_zeitmarke(start)}, {text}")
     if format_ in HOCHFORMAT and teile and not kurz:
         teile[0] = EIGENE_MARKE.sub(lambda m: m[0]+" Upright vertical portrait shot.", teile[0], count=1)
     figuren = [n for n in (antwort.get("_figuren") or []) if n and re.search(rf"\b{re.escape(n)}\b", " ".join(teile))]

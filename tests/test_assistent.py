@@ -1002,10 +1002,10 @@ class Drehbuch1421Test(Basis):
             t=steckbrief.alles_einfuegen(t,p)
             self.assertEqual(planer.prompt_zeiten_saeubern(t),t)
             self.assertTrue(t.startswith("[Shot 1] At 00:00.000, "))
-            teile=re.split(r"\[Shot \d+\] At \d\d:\d\d\.\d{3}, ",t)[1:]
+            teile=planer.takttexte(t)
             self.assertEqual(len(teile),len(ds))
             for i,(teil,d) in enumerate(zip(teile,ds),1):
-                self.assertIn(f"[Shot {i}] At ",t)
+                self.assertRegex(planer.taktmarken(t)[i-1][0],rf"^(?:\[Shot {i}\] At |At [\d:.]+, without a cut,)")
                 self.assertEqual(teil.count("Only "+d["name"]+" moves "+("her" if d["name"]=="Mallemaus" else "his")+" mouth"),1)
                 self.assertEqual(teil.count("Final state:"),1)
                 self.assertLess(teil.index(d["text"]+"</d>"),teil.index("Final state:"))

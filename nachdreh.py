@@ -163,8 +163,26 @@ def _system_text(regeln=planer.H3_REGELN) -> str:
               "(one or two German sentences: what you changed).")
 
 
+def _durchgehend(text):
+    return any(m[0].startswith("At ") for m in planer.taktmarken(text))
+
+
+def _takte_pruefen(alt, neu):
+    if not _durchgehend(alt):
+        return
+    def struktur(text):
+        return [(m[0], re.findall(r"<d>.*?</d>", teil, re.S))
+                for m,teil in zip(planer.taktmarken(text), planer.takttexte(text))]
+    if struktur(alt) != struktur(neu):
+        raise ValueError("Keep the original dialogue beats and timestamps." if sprache.englisch()
+                         else "Beim Nachdreh müssen Dialogtakte, Zeitmarken und Dialogtexte erhalten bleiben.")
+
+
 def _nutzer_text(prompt: str, problem: str, format_: str, figuren: str) -> str:
-    return ("Preserve speaker IDs, delivery cues, gestures, voice references and tagged dialogue verbatim.\n"
+    takt = ("Keep each At MM:SS.mmm, without a cut, marker exactly as written. "
+            "Preserve the dialogue and final state in each beat. Do not add cuts or shot markers.\n"
+            if _durchgehend(prompt) else "")
+    return (takt + "Preserve speaker IDs, delivery cues, gestures, voice references and tagged dialogue verbatim.\n"
             f"FORMAT: {format_ or 'unknown'}\nCHARACTERS:\n{figuren or '(none given)'}\n"
             f"PROBLEM (from the user, German): {problem}\n\nCURRENT PROMPT:\n{prompt}")
 
@@ -175,6 +193,7 @@ def nachbearbeiten(neu: str, alt: str, format_: str, namen: list[str] | None) ->
     neu = planer.eine_zeile(neu) or alt
     neu, _ = pruefung.namen_reparieren(neu, namen)  # z. B. 'MrMc' -> 'MrMcRap'
     neu = planer.prompt_zeiten_saeubern(neu)
+    _takte_pruefen(alt, neu)
     import drehbuch
     def repliken(text):
         zeilen = []
@@ -185,11 +204,11 @@ def nachbearbeiten(neu: str, alt: str, format_: str, namen: list[str] | None) ->
                          davor.rsplit(None, 1)[-1] if davor else "")
             zeilen.append((figur,m[0]))
         return zeilen
-    if re.search(r"\(S\d+\)\s+" + drehbuch.EMOTIONSREDE, alt, re.I) and repliken(alt) != repliken(neu):
+    if (_durchgehend(alt) or re.search(r"\(S\d+\)\s+" + drehbuch.EMOTIONSREDE, alt, re.I)) and repliken(alt) != repliken(neu):
         raise ValueError("Retake changed delivery or dialogue." if sprache.englisch()
                          else "Nachdreh hat Emotion oder Dialog geändert. Bitte erneut prüfen.")
     satz = planer.FORMAT_SATZ.get(format_ or "")
-    if satz and satz not in neu:
+    if satz and satz not in neu and not _durchgehend(alt):
         neu += " " + satz
     return neu
 
@@ -199,7 +218,7 @@ def ki_auftrag(prompt: str, problem: str, format_: str, figuren: str, ziel: str)
     """Auftrag zum Kopieren in Claude oder Gemini (kostenlos im Browser) – gleiche Regeln wie fuer Ollama."""
     import claude_bruecke
     name = claude_bruecke.ZIELE.get(ziel, claude_bruecke.ZIELE["claude"])["name"]
-    return (f"Hallo {name}! Bitte überarbeite einen einzelnen Video-Prompt für das Modell MiniMax H3 (in Maestro). "
+    auftrag = (f"Hallo {name}! Bitte überarbeite einen einzelnen Video-Prompt für das Modell MiniMax H3 (in Maestro). "
             "Der Clip soll neu gedreht werden, weil etwas nicht stimmt – Beschreibung unten unter PROBLEM. "
             "Antworte bitte NUR mit dem JSON-Block am Ende, ohne weiteren Text.\n\n"
             "=== TASK ===\n" + _system_text(claude_bruecke.H3_KURZ + "\n" + claude_bruecke.bildaufbau(format_)) + "\n\n" + claude_bruecke.REQUISITEN_REGELN + "\n\n"
@@ -209,6 +228,11 @@ def ki_auftrag(prompt: str, problem: str, format_: str, figuren: str, ziel: str)
             "  \"prompt_de\": \"Kurz auf Deutsch, was geändert wurde.\"\n}\n```\n"
             "The video_prompt must be ONE line of English text (no line breaks inside the string). "
             "Do not use any other time expressions than the [Shot N] At MM:SS.mmm markers.")
+    if _durchgehend(prompt):
+        beispiel = " ".join(m[0]+" ... Final state: ..." for m in planer.taktmarken(prompt))
+        auftrag = auftrag.replace("[Shot 1] ... Final state: ... [Shot 2] At 00:05.000, ... Final state: ...", beispiel)
+        auftrag = auftrag.replace("the [Shot N] At MM:SS.mmm markers", "the original shot and continuous beat markers")
+    return auftrag
 
 
 def ki_antwort_lesen(text: str, alt: str, format_: str, namen: list[str] | None) -> dict:
@@ -238,6 +262,8 @@ def starten(mcp, projekt: dict, pruefung: dict, kategorie: str, problem: str, pr
     import prompt_sprache
     if prompt_sprache.deutsch((prompt or "").strip() or pruefung.get("prompt", ""), planer.namen(projekt)):
         raise MaestroFehler(prompt_sprache.FEHLER)
+    alt = pruefung.get("prompt") or ""
+    _takte_pruefen(alt, (prompt or "").strip() or alt)
     nr = pruefung["clip_index"] + 1
     mcp.aufruf("record_take_review", {
         "body": {"review_id": pruefung["review_id"], "review": {

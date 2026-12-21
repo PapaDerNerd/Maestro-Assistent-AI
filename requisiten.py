@@ -301,7 +301,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
     gewichte=[max(1,drehbuch.sprechdauer([x["dialog"]])) if x["dialog"] else 1 for x in takte]
     figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
     kurz = any((t["dialog"] or {}).get("emotion") not in (None, "neutral") for t in takte)
-    fest = kurz and _ortsfester_dialog(p, nr, takte, settings)
+    fest = _ortsfester_dialog(p, nr, takte, settings)
     vorige_position = None
     phasenliste=[]
     aus=[]
@@ -500,7 +500,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor = raum + vor
         if not vor:
             vor=[name+" stays in place" if name else "The camera stays steady"]
-        aus.append(dict(dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,stille_vor_rede=stille_vor_rede,
+        aus.append(dict(_ohne_schnitt=fest and i > 0, dialoge=[x["dialog"]] if x["dialog"] else [],danach=nach,stille_vor_rede=stille_vor_rede,
                         beschreibung=". ".join(vor)+". Final state: "+", ".join(position+ende)+"."))
     # Erst Sprechzeit sichern. Restzeit nach sichtbaren Handlungsphasen
     # verteilen. Bei knappen Clips die Dialogproportionen beibehalten.

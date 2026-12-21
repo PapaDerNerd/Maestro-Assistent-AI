@@ -187,6 +187,17 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
     import planer as _pl
     ohne_marken = _pl.EIGENE_MARKE.sub(" ", _ohne_dialog(prompt))
     treffer = [t.group(0).strip(" ,") for t in _pl.FREMDE_ZEIT.finditer(ohne_marken)] + re.findall(r"\[Shot \d+\](?! At \d{2}:\d{2}\.\d{3},)(?=\s)", ohne_marken)
+    marken = _pl.taktmarken(prompt)
+    if any(m[0].startswith("At ") for m in marken):
+        vorher = -1
+        for i,m in enumerate(marken):
+            zeit = re.search(r"At (\d+):(\d+\.\d+)",m[0])
+            sek = int(zeit[1])*60 + float(zeit[2]) if zeit else 0
+            if (not i and not m[0].startswith("[Shot 1]")) or sek <= vorher or (dauer and sek >= dauer):
+                warnungen.append(dict(regel="zeit", stufe="rot", fund=m[0], stellen=[m[0]],
+                    text="Dialogzeiten müssen innerhalb des Clips liegen und in aufsteigender Reihenfolge auf Shot 1 folgen."))
+                break
+            vorher = sek
     if treffer:
         warnungen.append({"regel": "zeit", "stufe": "rot", "fund": treffer[0], "stellen": sorted(set(treffer)),
                           "text": "Zeitangabe im Text (z. B. „At 7.0s“) – Maestro bricht den Render damit ab. Wird beim Prüfen automatisch entfernt."})
@@ -665,7 +676,9 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
                                      "Opening state (continues from the previous clip):")]
     import stil as _stil
     marken.append(re.escape(_stil.MARKE_STIL))
-    muster = [STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
+    import planer
+    import requisiten
+    muster = [re.escape(requisiten.FESTE_KAMERA + "."), planer.OHNE_SCHNITT, STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
               r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\) (?:says|exclaims|whispers)[^.]*?,\s*)?<d>[\s\S]*?</d>",
               r"Soundscape:[\s\S]*$", r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]
     if mit_final:
@@ -966,7 +979,8 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
         else:
             offen.append("Immer noch sehr viele Sätze – zum Kürzen wird Ollama gebraucht, oder selbst kürzen.")
     # Letzte Sicherung auch für regelbasierte Korrekturen und die Übersetzung.
-    schutz = r"\[Shot\s+\d+\](?: At \d+:\d+\.\d+,)?|(?:[\w'-]+ \(S\d+\) (?:says|exclaims|whispers)[^.]*?,\s*)?<d>.*?</d>|Final state:[^.\[]*\.?"
+    import planer
+    schutz = planer.OHNE_SCHNITT + r"|\[Shot\s+\d+\](?: At \d+:\d+\.\d+,)?|(?:[\w'-]+ \(S\d+\) (?:says|exclaims|whispers)[^.]*?,\s*)?<d>.*?</d>|Final state:[^.\[]*\.?"
     if re.findall(schutz, original, re.S|re.I) != re.findall(schutz, neu, re.S|re.I):
         return {"prompt": original, "aenderungen": [], "offen": ["Die KI hat feste Teile verändert – Kürzung verworfen. Bitte selbst kürzen."]}
     return {"prompt": neu, "aenderungen": aenderungen, "offen": offen}

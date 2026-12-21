@@ -2460,13 +2460,14 @@ function shotStand(c){
   const fehlt=uiText('Endzustand fehlt.','Missing final state.');
   if(!c.zustaende?.length) return titel+esc(c.ende||fehlt);
   const soll=c.zustaende.some(s=>s.soll);
+  const einheit=(c.video_prompt||'').includes(', without a cut,')?uiText('Dialogtakt','Dialogue beat'):'Shot';
   const zeilen=c.zustaende.map(s=>{
     const inhalt=en ? s.ende : s.de || s.kurz;
     const englisch=!en && s.ende ? '<details><summary>English</summary>'+esc(s.ende)+'</details>' : '';
-    return '<tr><td>Shot '+Number(s.nr)+'</td>'+(soll?'<td>'+esc((en?s.soll:s.soll_de)||'–')+'</td>':'')+
+    return '<tr><td>'+einheit+' '+Number(s.nr)+'</td>'+(soll?'<td>'+esc((en?s.soll:s.soll_de)||'–')+'</td>':'')+
       '<td>'+esc(!s.ende?fehlt:inhalt||uiText('Übersetzung fehlt.','Translation unavailable.'))+englisch+'</td></tr>';
   });
-  return titel+'<div class="shotStand"><table><thead><tr><th>Shot</th>'+
+  return titel+'<div class="shotStand"><table><thead><tr><th>'+einheit+'</th>'+
     (soll?'<th>'+uiText('Laut Drehbuch','Script')+'</th>':'')+
     '<th>'+uiText('Endzustand im Prompt','Final state in prompt')+'</th></tr></thead><tbody>'+zeilen.join('')+'</tbody></table></div>';
 }

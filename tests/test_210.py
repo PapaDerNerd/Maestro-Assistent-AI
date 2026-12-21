@@ -18,8 +18,10 @@ import dialogplan
 import planer
 
 
-def build(s):
+def build(s, schnitt=False):
     p = projekt(s)
+    if schnitt:
+        p["baukasten"]={"basis":{"transition":"hard cut"}}
     if "Bernd" in s:
         p["briefing"] = "Regieentscheidungen\nDino steht vor der Theke."
         p["bilder"].append(dict(rolle="scene", label="Markt",
@@ -45,9 +47,10 @@ class DialogTest(unittest.TestCase):
             (BAR,"13373d32bb6212df1bab7bd1ae5c168002bf3bf970e1d83c21272eac82f9f11d")]:
             neutral = re.sub(r"(?m)^(Bernd|Dino|Tom|Mallemaus):",r"\1 (neutral):",script)
             self.assertNotEqual(script,neutral)
-            original = build(script)[1].encode()
+            original = build(script, schnitt=True)[1].encode()
             self.assertEqual(hashlib.sha256(original).hexdigest(),digest)
-            self.assertEqual(build(neutral)[1].encode(),original)
+            self.assertEqual(build(neutral, schnitt=True)[1].encode(),original)
+            self.assertEqual(build(neutral)[1], build(script)[1])
 
     def test_dialog_takt_und_stimmen(self):
         p,t = build(EMOTIONAL)
@@ -249,7 +252,7 @@ class TestfassungF(unittest.TestCase):
 
     def test_raum_in_jedem_shot(self):
         p,t=build(EMOTIONAL)
-        for shot in re.split(r"\[Shot \d+\] At [\d:.]+, ", t)[1:]:
+        for shot in planer.takttexte(t):
             self.assertTrue(shot.startswith("Bernd stands inside the wooden mulled wine stall"))
             vor,ende=shot.split("Final state:")
             for teil in (vor,ende):
@@ -258,7 +261,7 @@ class TestfassungF(unittest.TestCase):
             self.assertIn("stays visible in every shot",vor)
         self.assertIn("No other people are visible in the background",t)
         self.assertEqual(t.count("breathy, unvoiced"),1)
-        self.assertIn("Bernd uses a very quiet",t.split("[Shot 3]")[1])
+        self.assertIn("Bernd uses a very quiet",planer.takttexte(t)[2])
         p["nebenfiguren"]={"Lea":"red coat"}
         self.assertNotIn("No other people",planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"])
 
@@ -296,7 +299,7 @@ class TestfassungF(unittest.TestCase):
         p,t=build(SOFA.replace("Lisa:", "Lisa (flüsternd):"))
         self.assertIn("Lisa uses a very quiet",t)
         self.assertNotIn("counter",t)
-        for shot in t.split("[Shot ")[1:]:
+        for shot in planer.takttexte(t):
             self.assertIn("sofa",shot.split("Only Lisa")[0].lower())
         self.assertNotIn("breathy",build(SOFA)[1])
 
@@ -330,3 +333,60 @@ tokenStand(box,"Dino ".repeat(814),true);
 assert.ok(box.style.color);
 assert.ok(box.textContent.includes('1026'));
 """], check=True)
+
+
+class TestH2(unittest.TestCase):
+    def setUp(self):
+        self.p,_ = build(EMOTIONAL)
+        self.p["stimmen_audio"] = {}
+        f = self.p["fenster"][0]
+        f["end_seconds"] = 226/24
+        self.t = planer.kurzfilm_nachbearbeiten({},self.p,f)["video_prompt"]
+
+    def test_takte_und_besitz(self):
+        import kontinuitaet, pruefung, render, steckbrief
+        t = self.t
+        self.assertEqual(t.count("[Shot "), 1)
+        self.assertIn("One continuous uninterrupted take.",pruefung.doppelte_weg(t,t)[0])
+        self.assertEqual([m[0] for m in planer.taktmarken(t)], [
+            "[Shot 1] At 00:00.000,", "At 00:03.000, without a cut,", "At 00:05.800, without a cut,"])
+        self.assertEqual(planer.prompt_zeiten_saeubern(t),t)
+        self.assertEqual(pruefung.korrigieren(t,["zeit"])["prompt"],t)
+        self.assertFalse([w for w in pruefung.pruefen(t,226/24) if w["stufe"]=="rot"])
+        self.assertFalse(drehbuch.dialog_check(self.p,1,t))
+        report = kontinuitaet.bericht(self.p,1,t)
+        self.assertEqual([z["nr"] for z in report["zustaende"]],[1,2,3])
+        self.assertFalse([w for w in report["hinweise"] if w["stufe"]=="rot"])
+        for z,name in zip(report["zustaende"],["Bernd","Bernd","Dino"]):
+            self.assertIn(name+" holds the single red mug", z["ende"])
+        falsch = t.replace("Dino holds the single red mug","Bernd holds the single red mug")
+        self.assertTrue(any(w["stufe"]=="rot" for w in kontinuitaet.bericht(self.p,1,falsch)["hinweise"]))
+        self.assertFalse(steckbrief.letzter_endzustand(t.rsplit("Final state:",1)[0]))
+        kurz,weg=render.prompt_kuerzen(t,6)
+        self.assertEqual(len(weg),1)
+        self.assertEqual(kurz.count("<d>"),2)
+
+    def test_falsche_zeiten(self):
+        import pruefung
+        for zeit in ("00:02.500","00:03.000","00:12.000","00:60.000","5.8s"):
+            falsch=self.t.replace("00:05.800",zeit)
+            self.assertTrue(any(w["regel"]=="zeit" and w["stufe"]=="rot" for w in pruefung.pruefen(falsch,9.417)),zeit)
+        self.assertTrue(drehbuch.dialog_check(self.p,1,self.t.replace("At 00:03.000, without a cut,", "")))
+        self.assertEqual(len(planer.taktmarken(self.t.replace("Klein?","At 00:04.000, without a cut,"))),3)
+
+    def test_kennungen_im_export(self):
+        t = ("subject_definitions: <Subject 1> is Dino, whose face ... <Subject 2> is Bernd, whose face ... "
+             "detailed_description: "+self.t.replace("Bernd (S1)", "Bernd <Subject 2> (S1)").replace("Dino (S2)", "Dino <Subject 1> (S2)"))
+        self.assertFalse(drehbuch.dialog_check(self.p,1,t))
+        self.assertTrue(drehbuch.dialog_check(self.p,1,t.replace("Dino <Subject 1>", "Dino <Subject 2>")))
+
+    def test_nachdreh_behaelt_takte(self):
+        for t in (self.t,build(BECHER)[1]):
+            auftrag = nachdreh.ki_auftrag(t,"Lighting","9:16","","chatgpt")
+            self.assertNotIn("[Shot 2]",auftrag)
+            self.assertIn("without a cut,",auftrag)
+            self.assertEqual(nachdreh.ki_antwort_lesen(json.dumps({"video_prompt":t}),t,"9:16",None)["prompt"],t)
+            m = planer.taktmarken(t)[1][0]
+            for neu in (t.replace(m,"[Shot 2] "+m.split(",")[0]+","),t.replace(m,""),t.replace(m,"At 00:04.000, without a cut,"),t.replace("Dino (S2)","Bernd (S2)")):
+                with self.assertRaises(ValueError):
+                    nachdreh.nachbearbeiten(neu,t,"9:16",None)

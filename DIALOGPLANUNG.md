@@ -9,11 +9,11 @@
 | Seed | 308700587 | 632550484 |
 | Mittlerer Pegel im Fenster 7,3–9,3 s (gesamte Tonspur, ffmpeg volumedetect) | −13,5 dBFS | −12,8 dBFS |
 
-### Test F · Positionen pro Shot und Flüstern
+### Test H2 · eine Einstellung mit mehreren Dialogtakten
 
-Bei E standen beide Figuren vor der Theke. Für F das emotionale Projekt E duplizieren und neu planen. Der [Prüfbericht mit Testanleitung](docs/Test-F.md) zeigt den Vergleich. In der Promptprüfung steht die Schätzung für den Entwurf. Nach dem Rendern zeigt die Galerie die Werte für den gespeicherten Prompt und jedes verfügbare H3-Fenster.
+Für die aktuelle Abnahme gilt [G gegen zwei Durchläufe mit H2](docs/Test-H2.md). Die Einzelheiten stehen im Prüfbericht. H entfällt. Die folgenden älteren Versuche dienen als Vergleich.
 
-Die automatischen Tests verwenden simulierte Planerantworten. Sie vergleichen die UTF-8-Bytes der neutralen Prompts für Bernd/Dino und Tom/Mallemaus mit den in 2.0.0 erzeugten Fassungen. Das gilt auch für eine ausdrücklich eingetragene Klammer „(neutral)“.
+Die neutralen Referenzprompts aus 2.0.0 werden bei ausdrücklich gewähltem hartem Schnitt weiterhin bytegenau getestet. Ohne Schnittwunsch erhalten auch ortsfeste neutrale Dialoge bei einer Neuplanung die neuen Zeitmarken. „Neutral“ und eine Zeile ohne Emotionsklammer erzeugen denselben Text.
 
 | Einstellung | Für beide Durchläufe |
 |---|---|

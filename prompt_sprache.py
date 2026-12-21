@@ -3,9 +3,10 @@ import json
 import re
 
 from ollama_client import OllamaFehler
+import planer
 
 # Referenzen, Zeitmarken und Rede gelangen beim Übersetzen nie in den Modelltext.
-MARKEN = re.compile(
+MARKEN = re.compile(planer.OHNE_SCHNITT + "|" +
     r"\[Shot \d+\](?:\s*At \d+:\d+\.\d+,)?|<d>.*?</d>|<[^>]+>|\(S\d+\)|"
     r"Final state:|Soundscape:|\b\d+(?:[.:]\d+)*\b", re.I | re.S)
 DE = re.compile(r"\b(?:der|das|den|dem|des|und|ist|nicht|mit|sich|ihre?|seine?|wird|eine[mnrs]?|ein|auf|zu|im|"

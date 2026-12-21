@@ -41,7 +41,7 @@ TRAGBAR = tuple(k for k in DINGE if k not in ("bench","chair","stool","sofa","ta
 ALIAS = {w:k for k, (_, muster) in DINGE.items() for w in muster.split("|")}
 GLAS = re.compile(r"\b(?:glass|wineglass|goblet)\b(?!\s+(?:door|window|pane|wall|roof|surface|panel|counter|bottle|table|frame|shards?))", re.I)
 KAMERA = re.compile(r"\b(?:the\s+)?camera\s+(?:(?:slowly|gently|slightly|smoothly)\s+)?(?:pans?|zooms?|tracks?|dollies|tilts?|pushes|pulls|moves|orbits|slides|travels)\b", re.I)
-MARKEN = re.compile(r"\[Shot\s+(\d+)\](?:\s+At\s+\d+:\d+\.\d+,)?", re.I)
+MARKEN = re.compile(r"\[Shot\s+(\d+)\](?:\s+At\s+\d+:\d+\.\d+,)?|" + planer.OHNE_SCHNITT, re.I)
 REDE = re.compile(r"<d>.*?</d>", re.S | re.I)
 FINAL = re.compile(r"\b(?:Final state|Endzustand|Endstatus|Endposition)\s*:\s*([^.!?\n\[]+)", re.I)
 WECHSEL = re.compile(r"\b(?:takes?|receives?|accepts?|hands|passes|gives?|releases?|places?|sets?|picks?|grabs?|puts?|lifts?|transfers?)\s+(?:it|the|a|his|her|over|up|back|down|off|this|that)\b", re.I)
@@ -128,7 +128,8 @@ def vorgabe(p, nr, extern=False):
 def zerlegen(text):
     text = re.split(r"\bSoundscape\s*:", REDE.sub("",text or ""),flags=re.I)[0]
     teile = MARKEN.split(text)
-    return [(int(teile[i]),teile[i+1]) for i in range(1,len(teile),2)] or [(1,text)]
+    fortlaufend = any(n is None for n in teile[1::2])
+    return [((i+1)//2 if fortlaufend else int(teile[i]),teile[i+1]) for i in range(1,len(teile),2)] or [(1,text)]
 
 
 def besitz(k, text, namen, muster=None):
@@ -159,7 +160,7 @@ def bericht(p, nr, text, vorher="", de=""):
     takte = requisiten.ablauf(p,nr) if nr else []
     if takte and len(takte)!=len(zerlegen(text)):
         einzeln = requisiten.ablauf(p,nr,einzeln=True)
-        abschnitte = re.split(r"\[Shot \d+\]",text,flags=re.I)[1:]
+        abschnitte = planer.takttexte(text)
         if len(einzeln)==len(abschnitte) and all(len(REDE.findall(s))==int(bool(t["dialog"])) for t,s in zip(einzeln,abschnitte)):
             takte=einzeln
     soll = [x["nach"] for x in takte]
@@ -169,9 +170,11 @@ def bericht(p, nr, text, vorher="", de=""):
                 namen.append(n)
     alt = steckbrief.letzter_endzustand(vorher)
     zeilen, warn = [], []
+    durchgehend = any(m[0].startswith("At ") for m in planer.taktmarken(text))
+    einheit = ("Beat" if en else "Dialogtakt") if durchgehend else "Shot"
     def hinweis(i, fund, deutsch, englisch, rot=False, fix=False):
         warn.append(dict(regel="kontinuitaet", stufe="rot" if rot else "gelb", fund=fund,
-                         text=f"Shot {i} · "+(englisch if en else deutsch), korrigierbar=fix,
+                         text=f"{einheit} {i} · "+(englisch if en else deutsch), korrigierbar=fix,
                          stellen=[fund] if fund else []))
     uebersetzt = dict(zerlegen(de)) if de else {}
     bewegungen = 0
@@ -186,7 +189,7 @@ def bericht(p, nr, text, vorher="", de=""):
     handlung = REDE.sub("",text)
     if len(soll)!=len(shots):
         if obj and soll:
-            hinweis(1,"Shot","Shotanzahl weicht vom Drehbuch ab.","Shot count differs from the script.",True)
+            hinweis(1,einheit,"Anzahl der Abschnitte weicht vom Drehbuch ab.","Beat count differs from the script.",True)
         soll = []
     for j,(i, roh) in enumerate(shots):
         teil = steckbrief._alten_satz_weg(roh)

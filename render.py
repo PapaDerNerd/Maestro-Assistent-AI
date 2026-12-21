@@ -169,10 +169,11 @@ def prompt_kuerzen(prompt: str, dauer: float) -> tuple[str, list[str]]:
     """Shots entfernen, die nach der neuen Laenge beginnen. Rueckgabe (prompt, entfallene Dialoge)."""
     m = SCHWANZ.search(prompt)
     kopf, schwanz = (prompt[:m.start()], prompt[m.start():]) if m else (prompt, "")
-    teile = re.split(r"(?=\[Shot \d+\])", kopf)
+    grenzen = [0, *(m.start() for m in planer.taktmarken(kopf)), len(kopf)]
+    teile = [kopf[a:b] for a,b in zip(grenzen,grenzen[1:])]
     behalten, weg = [], []
     for t in teile:
-        z = re.match(r"\[Shot \d+\] At (\d+):(\d+(?:\.\d+)?)", t)
+        z = re.match(r"(?:\[Shot \d+\] )?At (\d+):(\d+(?:\.\d+)?)", t)
         if z and int(z.group(1)) * 60 + float(z.group(2)) >= dauer - 0.8:
             weg += re.findall(r"<d>(?:\[[^\]]*\])?\s*(.*?)</d>", t)
             continue
