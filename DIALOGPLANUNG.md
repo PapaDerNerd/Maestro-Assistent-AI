@@ -9,15 +9,9 @@
 | Seed | 308700587 | 632550484 |
 | Mittlerer Pegel im Fenster 7,3–9,3 s (gesamte Tonspur, ffmpeg volumedetect) | −13,5 dBFS | −12,8 dBFS |
 
-### Test D · Vergleich mit C
+### Test E · kürzerer Dialogprompt
 
-Bei C ohne Stimmproben blieben alle drei Emotionen im H3-Text erhalten. Bernd sprach die Pointe normal und wiederholte „zahlst“. Für D ändern sich ausschließlich die englischen Sprechhinweise der zweiten und dritten Zeile. Die erste bleibt als Kontrolle frech. Die beiden älteren Formen mit „says“ werden weiterhin gelesen.
-
-1. Test C duplizieren. Beide Stimmen auf „Maestro wählt“ lassen. 3D-Look, Referenzbilder, Fused Turbo, 544 × 960, 10,125 s, Self Refiner aus und Shot-Starts 0 / 3,3 / 6,3 s beibehalten.
-2. Mit dem emotionalen Drehbuch aus B neu planen. Ein schon gespeicherter Prompt wird beim Öffnen nicht umgeschrieben. Auf „exclaims indignantly“ (ruft empört) und „whispers softly“ (flüstert leise) achten.
-3. Testclip in voller Länge prüfen und erst nach eigener Freigabe rendern. Die Kurzoption bleibt für Dialoge deaktiviert. Für den Director kann kein identischer Seed vorgegeben werden.
-4. Im Ergebnis oder in der Galerie „Originalprompt der MP4“ öffnen. Zwischen gespeichertem Text und H3-Fenster wechseln. MP4 hat Vorrang, JSON bezeichnet eine separate Begleitdatei. Prüfen, ob die Reihenfolge Bernd, Dino, Bernd erhalten ist. Eine technische Zuordnung garantiert keine gelungene Stimme.
-5. Hörprobe auf verständliches Flüstern, Wortwiederholung und zusätzliche Laute prüfen. Becherübergabe und Positionen mit C vergleichen. Die echte Abnahme für D steht noch aus.
+Der echte Test D zeigte eine gute Becherübergabe. Bernd sprach die Pointe normal. Für E das emotionale Projekt neu planen und den [Prüfbericht mit Testanleitung](docs/Test-E.md) verwenden. In der Promptprüfung steht die Schätzung für den Entwurf. Nach dem Rendern zeigt die Galerie die Werte für den gespeicherten Prompt und jedes verfügbare H3-Fenster.
 
 Die automatischen Tests verwenden simulierte Planerantworten. Sie vergleichen die UTF-8-Bytes der neutralen Prompts für Bernd/Dino und Tom/Mallemaus mit den in 2.0.0 erzeugten Fassungen. Das gilt auch für eine ausdrücklich eingetragene Klammer „(neutral)“.
 
@@ -64,7 +58,7 @@ Erneut planen und prüfen. Erst nach erneuter Freigabe rendern. Beim Vergleich a
 | neutral oder leer | says | ohne Zusatz |
 | fröhlich | says cheerfully, smiling brightly | spricht fröhlich und lächelt breit |
 | frech | says cheekily, raising one eyebrow | spricht frech und zieht eine Augenbraue hoch |
-| empört | exclaims indignantly, puffing up | spricht empört und plustert sich auf |
+| empört | says indignantly, puffing up | spricht empört und plustert sich auf |
 | traurig | says sadly, lowering his/her gaze | spricht traurig und senkt den Blick |
 | wütend | says angrily, frowning | spricht wütend und runzelt die Stirn |
 | ängstlich | says nervously, eyes widening | spricht nervös und reißt die Augen auf |

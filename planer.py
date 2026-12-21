@@ -408,6 +408,8 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
     if alle:
         import drehbuch
         clip_sprache = drehbuch.sprache(alle)
+    kurz = mit_ton and antwort.get("_dialogtakt") and any(
+        x.get("emotion") not in (None, "neutral") for s in shots for x in s.get("dialoge") or [])
     hat_dialog = False
     for i, s in enumerate(shots):
         text = (zeiten_saeubern(_ohne_rede(s.get("beschreibung"))) or "The speaker in clear view").rstrip(".") + "."
@@ -424,7 +426,7 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
                         stuecke.append(f"Only {x['name']} moves {pronomen} mouth for this line. All listeners keep their mouths closed.")
                 tag = antwort.get("_dialogsprache") or drehbuch.erkennen(x["text"]) or clip_sprache
                 stuecke.append(drehbuch.als_h3(x, sid, tag, (antwort.get("_stimmen") or {}).get(x["name"].lower(), 0), antwort.get("_pronomen",{}).get(x["name"])))
-            if (i+1<len(shots) and len(s["dialoge"])==1 and not s.get("danach")
+            if (not kurz and i+1<len(shots) and len(s["dialoge"])==1 and not s.get("danach")
                     and s.get("stille_vor_rede") and antwort.get("_dialogtakt")):
                 stuecke.append(f"{x['name']} finishes the line once and waits silently.")
             if s.get("danach"):
@@ -454,20 +456,27 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
             continue
         letzte = start
         teile.append(f"[Shot {len(teile) + 1}] At {_zeitmarke(start)}, {text}")
-    if format_ in HOCHFORMAT and teile:
+    if format_ in HOCHFORMAT and teile and not kurz:
         teile[0] = EIGENE_MARKE.sub(lambda m: m[0]+" Upright vertical portrait shot.", teile[0], count=1)
     figuren = [n for n in (antwort.get("_figuren") or []) if n and re.search(rf"\b{re.escape(n)}\b", " ".join(teile))]
     if figuren:
         teile[-1] += (f" {figuren[0]} appears exactly once; no other person joins in the foreground." if len(figuren) == 1 else
                       f" {', '.join(figuren[:-1])} and {figuren[-1]} each appear exactly once; no other person joins them in the foreground.")
     prompt = " ".join(teile)
-    if format_ in FORMAT_SATZ:
+    if kurz and format_ in HOCHFORMAT:
+        prompt += f" Vertical {format_} portrait frame, upright and level."
+    elif format_ in FORMAT_SATZ:
         prompt += " " + FORMAT_SATZ[format_]
     if mit_ton:
         klang = _ohne_stimmen(antwort.get("soundscape"))
         if klang:
             prompt += " Soundscape: " + klang.rstrip(".") + "."
-        if antwort.get("_kurzfilm"):
+        if kurz and hat_dialog:
+            if "look at each other in three-quarter profile" not in prompt:
+                prompt += " Speakers maintain eye contact, not looking at the camera."
+            # Maestro erkennt diesen Präfix und hängt keine zweite Schweigeregel an.
+            prompt += " Only the tagged lines are spoken, once each, with silence otherwise."
+        elif antwort.get("_kurzfilm"):
             prompt += (" While talking, the characters look at each other and keep eye contact, never into the camera."
                        " Only the written dialogue lines are spoken; everyone else stays quiet." if hat_dialog
                        else " No dialogue: nobody speaks in this clip.")

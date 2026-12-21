@@ -165,20 +165,36 @@ def einzelstuecke(text: str) -> list[str]:
     return aus
 
 
+def _ortsplan_noetig(projekt, text):
+    # Neutrale Bestandsfassungen wie bisher aufbauen. Bei Spielanweisungen
+    # zählen Ortswechsel, keine Mundbewegungen, Blickwechsel oder Dialogworte.
+    import drehbuch
+    if not re.search(r"\(S\d+\) " + drehbuch.EMOTIONSREDE, text):
+        return True
+    for shots in (projekt.get("standorte") or {}).values():
+        if len({tuple(sorted(pos.items())) for pos in shots.values()}) > 1:
+            return True
+    regie = re.sub(r"<d>.*?</d>", "", text, flags=re.I|re.S)
+    return bool(re.search(r"\b(?:walks?|runs?|steps?|crosses|enters?|exits?|approaches|leaves|"
+                          r"moves? (?:to|across|towards?|away|into|from|behind|through)|tracking shot)\b", regie, re.I))
+
+
 def alles_einfuegen(prompt: str, projekt: dict) -> str:
     """Figuren-Steckbriefe, Ort, Mikro-Regel und Nebenfiguren in Shot 1 einsetzen (idempotent)."""
     dinge = gegenstaende(projekt)
     if dinge:   # v1.29.0: volle Beschreibung im Text -> kurzer Name (genau einmal beschrieben, im festen Satz)
         prompt = dinge_kuerzen(_dinge_weg(prompt or ""), dinge)
-    if ortsplan(projekt):   # v1.30.0: Seitenangaben im Handlungstext an den Ortsplan angleichen
-        prompt = seiten_angleichen(prompt or "", ortsplan(projekt))[0]
+    plan = ortsplan(projekt)
+    if plan and not _ortsplan_noetig(projekt, _alten_satz_weg(prompt or "")):
+        plan = []
+    if plan:   # v1.30.0: Seitenangaben im Handlungstext an den Ortsplan angleichen
+        prompt = seiten_angleichen(prompt or "", plan)[0]
     neu = einfuegen(prompt, steckbriefe(projekt))
     rest = _alten_satz_weg(neu)
     ort_satz = szenen_satz(rest, orte(projekt), ohne_mikro(projekt))
     einzeln = einzelstuecke(rest)
     if ort_satz and einzeln:   # v1.24.0: doppelte Kerzenleuchter u. Ae. vermeiden
         ort_satz = ort_satz.rstrip()[:-1] + "; exactly one " + " and one ".join(einzeln) + " in the whole scene. "
-    plan = ortsplan(projekt)
     if ort_satz and plan:   # v1.30.0: fester Ortsplan – wo jedes feste Element steht
         ort_satz = ort_satz.rstrip()[:-1] + "; " + plan_text(plan) + ". "
     satz = ort_satz + stil.satz(projekt) + neben_satz(rest, nebenfiguren(projekt), list(steckbriefe(projekt))) \

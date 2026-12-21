@@ -61,8 +61,9 @@ EMOTIONEN = {
 KLAMMER = re.compile(r"^([^:()]+?)\s*\(([^()]*)\)\s*:(.*)$")
 AUSDRUCK = "(?:" + "|".join(" "+re.escape(a) for a,_ in EMOTIONEN.values() if a) + ")"
 # Frühere 2.1-Entwürfe mit "says in a whisper" bleiben lesbar.
-SPIEL = {"empört": "exclaims indignantly", "flüsternd": "whispers softly"}
-EMOTIONSREDE = "(?:says" + AUSDRUCK + "|" + "|".join(map(re.escape, SPIEL.values())) + ")"
+SPIEL = {"flüsternd": "whispers softly"}  # empört verwendet den Standard „says indignantly“
+# Test D beim Lesen alter Projekte und im Nachdreh akzeptieren.
+EMOTIONSREDE = "(?:says" + AUSDRUCK + "|exclaims indignantly|" + "|".join(map(re.escape, SPIEL.values())) + ")"
 REDE = "(?:" + EMOTIONSREDE + "|says)"
 GESTE = "(?:, (?:" + "|".join(g.replace("{poss}",r"(?:his|her|[\w .'-]+?['’]s)") for _,g in EMOTIONEN.values() if g) + "))?"
 AUDIO = r"(?: in the voice referenced from <Audio (\d+)>)?"

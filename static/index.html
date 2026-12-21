@@ -2552,7 +2552,7 @@ function planZeigen(p){
       + shotStand(c)
       + (c.anschluss ? '<p class="w-gelb">'+uiText('Übergang prüfen. Der vorige Endzustand fehlt oder weicht im ersten Shot ab.','Check continuity. The previous final state is missing or different in the first shot.')+'</p>' : '')
       + '</div><label>'+uiText('Titel','Title')+'</label>'+`<input data-feld="label" value="${esc(c.label)}">
-      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="warnliste">${warnHtml(c.warnungen)}</div>
+      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="hinweis" data-token></div><div class="warnliste">${warnHtml(c.warnungen)}</div>
       ${sprachHinweis(c,'video_prompt')}
       ${c.image_prompt ? '<label>'+t('Bildprompt')+'</label><textarea data-feld="image_prompt">'+esc(c.image_prompt)+'</textarea>' : ''}
       ${sprachHinweis(c,'image_prompt')}</div>
@@ -2578,6 +2578,9 @@ function planZeigen(p){
   testClipsFuellen(p); nebenLaden(); reiheFuellen(p); window.PLAN_DA = true; window.PLAN_BILDER = p.bilder || []; dingLaden(); planLaden();
   document.querySelectorAll('#clipTab textarea[data-feld="video_prompt"]').forEach((ta, i) => {
     const w = (p.clips_anzeige[i] || {}).warnungen || [];
+    const tokenBox=ta.parentElement.querySelector('[data-token]');
+    const zaehlen=()=>tokenStand(tokenBox,ta.value,true);
+    zaehlen(); ta.addEventListener('input',zaehlen);
     ta._w = w; markieren(ta, w); warnBinden(ta);
   });
   document.querySelectorAll('#clipTab tr[data-nr]').forEach((row,i)=>{
@@ -2802,6 +2805,20 @@ function zurStelle(div){
   ta.focus(); ta.setSelectionRange(i, i + st.length);
   const zeilen = ta.value.slice(0, i).split('\n').length, lh = parseFloat(getComputedStyle(ta).lineHeight) || 16;
   ta.scrollTop = Math.max(0, ta.scrollHeight * (i / Math.max(1, ta.value.length)) - ta.clientHeight / 2);
+}
+// Maestro services/h3_prompt_budget.py fallback, without local Qwen tokenizer.
+function h3Schaetzung(text){
+  if (!text.trim()) return 0;
+  const teile = text.match(/[A-Za-z0-9]+(?:['’-][A-Za-z0-9]+)*|[^\p{L}\p{N}_\s]/gu);
+  return Math.ceil((teile?.length || 0)*1.25)+8;
+}
+function tokenStand(box,text,entwurf=false){
+  const n=h3Schaetzung(text);
+  box.hidden=!n;
+  box.style.color=n>1024?'#ffc65c':'';
+  box.textContent=uiText('Ca. '+n+' Tokens · Qualitätsziel 1.024 · kein Limit',
+    'Approx. '+n+' tokens · quality target 1,024 · not a limit')+
+    (entwurf?uiText(' · vor Maestro-Ergänzungen',' · before Maestro additions'):'');
 }
 function warnHtml(liste, mitKnoepfen = true){
   const auto = (liste || []).filter(w => w.korrigierbar).length;
@@ -3261,6 +3278,7 @@ function mediumKarte(d){
     <div class="zeile2">${etiketten}<span class="hinweis" style="font-size:11px">${esc(d.datum)} · ${d.groesse_mb} MB</span></div>
     ${d.typ==='video' && /\.mp4$/i.test(d.name) ? `<details data-mp4="${esc(d.name)}"><summary>${uiText('Originalprompt der MP4','Original MP4 prompt')}</summary>
       <select hidden aria-label="${uiText('Promptfassung','Prompt version')}"></select>
+      <div class="hinweis" data-token hidden></div>
       <div class="hinweis" data-bindungen style="white-space:pre-line;overflow-wrap:anywhere"></div>
       <p class="hinweis" role="status"></p><textarea readonly hidden rows="10" aria-label="Maestro · English"></textarea>
       <button type="button" class="klein" hidden>${uiText('Prompt kopieren','Copy prompt')}</button></details>` : ''}
@@ -3302,6 +3320,7 @@ function ordnerKnoepfe(el){
           const f=fenster[Number(auswahl.value)];
           feld.value=(f?f.prompt:r.prompt)||'';
           feld.hidden=btn.hidden=!feld.value;
+          tokenStand(box.querySelector('[data-token]'),feld.value);
           diagnose.textContent=f?bindungenZeigen(f):fenster.length?
             uiText('Für die Sprecherzuordnung oben ein H3-Fenster wählen.','Select an H3 window above for speaker assignments.'):
             uiText('Keine Angaben zur H3-Zuordnung.','No H3 binding information.');

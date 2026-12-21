@@ -162,7 +162,7 @@ def _pipeline_status(pid: str) -> dict | None:
 
 # ------------------------------------------------------------ Testlauf (Probeclip)
 TEST: dict = {}
-SCHWANZ = re.compile(r"\s(?=(?:\S+ (?:and \S+ )?(?:each )?appears? exactly once|Vertical \d|Soundscape:|While talking,|Only the written|No dialogue:))")
+SCHWANZ = re.compile(r"\s(?=(?:\S+ (?:and \S+ )?(?:each )?appears? exactly once|Vertical \d|Soundscape:|While talking,|Only the tagged|Only the written|No dialogue:))")
 
 
 def prompt_kuerzen(prompt: str, dauer: float) -> tuple[str, list[str]]:

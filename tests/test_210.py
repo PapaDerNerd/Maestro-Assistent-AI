@@ -57,7 +57,8 @@ class DialogTest(unittest.TestCase):
         self.assertEqual(re.findall(r"At [0-9:.]+", t),
                          ["At 00:00.000", "At 00:03.300", "At 00:06.300"])
         self.assertIn("says cheekily",t)
-        self.assertIn("exclaims indignantly",t)
+        self.assertIn("says indignantly",t)
+        self.assertNotIn("exclaims",t)
         self.assertIn("whispers softly",t)
         self.assertEqual(drehbuch.sprechdauer(p["dialog_plan"]["1"]),drehbuch.sprechdauer(alt["dialog_plan"]["1"]))
         self.assertEqual(drehbuch.dialog_check(p,1,t),[])
@@ -161,14 +162,14 @@ class TestfassungD(unittest.TestCase):
                     bild.pop("stimme", None)
                 t = re.sub(r" in the voice referenced from <Audio \d+>", "", t)
             alt = t.replace("whispers softly", "says in a whisper").replace(
-                "exclaims indignantly", "says indignantly")
+                "says indignantly", "exclaims indignantly")
             for text in (t, alt):
                 self.assertEqual(drehbuch.dialog_check(p, 1, text), [])
                 p["prompts"] = [{"video_prompt": text}]
                 self.assertEqual([x["status"] for x in drehbuch.stimmstatus(p)],
                                  ["ok" if stimmen else "auto"] * 2)
             self.assertTrue(drehbuch.dialog_check(p, 1, t.replace("Dino (S2)", "Bernd (S2)")))
-            for verb in ("whispers softly", "exclaims indignantly"):
+            for verb in ("whispers softly", "says indignantly"):
                 with self.assertRaises(ValueError):
                     nachdreh.nachbearbeiten(t.replace(verb, "says"), t, "9:16", ["Bernd", "Dino"])
 
@@ -228,3 +229,51 @@ class TestfassungD(unittest.TestCase):
                 render.testlauf_vorbereiten(1, True)
             kontext.assert_not_called()
             self.assertFalse(render.TEST)
+
+
+class TestfassungE(unittest.TestCase):
+    def test_kurz_ohne_verlust(self):
+        p,t = build(EMOTIONAL)
+        self.assertLess(len(t),len(build(BECHER)[1]))
+        for s in ("Only the tagged lines", "look at each other", "Vertical 9:16",
+                  "stays visible in every shot", "Stagger the characters"):
+            self.assertEqual(t.count(s),1,s)
+        self.assertNotRegex(t,r"waits silently|in silence|In silence|While talking|Upright vertical")
+        self.assertEqual(t.count("Final state:"),3)
+        self.assertIn("Dino holds the single red mug",t)
+        self.assertIn("Bernd has empty hands",t)
+        self.assertIn("before speaking", t)
+        self.assertIn("through the window to Dino", t)
+        import kontinuitaet
+        self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
+
+    def test_grundriss_und_bewegung(self):
+        import steckbrief
+        p,t=build(EMOTIONAL)
+        p["ortsplan"]=[dict(ding="clock",lage="above the door")]
+        def voll(text):
+            return steckbrief.alles_einfuegen(text,p)
+        self.assertNotIn(steckbrief.PLAN_SATZ,voll(t))
+        self.assertNotIn(steckbrief.PLAN_SATZ,voll(t.replace("Klein?","He walks away?")))
+        self.assertIn(steckbrief.PLAN_SATZ,voll(t+" Dino walks away."))
+        p["standorte"]["1"]["2"]["Dino"]="stands beside the door"
+        self.assertIn(steckbrief.PLAN_SATZ,voll(t))
+        neu=planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]
+        self.assertIn("Dino stands beside the door",neu.split("[Shot 2]")[1].split("Final state:")[0])
+
+    @unittest.skipUnless(shutil.which("node"),"Node")
+    def test_tokens(self):
+        html=Path("static/index.html").read_text(encoding="utf-8")
+        js=html[html.index("function h3Schaetzung"):html.index("function warnHtml")]
+        subprocess.run(["node","-e",js+"""
+const assert=require('assert/strict');
+assert.equal(h3Schaetzung(''),0);
+assert.equal(h3Schaetzung("[Shot 1] Tom's T-Rex!"),17);
+function uiText(de,en){return de}
+let box={style:{}};
+tokenStand(box,"Dino ".repeat(812),true);
+assert.equal(box.style.color,'');
+tokenStand(box,"Dino ".repeat(814),true);
+assert.ok(box.style.color);
+assert.ok(box.textContent.includes('1026'));
+"""], check=True)

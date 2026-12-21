@@ -4,7 +4,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 2.1.0 (20.12.2026)
 
-- Dialogtests behalten die volle Länge. Die Prüfung erkennt „exclaims indignantly“ und „whispers softly“. Galerie und Ergebnis zeigen bei verfügbaren H3-Daten die Fassung je Zeitfenster und die Sprecherzuordnung.
+- Dialogtests behalten die volle Länge. Test E kürzt emotionale Dialoge und verwendet „says indignantly“. Promptprüfung und Galerie zeigen geschätzte Tokens. Galerie und Ergebnis zeigen bei verfügbaren H3-Daten die Fassung je Zeitfenster und die Sprecherzuordnung.
 - In Ergebnis und Galerie lässt sich der eingebettete Originalprompt einer Maestro-MP4 öffnen und kopieren.
 - Drehbuch und Easy-Schritt 2 unterstützen eine Emotion pro Dialogzeile. Beispiel „Dino (empört): Klein? Ich bin ein T-Rex!“ Neutral entfernt die Klammer. Der Wortlaut und die berechnete Sprechzeit bleiben gleich.
 - Die englische Regie verwendet das Pronomen der Figur. Kopieraufträge und Nachdreh übernehmen die Vorgaben. Bei unbekanntem Pronomen kann der Name die Zuordnung klären.
