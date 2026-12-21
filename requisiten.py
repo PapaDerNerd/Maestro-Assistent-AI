@@ -289,7 +289,7 @@ def _ortsfester_dialog(p, nr, takte, settings):
 
 
 def geruest(p,nr,shots,dauer,aktionen=None):
-    import planer, baukasten
+    import planer, baukasten, dynamik
     takte=ablauf(p,nr)
     if not takte:
         return shots
@@ -301,6 +301,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
     figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
     kurz = any((t["dialog"] or {}).get("emotion") not in (None, "neutral") for t in takte)
     fest = _ortsfester_dialog(p, nr, takte, settings)
+    if any(dynamik.takt(p,t).get("kamera") not in (None,"","static camera") and
+           not baukasten.effektiv(settings,t["nr"]).get("camera") for t in ablauf(p,nr,einzeln=True)):
+        fest=False
     vorige_position = None
     phasenliste=[]
     aus=[]
@@ -403,6 +406,15 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                     r"\b(?:plustert|zeigt|puffs|points|steht|sitzt|stands|sits)\b",sz,re.I):
                 if satz:=zusatzaktion(p,takt,texte,obj):
                     aktion.append(satz)
+            regie=dynamik.takt(p,takt)
+            if takt is not x and not fest:
+                kamera_stumm=baukasten.effektiv(settings,takt["nr"]).get("camera") or regie.get("kamera")
+                if kamera_stumm in dynamik.KAMERAS and kamera_stumm:
+                    aktion.insert(0,kamera_stumm.capitalize())
+            if regie.get("vor"):
+                aktion.append(regie["vor"])
+            if (takt is not x or not takt["dialog"]) and regie.get("nach"):
+                aktion.append(regie["nach"])
             return aktion,ende
 
         aktion,ende=zustand(x)
@@ -433,6 +445,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             empfaenger=[n for k,n in x["nach"].items() if n!=x["vor"].get(k) and not n.startswith("on ")]
             if len(empfaenger)==1:
                 nach=(nach+" "+empfaenger[0]+"'s proud grin freezes.").strip()
+        regie=dynamik.takt(p,x)
+        if x["dialog"] and regie.get("nach"):
+            nach=". ".join(filter(None,[nach.rstrip("."),regie["nach"]]))
         if folge:
             nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
         if x["ankunft"] or re.search(r"\bmustert\b",x["szene"],re.I):
@@ -473,7 +488,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                         vor=[re.sub(r"\bon the "+re.escape(ding)+r"\b","on the "+voll,s) for s in vor]
                     break
         wahl=baukasten.effektiv(settings,x["nr"])
-        kamera=wahl.get("camera")
+        kamera=wahl.get("camera") or regie.get("kamera")
         fenster=any(r.startswith("Seen from outside, ") for r in barrieren)
         if i and not fest and fenster and not kamera and not wahl.get("framing") and not re.search(
                 r"\b(?:Totale|wide shot|Nahaufnahme|close-up)\b",x["szene"],re.I):

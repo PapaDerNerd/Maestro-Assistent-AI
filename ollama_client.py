@@ -41,7 +41,7 @@ class Ollama:
             return False
 
     def json_chat(self, system: str, nutzer: str, schema: dict, temperatur: float = 0.7,
-                  max_ausgabe: int = 1024) -> dict:
+                  max_ausgabe: int = 1024, *, denken: bool = False) -> dict:
         """Fragt das Modell und erzwingt eine JSON-Antwort nach Schema."""
         antwort = self._post("/api/chat", {
             "model": self.modell,
@@ -49,7 +49,7 @@ class Ollama:
                          {"role": "user", "content": sprache.fuer_ki(nutzer)}],
             "format": schema,
             "stream": False,
-            "think": False,
+            "think": denken,
             "options": {"temperature": temperatur, "num_ctx": 8192, "num_predict": max_ausgabe},
             "keep_alive": "10m",
         })

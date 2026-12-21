@@ -361,6 +361,9 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     clips = _clips_anzeige(fenster, prompts)
     if projekt is not AKTUELL:
         aktualisiere_zustaende(projekt, clips)
+    if projekt.get("dynamik") and projekt.get("planer") not in claude_bruecke.ZIELE:
+        import dynamik
+        dynamik.abgleich(projekt,clips,ollama(),melden)
     konflikt = any(w["stufe"] == "rot" for c in clips for w in c["warnungen"])
     if konflikt or any(p.get("sprachfehler") for p in prompts):
         projekt.update(status="abgelehnt", prepared_id=None, vorbereitet=None, plan=None, tabelle=None,
@@ -499,7 +502,7 @@ def ausrichten(projekt: dict) -> None:
 def kopierauftraege(projekt,ziel):
     kontext,fenster=projekt["_kontext"],projekt["fenster"]
     if projekt.get("hybrid"):
-        text=dialogplan.auftrag(projekt)
+        text=dialogplan.auftrag(projekt,regie=True)
         auftraege={z:"Hallo "+info["name"]+"!\n"+text for z,info in claude_bruecke.ZIELE.items()}
         projekt.update(konzept_auftraege=auftraege,claude_auftrag=auftraege[ziel],ki_ziel=ziel)
         return
@@ -555,6 +558,7 @@ def plan_erstellen(eingabe: dict) -> None:
             melden(f"Drehbuch: {len(struktur)} Szenen, {anzahl} Dialogzeilen auf die Clips verteilt.")
         for w in warnungen:
             melden("Achtung: " + w)
+    projekt.pop("dynamik",None)
     projekt["hybrid"]=dialogplan.aktiv(projekt)
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
     if projekt.get("planer") in claude_bruecke.ZIELE:
@@ -566,7 +570,7 @@ def plan_erstellen(eingabe: dict) -> None:
         melden(f"Auftrag für {name} ist fertig: kopieren, bei {name} einfügen und die Antwort hier wieder einfügen.")
         return
     konzept_entwerfen(projekt)
-    if not CONFIG.get("konzept_pruefen", True):
+    if not projekt["hybrid"] and not CONFIG.get("konzept_pruefen", True):
         prompts_schreiben(None)
 
 
@@ -578,6 +582,12 @@ def konzept_entwerfen(projekt: dict) -> None:
         text=dialogplan.auftrag(projekt)
         antwort=ollama().json_chat("Follow the response schema.",text,dialogplan.schema(),temperatur=0,max_ausgabe=4000)
         dialogplan.entwurf(projekt,antwort)
+        import dynamik, sprache
+        try:
+            projekt["dynamik"]=dynamik.planen(projekt,ollama(),CONFIG,melden)
+        except (ValueError, KeyError, OllamaFehler) as e:
+            melden(("Check actions manually: " if sprache.englisch() else "Handlungen manuell prüfen: ")+str(e))
+            projekt["dynamik"]=dynamik.lesen(projekt,{})
         planer.projekt_speichern(projekt)
         return
     if not ollama().erreichbar():
@@ -737,6 +747,9 @@ def umbenennen(projekt, wahl):
             clip[feld] = "".join(teile)
     if not funde:
         raise ValueError("Requisitenname nicht im Prompt gefunden.")
+    for row in (projekt.get("dynamik") or {}).get("regie",[]):
+        for feld in ("vor","nach"):
+            row[feld]=rx.sub(neu,row[feld])
     projekt["requisit_namen"] = {**(projekt.get("requisit_namen") or {}),de:neu}
     k = dict(projekt.get("konzept") or {})
     zeilen = []

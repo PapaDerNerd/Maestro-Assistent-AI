@@ -464,7 +464,12 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Doppelter Figurenname in Schritt 3. Bitte die Besetzung prüfen.": "Duplicate cast name in step 3.",
 "Bitte Ortsplan und Gegenstände vollständig auf Englisch eintragen oder übersetzen.": "Complete the layout and fixed objects in English or translate them.",
 "Unvollständige Antwort von Ollama.": "Incomplete response from Ollama.",
-"Bitte ein Ortsbild im Medienordner wählen.": "Choose a location image in the media folder."
+"Bitte ein Ortsbild im Medienordner wählen.": "Choose a location image in the media folder.",
+"Handlungsbogen und Pointe prüfen": "Analysing story and payoff",
+"Ungültige Szenenliste.": "Invalid scene list.",
+"Szenennummern prüfen.": "Check scene numbers.",
+"KI-Antwort fehlt. Handlung prüfen.": "Missing AI response. Check actions.",
+"Handlungsprüfung nicht verfügbar.": "Action review unavailable."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -820,6 +825,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Too many images for H3 (at most 9) – without image: $1"
 ],
 [
+"Szene (.+?) · (.+?) – Bitte nur englische Handlungen eintragen\\.",
+"Scene $1 · $2 – English actions only."
+],
+[
 "Nebenfiguren konnten nicht beschrieben werden \\((.+?)\\)\\.",
 "Supporting characters could not be described ($1)."
 ],
@@ -994,6 +1003,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Die Datei ist zu groß \\(höchstens (.+?) MB\\)\\.",
 "The file is too large (at most $1 MB)."
+],
+[
+"Szene (.+?) · Handlung fehlt oder geändert:\\s*(.*)",
+"Scene $1 · Action missing or edited: $2"
 ],
 [
 "derselbe Clip mit Self Refiner – ca\\.\\s*(.*)",
@@ -1196,6 +1209,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 sentences (shortened with Ollama)"
 ],
 [
+"Handlungen manuell prüfen:\\s*(.*)",
+"Check actions manually: $1"
+],
+[
 "Steckbrief aus Bild \\((.+?), (.+?)\\): (.*)",
 "Character sheet from image ($1, $2): $3"
 ],
@@ -1360,6 +1377,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Fixed objects: $1"
 ],
 [
+"Handlungsprüfung ·\\s*(.*)",
+"Checking actions · $1"
+],
+[
 "Füge (.+?) Clips zusammen",
 "Joining $1 clips"
 ],
@@ -1422,6 +1443,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?): (.+?) % \\((.+?) von (.+?) GB\\)",
 "$1: $2 % ($3 of $4 GB)"
+],
+[
+"Regie ab Szene\\s*(.*)",
+"Directing scene $1"
 ],
 [
 "Steckbriefe, Ort(.*)",

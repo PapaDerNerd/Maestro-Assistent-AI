@@ -81,7 +81,7 @@ def _regeln(projekt, kontext, fenster):
             "- soundscape: brief English ambience matching the actual location and requested physical effects. "
             "No voices, chatter or extra sounds. No music unless requested."])
     else:
-        regeln.extend(["- Use 1–3 shots per clip. Match the song's energy and section. The song is the entire soundtrack.",
+        regeln.extend(["- Use 1–3 shots per clip. Match the song's energy and section. Use lyrics to develop recurring motifs. Give each shot a visible action and matching camera cue. Never invent beat timings. The song is the entire soundtrack.",
                        "- End each beschreibung with Final state: and all positions and holders."])
     if planer.hat_gesang(projekt):
         regeln.append("- Show the named singer performing the supplied sung lines, including during movement.")

@@ -480,7 +480,7 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
     if format_ in HOCHFORMAT and teile and not kurz:
         teile[0] = EIGENE_MARKE.sub(lambda m: m[0]+" Upright vertical portrait shot.", teile[0], count=1)
     figuren = [n for n in (antwort.get("_figuren") or []) if n and re.search(rf"\b{re.escape(n)}\b", " ".join(teile))]
-    if figuren:
+    if figuren and not antwort.get("_gast"):
         teile[-1] += (f" {figuren[0]} appears exactly once; no other person joins in the foreground." if len(figuren) == 1 else
                       f" {', '.join(figuren[:-1])} and {figuren[-1]} each appear exactly once; no other person joins them in the foreground.")
         if kurz and not antwort.get("_nebenrollen"):
@@ -882,6 +882,8 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     ergebnis["_pronomen"] = {n:requisiten.pronomen(projekt,n) for n in ergebnis["_figuren"]}
     geruest = requisiten.ablauf(projekt,fenster["index"])
     if geruest:
+        import dynamik
+        ergebnis["_gast"]=any(dynamik.takt(projekt,x).get("gast") for x in requisiten.ablauf(projekt,fenster["index"],einzeln=True))
         shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster),ergebnis.get("aktionen"))
         ergebnis["_dialogtakt"] = True
     elif projekt.get("hybrid"):

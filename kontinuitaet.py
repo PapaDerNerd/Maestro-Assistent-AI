@@ -183,6 +183,9 @@ def bericht(p, nr, text, vorher="", de=""):
         warn.append(dict(regel="kontinuitaet", stufe="rot" if rot else "gelb", fund=fund,
                          text=f"{einheit} {i} · "+(englisch if en else deutsch), korrigierbar=fix,
                          stellen=[fund] if fund else []))
+    if p.get("dynamik"):
+        import dynamik
+        dynamik.pruefen(p,takte,planer.takttexte(text),hinweis)
     uebersetzt = dict(zerlegen(de)) if de else {}
     bewegungen = 0
     obj = requisiten.inventar(p)
@@ -299,6 +302,8 @@ def bericht(p, nr, text, vorher="", de=""):
 
 
 def kamera_geplant(p):
+    if any(r.get("kamera") not in (None,"","static camera") for r in (p.get("dynamik") or {}).get("regie",[])):
+        return True
     if re.search(r"\b(?:slow (?:pan|zoom|pullback)|tracking shot)\b", belege(p), re.I):
         return True
     return KAMERA.search(belege(p)) or re.search(r"\b(?:Kamerafahrt|Zoom|Schwenk|Rückfahrt|Kameraschwenk)\w*",belege(p),re.I)

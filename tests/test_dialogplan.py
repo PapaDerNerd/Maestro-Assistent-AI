@@ -123,7 +123,8 @@ class HybridTest(unittest.TestCase):
         for ziel in ("ollama","claude","gemini","chatgpt"):
             p=projekt(MARKT)
             client=Mock()
-            client.json_chat.return_value=antwort(p)
+            client.modell="qwen3:8b"
+            client.json_chat.side_effect=[antwort(p),dict(bogen="Übergabe"),dict(regie=[dict(nr=1),dict(nr=2)])]
             with patch.object(planung.schutz,"ollama_pruefen"),patch.object(planung,"AKTUELL",p),patch.object(planung,"ollama",return_value=client), \
                  patch.object(planer,"projekt_speichern"),patch.object(planung,"_vorbereiten_sicher") as prepare:
                 if ziel=="ollama":
@@ -135,7 +136,7 @@ class HybridTest(unittest.TestCase):
                 prepare.assert_not_called()
                 planung.prompts_schreiben(formular(p))
                 prepare.assert_called_once()
-                self.assertEqual(client.json_chat.call_count,int(ziel=="ollama"))
+                self.assertEqual(client.json_chat.call_count,3 if ziel=="ollama" else 0)
                 p["prepared_id"]="old"
                 p["prompts"][0]["video_prompt"]+=" User edit. <d>gingerbread heart</d>"
                 planung.erneut_pruefen([],dict(projekt="Test",de="Lebkuchenherz",alt="gingerbread heart",neu="iced gingerbread heart"))
@@ -143,7 +144,7 @@ class HybridTest(unittest.TestCase):
                 self.assertIn("the single iced gingerbread heart",t)
                 self.assertTrue(t.endswith("User edit. <d>gingerbread heart</d>"))
                 self.assertIsNone(p["prepared_id"])
-                self.assertEqual(client.json_chat.call_count,int(ziel=="ollama"))
+                self.assertEqual(client.json_chat.call_count,3 if ziel=="ollama" else 0)
 
     def test_loeschen_und_doppelte_namen_sperren(self):
         p=projekt(MARKT)

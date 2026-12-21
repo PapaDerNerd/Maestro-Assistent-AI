@@ -665,6 +665,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <p class="w-gelb" role="status">Konzept noch nicht übernommen</p>
     <p class="hinweis">Das ist der Plan für das ganze Video. Ändere, was dir nicht gefällt. Erst danach schreibt die KI die einzelnen Shot-Prompts.</p>
     <section id="dialogFelder" hidden>
+      <div id="bewegungen"></div>
       <h3 id="dialogTitel"></h3>
       <p class="hinweis" id="dialogHilfe"></p>
       <label id="ortBezugLabel" for="ortBezug"></label><div class="regieAuswahl"><select id="ortWahl"></select><input id="ortBezug"></div>
@@ -1884,7 +1885,7 @@ function claudeZeigen(p){
   hinweis.textContent=uiText(
     'Bei Dialogen und Übergaben baut der Assistent die Shots aus dem Drehbuch. Dafür reicht Ollama. Eine externe KI kann das Konzept, Requisitennamen und einzelne Bewegungen ergänzen. Die Video-Prompts können bei allen Anbietern gleich sein.',
     'For dialogue and handovers, the assistant builds shots from the script. Ollama is enough for this. An external AI can contribute to the concept, prop names and individual actions. All providers may produce identical video prompts.');
-  if(p.hybrid) hinweis.textContent=uiText('Die KI übersetzt Requisitennamen und Ortsangaben. Nach dem Einfügen prüfst du die Liste. Der Assistent baut die Shots selbst.','AI translates prop names and landmarks. Review the list after pasting. The assistant builds the shots.');
+  if(p.hybrid) hinweis.textContent=uiText('Die KI schlägt Bewegungen und Kamera vor und übersetzt Requisiten und Ortsangaben. Nach dem Einfügen prüfst du die Liste. Der Assistent baut die Shots selbst.','AI suggests action and camera cues and translates props and landmarks. Review the list after pasting. The assistant builds the shots.');
   $('konzeptKarte').dataset.hybrid=p.hybrid?'1':'0';
   const start = KI[p.ki_ziel] ? p.ki_ziel : 'claude';
   if(!$('claudeAntwort').dataset.original) $('claudeAntwort').dataset.original=$('claudeAntwort').placeholder;
@@ -1910,7 +1911,7 @@ function claudeZeigen(p){
   KI_ZIEL=ziel;
   for(const b of leiste.children)b.setAttribute('aria-pressed',String(b.dataset.ziel===ziel));
   const k = KI[KI_ZIEL];
-  $('kiTitel').textContent = p.hybrid ? uiText('Requisiten und Positionen mit ','Props and positions with ')+k.name : `✨ Prompts mit ${k.name} schreiben`;
+  $('kiTitel').textContent = p.hybrid ? uiText('Regie und Positionen mit ','Direction and positions with ')+k.name : `✨ Prompts mit ${k.name} schreiben`;
   document.querySelectorAll('.kiName').forEach(e => e.textContent = k.name);
   $('claudeKopieren').textContent = `📋 Auftrag kopieren & ${k.seite} öffnen`;
   $('claudeKarte').style.display = 'block'; $('konzeptKarte').style.display = 'none';
@@ -3888,7 +3889,48 @@ function ortAuswahlZeigen(p){
     gruppe.append(ding,sel,e);root.append(l,gruppe);
   }
 }
+function regieZeigen(plan){
+  const block=$('bewegungen');
+  block.replaceChildren();
+  if(!plan?.regie?.length) return;
+  const titel=document.createElement('h3');
+  titel.textContent=uiText('Handlung und Kamera','Action and camera');
+  const bogen=document.createElement('p');
+  bogen.textContent=plan.bogen;
+  const hilfe=document.createElement('p');
+  hilfe.className='hinweis';
+  hilfe.textContent=uiText('Prüfe die Ergänzungen am Original. Feste Positionen und Übergaben setzt der Assistent ein. Kameravorgaben aus dem Baukasten haben Vorrang.','Compare additions with the script. Positions and handovers are automatic. Scene settings take priority.');
+  block.append(titel,bogen,hilfe);
+  const kameras=['','static camera','slow pan','tracking shot','slow pullback','slow zoom'];
+  const labels=SPR.aktiv==='en'?['Automatic','Static','Slow pan','Tracking','Slow pullback','Slow zoom']:['Automatisch','Fest','Langsamer Schwenk','Mitfahren','Langsame Rückfahrt','Langsamer Zoom'];
+  for(const z of plan.regie){
+    const row=document.createElement('div');
+    row.dataset.scene=z.nr;
+    row.className='karte';
+    row.innerHTML=`<strong>${uiText('Szene','Scene')} ${Number(z.nr)}</strong> · ${esc(z.szene)}
+      <p class="hinweis">${esc(z.dialog.join(' / ')||uiText('Stumme Szene','Silent scene'))}</p>
+      <p class="w-gelb">${esc(z.hinweis)}</p>
+      <label>${uiText(z.dialog.length?'Vor der ersten Zeile · Englisch':'Handlung · Englisch',z.dialog.length?'Before first line · English':'Action · English')}<input name="vor" maxlength="400"></label>
+      <label>${uiText(z.dialog.length?'Nach der ersten Zeile · Englisch':'Danach · Englisch',z.dialog.length?'After first line · English':'Then · English')}<input name="nach" maxlength="400"></label>
+      <label>${uiText('Kamera','Camera')}<select name="kamera"></select></label>
+      <label><input type="checkbox" style="width:auto" name="gast"> ${uiText('Weitere Person tritt auf','Additional person appears')}</label>`;
+    row.querySelector('[name=vor]').value=z.vor;
+    row.querySelector('[name=nach]').value=z.nach;
+    row.querySelector('[name=gast]').checked=z.gast;
+    const select=row.querySelector('select');
+    kameras.forEach((v,i)=>select.add(new Option(labels[i],v,false,z.kamera===v)));
+    block.append(row);
+  }
+}
+function regieLesen(){
+  return [...$('bewegungen').children].filter(e=>e.dataset.scene).map(row=>{
+    const feld=k=>row.querySelector('[name='+k+']');
+    return {nr:Number(row.dataset.scene),vor:feld('vor').value,nach:feld('nach').value,
+      kamera:feld('kamera').value,gast:feld('gast').checked,hinweis:row.querySelector('.w-gelb').textContent};
+  });
+}
 function konzeptZeigen(p){
+  regieZeigen(p.hybrid && p.dynamik);
   const hybrid=!!p.hybrid;
   $('konzeptKarte').dataset.hybrid=hybrid?'1':'0';
   $('konzeptKarte').querySelector('p.hinweis').hidden=hybrid;
@@ -3928,7 +3970,7 @@ function konzeptZeigen(p){
 }
 function konzeptLesen(){
   const zeilen = id => $(id).value.split('\n').map(z => z.trim()).filter(Boolean);
-  return { grundidee:$('k_grundidee').value, story_bogen:$('k_story_bogen').value, look:$('k_look').value,
+  return { regie:regieLesen(), grundidee:$('k_grundidee').value, story_bogen:$('k_story_bogen').value, look:$('k_look').value,
     orte:zeilen('k_orte'), motive:zeilen('k_motive'), ortsbezug:$('ortBezug').value.trim(), positionen:[...$('positionFelder').querySelectorAll('input')].map(e=>e.value.trim()),
     figuren:zeilen('k_figuren').map(z => { const i = z.indexOf(':'); return i > 0 ? {name:z.slice(0,i).trim(), beschreibung:z.slice(i+1).trim()} : {name:z, beschreibung:''}; }),
     shots:[...document.querySelectorAll('#k_shots textarea')].map(t => ({nr:+t.dataset.nr, idee:t.value})) };
@@ -4958,8 +5000,8 @@ function easyZeigen(n){
   $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = uiText('Schritt '+n+' von 11','Step '+n+' of 11')+' · '+t(easyWert(st.titel));
   $('easyText').textContent = easyWert(st.text);
   if(n===7 && $('konzeptKarte').dataset.hybrid==='1'){
-    $('easyTitel').textContent=uiText('Stimmen Requisiten und Positionen?','Are props and positions correct?');
-    $('easyText').textContent=uiText('Prüfe die Namen und die Position jeder Figur. Der Assistent setzt Dialoge, Zeiten und Übergaben ein.','Review names and character positions. The assistant inserts speech, timing and handovers.');
+    $('easyTitel').textContent=uiText('Stimmen Handlung und Positionen?','Are actions and positions correct?');
+    $('easyText').textContent=uiText('Vergleiche die Bewegungen mit dem Drehbuch. Prüfe danach Positionen und Requisiten.','Compare movements with the script. Then review positions and props.');
   }
   EASY.status = ''; easyStatus();
   const aktiv = $('easySchritte').querySelector('.jetzt');

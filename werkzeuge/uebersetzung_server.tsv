@@ -780,3 +780,13 @@ Bitte Ortsplan und Gegenstände vollständig auf Englisch eintragen oder überse
 Unvollständige Antwort von Ollama.	Incomplete response from Ollama.
 Bitte ein Ortsbild im Medienordner wählen.	Choose a location image in the media folder.
 {} steht {} dem {}	{} stands {} the {}
+Handlungsbogen und Pointe prüfen	Analysing story and payoff
+Ungültige Szenenliste.	Invalid scene list.
+Szenennummern prüfen.	Check scene numbers.
+KI-Antwort fehlt. Handlung prüfen.	Missing AI response. Check actions.
+Regie ab Szene 	Directing scene
+Szene {} · {} – Bitte nur englische Handlungen eintragen.	Scene {} · {} – English actions only.
+Szene {} · Handlung fehlt oder geändert: 	Scene {} · Action missing or edited:
+Handlungen manuell prüfen: 	Check actions manually:
+Handlungsprüfung · 	Checking actions ·
+Handlungsprüfung nicht verfügbar.	Action review unavailable.
