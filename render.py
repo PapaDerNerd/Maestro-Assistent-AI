@@ -444,6 +444,8 @@ def job_status() -> dict:
         "fehler": d.get("fehler"),
         "aktueller_clip": aktuell, "clips_gesamt": gesamt,
         "schritt": schritt, "schritte_gesamt": schritte, "prozent": prozent,
+        "vergangen_sek": max(0,time.time() - (projekt.get("job_start") or time.time())),
+        "rest_sek": d.get("rest_gesamt_sek") or rest_eigen,
         "rest_clip": deutsch.dauer(d.get("rest_clip_sek")),
         "rest_gesamt": deutsch.dauer(d.get("rest_gesamt_sek")) or deutsch.dauer(rest_eigen),
         "zeitprognose": lernzeit.job(projekt["job_id"]) if projekt.get("status")=="rendert" else {},

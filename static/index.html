@@ -121,6 +121,10 @@ body.film .nur-film{display:block}body.film td.nur-film,body.film th.nur-film{di
 .mess{background:var(--feld);border:1px solid var(--rand);border-radius:8px;padding:10px 12px}
 .mkopf{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
 .mkopf span{color:var(--leise);font-size:13px}.mkopf b{font-size:20px}
+#jobBalken{transition:width .8s,background-color .8s}
+#jobBalken.suche{animation:jobSuche 2s ease-in-out infinite alternate}
+@keyframes jobSuche{from{transform:translateX(0)}to{transform:translateX(300%)}}
+@media(prefers-reduced-motion:reduce){#jobBalken.suche{animation:none}}
 .mbalken{height:8px;background:var(--mbalken);border-radius:4px;overflow:hidden}
 .mbalken div{height:100%;width:0;background:var(--ok);transition:width .5s,background .5s}
 .mess svg{width:100%;height:34px;margin-top:6px}
@@ -256,6 +260,7 @@ a{color:var(--akzent)}a:visited{color:var(--besucht)}
 .easy-schritte button:disabled{opacity:.35;cursor:default}
 #easyTitel{font-size:22px;margin:4px 0 2px}#easyText{margin:0 0 12px}
 #easyInhalt > .karte, #easyInhalt > div, #easyInhalt > details{margin-bottom:12px}
+#easyInhalt #konzeptOk{display:none}
 #easyInhalt #goBox{display:flex;gap:12px;align-items:center;flex-wrap:wrap;justify-content:flex-end;margin-left:0}
 .easy-nav{position:sticky;bottom:0;display:flex;gap:10px;align-items:center;background:var(--panel);border:1px solid var(--rand);border-radius:12px;padding:10px 14px;margin-top:8px;z-index:5}
 .easy-nav .rechts{margin-left:auto;display:flex;gap:10px;align-items:center}
@@ -838,7 +843,8 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <p class="gross" id="jobTitel">–</p>
     <p class="hinweis" id="jobErklaerung"></p>
     <p id="jobMeldung"></p>
-    <div class="balken"><div id="jobBalken"></div></div>
+    <div class="balken"><div id="jobBalken" role="progressbar" aria-labelledby="jobTitel"></div></div>
+    <div id="jobProzent" class="hinweis"></div>
     <div class="infos">
       <div><span class="hinweis">Status</span><b id="jobStatus">–</b></div>
       <div><span class="hinweis">Clip</span><b id="jobClip">–</b></div>
@@ -2912,7 +2918,27 @@ $('renderKnopf').onclick = async () => {
 };
 
 // --- Job
-let jobTimer = null;
+let jobTimer = null, zeitTimer=null, jobAnfrage=0;
+function jobFortschritt(j,plus=0){
+  const fertig=j.projekt_status==='fertig', aktiv=j.projekt_status==='rendert';
+  const zeit=Number(j.vergangen_sek??j.zeitprognose?.laufzeit)||0;
+  const gesamt=j.rest_sek>0?zeit+Number(j.rest_sek):j.zeitprognose?.sek;
+  let wert=j.prozent, grob=false;
+  if(fertig)wert=100;
+  else if(aktiv && !(j.schritte_gesamt>0 && j.schritt>0) && gesamt>0){
+    wert=Math.max(wert||0,100*(zeit+plus)/gesamt);grob=true;
+  }
+  const b=$('jobBalken'), suche=aktiv && !wert;
+  const n=Math.max(0,Math.min(fertig?100:99,Math.floor(wert||0)));
+  b.classList.toggle('suche',suche);
+  b.style.width=(suche?25:n)+'%';
+  b.style.background=suche?'var(--akzent)':'hsl('+Math.round(n*1.35)+' 78% 47%)';
+  if(suche)b.removeAttribute('aria-valuenow');else b.setAttribute('aria-valuenow',n);
+  const anzeige=suche?uiText('Maestro arbeitet · noch keine Zeitangabe','Maestro is working · waiting for timing'):
+    (grob?uiText('Geschätzt ','Estimated '):'')+n+' %';
+  b.setAttribute('aria-valuetext',anzeige);
+  $('jobProzent').textContent=anzeige;
+}
 function zustandClip(nr, j){
   if (j.projekt_status === 'fertig' || j.status === 'completed') return 'fertig';
   if (!j.aktueller_clip) return 'offen';
@@ -3061,9 +3087,10 @@ function clipZeigen(nr){
   const v = karte.querySelector('video'); if (v) { v.currentTime = 0; v.play().catch(() => {}); }
 }
 function jobVerfolgen(){
-  clearInterval(jobTimer);
+  clearInterval(jobTimer);clearInterval(zeitTimer);
+  const anfrage=++jobAnfrage;
   const holen = async () => {
-    try { const j = await api('/api/job');
+    try { const j = await api('/api/job'); if(anfrage!==jobAnfrage)return;
       $('jobTitel').textContent = j.phase_titel || j.status_de || '–';
       $('jobErklaerung').textContent = j.erklaerung || '';
       $('jobMeldung').textContent = j.meldung_de ? '➜ ' + j.meldung_de : '';
@@ -3073,13 +3100,18 @@ function jobVerfolgen(){
       $('jobZeit').textContent = j.laufzeit || '–';
       $('jobRestClip').textContent = j.rest_clip || '–';
       $('jobRestGesamt').textContent = j.rest_gesamt ? 'ca. ' + j.rest_gesamt : laufzeitUI.rest(j.zeitprognose) || '–';
-      $('jobBalken').style.width = (j.prozent ?? 0) + '%';
+      clearInterval(zeitTimer);
+      jobFortschritt(j);
+      if(j.projekt_status==='rendert'){
+        const start=performance.now();
+        zeitTimer=setInterval(()=>jobFortschritt(j,(performance.now()-start)/1000),1000);
+      }
       $('jobFehler').textContent = j.fehler ? 'Fehler: ' + j.fehler : '';
       $('jobRoh').textContent = JSON.stringify(j.roh, null, 2);
       zeitleisteZeigen(j);
       ergebnisZeigen(j.ausgaben || []);
       if (['fertig','fehler'].includes(j.projekt_status)) clearInterval(jobTimer);
-    } catch(e) { $('jobTitel').textContent = 'Status nicht abrufbar'; $('jobFehler').textContent = e.message; }
+    } catch(e) { if(anfrage!==jobAnfrage)return;clearInterval(zeitTimer);$('jobBalken').classList.remove('suche');$('jobTitel').textContent = 'Status nicht abrufbar'; $('jobFehler').textContent = e.message; }
   };
   holen(); jobTimer = setInterval(holen, 10000);
 }
@@ -3268,7 +3300,20 @@ $('ebLos').onclick = async () => {
 
 // --- Galerie
 let GAL = [], GAL_ZEIGEN = 24;
-function mediumKarte(d){
+const galGruppen = {ort:['Orte','Locations'],person:['Personen','People'],ding:['Gegenstände','Objects'],offen:['Nicht zugeordnet','Unassigned']};
+for(const [id,paar] of Object.entries(galGruppen))$('galFilter').add(new Option(uiText(...paar),id));
+let galOrdner='';
+function galKey(name){return JSON.stringify(['maestro-galerie',galOrdner,name]);}
+function galGruppe(name){
+  try{return localStorage.getItem(galKey(name))||'offen';}catch{return 'offen';}
+}
+$('galListe').addEventListener('change',ev=>{
+  const feld=ev.target.closest('[data-galgruppe]');
+  if(!feld)return;
+  try{localStorage.setItem(galKey(feld.dataset.galgruppe),feld.value);galerieZeigen();}
+  catch{$('galInfo').textContent=uiText('Browser konnte die Zuordnung nicht speichern.','Browser could not save category.');}
+});
+function mediumKarte(d,galerie=false){
   const url = '/api/medien?name=' + encodeURIComponent(d.name);
   const medium = d.typ === 'video'
     ? `<video src="${url}" controls preload="metadata"></video>`
@@ -3279,6 +3324,8 @@ function mediumKarte(d){
     d.projekt ? `<span class="etikett">${esc(d.projekt)}</span>` : ''].join(' ');
   return `<div class="medium ${d.komplett?'komplett':''} ${d.nachgedreht?'karte-neu':''} ${d.aeltere_fassung?'karte-alt':''}" ${d.clip_nr && !d.aeltere_fassung ? `data-clip="${d.clip_nr}"` : ''}><div class="bildrahmen">${nr}${medium}</div>
     ${titel}<div class="name">${esc(d.name)}</div>
+    ${galerie===true && d.typ==='bild'? `<select data-galgruppe="${esc(d.name)}" aria-label="${uiText('Bildgruppe','Image category')}">
+      ${Object.entries(galGruppen).map(([id,paar])=>`<option value="${id}" ${galGruppe(d.name)===id?'selected':''}>${uiText(...paar)}</option>`).join('')}</select>`:''}
     <div class="zeile2">${etiketten}<span class="hinweis" style="font-size:11px">${esc(d.datum)} · ${d.groesse_mb} MB</span></div>
     ${d.typ==='video' && /\.mp4$/i.test(d.name) ? `<details data-mp4="${esc(d.name)}"><summary>${uiText('Originalprompt der MP4','Original MP4 prompt')}</summary>
       <select hidden aria-label="${uiText('Promptfassung','Prompt version')}"></select>
@@ -3353,14 +3400,14 @@ function ordnerKnoepfe(el){
 }
 function galerieZeigen(){
   const f = $('galFilter').value, q = $('galSuche').value.toLowerCase();
-  const liste = GAL.filter(d => (f==='alle') || (f==='meine' && d.projekt) || (f==='komplett' && d.komplett) || (f===d.typ))
+  const liste = GAL.filter(d => (f==='alle') || (f==='meine' && d.projekt) || (f==='komplett' && d.komplett) || (f===d.typ) || (d.typ==='bild' && galGruppe(d.name)===f))
                    .filter(d => (d.name + ' ' + (d.clip_nr ? 'clip ' + d.clip_nr + ' ' + (d.clip_titel||'') : '')).toLowerCase().includes(q));
-  $('galListe').innerHTML = liste.slice(0, GAL_ZEIGEN).map(mediumKarte).join('') || '<p class="hinweis">Nichts gefunden.</p>';
+  $('galListe').innerHTML = liste.slice(0, GAL_ZEIGEN).map(d=>mediumKarte(d,true)).join('') || '<p class="hinweis">Nichts gefunden.</p>';
   $('galMehr').style.display = liste.length > GAL_ZEIGEN ? 'inline-block' : 'none';
   ordnerKnoepfe($('galListe'));
 }
 async function galerieLaden(){
-  try { const g = await api('/api/galerie'); GAL = g.dateien; GAL_ZEIGEN = 24;
+  try { const g = await api('/api/galerie'); galOrdner=g.ordner; GAL = g.dateien; GAL_ZEIGEN = 24;
     $('galInfo').textContent = g.vorhanden ? `${g.dateien.length} Dateien in ${g.ordner} (neueste zuerst)` : `Ordner nicht gefunden: ${g.ordner}`;
     galerieZeigen();
   } catch(e) { $('galInfo').textContent = e.message; }
@@ -3612,18 +3659,18 @@ artUmschalten();
 function ortAuswahlZeigen(p){
   const de=SPR.aktiv!=='en', zeilen=p.positionsliste||[];
   $('dialogHilfe').textContent=uiText(
-    'Wähle zuerst ein Ortselement aus der Szene, dann die Position. Der englische Text für Maestro ist bearbeitbar. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
-    'Choose a landmark in the scene, then a position, or edit the English text. Empty later positions for this character are filled in. Script directions are preserved.');
-  $('ortBezugLabel').textContent=uiText('Ort der festen Elemente · Bezeichnung mit dem Ortssteckbrief abgleichen','Setting of fixed elements · Match the location profile');
+    'Ohne Ortsbild kannst du eine Bildebene wählen. Prüfe die Vorschläge und ändere sie bei Bedarf. Der englische Text für Maestro ist bearbeitbar. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
+    'Without a location image you can choose a depth or edit the English suggestion. Empty later positions for this character are filled in. Script directions are preserved.');
+  $('ortBezugLabel').textContent=uiText('Ort der festen Elemente · optional ohne Ortsbild','Setting of fixed elements · optional without location image');
   const ort=$('ortBezug'), wahl=$('ortWahl');
   ort.value=p.konzept?.ortsbezug ?? p.ortsbezug ?? '';
   ort.placeholder=uiText('Eigener Ort auf Englisch','Custom setting in English');
   ort.setAttribute('aria-label',ort.placeholder);
   wahl.setAttribute('aria-label',$('ortBezugLabel').textContent);
   wahl.replaceChildren(new Option(uiText('Ort wählen oder rechts eintragen','Choose or enter setting'),''));
-  for(const [name,en] of [['Im Glühweinstand','inside the wooden mulled wine stall'],['Im Wintermarktstand','inside the wooden winter market stall'],['Im Holzkiosk','inside the wooden kiosk'],['Im Pavillon','inside the wooden pavilion'],['In der Bar','inside the bar'],['Wohnzimmer','living room'],['Küche','kitchen'],['Park','park']]){
-    wahl.add(new Option(de?name:en,en));
-  }
+  for(const o of p.ortsvorschlaege||[]) wahl.add(new Option(de?o.de:o.en,o.en));
+  if(ort.value && !Array.from(wahl.options).some(o=>o.value===ort.value)) wahl.add(new Option(ort.value,ort.value));
+  wahl.hidden=wahl.options.length===1;
   function abgleich(select,input){
     const val=input.value.trim();
     const bekannt=Array.from(select.options).some(o=>o.value===val);
@@ -3634,11 +3681,8 @@ function ortAuswahlZeigen(p){
   ort.oninput=()=>abgleich(wahl,ort);
   wahl.onchange=()=>{ort.value=wahl.value;ort.oninput();};
   ort.oninput();
-  const elemente=new Map([['counter','Theke'],['table','Tisch'],['sofa','Sofa'],['bench','Bank'],['chair','Stuhl'],['window','Fenster'],['door','Tür'],['bar','Bar'],['shelf','Regal'],['floor','Boden']]);
-  for(const z of zeilen){
-    const en=z.wert?.split(' the ')[1];
-    if(en && z.anker && !elemente.has(en))elemente.set(en,z.anker);
-  }
+  const ebenen=[['foreground','Vordergrund'],['middle ground','Mittelgrund'],['background','Hintergrund'],
+    ['left side of the frame','Linker Bildrand'],['right side of the frame','Rechter Bildrand']];
   const relationen=[['in front of','Vor'],['behind','Hinter'],['beside','Neben'],['at','An'],['on','Auf'],['by','Bei'],['in','In'],['to the left of','Links von'],['to the right of','Rechts von']];
   const root=$('positionFelder');root.replaceChildren();
   const felder=[];
@@ -3651,13 +3695,21 @@ function ortAuswahlZeigen(p){
     ding.setAttribute('aria-label',l.textContent+' · '+uiText('Ortselement','Landmark'));
     sel.add(new Option(uiText('Position wählen','Choose position'),''));
     ding.add(new Option(uiText('Ortselement wählen','Choose landmark'),''));
-    const liste=z.auswahl??Array.from(elemente,([en,de])=>({en,de}));
+    const liste=[...(z.auswahl||[])];
+    if((!z.anker && !z.relation)||['foreground','background'].includes(z.anker)){
+      for(const [en,de] of ebenen)liste.push({en,de,rel:[en.includes('side')?'on':'in'],ebene:true});
+      if(!e.value&&!z.wert && !felder.some(f=>f.z.figur===z.figur)){
+        z.wert='in the '+(felder.length?'background':'foreground');
+        z.vorschlag=true;
+      }
+    }
+    if(z.vorschlag)l.textContent+=uiText(' · Vorschlag',' · Suggested');
     for(const o of liste)ding.add(new Option(de?o.de:o.en,o.en));
     function richtungen(wert){
       const o=liste.find(x=>x.en===ding.value);
       sel.options.length=1;
       for(const [rel,wort] of relationen){
-        if(z.relation ? rel===z.relation : !o?.rel || o.rel.includes(rel) || rel.startsWith('to the ')){
+        if(o?.ebene ? rel===o.rel[0] : z.relation ? rel===z.relation : !o?.rel || o.rel.includes(rel) || rel.startsWith('to the ')){
           sel.add(new Option(de?wort:rel,rel));
         }
       }
@@ -3684,16 +3736,20 @@ function ortAuswahlZeigen(p){
         if(folge.quelle!==f && folge.e.value.trim())break;
         if(folge.z.relation&&!e.value.trim().startsWith(folge.z.relation+' the '))break;
         if(folge.z.anker && folge.z.anker!==z.anker)break;
-        if(folge.z.auswahl && ding.value && !folge.z.auswahl.some(o=>o.en===ding.value))break;
+        if(folge.z.anker && folge.z.auswahl && ding.value && !folge.z.auswahl.some(o=>o.en===ding.value))break;
         folge.e.value=e.value.trim();folge.quelle=f;folge.sync();
       }
     }
-    ding.onchange=()=>{richtungen(sel.value);if(sel.value||!ding.value)sel.onchange();else e.value='';};
+    ding.onchange=()=>{const o=liste.find(x=>x.en===ding.value);richtungen(o?.ebene?o.rel[0]:sel.value);if(sel.value||!ding.value)sel.onchange();else e.value='';};
     sel.onchange=()=>{
       e.value=sel.value && ding.value ? sel.value+' the '+ding.value : '';
       uebernehmen();
     };
     e.oninput=sync;e.onchange=uebernehmen;
+    const vorher=felder.filter(f=>f.z.figur===z.figur).pop();
+    if(vorher && !z.anker && !z.relation && (!e.value||z.vorschlag) && !p.konzept?.positionen?.[i]){
+      e.value=vorher.e.value;f.quelle=vorher.quelle||vorher;
+    }
     felder.push(f);sync();
     gruppe.append(ding,sel,e);root.append(l,gruppe);
   }
@@ -3743,7 +3799,14 @@ function konzeptLesen(){
     figuren:zeilen('k_figuren').map(z => { const i = z.indexOf(':'); return i > 0 ? {name:z.slice(0,i).trim(), beschreibung:z.slice(i+1).trim()} : {name:z, beschreibung:''}; }),
     shots:[...document.querySelectorAll('#k_shots textarea')].map(t => ({nr:+t.dataset.nr, idee:t.value})) };
 }
-$('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis(); try { const a = await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgStand(a); } catch(e) { $('dialogFehler').textContent = $('fehler').textContent = e.message; } };
+$('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis();
+  for(const feld of $('positionFelder').querySelectorAll('input')){
+    if(!feld.value.trim()){
+      feld.focus();feld.setCustomValidity(uiText('Bitte Position wählen.','Choose a position.'));
+      feld.reportValidity();feld.setCustomValidity('');return;
+    }
+  }
+  try { const a = await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgStand(a); } catch(e) { $('dialogFehler').textContent = $('fehler').textContent = e.message; } };
 $('konzeptNeu').onclick = async () => { try { const a = await api('/api/konzept_neu', {}); verfolgStand(a); } catch(e) { $('fehler').textContent = e.message; } };
 
 // --- Suno-Text Vorschau

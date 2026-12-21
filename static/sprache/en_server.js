@@ -460,7 +460,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Beim Nachdreh müssen Dialogtakte, Zeitmarken und Dialogtexte erhalten bleiben.": "Keep the original dialogue beats, timestamps and dialogue when reshooting.",
 "Dialogzeiten müssen innerhalb des Clips liegen und in aufsteigender Reihenfolge auf Shot 1 folgen.": "Dialogue timestamps must fall inside the clip and increase from shot 1 onward.",
 "Jede Dialogzeile braucht einen eigenen Takt mit genau einem Dialog.": "Each dialogue line needs its own beat with exactly one spoken line.",
-"Anzahl der Abschnitte weicht vom Drehbuch ab.": "Beat count differs from the script."
+"Anzahl der Abschnitte weicht vom Drehbuch ab.": "Beat count differs from the script.",
+"Doppelter Figurenname in Schritt 3. Bitte die Besetzung prüfen.": "Duplicate cast name in step 3."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -1064,6 +1065,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Ollama is running, $1 models installed."
 ],
 [
+"Wo im Bild soll (.+?) sein\\? \\(optional\\)",
+"Optional framing for $1?"
+],
+[
 "Modell: H3 Fused 4\\-Step, (.+?), Clip (.+?) s",
 "Model: H3 Fused 4-Step, $1, clip $2 s"
 ],
@@ -1264,6 +1269,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 (measured in the benchmark)"
 ],
 [
+"(.*?) – Bitte Position prüfen\\.",
+"$1 – Check position."
+],
+[
 "Benchmark C: fertig nach (.*)",
 "Benchmark C: done after $1"
 ],
@@ -1424,8 +1433,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Missing in the ZIP: $1"
 ],
 [
+"Clip (.+?) · Shot (.+?) · (.*)",
+"Clip $1 · Shot $2 · $3"
+],
+[
 "Gegenstände:\\s*(.*)",
 "Objects: $1"
+],
+[
+"(.+?) im Vordergrund",
+"$1 is in the foreground"
+],
+[
+"(.+?) im Hintergrund",
+"$1 is in the background"
 ],
 [
 "(.+?) GB übernehmen",

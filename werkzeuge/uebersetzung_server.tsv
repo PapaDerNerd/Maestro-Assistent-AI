@@ -770,3 +770,9 @@ Beim Nachdreh müssen Dialogtakte, Zeitmarken und Dialogtexte erhalten bleiben.	
 Dialogzeiten müssen innerhalb des Clips liegen und in aufsteigender Reihenfolge auf Shot 1 folgen.	Dialogue timestamps must fall inside the clip and increase from shot 1 onward.
 Jede Dialogzeile braucht einen eigenen Takt mit genau einem Dialog.	Each dialogue line needs its own beat with exactly one spoken line.
 Anzahl der Abschnitte weicht vom Drehbuch ab.	Beat count differs from the script.
+Clip {} · Shot {} · {}	Clip {} · Shot {} · {}
+Doppelter Figurenname in Schritt 3. Bitte die Besetzung prüfen.	Duplicate cast name in step 3.
+ – Bitte Position prüfen.	 – Check position.
+Wo im Bild soll {} sein? (optional)	Optional framing for {}?
+{} im Vordergrund	{} is in the foreground
+{} im Hintergrund	{} is in the background

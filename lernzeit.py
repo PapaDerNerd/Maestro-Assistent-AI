@@ -91,7 +91,58 @@ def prognose(profil):
         if kandidaten:
             geraet = kandidaten[-1]["profil"].get("geraet")
             treffer = [z["sek"] for z in kandidaten if z["profil"].get("geraet")==geraet]
-    return schaetzen(treffer)
+    if treffer:
+        return schaetzen(treffer)
+    # Nur die Arbeitsmenge variieren. Hardware, Modell, Auflösung und Start bleiben gleich.
+    kandidaten = []
+    for z in daten:
+        alt = z["profil"]
+        if profil.get("geraet") == "cold" and alt.get("start") == "cold":
+            alt = dict(alt, geraet="cold")
+        faktor = vergleich(profil, alt)
+        if faktor is not None:
+            kandidaten.append((abs(math.log(faktor)), faktor*z["sek"]))
+    if not kandidaten:
+        return {"n":0}
+    beste = min(d for d,_ in kandidaten)
+    return dict(schaetzen([s for d,s in kandidaten if d <= beste+0.25]), grob=True)
+
+
+def vergleich(neu, alt):
+    video = neu.get("art")=="video"
+    variabel = {"text","figuren","refs","szenen","clips","aenderungen","bilder","pixel"}
+    if video:
+        variabel = {"frames","dauer","clips","refs"}
+    if any(neu.get(k)!=alt.get(k) for k in (neu.keys()|alt.keys())-variabel):
+        return None
+    def zahl(p,k):
+        try:
+            return max(0,float(p.get(k) or 0))
+        except (ValueError,TypeError):
+            return 0
+    if video:
+        if abs(zahl(neu,"refs")-zahl(alt,"refs"))>1:
+            return None
+        def laenge(p):
+            return zahl(p,"frames") or zahl(p,"dauer")*24
+        a,b = laenge(neu),laenge(alt)
+        if not a or not b or not .65 <= a/b <= 1.55:
+            return None
+        return a/b
+    if bool(neu.get("bilder")) != bool(alt.get("bilder")):
+        return None
+    if neu.get("bilder"):
+        if not isinstance(alt.get("pixel"),list) or not isinstance(neu.get("pixel"),list):
+            return None
+        if sorted(set(map(str,neu["pixel"])))!=sorted(set(map(str,alt["pixel"]))):
+            return None
+        if not .5 <= zahl(neu,"bilder")/max(1,zahl(alt,"bilder")) <= 2:
+            return None
+    def aufwand(p):
+        return 3+sum(zahl(p,k) for k in ("text","szenen","clips","aenderungen"))+3*zahl(p,"bilder")
+    faktor=aufwand(neu)/aufwand(alt)
+    if .4 <= faktor <= 2.5:
+        return faktor
 
 
 def merken(profil, sek, generation=None):

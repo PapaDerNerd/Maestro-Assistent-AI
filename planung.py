@@ -812,6 +812,7 @@ def variante(body, kopie):
         if p.get("hybrid"):
             for z,wert in zip(p["positionsliste"],p["konzept"].get("positionen",[])):
                 z["wert"]=wert
+                z.pop("vorschlag",None)
     if p.get("prompts"):
         p.update(status="ungeprueft", _wortgetreu=True)
         for neu in body.get("clips", []):

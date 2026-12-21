@@ -95,7 +95,11 @@ def rollen(p):
     namen = planer.namen(p) + list(steckbrief.nebenfiguren(p))
     for ds in (p.get("dialog_plan") or {}).values():
         namen.extend(d["name"] for d in ds)
-    return list(dict.fromkeys(n for n in namen if n))
+    eindeutig = {}
+    for name in namen:
+        if name:
+            eindeutig.setdefault(name.casefold(), name)
+    return list(eindeutig.values())
 
 
 def verlauf(p, nr):
