@@ -263,6 +263,32 @@ def zusatzaktion(p,takt,texte,obj):
     return m[1]+(" slowly" if m[2] else "")+" turns around" if m else ""
 
 
+FESTE_KAMERA = ("One continuous uninterrupted take. Keep the opening camera angle and "
+                "framing throughout. No cuts, no zoom, no camera repositioning")
+
+
+def _ortsfester_dialog(p, nr, takte, settings):
+    import baukasten
+    if p.get("art") != "kurzfilm" or sum(bool(t["dialog"]) for t in takte) < 2:
+        return False
+    orte = (p.get("standorte") or {}).get(str(nr), {})
+    ausschnitt = set()
+    for i, gruppe in enumerate(takte, 1):
+        for x in [*gruppe.get("vorher", []), gruppe.get("kern", gruppe), *gruppe.get("nachher", [])]:
+            w = baukasten.effektiv(settings, x["nr"])
+            if (w.get("camera") not in (None, "", "static camera")
+                    or w.get("transition") not in (None, "", "continuous shot")):
+                return False
+            if x["ankunft"] or re.search(
+                    r"\b(?:schwenk\w*|kamera\w*fahrt\w*|kameraschwenk\w*|zoom\w*|schnitt|gegenschuss|"
+                    r"totale|nahaufnahme|wide shot|close-up|pan|tracking shot|pullback|cut|"
+                    r"geht|läuft|verlässt|betritt|walks?|runs?|steps?|enters?|exits?)\b", x["szene"], re.I):
+                return False
+            stand = orte.get(str(i), {}) if p.get("hybrid") else x["position"]
+            ausschnitt.add((w.get("framing") or "", w.get("angle") or "", tuple(sorted(stand.items()))))
+    return len(ausschnitt) == 1
+
+
 def geruest(p,nr,shots,dauer,aktionen=None):
     import planer, baukasten
     takte=ablauf(p,nr)
@@ -275,6 +301,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
     gewichte=[max(1,drehbuch.sprechdauer([x["dialog"]])) if x["dialog"] else 1 for x in takte]
     figuren=list(dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)))
     kurz = any((t["dialog"] or {}).get("emotion") not in (None, "neutral") for t in takte)
+    fest = kurz and _ortsfester_dialog(p, nr, takte, settings)
     vorige_position = None
     phasenliste=[]
     aus=[]
@@ -449,10 +476,13 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         wahl=baukasten.effektiv(settings,x["nr"])
         kamera=wahl.get("camera")
         fenster=any(r.startswith("Seen from outside, ") for r in barrieren)
-        if i and fenster and not kamera and not wahl.get("framing") and not re.search(
+        if i and not fest and fenster and not kamera and not wahl.get("framing") and not re.search(
                 r"\b(?:Totale|wide shot|Nahaufnahme|close-up)\b",x["szene"],re.I):
             vor.insert(0,"Keep the opening camera angle and framing through the same window")
-        if kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
+        if fest:
+            if i == 0:
+                vor.insert(0, FESTE_KAMERA)
+        elif kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
             vor.insert(0,kamera.capitalize())
         elif i==0 and (streng or p.get("art")=="kurzfilm"):
             vor.insert(0,"The camera stays steady")

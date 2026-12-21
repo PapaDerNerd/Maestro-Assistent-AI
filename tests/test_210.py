@@ -271,6 +271,26 @@ class TestfassungF(unittest.TestCase):
         self.assertFalse(regeln(t) & beide)
         self.assertTrue(beide <= regeln(t+" They stand side by side. Background whispers."))
 
+    def test_durchgehende_kamera(self):
+        import requisiten
+        p,t=build(EMOTIONAL)
+        self.assertEqual(t.count(requisiten.FESTE_KAMERA),1)
+        self.assertNotIn("The camera stays steady",t)
+        p["fenster"][0]["end_seconds"]=9.416666666666666
+        def prompt():
+            return planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]
+        self.assertEqual(re.findall(r"At [0-9:.]+",prompt()),
+                         ["At 00:00.000","At 00:03.000","At 00:05.800"])
+        for w in ({"camera":"slow zoom"},{"transition":"hard cut"},{"camera":"slow pan"}):
+            p["baukasten"]={"basis":w}
+            self.assertNotIn(requisiten.FESTE_KAMERA,prompt())
+            if "camera" in w:
+                self.assertIn(w["camera"].capitalize(),prompt())
+        p["baukasten"]={"basis":{"camera":"static camera"}}
+        self.assertIn(requisiten.FESTE_KAMERA,prompt())
+        p["standorte"]["1"]["2"]["Dino"]="stands beside the door"
+        self.assertNotIn(requisiten.FESTE_KAMERA,prompt())
+
     def test_andere_szene(self):
         from test_dialogplan import SOFA
         p,t=build(SOFA.replace("Lisa:", "Lisa (flüsternd):"))
