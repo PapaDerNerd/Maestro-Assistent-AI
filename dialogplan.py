@@ -179,11 +179,17 @@ def entwurf(p,antwort):
         raise ValueError("Expected requisiten and positionen." if sprache.englisch() else "Im JSON fehlen requisiten oder positionen.")
     liste=namen(p)
     for x in antwort["requisiten"]:
-        if not isinstance(x,dict) or not englisch(x.get("en")):
+        if not isinstance(x,dict) or not isinstance(x.get("en"),str):
+            continue
+        en = re.sub(r"^(?:(?:a|the) )?single ", "", x["en"].strip(), flags=re.I)
+        if not englisch(en):
             continue
         de=x.get("de")
         if isinstance(de,str) and not liste.get(de) and (de in liste or belegt(p,de)):
-            liste[de]=x["en"]
+            # Gefäß statt Getränk. Nur neue Übersetzungen, keine Nutzerwerte.
+            if de.casefold().endswith("becher") and re.search(r"\b(?:wine)?glass$",en,re.I):
+                en = re.sub(r"\b(?:(?:mulled )?wine\s*)?glass$", "mug", en, flags=re.I)
+            liste[de]=en
     zeilen=raster(p)
     profil=ortstexte(p)
     texte={(f["index"],i):" ".join(x["szene"] for x in [*t.get("vorher",[]),t.get("kern",t),*t.get("nachher",[])])

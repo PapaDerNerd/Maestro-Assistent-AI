@@ -166,7 +166,7 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
         if nur_hoch and not hochformat:
             continue
         # Markierte Sprecheranweisung ist kein Hintergrundgeräusch.
-        basis = re.sub(r"\(S\d+\) whispers softly\b", "", text_pruef, flags=re.I) if regel == "stimmen" else text_pruef
+        basis = re.sub(r"\(S\d+\) whispers (?:softly|with a hushed, breathy delivery)\b", "", text_pruef, flags=re.I) if regel == "stimmen" else text_pruef
         treffer = [t.group(0) for t in re.finditer(muster, basis, re.I)]
         if treffer:
             fund = treffer[0]
@@ -678,7 +678,8 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
     marken.append(re.escape(_stil.MARKE_STIL))
     import planer
     import requisiten
-    muster = [re.escape(requisiten.FESTE_KAMERA + "."), planer.OHNE_SCHNITT, STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
+    muster = [re.escape(requisiten.FESTE_KAMERA) + r"[^.!?]{0,100}\.",
+              r"\b[^.!?<>\[\]]{1,80}\b(?:lifts|hands|takes|places|holds) the single [^.!?<>\[\]]{1,230}\.", planer.OHNE_SCHNITT, STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
               r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\) (?:says|exclaims|whispers)[^.]*?,\s*)?<d>[\s\S]*?</d>",
               r"Soundscape:[\s\S]*$", r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]
     if mit_final:

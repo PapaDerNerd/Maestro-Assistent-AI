@@ -64,7 +64,7 @@ AUSDRUCK = "(?:" + "|".join(" "+re.escape(a) for a,_ in EMOTIONEN.values() if a)
 KLANG = {"flüsternd": "For this line, {name} uses a very quiet, breathy, unvoiced delivery."}
 SPIEL = {"flüsternd": "whispers softly"}  # empört verwendet den Standard „says indignantly“
 # Test D beim Lesen alter Projekte und im Nachdreh akzeptieren.
-EMOTIONSREDE = "(?:says" + AUSDRUCK + "|exclaims indignantly|" + "|".join(map(re.escape, SPIEL.values())) + ")"
+EMOTIONSREDE = "(?:says" + AUSDRUCK + "|exclaims indignantly|whispers with a hushed, breathy delivery|" + "|".join(map(re.escape, SPIEL.values())) + ")"
 REDE = "(?:" + EMOTIONSREDE + "|says)"
 GESTE = "(?:, (?:" + "|".join(g.replace("{poss}",r"(?:his|her|[\w .'-]+?['’]s)") for _,g in EMOTIONEN.values() if g) + "))?"
 AUDIO = r"(?: in the voice referenced from <Audio (\d+)>)?"

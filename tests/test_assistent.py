@@ -1007,6 +1007,9 @@ class Drehbuch1421Test(Basis):
             for i,(teil,d) in enumerate(zip(teile,ds),1):
                 self.assertRegex(planer.taktmarken(t)[i-1][0],rf"^(?:\[Shot {i}\] At |At [\d:.]+, without a cut,)")
                 self.assertEqual(teil.count("Only "+d["name"]+" moves "+("her" if d["name"]=="Mallemaus" else "his")+" mouth"),1)
+                if i < len(ds) and "without a cut," in t:
+                    self.assertNotIn("Final state:",teil)
+                    continue
                 self.assertEqual(teil.count("Final state:"),1)
                 self.assertLess(teil.index(d["text"]+"</d>"),teil.index("Final state:"))
                 self.assertIn("the single "+ding,teil.split("Final state:")[1])
@@ -1034,7 +1037,7 @@ class Drehbuch1421Test(Basis):
         falsch = dict(shots=[dict(beschreibung="Tom takes a second candy cane."),
                              dict(beschreibung="Mallemaus prepares to take the candy cane. Final state: Mallemaus holds it.")])
         text = planer.kurzfilm_nachbearbeiten(falsch,self.p,self.f)["video_prompt"]
-        self.assertEqual(text.count("Final state:"),2)
+        self.assertEqual(text.count("Final state:"),1)
         self.assertLess(text.index("Danke!"),text.index("Tom hands"))
         self.assertEqual(text.count("<d>"),2)
         self.assertNotIn("prepares",text)
@@ -1042,9 +1045,9 @@ class Drehbuch1421Test(Basis):
         self.assertEqual(ko.bericht(self.p,1,text)["hinweise"],[])
         self.assertIn(self.cane,planung.clip_details(self.p,text,"")["requisiten"])
         for bad in [text.replace("Tom then lifts","Tom lifts a second candy cane and lifts"),
-                    text.replace("Tom holds","Mallemaus holds",1),
+                    text.replace("Tom then lifts","Mallemaus then lifts",1),
                     text.replace("Tom hands the single "+self.cane+" to Mallemaus","Tom smiles"),
-                    text.replace("Tom holds the single "+self.cane,"Tom holds the candy",1)]:
+                    text.replace("Tom then lifts the single "+self.cane,"Tom then lifts the candy",1)]:
             self.assertTrue(any(w["stufe"]=="rot" for w in ko.bericht(self.p,1,bad)["hinweise"]),bad)
 
     def test_beliebiger_name(self):

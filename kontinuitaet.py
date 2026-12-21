@@ -145,6 +145,8 @@ def besitz(k, text, namen, muster=None):
             zuletzt = [(t.start(),a) for a in namen for t in re.finditer(r"\b"+re.escape(a)+r"\b",vor,re.I)]
             if zuletzt and max(zuletzt)[1] == name:
                 teil = vor[max(zuletzt)[0]:]
+                if re.fullmatch(n+r" (?:in front of|behind|beside|at) (?:the )?[\w -]+ holding (?:the |a )?(?:[\w-]+ ){0,8}",teil,re.I):
+                    aus.add(name)
                 if (re.search(r"\b(?:holds?|holding|grips?|gripping|carries|carrying|has|clutches)\s+(?:(?!and\b)[\w-]+\s+){0,12}$",teil,re.I)
                         and not re.search(r"\b(?:not|never|no longer|without|doesn't|no)\b",teil,re.I)):
                     aus.add(name)
@@ -170,7 +172,8 @@ def bericht(p, nr, text, vorher="", de=""):
                 namen.append(n)
     alt = steckbrief.letzter_endzustand(vorher)
     zeilen, warn = [], []
-    durchgehend = any(m[0].startswith("At ") for m in planer.taktmarken(text))
+    marken = planer.taktmarken(text)
+    durchgehend = any(m[0].startswith("At ") for m in marken)
     einheit = ("Beat" if en else "Dialogtakt") if durchgehend else "Shot"
     def hinweis(i, fund, deutsch, englisch, rot=False, fix=False):
         warn.append(dict(regel="kontinuitaet", stufe="rot" if rot else "gelb", fund=fund,
@@ -204,8 +207,20 @@ def bericht(p, nr, text, vorher="", de=""):
                 if gegenteil and re.search(r"\b"+re.escape(name)+r"\s+(?:stands|is|sits|moves)\s+"+
                         gegenteil+r" the "+re.escape(position.split()[-1])+r"\b",teil,re.I):
                     hinweis(i,name,name+" → "+position,name+" → "+position,True)
+        # Nur vor einem expliziten Folgetakt ohne Schnitt. Keine frei
+        # erfundenen Sollzustände als Beleg für den Istzustand verwenden.
+        if not ende and j+1 < len(marken) and marken[j+1][0].startswith("At "):
+            if j and j < len(soll) and erwartet == soll[j-1] and not WECHSEL.search(aktion):
+                ende = alt
+            elif len(obj)==1 and len(erwartet)==1:
+                k, name = next(iter(erwartet.items()))
+                o = obj.get(k)
+                if o and o.en and name in namen:
+                    ding = "the single "+o.farbe+o.en
+                    if re.search(r"\b"+re.escape(name)+r" (?:then )?lifts "+re.escape(ding)+r"\b",aktion,re.I) and len(WECHSEL.findall(aktion))==1:
+                        ende = name+" holds "+ding
         if not ende and MARKEN.search(text):
-            hinweis(i,"","Endzustand fehlt.","Missing final state.")
+            hinweis(i,"","Endzustand fehlt.","Missing final state.",durchgehend and j==len(shots)-1)
         if i != 1 and re.search(r"Fixed look [^.]*\bempty hands\b",roh,re.I):
             hinweis(i,"empty hands","Leere Hände aus dem festen Steckbrief entfernen.",
                     "Remove empty hands from the fixed appearance.")

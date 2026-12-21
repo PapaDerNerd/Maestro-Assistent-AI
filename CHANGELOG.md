@@ -4,7 +4,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 2.1.0 (20.12.2026)
 
-- Dialogtests behalten die volle Länge. Test H2 plant ortsfeste Dialoge ohne Schnittwunsch als eine Einstellung mit Zeitmarken je Dialogzeile. Prüfung und Nachdreh erhalten diese Takte. Test F wiederholt Positionen und Barrieren pro Shot, begrenzt Statisten und beschreibt den Klang beim Flüstern. Promptprüfung und Galerie zeigen geschätzte Tokens. Galerie und Ergebnis zeigen bei verfügbaren H3-Daten die Fassung je Zeitfenster und die Sprecherzuordnung.
+- Dialogtests behalten die volle Länge. Test I setzt bei ortsfesten Dialogen die Kamera, Positionen und Barrieren einmal am Anfang. Prüfung und Nachdreh erhalten die Dialogtakte. Die Prüfung verfolgt das Anheben und Weitergeben auch ohne wiederholte Endzustände. Promptprüfung und Galerie zeigen geschätzte Tokens. Galerie und Ergebnis zeigen bei verfügbaren H3-Daten die Fassung je Zeitfenster und die Sprecherzuordnung.
 - In Ergebnis und Galerie lässt sich der eingebettete Originalprompt einer Maestro-MP4 öffnen und kopieren.
 - Drehbuch und Easy-Schritt 2 unterstützen eine Emotion pro Dialogzeile. Beispiel „Dino (empört): Klein? Ich bin ein T-Rex!“ Neutral entfernt die Klammer. Der Wortlaut und die berechnete Sprechzeit bleiben gleich.
 - Die englische Regie verwendet das Pronomen der Figur. Kopieraufträge und Nachdreh übernehmen die Vorgaben. Bei unbekanntem Pronomen kann der Name die Zuordnung klären.

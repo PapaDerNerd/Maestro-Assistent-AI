@@ -9,6 +9,10 @@
 | Seed | 308700587 | 632550484 |
 | Mittlerer Pegel im Fenster 7,3–9,3 s (gesamte Tonspur, ffmpeg volumedetect) | −13,5 dBFS | −12,8 dBFS |
 
+### Test I · kompakte Bildregie
+
+[Prüfbericht und Testablauf](docs/Test-I.md) für die separate Testfassung nach H2-B.
+
 ### Test H2 · eine Einstellung mit mehreren Dialogtakten
 
 Für die aktuelle Abnahme gilt [G gegen zwei Durchläufe mit H2](docs/Test-H2.md). Die Einzelheiten stehen im Prüfbericht. H entfällt. Die folgenden älteren Versuche dienen als Vergleich.

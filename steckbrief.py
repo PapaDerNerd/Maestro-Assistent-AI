@@ -553,7 +553,9 @@ MAX_BILD_BYTES = 15 * 1024 * 1024
 
 BILD_REGELN = (
     "You describe the FIXED LOOK of ONE character from a reference image, for a video model that must keep the "
-    "outfit identical in every clip. The image may show the same person several times (turnaround: front, side, "
+    "outfit identical in every clip. For non-human characters prioritize visible anatomy and markings "
+    "(colours, surface, belly, limbs, claws, tail, spikes) instead of human clothing categories. "
+    "Omit absent items and negative lists. The image may show the same person several times (turnaround: front, side, "
     "back view) – it is ONE person; combine what the views show. Describe ONLY what is clearly visible, in this "
     "order: hair (colour, length, style) and facial hair; glasses or other face accessories; upper body (every "
     "layer, colours, materials, prints, logos as 'logo' without text); lower body; shoes; worn accessories "

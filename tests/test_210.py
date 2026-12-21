@@ -242,7 +242,7 @@ class TestfassungF(unittest.TestCase):
                   "Stagger the characters"):
             self.assertEqual(t.count(s),1,s)
         self.assertNotRegex(t,r"waits silently|in silence|In silence|While talking|Upright vertical")
-        self.assertEqual(t.count("Final state:"),3)
+        self.assertEqual(t.count("Final state:"),1)
         self.assertIn("Dino holds the single red mug",t)
         self.assertIn("Bernd has empty hands",t)
         self.assertIn("before speaking", t)
@@ -250,15 +250,13 @@ class TestfassungF(unittest.TestCase):
         import kontinuitaet
         self.assertFalse([w for w in kontinuitaet.bericht(p,1,t)["hinweise"] if w["stufe"]=="rot"])
 
-    def test_raum_in_jedem_shot(self):
+    def test_raum_nur_am_anfang(self):
         p,t=build(EMOTIONAL)
-        for shot in planer.takttexte(t):
-            self.assertTrue(shot.startswith("Bernd stands inside the wooden mulled wine stall"))
-            vor,ende=shot.split("Final state:")
-            for teil in (vor,ende):
-                self.assertIn("behind its wooden counter",teil)
-                self.assertIn("Dino stands in front of the wooden counter",teil)
-            self.assertIn("stays visible in every shot",vor)
+        for ort in ("behind its wooden counter","Dino stands in front of the wooden counter","stays visible in every shot"):
+            self.assertIn(ort,planer.takttexte(t)[0])
+            self.assertEqual(t.count(ort),1)
+        self.assertIn("same medium two-shot for the whole video",t)
+        self.assertNotIn("no zoom",t)
         self.assertIn("No other people are visible in the background",t)
         self.assertEqual(t.count("breathy, unvoiced"),1)
         self.assertIn("Bernd uses a very quiet",planer.takttexte(t)[2])
@@ -299,8 +297,8 @@ class TestfassungF(unittest.TestCase):
         p,t=build(SOFA.replace("Lisa:", "Lisa (flüsternd):"))
         self.assertIn("Lisa uses a very quiet",t)
         self.assertNotIn("counter",t)
-        for shot in planer.takttexte(t):
-            self.assertIn("sofa",shot.split("Only Lisa")[0].lower())
+        self.assertIn("sofa",planer.takttexte(t)[0].lower())
+        self.assertNotIn("sofa",planer.takttexte(t)[1].lower())
         self.assertNotIn("breathy",build(SOFA)[1])
 
     def test_grundriss_und_bewegung(self):
@@ -347,7 +345,7 @@ class TestH2(unittest.TestCase):
         import kontinuitaet, pruefung, render, steckbrief
         t = self.t
         self.assertEqual(t.count("[Shot "), 1)
-        self.assertIn("One continuous uninterrupted take.",pruefung.doppelte_weg(t,t)[0])
+        self.assertIn("Static locked-off camera",pruefung.doppelte_weg(t,t)[0])
         self.assertEqual([m[0] for m in planer.taktmarken(t)], [
             "[Shot 1] At 00:00.000,", "At 00:03.000, without a cut,", "At 00:05.800, without a cut,"])
         self.assertEqual(planer.prompt_zeiten_saeubern(t),t)
@@ -390,3 +388,38 @@ class TestH2(unittest.TestCase):
             for neu in (t.replace(m,"[Shot 2] "+m.split(",")[0]+","),t.replace(m,""),t.replace(m,"At 00:04.000, without a cut,"),t.replace("Dino (S2)","Bernd (S2)")):
                 with self.assertRaises(ValueError):
                     nachdreh.nachbearbeiten(neu,t,"9:16",None)
+
+class TestI(unittest.TestCase):
+    def test_gefaess(self):
+        for wert in ("single red wine glass", "red wineglass", "red glass"):
+            p=projekt(BECHER)
+            a=antwort(p)
+            a["requisiten"][0]["en"]=wert
+            dialogplan.entwurf(p,a)
+            self.assertEqual(p["requisit_namen"]["Glühweinbecher"],"red mug")
+            p["requisit_namen"]["Glühweinbecher"]="blue cup"
+            dialogplan.entwurf(p,a)
+            self.assertEqual(p["requisit_namen"]["Glühweinbecher"],"blue cup")
+
+    def test_kompakt(self):
+        import kontinuitaet
+        for script in (BECHER,EMOTIONAL):
+            p,t=build(script)
+            def rot(text):
+                return [w for w in kontinuitaet.bericht(p,1,text)["hinweise"] if w["stufe"]=="rot"]
+            self.assertFalse(rot(t))
+            self.assertTrue(rot(t.replace("Bernd then lifts","Dino then lifts")))
+            self.assertTrue(rot(t.split("Final state:")[0]))
+            self.assertTrue(rot(t.replace("Bernd hands","Bernd sees").replace("takes it","sees it")))
+            self.assertFalse(rot(t.replace("Dino holds","Dino in front of the counter holding")))
+
+    def test_manuelle_marktfassung(self):
+        import kontinuitaet, pruefung
+        p,_=build(EMOTIONAL)
+        p["stimmen_audio"]={}
+        t=Path(__file__).with_name("test_i_markt.txt").read_text(encoding="utf-8").strip()
+        self.assertFalse(drehbuch.dialog_check(p,1,t))
+        self.assertFalse(kontinuitaet.bericht(p,1,t)["hinweise"])
+        self.assertFalse(pruefung.pruefen(t,10.125,"9:16",["Bernd","Dino"]))
+        self.assertEqual(planer.prompt_zeiten_saeubern(t),t)
+        self.assertTrue(drehbuch.dialog_check(p,1,t.replace("Bernd (S1) whispers","Dino (S2) whispers")))
