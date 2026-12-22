@@ -55,3 +55,15 @@ class TestB4b(unittest.TestCase):
         self.assertNotIn("offers",t)
         p["prompts"]=[dict(video_prompt=t)]
         kontinuitaet.pruefe_freigabe(p)
+
+    def test_regie_in_rede_warnung(self):
+        import drehbuch
+        from unittest.mock import patch
+        antwort=dict(szenen=[dict(beschreibung="Sie sagt: „Los geht’s!“ und winkt.",dialoge=[
+            dict(name="Kai",text="Er empört: Was ist das?"),dict(name="Mira",text="Los geht’s!")])])
+        with patch("sprache.englisch",return_value=False):
+            r=drehbuch.umschreiben(Mock(json_chat=Mock(return_value=antwort)),
+                                   "Er empört: Was ist das? Sie sagt: „Los geht’s!“",["Kai","Mira"],15)
+        self.assertIn("Doppelpunkt",r["warnungen"][0])
+        self.assertIn("Doppelung",r["warnungen"][1])
+        self.assertIn("Kai: Er empört: Was ist das?",r["text"])

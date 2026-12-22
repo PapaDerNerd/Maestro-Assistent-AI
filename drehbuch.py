@@ -435,6 +435,7 @@ def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfin
                 raise ValueError(f"{info} {exc}") from exc
             korrektur = f"Vorigen Entwurf korrigieren. {exc} Vollständig neu aus dem Original erstellen.\n"
     zeilen, woerter_ges = [], 0
+    warnungen = []
     for i, sz in enumerate(szenen, start=1):
         besch = " ".join(str(sz.get("beschreibung") or "").split()).rstrip(".") or "Szene"
         zeilen.append(f"{i}. {besch}")
@@ -445,11 +446,20 @@ def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfin
                 continue
             treffer = [n for n in namen if n and n.lower() == name.lower()]
             name = treffer[0] if treffer else name
+            # Worttreue allein genügt nicht, wenn ein Modell Regie als Teil
+            # einer Replik kopiert. Mehrdeutige Zeilen nie automatisch kürzen.
+            if re.match(r"^[^.!?:]{1,35}:\s+",rede):
+                warnungen.append(f"Scene {i} · {name} – check whether the words before the colon should be spoken."
+                                 if sprache.englisch() else
+                                 f"Szene {i} · {name} – Bitte prüfen, ob der Text vor dem Doppelpunkt mitgesprochen werden soll.")
+            if any(_rede_norm(z)==_rede_norm(rede) for z in re.findall(r'[„“"«»]([^“”"«»]+)[“”"«»]',besch)):
+                warnungen.append(f"Scene {i} · {name} – dialogue also appears in the action. Check for repetition."
+                                 if sprache.englisch() else
+                                 f"Szene {i} · {name} – Die Rede steht auch in der Handlung. Bitte Doppelung prüfen.")
             woerter_ges += woerter(rede)
             # Figuren ohne Referenzbild in Anfuehrungszeichen, damit sie als Dialog erkannt werden
             zeilen.append(f"{name}: {rede}" if treffer else f'{name}: "{rede}"')
     zeilen += [f"Text: {t}" for t in texte(text)]  # vorhandene Einblendungen behalten
-    warnungen = []
     if len(szenen) > max_szenen:
         warnungen.append(f"{len(szenen)} scenes in {dauer:.0f} s. Allow more time for actions and reactions."
                          if sprache.englisch() else f"{len(szenen)} Szenen in {dauer:.0f} s. Mehr Zeit für Handlungen und Reaktionen einplanen.")
