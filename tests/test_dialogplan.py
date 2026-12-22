@@ -102,9 +102,12 @@ class HybridTest(unittest.TestCase):
         for x in z["positionen"]:
             x["en"]="counter and then runs away"
         dialogplan.entwurf(p,z)
-        self.assertFalse(p["positionsliste"][1]["wert"])
+        # B6: Vorschlag gegenüber der Figur hinter der Theke. Leer bleibt ungültig.
+        self.assertEqual((p["positionsliste"][1]["wert"],p["positionsliste"][1]["vorschlag"]),("in front of the counter",True))
+        k=formular(p)
+        k["positionen"][1]=""
         with self.assertRaises(ValueError):
-            dialogplan.pruefen(p,formular(p))
+            dialogplan.pruefen(p,k)
         p["briefing"]="Regieentscheidungen\n"+q[0]["optionen"][0]
         self.assertEqual(dialogplan.fragen(p),[])
         dialogplan.entwurf(p,antwort(p))

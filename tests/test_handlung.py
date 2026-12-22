@@ -64,7 +64,7 @@ class Handlung(unittest.TestCase):
     def test_zeit(self):
         p=fall()
         self.assertFalse(handlung.zeit([dict(a,zeit="parallel") for a in p["beats"]],[],5)[0])
-        info,rot=handlung.zeit(p["beats"],[],5)
+        info,rot=handlung.zeit(p["beats"],[],3)
         self.assertTrue(rot)
         self.assertIn("B2",info)
         self.assertTrue(handlung.zeit([],p["dialog_plan"]["1"],1)[1])

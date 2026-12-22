@@ -108,6 +108,39 @@ class TestB6(unittest.TestCase):
         self.assertEqual([a["szene"] for a in aus], [1, 0])
         self.assertEqual((aus[0]["ziel"], aus[0]["sekunden"], "extra" in aus[0]), ("", 1.5, False))
 
+    def test_zeit_geeicht(self):
+        liste, _ = kurzregie.planen(Modell(), dict(szenen=BECHER, namen=["Bernd", "Dino"]))
+        rede = [d for s in handlung.struktur(dict(szenen=BECHER, namen=["Bernd", "Dino"])) for d in s["dialoge"]]
+        self.assertEqual(handlung.zeit(liste, rede, 10), ("", False))   # lief als Video in 10 s
+
+    def test_deutsche_angaben(self):
+        import eingaben_en
+        from unittest.mock import Mock
+        from ollama_client import OllamaFehler
+        eingaben_en._CACHE.clear()
+        m = Mock()
+        m.json_chat.return_value = dict(english_translation="behind the counter")
+        k = dict(ortsbezug="", positionen=["hinter der Theke", "in front of the counter", "im Hintergrund", "hinter der Theke"])
+        eingaben_en.konzept(m, k)
+        self.assertEqual(k["positionen"], ["behind the counter", "in front of the counter", "in the background", "behind the counter"])
+        self.assertEqual(m.json_chat.call_count, 1)
+        m.json_chat.return_value = dict(english_translation="the red cape and a sword")
+        b = [dict(ausruestung="roter Umhang und ein Schwert"), dict(ausruestung="")]
+        eingaben_en.besetzung(m, b)
+        self.assertEqual(b[0]["ausruestung"], "the red cape and a sword")
+        m.json_chat.return_value = dict(english_translation="Rucksack für die Schule")
+        with self.assertRaises(ValueError):
+            eingaben_en.phrase(m, "equipment", "Rucksack für die Schule")
+        for text, antwort, soll in [("Sportplatz", "The location is: Sports field.", "sports field"),
+                                    ("Glühweinbude am Markt", "The location is: Glühwein stand at the market.", "mulled wine stand at the market"),
+                                    ("Hamburg", "The filming location is: Hamburg.", "Hamburg"), ("Glühweinstand", "", "mulled wine stall")]:
+            m.json_chat.return_value = dict(english_translation=antwort)
+            self.assertEqual(eingaben_en.phrase(m, "place", text), soll)
+        m.json_chat.side_effect = OllamaFehler("aus")
+        self.assertEqual(eingaben_en.phrase(m, "equipment", "silver helmet"), "silver helmet")
+        with self.assertRaises(OllamaFehler):
+            eingaben_en.phrase(m, "place", "Bude für Glühwein")
+
 
 if __name__ == "__main__":
     unittest.main()

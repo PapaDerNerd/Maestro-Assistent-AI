@@ -15,7 +15,8 @@ def vorschlag(client, p, fortschritt=None):
     return bewegung.planen(client,p,struktur(p),fortschritt)
 
 
-ZEIT = {"parallel": 0, "teil": .7, "solo": 1.5, "wechsel": 2.5}
+# Geeicht am Bernd/Dino-Test: 5,7 s Sprache, Anheben, drei kleine Gesten und eine Übergabe passten in 10 s.
+ZEIT = {"parallel": 0, "teil": .3, "solo": 1.0, "wechsel": 1.5}
 
 
 def struktur(p):
@@ -156,7 +157,7 @@ def schaetzung(liste,reden):
     rede = drehbuch.sprechdauer(reden)
     zusatz = sum(reserve(a) for a in liste)
     wechsel = sum(a["name"]!=b["name"] for a,b in zip(reden,reden[1:]))
-    return rede + zusatz + .5*wechsel
+    return rede + zusatz + .3*wechsel
 
 
 def zeit(liste,reden,dauer):

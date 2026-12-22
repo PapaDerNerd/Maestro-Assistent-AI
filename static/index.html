@@ -692,6 +692,9 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <h2>Regie-Konzept</h2>
     <p class="w-gelb" role="status">Konzept noch nicht übernommen</p>
     <p class="hinweis">Das ist der Plan für das ganze Video. Ändere, was dir nicht gefällt. Erst danach schreibt die KI die einzelnen Shot-Prompts.</p>
+    <div id="konzeptKurz" hidden></div>
+    <button type="button" id="konzeptDetails" class="knopf zweit" hidden></button>
+    <div id="konzeptAlles">
     <section id="dialogFelder" hidden>
       <div id="bewegungen"></div>
       <h3 id="dialogTitel"></h3>
@@ -711,6 +714,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <label>Idee je Shot</label>
     <p class="hinweis">🎤 = von Whisper gehört · 🎤≈ = Zeitpunkt aus dem Gesangstempo geschätzt</p>
     <table id="k_shots"></table>
+    </div>
     <button class="knopf" id="konzeptOk">Konzept übernehmen &amp; Prompts schreiben</button>
     <button class="knopf zweit" id="konzeptNeu">Neues Konzept vorschlagen</button>
   </div>
@@ -1807,7 +1811,7 @@ function besetzungZeigen(){
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
           <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${uiText(({'':'Automatisch',his:'er / sein',her:'sie / ihr',their:'geschlechtsneutral'})[v],v||'Auto')}</option>`).join('')}</select></label>
           <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
-        ${g.rolle==='character'&&projektArt()==='kurzfilm'?`<div class="zeile3"><label>${uiText('Ausrüstung · Englisch','Equipment · English')}<input data-feld="ausruestung" value="${esc(g.ausruestung||'')}"></label>
+        ${g.rolle==='character'&&projektArt()==='kurzfilm'?`<div class="zeile3"><label>${uiText('Ausrüstung (optional)','Equipment (optional)')}<input data-feld="ausruestung" placeholder="${uiText('z. B. roter Umhang, Rucksack','e.g. red cape, backpack')}" value="${esc(g.ausruestung||'')}"></label>
           <label>${uiText('Im Film','In film')}<select data-feld="dabei"><option value="">${uiText('Abgelegt','Set aside')}</option><option value="ja" ${g.dabei==='ja'?'selected':''}>${uiText('Dabei','Included')}</option></select></label>
           <span class="hinweis">${g.ausruestung?uiText('Zuordnung prüfen. Für Gesten und Übergaben Hände frei halten.','Check equipment. Keep hands free for gestures and transfers.'):''}</span></div>`:''}
         <details ${g.steckbrief ? '' : 'open'}><summary class="hinweis">${g.rolle === 'scene' ? '🏭 Ort-Steckbrief – so sieht der Ort in jedem Clip aus' : '👕 Steckbrief – festes Aussehen'} ${g.steckbrief ? '✓ <span style="color:var(--leise)">' + esc(g.steckbrief.slice(0, 90)) + (g.steckbrief.length > 90 ? '…' : '') + '</span>' : '(empfohlen)'}</summary>
@@ -1827,6 +1831,10 @@ function besetzungZeigen(){
         </div>
         <span class="hinweis" data-sbinfo></span></details></td></tr>` : '')).join('') + '</table>';
   $('besetzung').querySelectorAll('[data-feld]').forEach(el => {
+    if (el.dataset.feld==='ausruestung') el.onchange = () => {   // Wer etwas einträgt, will es im Film sehen
+      const g=GEWAEHLT[el.closest('tr').dataset.p], sel=el.closest('tr').querySelector('[data-feld=dabei]');
+      if(el.value.trim()&&!el.defaultValue.trim()&&sel&&!sel.value){sel.value='ja';g.dabei='ja';besetzungSync();projGeaendert();}
+    };
     el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen','ausruestung','dabei'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
     if (el.dataset.feld === 'mikro') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].mikro = el.value; besetzungSync(); };
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
@@ -2158,7 +2166,7 @@ async function kulAktion(aktion){
 }
 function kulStart(){
   $('kulTitel').textContent=uiText('Ortsplan & feste Gegenstände','Layout & fixed objects');
-  $('kulText').textContent=uiText('Optional für alle Clips. Trage feste Elemente auf Englisch ein oder übersetze deine deutschen Angaben vor dem Weitergehen. Bewegliche Requisiten bleiben im Drehbuch.','Optional for all clips. Enter fixed details in English or translate German entries before continuing. Keep movable props in the script.');
+  $('kulText').textContent=uiText('Optional für alle Clips. Deutsche Angaben übersetzt die KI vor dem Konzept. Bewegliche Requisiten bleiben im Drehbuch.','Optional for all clips. The AI translates German entries before planning. Keep movable props in the script.');
   $('kulSpaeter').textContent=uiText('Ortsplan und feste Gegenstände nachträglich korrigieren','Correct layout and fixed objects');
   for(const [id,aktion,de,en] of [['kulBildBtn','image','Aus Ortsbild','From location image'],['kulTextBtn','script','Aus Drehbuch & Briefing','From script & brief'],['kulEng','translate','Ins Englische übersetzen','Translate to English'],['kulKopie','copy','Einträge ergänzen','Add entries']]){
     $(id).textContent=uiText(de,en)+(aktion!=='copy'?' · Ollama':'');
@@ -4255,12 +4263,12 @@ artUmschalten();
 function ortAuswahlZeigen(p){
   const de=SPR.aktiv!=='en', zeilen=p.positionsliste||[];
   $('dialogHilfe').textContent=uiText(
-    'Ohne Ortsbild kannst du eine Bildebene wählen. Prüfe die Vorschläge und ändere sie bei Bedarf. Der englische Text für Maestro ist bearbeitbar. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
+    'Ohne Ortsbild kannst du eine Bildebene wählen. Prüfe die Vorschläge und ändere sie bei Bedarf. Eigene Angaben kannst du auf Deutsch schreiben, die KI übersetzt sie. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
     'Without a location image you can choose a depth or edit the English suggestion. Empty later positions for this character are filled in. Script directions are preserved.');
   $('ortBezugLabel').textContent=uiText('Ort der festen Elemente · optional ohne Ortsbild','Setting of fixed elements · optional without location image');
   const ort=$('ortBezug'), wahl=$('ortWahl');
   ort.value=p.konzept?.ortsbezug ?? p.ortsbezug ?? '';
-  ort.placeholder=uiText('Eigener Ort auf Englisch','Custom setting in English');
+  ort.placeholder=uiText('Eigener Ort, z. B. Glühweinstand','Custom setting, e.g. mulled wine stall');
   ort.setAttribute('aria-label',ort.placeholder);
   wahl.setAttribute('aria-label',$('ortBezugLabel').textContent);
   wahl.replaceChildren(new Option(uiText('Ort wählen oder rechts eintragen','Choose or enter setting'),''));
@@ -4270,7 +4278,7 @@ function ortAuswahlZeigen(p){
   function abgleich(select,input){
     const val=input.value.trim();
     const bekannt=Array.from(select.options).some(o=>o.value===val);
-    select.options[0].textContent=val&&!bekannt?uiText('Eigene Angabe · Englisch','Custom entry'):select.dataset.leer;
+    select.options[0].textContent=val&&!bekannt?uiText('Eigene Angabe','Custom entry'):select.dataset.leer;
     select.value=bekannt?val:'';
   }
   wahl.dataset.leer=wahl.options[0].textContent;
@@ -4313,7 +4321,7 @@ function ortAuswahlZeigen(p){
       if(sel.selectedIndex<0)sel.value='';
       sel.disabled=!!z.relation||!ding.value;
     }
-    e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position auf Englisch','Position in English');
+    e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position, z. B. hinter der Theke','Position, e.g. behind the counter');
     e.setAttribute('aria-label',l.textContent+' · Maestro English');
     const sync=()=>{
       const [rel,ort]=e.value.trim().split(' the ');
@@ -4370,7 +4378,7 @@ function regieZeigen(plan,mitListe){
     row.className='karte';
     row.innerHTML=`<strong>${uiText('Szene','Scene')} ${Number(z.nr)}</strong> · ${esc(z.szene)}
       <p class="hinweis">${esc(z.dialog.join(' / ')||uiText('Stumme Szene','Silent scene'))}</p>
-      <p class="w-gelb">${esc(z.hinweis)}</p>
+      <p class="w-gelb">${mitListe?'':esc(z.hinweis)}</p>
       <label>${uiText(z.dialog.length?'Vor der ersten Zeile · Englisch':'Handlung · Englisch',z.dialog.length?'Before first line · English':'Action · English')}<input name="vor" maxlength="400"></label>
       <label>${uiText(z.dialog.length?'Nach der ersten Zeile · Englisch':'Danach · Englisch',z.dialog.length?'After first line · English':'Then · English')}<input name="nach" maxlength="400"></label>
       <label>${uiText('Kamera','Camera')}<select name="kamera"></select></label>
@@ -4457,9 +4465,46 @@ function konzeptZeigen(p){
       <td class="de">${i.zeilen && i.zeilen.length ? (i.zeilen_geschaetzt ? '🎤≈ ' : '🎤 ') + esc(i.zeilen.join(' / ')) : (i.szene ? '🎬 ' + esc(i.szene) : '–')}${i.dialoge && i.dialoge.length ? '<br>💬 ' + i.dialoge.map(esc).join('<br>💬 ') : ''}</td>
       <td><textarea data-nr="${sh.nr}">${esc(sh.idee)}</textarea></td></tr>`; }).join('');
   $('konzeptOffen').hidden = false;
+  konzeptEasy(p);
   $('konzeptKarte').style.display = 'block';
   $('konzeptKarte').scrollIntoView({behavior:'smooth'});
 }
+// Easy: kurze Zusammenfassung statt Formular. Alle Felder bleiben unter „Details ändern“.
+const REL_DE={'in front of':'vor','behind':'hinter','beside':'neben','at':'an','on':'auf','by':'bei','in':'in','to the left of':'links von','to the right of':'rechts von'};
+function konzeptAuf(auf=true){
+  $('konzeptAlles').hidden=!auf;
+  $('konzeptDetails').textContent=auf?uiText('Details ausblenden','Hide details'):uiText('Details ändern','Edit details');
+}
+function konzeptEasy(p){
+  const box=$('konzeptKurz'), t=uiText, kurz=!!(EASY?.aktiv&&p?.hybrid);
+  box.hidden=$('konzeptDetails').hidden=!kurz;box.replaceChildren();
+  if(!kurz){konzeptAuf(true);return;}
+  const neu=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;box.append(e);return e;};
+  const offen=(p.positionsliste||[]).some(z=>!(z.wert||'').trim());
+  neu('p',offen?t('Bitte unten den Platz der markierten Figur wählen. Alles andere ist fertig.','Choose the missing position below. Everything else is ready.')
+    :t('✓ Die KI hat alles vorbereitet. Wenn der Ablauf passt, klicke unten auf „Konzept übernehmen“.','✓ The AI has prepared everything. If the sequence looks right, accept the concept below.'));
+  const ebenen={foreground:'im Vordergrund',background:'im Hintergrund','middle ground':'im Mittelgrund','left side of the frame':'am linken Bildrand','right side of the frame':'am rechten Bildrand'};
+  const clips=[...new Set((p.positionsliste||[]).map(z=>z.clip))];
+  for(const nr of clips){
+    if(clips.length>1)neu('h3','Clip '+nr);
+    const ids=(p.beat_plan||[]).filter(b=>b.clip===nr).map(b=>b.id);
+    const was=(p.beats||[]).filter(a=>ids.includes(a.id)).map(a=>a.text);
+    if(was.length){neu('strong',t('Das passiert','What happens'));const ol=neu('ol','');for(const w of was){const li=document.createElement('li');li.textContent=w;ol.append(li);}}
+    const rede=(p.dialog_plan||{})[nr]||[];
+    if(rede.length){neu('strong',t('Gesprochen wird','Dialogue'));for(const d of rede)neu('p',d.name+' · „'+d.text+'“').style.margin='2px 0';}
+    const orte=[];
+    for(const z of p.positionsliste.filter(z=>z.clip===nr)){
+      if(orte.some(o=>o.figur===z.figur)||!z.wert)continue;
+      const i=z.wert.indexOf(' the '), rel=z.wert.slice(0,i), en=z.wert.slice(i+5);
+      const de=ebenen[en]||(REL_DE[rel]||rel)+' · '+((z.auswahl||[]).find(o=>o.en===en)?.de||en);
+      orte.push({figur:z.figur,text:z.figur+' '+t(de,z.wert)});
+    }
+    if(orte.length)neu('p',t('Plätze zu Beginn · ','Starting positions · ')+orte.map(o=>o.text).join(', '),'hinweis');
+  }
+  for(const w of p.zeitbudget||[])neu('p',w.hart?w.text:t('Clip '+w.clip+' ist recht voll. Es kann gehetzt wirken. Mehr Ruhe gibt eine längere Filmlänge in Schritt 2.','Clip '+w.clip+' is quite full and may feel rushed. A longer film in step 2 gives it more room.'),w.hart?'w-rot':'w-gelb');
+  konzeptAuf(offen);
+}
+$('konzeptDetails').onclick=()=>konzeptAuf($('konzeptAlles').hidden);
 function konzeptLesen(){
   const zeilen = id => $(id).value.split('\n').map(z => z.trim()).filter(Boolean);
   return { regie:regieLesen(), grundidee:$('k_grundidee').value, story_bogen:$('k_story_bogen').value, look:$('k_look').value,
@@ -4470,11 +4515,11 @@ function konzeptLesen(){
 $('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis();
   for(const feld of $('positionFelder').querySelectorAll('input')){
     if(!feld.value.trim()){
-      feld.focus();feld.setCustomValidity(uiText('Bitte Position wählen.','Choose a position.'));
+      konzeptAuf();feld.focus();feld.setCustomValidity(uiText('Bitte Position wählen.','Choose a position.'));
       feld.reportValidity();feld.setCustomValidity('');return;
     }
   }
-  try { const a = await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgStand(a); } catch(e) { $('dialogFehler').textContent = $('fehler').textContent = e.message; } };
+  try { const a = await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgStand(a); } catch(e) { konzeptAuf(); $('dialogFehler').textContent = $('fehler').textContent = e.message; } };
 $('konzeptNeu').onclick = async () => { try { const a = await api('/api/konzept_neu', {}); verfolgStand(a); } catch(e) { $('fehler').textContent = e.message; } };
 
 // --- Suno-Text Vorschau
@@ -5406,7 +5451,7 @@ const EASY_SCHRITTE = [
       easyZeigen(7);
     } },
   { titel:'Konzept', frage:'Passt die Idee fürs ganze Video?',
-    text:'Die KI schlägt Grundidee, Story-Bogen, Look, Orte, Figuren und eine Idee je Shot vor. Ändere, was dir nicht gefällt – dann schreibt sie daraus die Prompts für Maestro. „Neues Konzept vorschlagen“ würfelt neu.',
+    text:()=>!easyMusik()?uiText('Kurz durchlesen und übernehmen. Danach schreibt der Assistent die Prompts für Maestro.','Read it through and accept. The assistant then writes the prompts for Maestro.'):'Die KI schlägt Grundidee, Story-Bogen, Look, Orte, Figuren und eine Idee je Shot vor. Ändere, was dir nicht gefällt – dann schreibt sie daraus die Prompts für Maestro. „Neues Konzept vorschlagen“ würfelt neu.',
     teile:['konzeptKarte','claudeKarte','listeNachPlan'], weiterText:'Konzept übernehmen & Prompts schreiben →',
     leer: () => ($('listeNachPlan').hidden && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none')
       ? ($('planKnopf').disabled ? '⏳ Die KI arbeitet am Konzept – das dauert je nach Rechner ein bis wenige Minuten. Unten siehst du den Fortschritt.'

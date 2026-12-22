@@ -594,6 +594,11 @@ def konzept_entwerfen(projekt: dict) -> None:
         antwort=ollama().json_chat("Follow the response schema.",text,dialogplan.schema(),temperatur=0,max_ausgabe=4000)
         dialogplan.entwurf(projekt,antwort)
         import dynamik, sprache
+        if projekt.get("beats") and all(a.get("quelle") for a in projekt["beats"]):
+            # Automatische Liste: Bewegungen stehen fest. Kamera kommt aus dem Szenenbaukasten.
+            projekt["dynamik"]={}
+            planer.projekt_speichern(projekt)
+            return
         try:
             projekt["dynamik"]=dynamik.planen(projekt,ollama(),CONFIG,melden)
         except (ValueError, KeyError, OllamaFehler) as e:

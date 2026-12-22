@@ -18,6 +18,10 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 | Übergaben | „Bernd reicht …“ und „Dino nimmt …“ werden eine Zeile mit `vorgang=pass`. |
 | Feste Gegenstände | Was das Drehbuch bewegt, wird mit Handlungsliste nicht mehr als fester Gegenstand in den Prompt geschrieben. |
 | Ortswechsel | Der neue Platz ersetzt die Startposition. Auftritte bekommen einen weiteren Bildausschnitt. |
+| Konzept in Easy | Kurze Zusammenfassung je Clip. Das Formular liegt unter „Details ändern“. Mit automatischer Liste entfällt der Regieaufruf (`dynamik`). |
+| Deutsche Angaben | `eingaben_en.py` übersetzt Ausrüstung, Ort, Positionen und Ortsplan beim Planen. Das Formular behält den deutschen Text. |
+| Zeitschätzung | An Bernd/Dino geeicht (passte real in 10 s): solo 1,0 · teil 0,3 · wechsel 1,5 · Sprecherwechsel 0,3 s. Bisher nur dieser eine Messpunkt. |
+| Positionen | Steht eine von zwei Figuren hinter einem Element, wird die andere davor vorgeschlagen, sichtbar als Vorschlag. |
 | Chat-Import | `null`, Zahlen als Text, fehlende Kürfelder und Szene 0 werden angenommen. |
 
 ## Belegt

@@ -79,9 +79,9 @@ Harley: So Fatman, nimm das!
 
     def test_zeit(self):
         rows=[aktion(1,"Mira waves")]
-        self.assertTrue(handlung.zeit(rows,[],1.5)[0])
-        self.assertFalse(handlung.zeit(rows,[],1.5)[1])
-        self.assertTrue(handlung.zeit(rows,[],1)[1])
+        self.assertTrue(handlung.zeit(rows,[],1)[0])
+        self.assertFalse(handlung.zeit(rows,[],1)[1])
+        self.assertTrue(handlung.zeit(rows,[],.6)[1])
         rows[0]["sekunden"]=16
         p=montage("1. Mira winkt.\nMira: Hallo!",rows,1)
         ok=handlung.stand(p)

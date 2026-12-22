@@ -395,6 +395,12 @@ def post(h, url, body):
                 if feld not in n:
                     continue
                 wert_neu = planer.eine_zeile(n.get(feld))
+                if feld == "ausruestung" and wert_neu:
+                    import eingaben_en
+                    try:
+                        wert_neu = eingaben_en.phrase(ollama(), "equipment", wert_neu)
+                    except (ValueError, OllamaFehler):
+                        continue   # beim Tippen nicht stören, spätestens der neue Plan übersetzt
                 if feld == "pronomen" and wert_neu not in ("","his","her","their"):
                     continue
                 if feld == "mikro" and wert_neu not in ("", "kein", "hand", "staender"):
@@ -464,10 +470,13 @@ def post(h, url, body):
             return h._json({"fehler": str(e)}, 500)
     if url.path == "/api/plan":
         try:
-            import handlung
+            import handlung, eingaben_en
+            eingaben_en.besetzung(ollama(), body.get("bilder"))
+            if any(body.get(k) for k in kulisse.FELDER):
+                eingaben_en.ortsplan(ollama(), body)
             handlung.pruefen(body)
             kulisse.pruefen(body)
-        except ValueError as exc:
+        except (ValueError, OllamaFehler) as exc:
             return h._json({"fehler": str(exc)}, 400)
         import baukasten
         if konflikt := baukasten.konflikt(body):
@@ -499,10 +508,11 @@ def post(h, url, body):
         if AKTUELL.get("status") != "konzept_wartet" and not AKTUELL.get("konzept"):
             return h._json({"fehler": "Kein Konzept vorhanden."}, 400)
         if AKTUELL.get("hybrid"):
-            import dialogplan
+            import dialogplan, eingaben_en
             try:
+                eingaben_en.konzept(ollama(), body.get("konzept") or {})
                 dialogplan.pruefen(AKTUELL,body.get("konzept") or {})
-            except ValueError as e:
+            except (ValueError, OllamaFehler) as e:
                 return h._json({"fehler":str(e)},400)
         ok = im_hintergrund("prompts", prompts_schreiben, body.get("konzept"))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)

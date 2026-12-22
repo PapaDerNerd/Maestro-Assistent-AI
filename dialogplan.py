@@ -296,10 +296,15 @@ def entwurf(p,antwort):
         z["auswahl"]=[dict(en=k,de=name,rel=[REL[r] for r in rels
             if not (r=="auf" and z["verb"]=="stands" and k in ("sofa","chair","bench","bed"))])
             for k,(name,rels) in elemente.items()]
+    # Steht nur eine von zwei Figuren hinter einem Element, gehört die andere davor.
+    for z in zeilen:
+        andere=[x for x in zeilen if (x["clip"],x["shot"])==(z["clip"],z["shot"]) and x is not z]
+        if not z["anker"] and len(andere)==1 and andere[0]["relation"]=="behind" and andere[0]["wert"]:
+            z.update(verb="stands",wert="in front of the "+andere[0]["wert"].partition(" the ")[2],vorschlag=True)
     # Relative Positionen sind editierbar, nie einen unbekannten Ort erfinden.
     for z in zeilen:
         gruppe=[x for x in zeilen if (x["clip"],x["shot"])==(z["clip"],z["shot"])]
-        if not z["anker"] and not any(x["anker"] not in ("","foreground","background") or x["auswahl"] for x in gruppe):
+        if not z["anker"] and not z["wert"] and not any(x["anker"] not in ("","foreground","background") or x["auswahl"] for x in gruppe):
             index=gruppe.index(z)
             ebene = "foreground" if not index else "background" if index==len(gruppe)-1 else "middle ground"
             if len(gruppe)==2 and gruppe[1-index]["anker"]==ebene:
