@@ -164,9 +164,14 @@ def zuordnen(client, rows, szenen):
 
 
 def unbrauchbar(s,namen,reden):
+    if not isinstance(s,str):
+        return True
+    # Physische Kamera und stumme Bitte sind weder Regie noch Rede.
+    probe=re.sub(r"\b(?:a|the|her|his|their) camera (?=drops|falls|slips|hangs|lands|breaks|flies|rolls)", "prop ",s,flags=re.I)
+    probe=re.sub(r"\basks? for (?:silence|quiet) (?:with|by)\b","gestures",probe,flags=re.I)
     if (drehbuch.platzhalter(s) or len(s)>400 or re.search(
             r'[<>\[\]{}\n:"„“”«»]|\(S\d+\)|\b(?:camera|says?|speaks?|whispers?|asks?|replies|'
-            r'shouts?|yells?|exclaims?|soundscape|final state|stays in place|sagt|ruft|fragt|flüstert)\b',s,re.I)
+            r'shouts?|yells?|exclaims?|soundscape|final state|stays in place|sagt|ruft|fragt|flüstert)\b',probe,re.I)
             or prompt_sprache.deutsch(s,namen)):
         return True
     norm = drehbuch._rede_norm(s)
@@ -191,12 +196,14 @@ def uebersetzen(client,a,namen,reden):
     return {k:result.get(k,"") for k in FELDER},offen
 
 
-def planen(client,p,szenen):
+def planen(client,p,szenen,fortschritt=None):
     rows,geprueft = entwurf(client,p.get("idee_original") or p["szenen"])
     namen = p.get("namen") or [b.get("label","") for b in p.get("bilder",[])]
     reden = [drehbuch._rede_norm(d["text"]) for s in szenen for d in s["dialoge"]]
     liste = list(zuordnen(client,rows,szenen))
     for i,(a,r) in enumerate(zip(liste,rows)):
+        if fortschritt:
+            fortschritt(i+1,len(liste))
         typ = r["typ"].strip().lower()
         a.update(text=r["text"],typ=typ if sprache.englisch() else TYPEN.get(typ,r["typ"]))
         if typ in ("failure","obstacle") and not a["voraus"]:

@@ -73,7 +73,12 @@ def _projekt_rendert() -> bool:
     return AKTUELL.get("status") == "rendert" or (AKTUELL.get("nachdreh") or {}).get("status") == "rendert"
 
 
+_fortschritt = {}
+
+
 def get(h, url):
+    if url.path=="/api/handlung_status":
+        return h._json(_fortschritt.copy())
     if url.path == "/api/gegenstaende":
         return h._json({"liste": gegenstaende_liste(), "abgelehnt": bool(AKTUELL.get("gegenstaende_abgelehnt"))})
     if url.path == "/api/ortsplan":   # v1.30.0
@@ -118,7 +123,12 @@ def post(h, url, body):
         try:
             if url.path=="/api/handlung":
                 import handlung
-                daten=dict(beats=handlung.vorschlag(ollama(),body))
+                def melden_aktion(i,n):
+                    _fortschritt.update(i=i,n=n,token=body.get("fortschritt"))
+                try:
+                    daten=dict(beats=handlung.vorschlag(ollama(),body,melden_aktion))
+                finally:
+                    _fortschritt.clear()
             elif url.path == "/api/kulisse":
                 daten = kulisse.vorschlag(body, CONFIG.get("medien_ordner"), ollama, ollama_bild)
             elif body.get("ziel") in claude_bruecke.ZIELE:

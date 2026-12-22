@@ -109,6 +109,19 @@ const arbeit = (() => {
     if (daten === undefined || !phasen.has(phase)) return anfrage(pfad,daten);
     const token = globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
     return mit(phase, async info => {
+      if (key==='handlung' && daten.analyse) {
+        let fertig=false;
+        async function stand(){
+          try {
+            const s=await anfrage('/api/handlung_status',undefined,AbortSignal.timeout(3000));
+            if(!fertig && s.token===token)info(uiText('Handlung '+s.i+' von '+s.n,'Action '+s.i+' of '+s.n));
+          } catch {} // Der Hauptauftrag läuft auch bei fehlender Statusantwort weiter.
+          if(!fertig)setTimeout(stand,850);
+        }
+        stand();
+        try { return await anfrage(pfad,{...daten,fortschritt:token},undefined,token); }
+        finally { fertig=true; }
+      }
       const r = await anfrage(pfad,daten,undefined,token);
       return art ? warten(art,info) : r;
     },token);

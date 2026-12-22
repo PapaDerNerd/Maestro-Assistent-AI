@@ -11,8 +11,8 @@ def msg(de, en):
     return en if sprache.englisch() else de
 
 
-def vorschlag(client, p):
-    return bewegung.planen(client,p,struktur(p))
+def vorschlag(client, p, fortschritt=None):
+    return bewegung.planen(client,p,struktur(p),fortschritt)
 
 
 ZEIT = {"parallel": 0, "teil": .7, "solo": 1.5, "wechsel": 2.5}
@@ -111,6 +111,8 @@ def pruefen(p, entwurf=False):
 
 
 def am_takt(p, takt, nach=False):
+    if "beat_ids" in takt:
+        return [] if nach else [a for a in p["beats"] if a["id"] in takt["beat_ids"]]
     j = takt.get("zeile",1)
     if not nach and j!=1:
         return []
@@ -220,7 +222,15 @@ def verteilen(p, szenen, fenster):
     """Erst bei bestätigter Liste. Nie innerhalb einer Dialogzeile schneiden."""
     import planer
     gruppen=[]
+    stumm={}
     for nr,s in enumerate(szenen,1):
+        if not s["dialoge"] and len(fenster)>1:
+            rows=am_takt(p,dict(nr=nr))
+            if len(rows)>1:
+                stumm[str(nr)]=[a["id"] for a in rows]
+                for j,a in enumerate(rows,1):
+                    gruppen.append((nr,j,None,max(.5,reserve(a))))
+                continue
         for j,d in enumerate(s["dialoge"] or [None],1):
             t=dict(nr=nr,zeile=j)
             aktionen=am_takt(p,t)+am_takt(p,t,True)
@@ -249,6 +259,7 @@ def verteilen(p, szenen, fenster):
             summe+=kosten
         sekunden-=dauer
         rest-=summe
+    p["beat_stumm"]=stumm
     p["beat_slots"]=slots
     return plan
 
@@ -256,6 +267,6 @@ def verteilen(p, szenen, fenster):
 def stand(p):
     """Einmalige Zeitfreigabe an den angezeigten Plan binden."""
     import hashlib,json
-    daten={k:p.get(k) for k in ("name","beats","szenen","dauer","fenster","beat_slots","dialog_plan","prepared_id")}
+    daten={k:p.get(k) for k in ("name","beats","szenen","dauer","fenster","beat_slots","beat_stumm","dialog_plan","prepared_id")}
     daten["texte"]=[(x.get("video_prompt"),x.get("image_prompt")) for x in p.get("prompts",[])]
     return hashlib.sha256(json.dumps(daten,sort_keys=True,default=str).encode()).hexdigest()

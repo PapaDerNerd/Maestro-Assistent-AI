@@ -4176,6 +4176,11 @@ function konzeptZeigen(p){
       const line=document.createElement('p');
       line.textContent=a.id+' · Clip '+slot.clip+uiText(' · Takt ',' · Beat ')+slot.takt+' · '+a.text+' → '+[a.en,a.ziel,a.blick,a.ende,a.zustand].filter(Boolean).join('. ');
       summary.append(line);
+      if(a.gast){
+        const note=document.createElement('p');note.className='w-gelb';
+        note.textContent=uiText('Weitere Person im Bild. Im Szenenbaukasten einen weiteren Bildausschnitt prüfen.','Another person enters. Consider wider framing in scene settings.');
+        summary.append(note);
+      }
     }
     $('bewegungen').prepend(summary);
   }

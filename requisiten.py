@@ -229,11 +229,14 @@ def ablauf(p,nr,einzeln=False):
                     if ziel:
                         stand[k]=ziel
                         aktionen[k]=m[1].lower()
-        for j,d in enumerate(s["dialoge"] or [None]):
+        ids=p.get("beat_stumm",{}).get(str(index+1),[]) if p.get("beats") and not s["dialoge"] else []
+        for j,d in enumerate(s["dialoge"] or [None]*max(1,len(ids))):
             clip=ziele.pop(0) if d and ziele else ((index+1)*anzahl-1)//len(sz)+1
             if p.get("beats"):
                 clip=p.get("beat_slots",{}).get(f"{index+1}.{j+1}",clip)
                 takt=dict(zeile=j+1,dialog=d,nr=index+1,position=dict(pos),szene=t if not j else "")
+                if ids:
+                    takt["beat_ids"]=[ids[j]]
                 regieliste.fortschreiben(p,takt,obj,namen,besitz,zustaende)
                 if clip==nr:
                     folge.append(takt)
@@ -539,7 +542,10 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
         if not fest and i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
             vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
-        if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte) and not handlung.blickwechsel(p,nr):
+        if p.get("beats") and handlung.blickwechsel(p,nr):
+            if x["dialog"] and len(figuren)==2 and not handlung.blickwechsel(dict(p,beats=geplant),nr):
+                vor.append(" and ".join(figuren)+" face each other in three-quarter profile, not the camera")
+        elif i==0 and len(figuren)==2 and any(t["dialog"] for t in takte) and not handlung.blickwechsel(p,nr):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if kurz:
             vor = raum + vor
