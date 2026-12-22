@@ -156,4 +156,5 @@ def oeffentliches_projekt() -> dict:
     namen = requisiten.promptnamen(AKTUELL) if AKTUELL.get("prompts") else {}
     kompakt = (AKTUELL.get("status") == "claude_wartet" and requisiten.kompakt(AKTUELL)
                and any(requisiten.ablauf(AKTUELL,f["index"]) for f in AKTUELL.get("fenster") or []))
-    return {"stimmstatus":drehbuch.stimmstatus(AKTUELL), "kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}
+    import handlung
+    return {"zeitstand":handlung.stand(AKTUELL) if AKTUELL.get("beats") else "", "stimmstatus":drehbuch.stimmstatus(AKTUELL), "kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}

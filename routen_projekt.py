@@ -483,7 +483,7 @@ def post(h, url, body):
         return h._json(SONG_ANALYSE.get(body.get("song", "")) or {"abschnitte": []})
     if url.path == "/api/test_pruefen":
         ok = im_hintergrund("test", testlauf_vorbereiten, int(body.get("clip") or 1), bool(body.get("kurz")),
-                            str(body.get("aufloesung") or ""), body.get("self_refiner"), body.get("seed"))
+                            str(body.get("aufloesung") or ""), body.get("self_refiner"), body.get("seed"), body.get("zeit_ok",""))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/test_starten":
         try:
@@ -541,7 +541,7 @@ def post(h, url, body):
     if url.path == "/api/rendern":
         if body.get("bestaetigt") is not True:
             return h._json({"fehler": "Rendern nur nach ausdruecklicher Freigabe."}, 400)
-        ok = im_hintergrund("rendern", rendern, str(body.get("prepared_id") or ""))
+        ok = im_hintergrund("rendern", rendern, str(body.get("prepared_id") or ""),body.get("zeit_ok",""))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/darsteller_speichern":
         try:

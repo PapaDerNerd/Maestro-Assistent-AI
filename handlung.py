@@ -100,6 +100,11 @@ def pruefen(p, entwurf=False):
         if drehbuch.platzhalter(a.get("text")) or drehbuch.platzhalter(a.get("en")) or any(
                 a.get(k) and drehbuch.platzhalter(a[k]) for k in ("ziel","blick","ende")):
             stop("Konkrete Bewegung fehlt.", "Missing concrete movement.")
+        wert=a.get("zustand","")
+        if (wert or a.get("abwesend")) and (not a.get("figur","").strip() or
+                (wert and (a.get("abwesend") or len(wert)>110 or bewegung.unbrauchbar(wert,namen,dialog)
+                 or re.search(r"\b(no|not|never|absent|without|missing|abwesend)\b",wert,re.I)))):
+            stop("Figur und kurzen positiven Zustand prüfen.","Check actor and short positive state.")
         en = satz(a)
         if len(en)>400 or any(bewegung.unbrauchbar(a[k],namen,dialog) for k in bewegung.FELDER if a.get(k)):
             stop("Handlung und englische Bewegung prüfen.", "Check action and English movement.")
@@ -141,7 +146,7 @@ def schaetzung(liste,reden):
 def zeit(liste,reden,dauer):
     rede = drehbuch.sprechdauer(reden)
     bedarf = schaetzung(liste,reden)
-    if bedarf <= dauer+.01:
+    if bedarf < dauer:
         return "",False
     clips=max(2,math.ceil(bedarf/max(1,dauer)))
     grenze = ""
@@ -152,7 +157,7 @@ def zeit(liste,reden,dauer):
         key=liste[schnitt-1]["id"]
         grenze=msg(f" · möglicher Schnitt nach {key}", f" · possible cut after {key}")
     return msg(f"Sprache {rede:.1f} s, gesamt ca. {bedarf:.1f} s bei {dauer:.1f} s. Vorschlag {clips} Clips",
-               f"Speech {rede:.1f} s, estimated total {bedarf:.1f} s in {dauer:.1f} s. Consider {clips} clips")+grenze,rede>dauer+.01
+               f"Speech {rede:.1f} s, estimated total {bedarf:.1f} s in {dauer:.1f} s. Consider {clips} clips")+grenze,rede>dauer or bedarf>=1.5*dauer
 
 
 def budget(p):
@@ -168,7 +173,7 @@ def budget(p):
         beats=[a for a in p["beats"] if a["id"] in ids]
         text,rot=zeit(beats,[g["dialog"] for g in gruppen if g["dialog"]],planer._clip_dauer(f))
         if text:
-            result.append(dict(clip=nr,text=text,rot=rot))
+            result.append(dict(clip=nr,text=text,rot=rot,hart=drehbuch.sprechdauer([g["dialog"] for g in gruppen if g["dialog"]])>planer._clip_dauer(f)))
     if [r["id"] for r in zuordnung]!=[a["id"] for a in p["beats"]]:
         raise ValueError(msg("Handlungen und Clipzuordnung prüfen.", "Check actions and clip assignment."))
     p["beat_plan"]=zuordnung
@@ -179,6 +184,15 @@ def abdeckung(p,nr,texte,hinweis):
     # Nach manuellen Änderungen muss die bestätigte Formulierung weiterhin im
     # zugeordneten Takt nachweisbar sein. Rede zählt nie als sichtbare Aktion.
     index={a["id"]:a for a in p["beats"]}
+    import requisiten,regieliste
+    takte=requisiten.ablauf(p,nr,einzeln=True)
+    saetze={k:v for t in takte for k,v in t["saetze"].items()}
+    if takte and texte:
+        for z,teil in [(takte[0]["anfang"],texte[0].split("<d>")[0].split("Final state:")[0]),
+                       (takte[-1]["schluss"],texte[-1].partition("Final state:")[2])]:
+            for wert in regieliste.sichtbar(z):
+                if wert not in teil:
+                    hinweis(1,"","Zustand fehlt · "+wert,"Missing state · "+wert,True)
     cursor={}
     if not p.get("beat_plan"):
         hinweis(1,"","Handlungen und Clipzuordnung prüfen.","Check actions and clip assignment.",True)
@@ -193,7 +207,7 @@ def abdeckung(p,nr,texte,hinweis):
         teil=teile[-1 if b["nach"] else 0].split("Final state:")[0]
         norm=lambda s:" "+" ".join(re.findall(r"\w+",s.casefold()))+" "
         key=(i,b["nach"])
-        ziel=norm(satz(a))
+        ziel=norm(saetze.get(a["id"],satz(a)))
         pos=norm(teil).find(ziel,cursor.get(key,0))
         if pos<0:
             label=a["id"]+" · "+a["text"]
@@ -237,3 +251,11 @@ def verteilen(p, szenen, fenster):
         rest-=summe
     p["beat_slots"]=slots
     return plan
+
+
+def stand(p):
+    """Einmalige Zeitfreigabe an den angezeigten Plan binden."""
+    import hashlib,json
+    daten={k:p.get(k) for k in ("name","beats","szenen","dauer","fenster","beat_slots","dialog_plan","prepared_id")}
+    daten["texte"]=[(x.get("video_prompt"),x.get("image_prompt")) for x in p.get("prompts",[])]
+    return hashlib.sha256(json.dumps(daten,sort_keys=True,default=str).encode()).hexdigest()

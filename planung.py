@@ -689,7 +689,7 @@ def prompts_schreiben(konzept_neu_daten) -> None:
         if projekt.get("beats"):
             handlung.budget(projekt)
             for w in projekt["zeitbudget"]:
-                if w["rot"]:
+                if w.get("hart",w["rot"]):
                     raise ValueError(w["text"])
         projekt.update(dialogplan.pruefen(projekt,konzept_neu_daten or {}))
         prompts=[planer.kurzfilm_nachbearbeiten({},projekt,f) for f in fenster]

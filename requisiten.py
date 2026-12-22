@@ -178,6 +178,8 @@ def ablauf(p,nr,einzeln=False):
         return []
     anzahl=len(p.get("fenster") or []) or len(plan) or 1
     personen=r"\b(?:"+"|".join(map(re.escape,sorted(namen,key=len,reverse=True)))+r")\b" if namen else r"(?!)"
+    import regieliste
+    besitz,zustaende={},{}
     stand, pos, folge={}, {}, []
     for index,s in enumerate(sz):
         t=s["text"]
@@ -189,47 +191,53 @@ def ablauf(p,nr,einzeln=False):
         for n in list(pos):
             if re.search(r"\b"+re.escape(n)+r"\s+(?:geht|läuft|verlässt|steht auf|walks|leaves|moves|gets up)\b",t,re.I):
                 del pos[n]
-        aktionen={}
-        ankunft = re.search("("+personen+r")\s+stellt sich\b([^.!?]*?)\s+neben ("+personen+r")\b",t,re.I)
-        if ankunft:
+        if not p.get("beats"):
+            aktionen={}
+            ankunft = re.search("("+personen+r")\s+stellt sich\b([^.!?]*?)\s+neben ("+personen+r")\b",t,re.I)
+            if ankunft:
+                for k,o in obj.items():
+                    if o.genannt(ankunft[2]):
+                        stand[k]=start[k]=ankunft[1]
             for k,o in obj.items():
-                if o.genannt(ankunft[2]):
-                    stand[k]=start[k]=ankunft[1]
-        for k,o in obj.items():
-            if k not in stand and o.genannt(t):
-                platz = o.start or ort(t)
-                if o.weg and not platz:
-                    platz = next((n for n in namen if re.search(r"\b"+re.escape(n)+r"(?:['’]?s)?\b",o.weg[0],re.I)), "")
-                if platz:
-                    stand[k]=start[k]=platz
-        for m in re.finditer(r"\b("+GREIFEN+"|"+GEBEN+"|"+ABLEGEN+r")\b([^.!?;,]*)",t,re.I):
-            if re.match(r"\s+sich\b",m[2],re.I):
-                continue
-            # Eine vorher genannte Empfängerfigur ist nicht automatisch der Handelnde.
-            wer=re.findall(personen,re.split(r"[.!?]",t[:m.start()])[-1],re.I)
-            if not wer or re.search(r"(?:nicht|never|not)\s*$",t[:m.start()],re.I):
-                continue
-            actor=wer[-1]
-            rest=re.split(r"\b(?:und|and|aber|but)\b",m[2],maxsplit=1,flags=re.I)[0]
-            for k,o in obj.items():
-                if not o.genannt(rest) and not (len(obj)==1 and re.match(r"\s+(ihn|sie|es|it)\b",rest,re.I)):
+                if k not in stand and o.genannt(t):
+                    platz = o.start or ort(t)
+                    if o.weg and not platz:
+                        platz = next((n for n in namen if re.search(r"\b"+re.escape(n)+r"(?:['’]?s)?\b",o.weg[0],re.I)), "")
+                    if platz:
+                        stand[k]=start[k]=platz
+            for m in re.finditer(r"\b("+GREIFEN+"|"+GEBEN+"|"+ABLEGEN+r")\b([^.!?;,]*)",t,re.I):
+                if re.match(r"\s+sich\b",m[2],re.I):
                     continue
-                if re.fullmatch(ABLEGEN,m[1],re.I):
-                    ziel=ort(rest)
-                elif re.fullmatch(GEBEN,m[1],re.I):
-                    ziel=next((n for n in re.findall(personen,rest,re.I) if n!=actor),"")
-                    if ziel and (k not in stand or (index==0 and stand[k].startswith("on ") and not o.start)):
-                        # Eine explizite Übergabe benennt auch ohne Auftaktszene den Geber.
-                        start[k]=actor
-                else:
-                    ziel=actor
-                if ziel:
-                    stand[k]=ziel
-                    aktionen[k]=m[1].lower()
+                # Eine vorher genannte Empfängerfigur ist nicht automatisch der Handelnde.
+                wer=re.findall(personen,re.split(r"[.!?]",t[:m.start()])[-1],re.I)
+                if not wer or re.search(r"(?:nicht|never|not)\s*$",t[:m.start()],re.I):
+                    continue
+                actor=wer[-1]
+                rest=re.split(r"\b(?:und|and|aber|but)\b",m[2],maxsplit=1,flags=re.I)[0]
+                for k,o in obj.items():
+                    if not o.genannt(rest) and not (len(obj)==1 and re.match(r"\s+(ihn|sie|es|it)\b",rest,re.I)):
+                        continue
+                    if re.fullmatch(ABLEGEN,m[1],re.I):
+                        ziel=ort(rest)
+                    elif re.fullmatch(GEBEN,m[1],re.I):
+                        ziel=next((n for n in re.findall(personen,rest,re.I) if n!=actor),"")
+                        if ziel and (k not in stand or (index==0 and stand[k].startswith("on ") and not o.start)):
+                            # Eine explizite Übergabe benennt auch ohne Auftaktszene den Geber.
+                            start[k]=actor
+                    else:
+                        ziel=actor
+                    if ziel:
+                        stand[k]=ziel
+                        aktionen[k]=m[1].lower()
         for j,d in enumerate(s["dialoge"] or [None]):
             clip=ziele.pop(0) if d and ziele else ((index+1)*anzahl-1)//len(sz)+1
             if p.get("beats"):
                 clip=p.get("beat_slots",{}).get(f"{index+1}.{j+1}",clip)
+                takt=dict(zeile=j+1,dialog=d,nr=index+1,position=dict(pos),szene=t if not j else "")
+                regieliste.fortschreiben(p,takt,obj,namen,besitz,zustaende)
+                if clip==nr:
+                    folge.append(takt)
+                continue
             if clip==nr:
                 folge.append(dict(vor=dict(start if not j else stand),nach=dict(stand),position=dict(pos),
                                   zeile=j+1,dialog=d,szene=t if not j else "",ankunft=ankunft if not j else None,nr=index+1,aktionen=aktionen if not j else {}))
@@ -344,7 +352,11 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         if not p.get("hybrid") and not x["position"] and len(planer.namen(p))==2 and name and p.get("format")=="9:16":
             a,b=planer.namen(p)
             x["position"]={a:"is in the foreground",b:"is slightly further back"}
-        import dialogplan
+        import dialogplan,regieliste
+        if p.get("beats"):
+            weg=regieliste.abwesend(x["anfang"])
+            figuren=[n for n in figuren if n.casefold() not in weg]
+            x["position"]={n:v for n,v in x["position"].items() if n.casefold() not in weg}
         verortet,barrieren=dialogplan.verankern(p,x["position"])
         position=[n+" "+v for n,v in verortet.items()]
         stille_vor_rede=False
@@ -423,45 +435,50 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 aktion.append(regie["nach"])
             return aktion,ende
 
-        aktion,ende=zustand(x)
-        kernende=ende
-        vorlauf=[satz for y in gruppe.get("vorher",[]) for satz in zustand(y)[0]]
-        folge=[]
-        for y in gruppe.get("nachher",[]):
-            bewegung,ende=zustand(y)
-            folge.extend(bewegung)
-        if name and not any(re.search(r"\b"+re.escape(name)+r"\b",z,re.I) for z in position+ende) and (obj or position):
-            ende.append(name+" remains in place")
-        if not streng and not ende and not position and not obj:
-            original=src.get("endzustand") or (src.get("beschreibung") or "").partition("Final state:")[2]
-            if original and not re.search(r"\[Shot |<d>|Final state:",original,re.I):
-                ende.append(planer._ohne_rede(original).strip(" ."))
-        if not ende and not position:
-            ende.append((name or "The scene")+" remains in place")
-        # Die Übergabe erst nach dem Dialog, falls das Drehbuch das verlangt.
-        nach=""
-        if x["dialog"] and re.search(r"\b(?:danach|antwortet und greift dann|after speaking|after replying)\b",x["szene"],re.I):
-            nach=". ".join(aktion)
-            aktion=[]
-        if re.search(r"\b(?:zeigt .{0,45}auf sich|points at (?:himself|herself))\b",x["szene"],re.I) and name:
-            aktion.append(name+" points at "+pronomen(p,name)+" own chest")
-        if re.search(r"\b(?:plustert sich|puffs up)\b",x["szene"],re.I) and name:
-            aktion.insert(0,name+" puffs up indignantly")
-        if re.search(r"\bGrinsen friert ein\b",x["szene"],re.I):
-            empfaenger=[n for k,n in x["nach"].items() if n!=x["vor"].get(k) and not n.startswith("on ")]
-            if len(empfaenger)==1:
-                nach=(nach+" "+empfaenger[0]+"'s proud grin freezes.").strip()
-        handlung.ergaenzen(aktion,handlung.am_takt(p,x))
-        danach=[nach] if nach else []
-        handlung.ergaenzen(danach,handlung.am_takt(p,x,True))
-        nach=". ".join(danach)
         regie=dynamik.takt(p,x)
-        if x["dialog"] and regie.get("nach"):
-            nach=". ".join(filter(None,[nach.rstrip("."),regie["nach"]]))
-        if folge:
-            nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
-        if x["ankunft"] or re.search(r"\bmustert\b",x["szene"],re.I):
-            teile=[]
+        if p.get("beats"):
+            aktion,nach,ende=regieliste.montage(p,gruppe,obj,i==0)
+            teile,vorlauf,folge=[],[],[]
+        else:
+            aktion,ende=zustand(x)
+            kernende=ende
+            vorlauf=[satz for y in gruppe.get("vorher",[]) for satz in zustand(y)[0]]
+            folge=[]
+            for y in gruppe.get("nachher",[]):
+                bewegung,ende=zustand(y)
+                folge.extend(bewegung)
+            if name and not any(re.search(r"\b"+re.escape(name)+r"\b",z,re.I) for z in position+ende) and (obj or position):
+                ende.append(name+" remains in place")
+            if not streng and not ende and not position and not obj:
+                original=src.get("endzustand") or (src.get("beschreibung") or "").partition("Final state:")[2]
+                if original and not re.search(r"\[Shot |<d>|Final state:",original,re.I):
+                    ende.append(planer._ohne_rede(original).strip(" ."))
+            if not ende and not position:
+                ende.append((name or "The scene")+" remains in place")
+            # Die Übergabe erst nach dem Dialog, falls das Drehbuch das verlangt.
+            nach=""
+            if x["dialog"] and re.search(r"\b(?:danach|antwortet und greift dann|after speaking|after replying)\b",x["szene"],re.I):
+                nach=". ".join(aktion)
+                aktion=[]
+            if re.search(r"\b(?:zeigt .{0,45}auf sich|points at (?:himself|herself))\b",x["szene"],re.I) and name:
+                aktion.append(name+" points at "+pronomen(p,name)+" own chest")
+            if re.search(r"\b(?:plustert sich|puffs up)\b",x["szene"],re.I) and name:
+                aktion.insert(0,name+" puffs up indignantly")
+            if re.search(r"\bGrinsen friert ein\b",x["szene"],re.I):
+                empfaenger=[n for k,n in x["nach"].items() if n!=x["vor"].get(k) and not n.startswith("on ")]
+                if len(empfaenger)==1:
+                    nach=(nach+" "+empfaenger[0]+"'s proud grin freezes.").strip()
+            handlung.ergaenzen(aktion,handlung.am_takt(p,x))
+            danach=[nach] if nach else []
+            handlung.ergaenzen(danach,handlung.am_takt(p,x,True))
+            nach=". ".join(danach)
+            regie=dynamik.takt(p,x)
+            if x["dialog"] and regie.get("nach"):
+                nach=". ".join(filter(None,[nach.rstrip("."),regie["nach"]]))
+            if folge:
+                nach=". ".join(filter(None,[nach.rstrip("."), *folge]))
+            if x["ankunft"] or re.search(r"\bmustert\b",x["szene"],re.I):
+                teile=[]
         # Nur ein durchgehender Take erbt die räumliche Aufstellung.
         gleich = (fest or kurz) and vorige_position == (position, barrieren)
         vorige_position = (position, barrieren)
@@ -470,7 +487,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         if folge:
             ende.extend(e for e in kernende if e.endswith(" has empty hands") and e.split(" has ")[0] not in gruppe["nach"].values())
         # Beim Beginn einer Übergabe beide Hände nur bei eindeutiger Belegung beschreiben.
-        if i==0 and len(figuren)==2 and len(obj)==1 and len(gruppe["nach"])==1:
+        if i==0 and len(figuren)==2 and len(obj)==1 and (not p.get("beats") or not regieliste.abwesend(x["schluss"])) and len(gruppe["nach"])==1:
             halter=next(iter(gruppe["nach"].values()))
             if halter in figuren:
                 frei=next(n for n in figuren if n!=halter)
@@ -538,6 +555,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             if i < len(takte)-1 and ((not obj or (i > 0 and gruppe["vor"] == gruppe["nach"])) or
                     (len(obj)==1 and any(" lifts the single " in s for s in vor) and not wechsel)):
                 schluss = []
+        if p.get("beats"):
+            weg=regieliste.abwesend((gruppe.get("nachher") or [x])[-1]["schluss"])
+            schluss=[s for s in position+ende if s.split()[0].casefold() not in weg] or ["The scene remains steady"]
         beschreibung = ". ".join(vor)+"."
         if schluss:
             beschreibung += " Final state: "+", ".join(schluss)+"."

@@ -245,6 +245,9 @@ def bericht(p, nr, text, vorher="", de=""):
                         "Add English name to concept: "+k+" = …",True)
                 continue
             kurzname = o.en.split()[-1]
+            if p.get("beats") and not erwartet.get(k,"").startswith("on ") and re.search(
+                    r"\b(?:drops|throws|discards|releases)\b[^.!?]{0,60}\b"+re.escape(kurzname)+r"\b",aktion,re.I):
+                hinweis(i,k,"Besitzwechsel prüfen.","Check ownership change.",True)
             if re.search(r"\b(?:two|both|another|second|extra|duplicate|2)\s+(?:[\w-]+ ){0,8}"+re.escape(kurzname)+r"s?\b",teil,re.I):
                 hinweis(i,k,"Mehrere Exemplare: "+o.de,"Multiple copies: "+o.en,True)
             if k in erwartet and not re.search(r"\b"+re.escape(o.en)+r"\b",ende,re.I):
@@ -337,7 +340,7 @@ def kamera_beruhigen(p, text):
     return pruefung._zurueck_s(kurz,fest)
 
 
-def pruefe_freigabe(projekt, nur=None):
+def pruefe_freigabe(projekt, nur=None, zeit_ok=""):
     from mcp_client import MaestroFehler
     if projekt.get("beats") or projekt.get("beat_required") or projekt.get("idee_original"):
         import handlung
@@ -350,7 +353,7 @@ def pruefe_freigabe(projekt, nur=None):
         except ValueError as exc:
             raise MaestroFehler(str(exc)) from exc
         for w in projekt.get("zeitbudget",[]):
-            if w["rot"] and nur in (None,w["clip"]):
+            if w["rot"] and nur in (None,w["clip"]) and (w.get("hart",True) or zeit_ok!=handlung.stand(projekt)):
                 raise MaestroFehler(w["text"])
     vorher = ""
     import baukasten

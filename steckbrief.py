@@ -768,6 +768,8 @@ def uebergabe_satz(vorher: str, jetzt: str, projekt: dict) -> str:
 
 def uebergabe_einfuegen(jetzt: str, vorher: str, projekt: dict) -> str:
     """Endzustand des vorigen Clips hinter 'Inside the …' (sonst hinter die festen Saetze) in Shot 1 setzen (idempotent)."""
+    if projekt.get("beats"):
+        return jetzt
     ohne = _start_weg(jetzt or "")
     satz = uebergabe_satz(vorher, ohne, projekt)
     if not satz:

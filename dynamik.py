@@ -69,7 +69,8 @@ def lesen(p,antwort,formular=False):
         if x.get("kamera") in KAMERAS:
             z["kamera"]=x["kamera"]
         z["angenommen"]=formular and x.get("angenommen") is True
-        if p.get("beats") and not formular:
+        if p.get("beats"):
+            z["gast"]=False
             z["vor"]=z["nach"]=""
         if not x and not z["hinweis"]:
             z["hinweis"]="Missing AI response. Check actions." if sprache.englisch() else "KI-Antwort fehlt. Handlung prüfen."

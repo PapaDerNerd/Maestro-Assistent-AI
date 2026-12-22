@@ -198,6 +198,10 @@ def raster(p):
             for x in [*t.get("vorher",[]),t.get("kern",t),*t.get("nachher",[])]:
                 stand.update(ortsangaben(x["szene"],personen))
             for n in personen:
+                if p.get("beats"):
+                    import regieliste
+                    if n.casefold() in regieliste.abwesend(t["anfang"]):
+                        continue
                 verb,rel,anker=stand[n] or ("is","","")
                 zeilen.append(dict(clip=nr,shot=i,figur=n,verb=verb,relation=rel,anker=anker))
     return zeilen
@@ -314,7 +318,7 @@ def pruefen(p,k):
     def fehler():
         raise ValueError("Check prop names and positions." if sprache.englisch() else "Bitte Requisitennamen und Positionen prüfen.")
     for w in p.get("zeitbudget",[]):
-        if w["rot"]:
+        if w.get("hart",w["rot"]):
             raise ValueError(w["text"])
     liste={}
     if not isinstance(k,dict) or not isinstance(k.get("motive"),list):

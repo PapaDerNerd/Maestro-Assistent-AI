@@ -816,3 +816,7 @@ Platzhalter statt Bewegung prüfen.	Replace the action placeholder.
 Clip fehlt.	Missing clip.
 Sprecher und Dialogfolge mit dem Original abgleichen.	Check speakers and dialogue order against the original.
 Übergabe	Transfer
+Figur und kurzen positiven Zustand prüfen.	Check actor and short positive state.
+Zustand fehlt · 	Missing state ·
+Requisit, Geber und Ziel prüfen.	Check prop, giver and destination.
+Besitzwechsel prüfen.	Check ownership change.

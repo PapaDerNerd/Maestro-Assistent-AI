@@ -490,7 +490,10 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Platzhalter statt Bewegung prüfen.": "Replace the action placeholder.",
 "Clip fehlt.": "Missing clip.",
 "Sprecher und Dialogfolge mit dem Original abgleichen.": "Check speakers and dialogue order against the original.",
-"Übergabe": "Transfer"
+"Übergabe": "Transfer",
+"Figur und kurzen positiven Zustand prüfen.": "Check actor and short positive state.",
+"Requisit, Geber und Ziel prüfen.": "Check prop, giver and destination.",
+"Besitzwechsel prüfen.": "Check ownership change."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -1480,6 +1483,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) ist installiert\\.",
 "$1 is installed."
+],
+[
+"Zustand fehlt ·\\s*(.*)",
+"Missing state · $1"
 ],
 [
 "(.+?): (.+?) % \\((.+?) von (.+?) GB\\)",

@@ -210,6 +210,8 @@ def planen(client,p,szenen):
             a["zeit"]="wechsel"
         werte,offen = uebersetzen(client,a,namen,reden)
         a.update(werte)
+        import regieliste
+        regieliste.vorschlag(a)
         if offen:
             a["offen"] = offen
     if not geprueft:

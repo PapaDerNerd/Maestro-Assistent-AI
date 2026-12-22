@@ -2679,7 +2679,14 @@ function stimmStatusZeigen(id, daten){
     box.append(zeile);
   }
 }
+let zeitPlan;
+function zeitFreigabe(clip){
+  const warn=(zeitPlan?.zeitbudget||[]).filter(w=>w.rot&&!w.hart&&(!clip||clip===w.clip));
+  if(!warn.length)return '';
+  return confirm(warn.map(w=>'Clip '+w.clip+' · '+w.text).join('\n')+'\n'+uiText('Bewusst trotzdem rendern? Nur für diesen geprüften Stand.','Render anyway? Only for this reviewed version.'))?zeitPlan.zeitstand:null;
+}
 function planZeigen(p){
+  zeitPlan=p;
   for(const id of ['stimmeDialog','stimmeFreigabe','stimmeTest'])stimmStatusZeigen(id,p?.stimmstatus);
   objektListe(p);
   const liste=$('listeNachPlan');
@@ -2860,7 +2867,9 @@ $('testPruefen').onclick = async () => {
   testBasis = testStand(); window.TEST_PREPARED_ID = ''; $('testOk').style.display = 'none';
   $('testFehler').textContent = ''; $('testVideo').innerHTML = ''; delete $('testVideo').dataset.v; clearInterval(TEST_TIMER);
   try {
-    const a = await api('/api/test_pruefen', {clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
+    const zeit_ok=zeitFreigabe(+$('testClip').value);
+    if(zeit_ok===null)return;
+    const a = await api('/api/test_pruefen', {zeit_ok,clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
       self_refiner: $('testRefiner').checked});
     $('testStatus').textContent = '⏳ Maestro prüft den Testlauf …'; $('testBereich').style.display = 'block'; $('testTabelle').innerHTML = '';
     if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
@@ -3091,10 +3100,11 @@ $('abbruchJa').onclick = async () => {   // v1.27.1: laufendes Rendern in Maestr
 };
 $('renderKnopf').onclick = async () => {
   renderKnopfPruefen(); if ($('renderKnopf').disabled) return;
+  const zeit_ok=zeitFreigabe();if(zeit_ok===null)return;
   renderStartLaeuft = true;
   $('okHaken').checked = false;  // Freigabe mit dem Start verbrauchen, auch bei Doppelklick.
   $('renderInfo').innerHTML = '⏳ <span>' + t('Rendern wird gestartet …') + '</span>'; $('renderKnopf').disabled = true;   // v1.22.2: sichtbare Rückmeldung (auch im Easy-Modus)
-  try { await api('/api/rendern', {bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); }
+  try { await api('/api/rendern', {zeit_ok,bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); }
   catch(e) { $('fehler2').textContent = e.message; $('renderInfo').innerHTML = '❌ <span>' + esc(e.message) + '</span>'; renderKnopfPruefen(); }
   finally { renderStartLaeuft = false; renderKnopfPruefen(); }
 };
@@ -3724,6 +3734,12 @@ function beatZeigen(){
       <button type="button" class="knopf zweit" data-dir="0">${t('Entfernen','Remove')}</button>
       <div class="zeile3">${field('text',t('Handlung','Action'))}${field('en',t('Sichtbare Aktion · Englisch','Visible action · English'))}${field('typ',t('Bedeutung','Purpose'))}</div>
       <div class="zeile3">${field('szene',t('Szene','Scene'),'number')}${field('nach',t('Nach Dialogzeile','After line'),'number')}${field('voraus',t('Benötigt z. B. B1, B2','Requires e.g. B1, B2'))}</div>
+      <details ${a.zustand||a.abwesend||a.objekt?'open':''}><summary>${t('Besitz und bleibender Zustand','Ownership and lasting state')}</summary>
+      <div class="zeile3">${field('objekt',t('Requisit laut Projektliste','Project prop'))}${field('von',t('Handelnde Figur','Actor'))}${field('zu',t('Empfänger oder Ablageort (on the …)','Recipient or location (on the …)'))}</div>
+      <label>${t('Vorgang','Action')}<select name="vorgang"><option value="">${t('Aus Bewegung','From movement')}</option>${[['lift','Anheben'],['pass','Übergeben'],['hold','Halten'],['drop','Fallen lassen'],['place','Ablegen']].map(([v,de])=>`<option value="${v}">${t(de,v)}</option>`).join('')}</select></label>
+      <div class="zeile3">${field('figur',t('Figur','Character'))}${field('merkmal',t('Merkmal, z. B. Hand','Feature, e.g. hand'))}${field('zustand',t('Bleibender Zustand · Englisch','Lasting state · English'))}</div>
+      <p class="hinweis">${t('Gleiche Figur und gleiches Merkmal ersetzen den Zustand. Leer lassen, um ihn zu beenden.','Use the same character and feature to replace the state. Leave state blank to clear it.')}</p>
+      <label><input name="abwesend" type="checkbox" style="width:auto"> ${t('Figur verlässt das Bild','Character leaves the frame')}</label></details>
       <details ${a.blick||a.ziel||a.ende||a.gast||a.sekunden?'open':''}><summary>${t('Bewegungsregie · optional','Movement direction · optional')}</summary>
       <p class="hinweis">${t('Oben Figur, Körperteil und Bewegung angeben. Hier bei Bedarf je einen kurzen englischen Satz ergänzen.','Specify actor, body part and movement above. Add one short English sentence per field if needed.')}</p>
       <div class="zeile3">${field('ziel',t('Richtung und Ziel','Direction and target'))}${field('blick',t('Blickrichtung','Gaze'))}${field('ende',t('Sichtbares Ergebnis','Visible outcome'))}</div>
@@ -3748,7 +3764,7 @@ function beatZeigen(){
     };
     scene.onfocus=line.onfocus=limits;
     limits();
-    const sel=row.querySelector('select');
+    const sel=row.querySelector('[name=zeit]');
     [['parallel','Gleichzeitig','Simultaneous'],['teil','Teilweise gleichzeitig','Overlap'],['solo','Eigene Zeit','Separate'],['wechsel','Übergabe oder Tausch','Transfer or swap']].forEach(([v,de,en])=>sel.add(new Option(t(de,en),v)));
     for(const el of row.querySelectorAll('[name]')){
       const k=el.name;
@@ -4099,7 +4115,7 @@ function ortAuswahlZeigen(p){
     gruppe.append(ding,sel,e);root.append(l,gruppe);
   }
 }
-function regieZeigen(plan){
+function regieZeigen(plan,mitListe){
   const block=$('bewegungen');
   block.replaceChildren();
   if(!plan?.regie?.length) return;
@@ -4124,6 +4140,9 @@ function regieZeigen(plan){
       <label>${uiText(z.dialog.length?'Nach der ersten Zeile · Englisch':'Danach · Englisch',z.dialog.length?'After first line · English':'Then · English')}<input name="nach" maxlength="400"></label>
       <label>${uiText('Kamera','Camera')}<select name="kamera"></select></label>
       <label><input type="checkbox" style="width:auto" name="gast"> ${uiText('Weitere Person tritt auf','Additional person appears')}</label>`;
+    if(mitListe){
+      for(const field of row.querySelectorAll('[name=vor],[name=nach],[name=gast]'))field.parentNode.hidden=true;
+    }
     row.querySelector('[name=vor]').value=z.vor;
     row.querySelector('[name=nach]').value=z.nach;
     row.querySelector('[name=gast]').checked=z.gast;
@@ -4147,7 +4166,7 @@ function regieLesen(){
   });
 }
 function konzeptZeigen(p){
-  regieZeigen(p.hybrid && p.dynamik);
+  regieZeigen(p.hybrid && p.dynamik,!!p.beats?.length);
   if(p.beat_plan?.length){
     const summary=document.createElement('div');
     summary.className='karte';
@@ -4155,7 +4174,7 @@ function konzeptZeigen(p){
       const a=p.beats.find(x=>x.id===slot.id);
       if(!a)continue;
       const line=document.createElement('p');
-      line.textContent=a.id+' · Clip '+slot.clip+uiText(' · Takt ',' · Beat ')+slot.takt+' · '+a.text+' → '+[a.en,a.ziel,a.blick,a.ende].filter(Boolean).join('. ');
+      line.textContent=a.id+' · Clip '+slot.clip+uiText(' · Takt ',' · Beat ')+slot.takt+' · '+a.text+' → '+[a.en,a.ziel,a.blick,a.ende,a.zustand].filter(Boolean).join('. ');
       summary.append(line);
     }
     $('bewegungen').prepend(summary);

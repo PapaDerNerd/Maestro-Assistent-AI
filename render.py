@@ -55,11 +55,11 @@ def _einreichen(prepared_id: str) -> dict:
         return mcp().aufruf("get_submission", {"request_id": request_id})
 
 
-def rendern(bestaetigte_id: str = "") -> None:
+def rendern(bestaetigte_id: str = "",zeit_ok="") -> None:
     projekt = AKTUELL
     if not projekt.get("prepared_id") or projekt.get("status") not in ("wartet_auf_ok", "rendert"):
         raise MaestroFehler("Kein freigegebener, gepruefter Plan vorhanden.")
-    kontinuitaet.pruefe_freigabe(projekt)
+    kontinuitaet.pruefe_freigabe(projekt,zeit_ok=zeit_ok)
     if bestaetigte_id != projekt["prepared_id"]:
         raise MaestroFehler("Die Einstellungen haben sich geändert, seit du sie bestätigt hast (anderer Stand als in der "
                             "Tabelle). Bitte Seite „Prüfen & Freigeben“ neu laden, Tabelle ansehen und erneut bestätigen.")
@@ -181,7 +181,7 @@ def prompt_kuerzen(prompt: str, dauer: float) -> tuple[str, list[str]]:
     return ("".join(behalten).rstrip() + " " + schwanz.strip()).strip(), weg
 
 
-def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_refiner=None, seed=None) -> None:
+def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_refiner=None, seed=None, zeit_ok="") -> None:
     if TEST.get("status") == "wartet_auf_ok":
         TEST.clear()  # Ein fehlgeschlagener neuer Test darf keine alte Freigabe zurücklassen.
     haupt = AKTUELL
@@ -189,7 +189,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     if not prompts or not fenster:
         raise MaestroFehler("Für einen Testlauf zuerst einen Plan erstellen.")
     idx = max(1, min(int(clip_nr), len(fenster))) - 1
-    kontinuitaet.pruefe_freigabe(haupt,idx+1)
+    kontinuitaet.pruefe_freigabe(haupt,idx+1,zeit_ok)
     f = fenster[idx]
     voll = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
     dauer = round(min(voll, 5.0) if kurz else voll, 2)
@@ -253,7 +253,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     TEST.clear()
     test["plan"]=plan
     test["dialog_plan"]={str(i+1):(haupt.get("dialog_plan") or {}).get(str(idx+1),[])[:p["video_prompt"].count("<d>")] for i in range(len(tf))}
-    TEST.update(status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"), tabelle=tabelle, clip=idx + 1,
+    TEST.update(_zeit_ok=zeit_ok,status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"), tabelle=tabelle, clip=idx + 1,
                 stimmstatus=drehbuch.stimmstatus(test),
                 variante={"aufloesung": aufl, "self_refiner": refiner, "seed": seed, "dauer": dauer},
                 prompt=p["video_prompt"], prompt_de=p["prompt_de"], warnungen=drehbuch.sprachwarnungen(haupt, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], dauer, test["format"], planer.namen(haupt),
@@ -272,6 +272,8 @@ def testlauf_starten(bestaetigte_id: str = "") -> None:
         raise MaestroFehler("Kein geprüfter Testlauf vorhanden.")
     if bestaetigte_id != TEST.get("prepared_id"):
         raise MaestroFehler("Der Testlauf wurde inzwischen neu geprüft. Bitte die angezeigten Einstellungen ansehen und erneut bestätigen.")
+    if TEST.get("_zeit_ok"):
+        kontinuitaet.pruefe_freigabe(AKTUELL,TEST["clip"],TEST["_zeit_ok"])
     schutz.maestro_pruefen(mcp(), melden, modell_warnen=False)
     ollama().entladen()
     antwort = _einreichen(TEST["prepared_id"])

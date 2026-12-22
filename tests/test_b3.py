@@ -101,7 +101,10 @@ class B3(unittest.TestCase):
         self.assertNotIn("eye contact",text)
         self.assertNotIn("no other person",text)
         p["prompts"]=[dict(video_prompt=text)]
-        kontinuitaet.pruefe_freigabe(p)
+        from mcp_client import MaestroFehler
+        with self.assertRaises(MaestroFehler):
+            kontinuitaet.pruefe_freigabe(p)
+        kontinuitaet.pruefe_freigabe(p,zeit_ok=handlung.stand(p))
 
     def test_fehler_bleibt_lokal(self):
         p=projekt(FILM)
