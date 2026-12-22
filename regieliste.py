@@ -78,6 +78,21 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
         if w:
             k,art,von,ziel,satz=w
             alt=stand.get(k,obj[k].start)
+            if art=="lift" and not alt and k not in stand:
+                from requisiten import ort
+                if obj[k].genannt(t["szene"]):
+                    alt=ort(t["szene"])
+            if art=="pass" and "who takes it with" not in satz:
+                for clause in re.split(r"[.!?;]",t["szene"]):
+                    if not re.search(r"\b"+re.escape(ziel)+r"\s+(?:nimmt|übernimmt|greift|takes|accepts)\b",clause,re.I):
+                        continue
+                    if not (obj[k].genannt(clause) or len(obj)==1):
+                        continue
+                    if re.search(r"\b(?:beiden Ärmchen|both tiny arms)\b",clause,re.I):
+                        satz+=" with both tiny arms"
+                    elif re.search(r"\b(?:beiden Händen|both hands)\b",clause,re.I):
+                        satz+=" with both hands"
+                    break
             if alt and alt!=von and (not alt.startswith("on ") or art in ("pass","drop","place")):
                 raise ValueError(a["id"]+" · "+handlung.msg("Besitzwechsel prüfen.","Check ownership change."))
             vor_rede=t["dialog"] and not a["nach"] and a["zeit"]!="parallel"
@@ -140,7 +155,10 @@ def montage(p,g,obj,erster):
     vor,nach=[],[]
     takte=[*g.get("vorher",[]),kern,*g.get("nachher",[])]
     if erster:
-        vor.extend(sichtbar(takte[0]["anfang"])+besitz(takte[0]["vor"],obj))
+        vor.extend(sichtbar(takte[0]["anfang"]))
+        for k,z in takte[0]["vor"].items():
+            start=besitz({k:z},obj)[0]
+            vor.append("Initially "+start if z.startswith("on ") else start)
     for t in takte:
         for danach in (False,True):
             ziel=nach if (t is kern and danach) or t in g.get("nachher",[]) else vor

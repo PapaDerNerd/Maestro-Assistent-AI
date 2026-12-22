@@ -231,7 +231,17 @@ def bericht(p, nr, text, vorher="", de=""):
                     ding = "the single "+o.farbe+o.en
                     if re.search(r"\b"+re.escape(name)+r" (?:then )?lifts "+re.escape(ding)+r"\b",aktion,re.I) and len(WECHSEL.findall(aktion))==1:
                         ende = name+" holds "+ding
-        if not ende and MARKEN.search(text):
+        zwischen=p.get("beats") and j+1<len(marken) and marken[j+1][0].startswith("At ")
+        if zwischen and j and j<len(soll):
+            # Nur nachgewiesenen unveränderten Besitz aus dem vorigen Takt übernehmen.
+            for k,halter in erwartet.items():
+                o=obj.get(k)
+                if (o and o.en and soll[j-1].get(k)==halter and not o.genannt(ende)
+                        and not any(o.genannt(s) and WECHSEL.search(s) for s in aktion.split("."))):
+                    beleg=next((s for s in alt.split(", ") if o.genannt(s)),"")
+                    if beleg:
+                        ende=", ".join(filter(None,[ende,beleg]))
+        if not ende and MARKEN.search(text) and not (zwischen and not erwartet):
             hinweis(i,"","Endzustand fehlt.","Missing final state.",durchgehend and j==len(shots)-1)
         if i != 1 and re.search(r"Fixed look [^.]*\bempty hands\b",roh,re.I):
             hinweis(i,"empty hands","Leere Hände aus dem festen Steckbrief entfernen.",

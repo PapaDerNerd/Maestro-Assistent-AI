@@ -328,6 +328,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         fest=False
     vorige_position = None
     phasenliste=[]
+    mindestzeit=[]
     aus=[]
     for i,gruppe in enumerate(takte):
         x=gruppe.get("kern",gruppe)
@@ -516,7 +517,25 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                      for k,ziel in x["nach"].items())
         geplant = [a for a in handlung.clipaktionen(p,nr) if any(
             b["id"]==a["id"] and b["clip"]==nr and b["takt"]==i+1 for b in p.get("beat_plan",[]))]
-        phasenliste.append(sum(handlung.reserve(a) for a in geplant) if geplant else max(2 if wechsel else 1,phasen))
+        if p.get("beats"):
+            # Zeigen, innehalten und anheben bzw. greifen und loslassen.
+            # Kurze Gesten bekommen je eine Phase, unabhängig von Satzlänge.
+            vorher=handlung.am_takt(p,x)
+            def gewicht(a):
+                s=x["saetze"].get(a["id"],"")
+                if a.get("sekunden"):
+                    return a["sekunden"]/.6
+                if a["zeit"]=="parallel":
+                    return 0
+                if " then lifts " in s:
+                    return 3
+                if "who takes it" in s or a["zeit"]=="wechsel":
+                    return 2
+                return .5 if a["zeit"]=="teil" else 1
+            phasenliste.append(sum(gewicht(a) for a in geplant))
+            mindestzeit.append(sum(.6*gewicht(a) for a in vorher))
+        else:
+            phasenliste.append(max(2 if wechsel else 1,phasen))
         if barrieren:
             # Auch beim Ablegen und Aufnehmen dasselbe feste Element nennen.
             for wert in x["position"].values():
@@ -570,8 +589,18 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                     (len(obj)==1 and any(" lifts the single " in s for s in vor) and not wechsel)):
                 schluss = []
         if p.get("beats"):
-            weg=regieliste.abwesend((gruppe.get("nachher") or [x])[-1]["schluss"])
-            schluss=[s for s in position+ende if s.split()[0].casefold() not in weg] or ["The scene remains steady"]
+            zustand_am_ende=(gruppe.get("nachher") or [x])[-1]["schluss"]
+            weg=regieliste.abwesend(zustand_am_ende)
+            if fest and i<len(takte)-1:
+                anfang=(gruppe.get("vorher") or [x])[0]
+                geaendert={k:v for k,v in gruppe["nach"].items() if anfang["vor"].get(k)!=v}
+                # Ein eindeutiger Hebesatz belegt den Besitzer bereits.
+                if len(obj)==1 and len(geaendert)==1 and len(x["aktionen"])==1 and "lift" in x["aktionen"].values() and not gruppe.get("nachher"):
+                    geaendert={}
+                schluss=regieliste.besitz(geaendert,obj)+regieliste.sichtbar({
+                    k:v for k,v in zustand_am_ende.items() if anfang["anfang"].get(k)!=v})
+            else:
+                schluss=[s for s in position+ende if s.split()[0].casefold() not in weg] or ["The scene remains steady"]
         beschreibung = ". ".join(vor)+"."
         if schluss:
             beschreibung += " Final state: "+", ".join(schluss)+"."
@@ -588,9 +617,15 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         # Bis zu drei zusätzliche Frames als Ausklang. Auf 100 ms runden, sofern
         # das Zeitfenster die geschätzte Sprechdauer zulässt.
         spielraum=max(0,frei-min(dauer%1,3/24))
+        sprechzeiten=gewichte
+        if mindestzeit and sum(mindestzeit):
+            # Die Rede bleibt geschützt, auch wenn die Bewegungen zu viel Zeit benötigen.
+            faktor=min(1,spielraum/sum(mindestzeit))
+            gewichte=[w+faktor*m for w,m in zip(gewichte,mindestzeit)]
+            spielraum=max(0,spielraum-faktor*sum(mindestzeit))
         for i,shot in enumerate(aus):
             ziel=sum(gewichte[:i])+spielraum*sum(phasenliste[:i])/sum(phasenliste)
-            unten=aus[i-1]["start_sek"]+gewichte[i-1] if i else 0
-            oben=dauer-sum(gewichte[i:])
+            unten=aus[i-1]["start_sek"]+sprechzeiten[i-1] if i else 0
+            oben=dauer-sum(sprechzeiten[i:])
             shot["start_sek"]=min(oben,max(unten,round(ziel,1)))
     return aus
