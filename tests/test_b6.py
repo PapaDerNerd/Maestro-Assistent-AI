@@ -202,6 +202,27 @@ class TestB6(unittest.TestCase):
         self.assertIn("No people.", r["anweisung"])
         self.assertEqual(r["body"]["resolution"], "576x1024")
 
+    def test_orte_deutsch_und_kurz(self):
+        import eingaben_en
+        from unittest.mock import Mock, patch
+        eingaben_en._CACHE.clear()
+        text = "narrow alley between tall buildings, brick walls, rough texture, near trash bin black plastic, metal fire escapes"
+        p = projekt(BECHER)
+        p["bilder"].append(dict(label="gasse", rolle="scene", steckbrief=text))
+        o = dialogplan.ortsvorschlaege(p, dict(orte=[dict(quelle=x.strip(), en=x.strip()) for x in text.split(",")]))
+        self.assertEqual([x["en"] for x in o], ["narrow alley between tall buildings", "brick walls", "metal fire escapes"])
+        m = Mock()
+        m.json_chat.return_value = {"1": "schmale Gasse zwischen Hochhäusern", "2": "Backsteinmauern", "3": ""}
+        q = dict(ortsvorschlaege=o, positionsliste=[dict(auswahl=[dict(en="brick walls", de="brick walls"), dict(en="counter", de="Theke")])])
+        with patch.object(eingaben_en.sprache, "englisch", return_value=True):
+            eingaben_en.deutsche_namen(m, q)
+        self.assertFalse(m.json_chat.called)
+        with patch.object(eingaben_en.sprache, "englisch", return_value=False):
+            eingaben_en.deutsche_namen(m, q)
+        self.assertEqual([x["de"] for x in o], ["Schmale Gasse zwischen Hochhäusern", "Backsteinmauern", "metal fire escapes"])
+        self.assertEqual([x["de"] for x in q["positionsliste"][0]["auswahl"]], ["Backsteinmauern", "Theke"])
+        self.assertEqual(o[1]["en"], "brick walls")
+
     def test_deutsche_angaben(self):
         import eingaben_en
         from unittest.mock import Mock

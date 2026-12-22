@@ -599,6 +599,7 @@ def konzept_entwerfen(projekt: dict) -> None:
             projekt["requisit_namen"]={de:en for de,_,en in (z.partition(" = a single ") for z in projekt["konzept"]["motive"]) if en.strip()}
         except (ValueError, OllamaFehler):
             pass   # die Prüfung nennt den fehlenden Namen
+        eingaben_en.deutsche_namen(ollama(),projekt)
         if projekt.get("beats") and all(a.get("quelle") for a in projekt["beats"]):
             # Automatische Liste: Bewegungen stehen fest. Kamera kommt aus dem Szenenbaukasten.
             projekt["dynamik"]={}
@@ -668,6 +669,8 @@ def claude_uebernehmen(text: str, ziel=None) -> None:
         projekt.update(ki_ziel=ziel, planer=ziel, claude_auftrag=projekt["konzept_auftraege"][ziel])
     if projekt.get("hybrid"):
         dialogplan.entwurf(projekt,claude_bruecke.json_lesen(text))
+        import eingaben_en
+        eingaben_en.deutsche_namen(ollama(),projekt)
         planer.projekt_speichern(projekt)
         return
     daten = claude_bruecke.antwort_lesen(text)

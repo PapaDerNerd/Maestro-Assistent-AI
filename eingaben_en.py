@@ -1,4 +1,5 @@
 """Kurze Angaben aus der Oberfläche dürfen deutsch sein. Englisch wird erst für den Prompt daraus."""
+import json
 import re
 
 import prompt_sprache
@@ -65,6 +66,30 @@ def phrase(client, art, text):
                              else f"„{text}“ ließ sich nicht übersetzen. Bitte anders beschreiben.")
         _CACHE[key] = en
     return _CACHE[key]
+
+
+def deutsche_namen(client, p):
+    """Auswahllisten im Konzept auf Deutsch. Der englische Wert für Maestro bleibt unverändert."""
+    if sprache.englisch():
+        return
+    eintraege = [o for o in p.get("ortsvorschlaege") or []] + [o for z in p.get("positionsliste") or [] for o in z.get("auswahl") or []]
+    offen = list(dict.fromkeys(o["en"] for o in eintraege if o["de"] == o["en"] and ("de", o["en"]) not in _CACHE))[:24]
+    if offen:
+        form = dict(type="object", properties={str(i): dict(type="string") for i in range(1, len(offen) + 1)},
+                    required=[str(i) for i in range(1, len(offen) + 1)], additionalProperties=False)
+        try:
+            r = client.json_chat("Translate each English noun phrase into a short natural German noun phrase. German only, no explanations.",
+                                 json.dumps({str(i): w for i, w in enumerate(offen, 1)}, ensure_ascii=False), form,
+                                 temperatur=0, max_ausgabe=60 + 30 * len(offen))
+        except OllamaFehler:
+            return
+        for i, w in enumerate(offen, 1):
+            de = " ".join(str(r.get(str(i)) or "").split()).strip(" .") if isinstance(r, dict) else ""
+            if de and len(de) <= 80:
+                _CACHE["de", w] = de[0].upper() + de[1:]
+    for o in eintraege:
+        if o["de"] == o["en"]:
+            o["de"] = _CACHE.get(("de", o["en"]), o["de"])
 
 
 def besetzung(client, bilder):

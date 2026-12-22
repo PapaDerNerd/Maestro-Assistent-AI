@@ -4367,6 +4367,11 @@ function ortAuswahlZeigen(p){
   ort.oninput=()=>abgleich(wahl,ort);
   wahl.onchange=()=>{ort.value=wahl.value;ort.oninput();};
   ort.oninput();
+  // Nur zeigen, wenn eine Figur an einem festen Element steht. Vorder- und Hintergrund brauchen keinen Ort.
+  const ortNoetig=()=>{
+    const noetig=!!ort.value.trim()||[...$('positionFelder').querySelectorAll('input')].some(e=>e.value.trim()&&!/ the (foreground|background|middle ground|(left|right) side of the frame)$/.test(e.value.trim())&&!/^(im (vorder|hinter|mittel)grund|links|rechts)$/i.test(e.value.trim()));
+    $('ortBezugLabel').hidden=!noetig;ort.parentNode.style.display=noetig?'':'none';
+  };
   const ebenen=[['foreground','Vordergrund'],['middle ground','Mittelgrund'],['background','Hintergrund'],
     ['left side of the frame','Linker Bildrand'],['right side of the frame','Rechter Bildrand']];
   const relationen=[['in front of','Vor'],['behind','Hinter'],['beside','Neben'],['at','An'],['on','Auf'],['by','Bei'],['in','In'],['to the left of','Links von'],['to the right of','Rechts von']];
@@ -4439,6 +4444,7 @@ function ortAuswahlZeigen(p){
     felder.push(f);sync();
     gruppe.append(ding,sel,e);root.append(l,gruppe);
   }
+  root.onchange=ortNoetig;ortNoetig();
 }
 function regieZeigen(plan,mitListe){
   const block=$('bewegungen');

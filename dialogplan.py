@@ -77,6 +77,11 @@ def kontext(p):
         *(b.get("label","") for b in p.get("bilder",[]) if b.get("rolle")=="scene")])
 
 
+# Bruchstücke aus Ortsbeschreibungen sind keine Orte: "rough texture", "near trash bin", "brick wall left side".
+KEIN_ORT = re.compile(r"^(?:near|upper|lower|rough|weathered|distant|dark|wet|carved)\b|\b(?:side|section|texture|pattern|colou?r|"
+                      r"sky|sidewalk|foreground|background|gr[ae]y|brown|black|white|plastic|metal)$",re.I)
+
+
 def ortsvorschlaege(p, antwort):
     text = p["szenen"]+" "+kontext(p)
     # Der Planer muss für jeden Vorschlag eine wörtliche Quelle liefern.
@@ -88,6 +93,7 @@ def ortsvorschlaege(p, antwort):
         if (isinstance(wort,str) and re.fullmatch(r"[\w -]{2,65}",wort)
                 and isinstance(en,str) and englisch(en.removeprefix("inside the "))
                 and re.search(r"\b"+re.escape(wort)+r"\b",text,re.I)
+                and not KEIN_ORT.search(en) and len(en.split())<=6 and len(orte)<8
                 and wort.casefold() not in {n.casefold() for n in figuren(p)}):
             orte.setdefault(en,wort)
     for name,en,alias,_ in ELEMENTE:
