@@ -374,5 +374,18 @@ class GastUndFinaleTest(unittest.TestCase):
                 self.assertEqual(liste[1]["zustand"], "harley wears the " + ding)
 
 
+class FesteSeitenTest(unittest.TestCase):
+    def test_seiten_bleiben_in_jedem_clip_gleich(self):
+        import requisiten
+        p = dict(beats=[1], szenen="1. Tom winkt.\nTom: Das ist links!", bilder=[dict(label=n, rolle="character") for n in ("Tom", "Mia")])
+        soll = "Tom is on the left side of the frame, Mia is on the right side"
+        self.assertEqual(requisiten.feste_seiten(p, ["Mia is in the background", "Tom is in the foreground"]), soll)
+        self.assertEqual(requisiten.feste_seiten(p, ["Mia is in the foreground", "Tom is in the background"]), soll)
+        self.assertEqual(requisiten.feste_seiten(p, ["Mia is behind the counter", "Tom is in the foreground"]), "")
+        self.assertEqual(requisiten.feste_seiten(dict(p, szenen="1. Tom steht rechts."),
+                                                 ["Mia is in the background", "Tom is in the foreground"]), "")
+        self.assertEqual(requisiten.feste_seiten(dict(p, beats=[]), ["Mia is in the background", "Tom is in the foreground"]), "")
+
+
 if __name__ == "__main__":
     unittest.main()

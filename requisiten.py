@@ -161,6 +161,26 @@ def kompakt(p):
                for s in szenen)
 
 
+def feste_seiten(p,position):
+    """Jeder Clip wird einzeln gerendert. Ohne feste Bildseite tauschen zwei Figuren von Clip zu Clip den Platz."""
+    if not p.get("beats") or len(position)!=2 or re.search(r"\b(?:links|rechts|linken?|rechten?|left|right)\b",drehbuch_ohne_rede(p),re.I):
+        return ""
+    namen=[b.get("label","") for b in p.get("bilder") or [] if b.get("rolle")=="character" and b.get("label")]
+    wer={}
+    for s in position:
+        m=re.fullmatch(r"(.+?) is in the (?:foreground|background)",s.strip(" ."),re.I)
+        n=next((n for n in namen if m and n.casefold()==m[1].casefold()),"")
+        if not n:
+            return ""
+        wer[n]=1
+    paar=[n for n in namen if n in wer]
+    return f"{paar[0]} is on the left side of the frame, {paar[1]} is on the right side" if len(paar)==2 else ""
+
+
+def drehbuch_ohne_rede(p):
+    return "\n".join(z for z in (p.get("szenen") or "").splitlines() if not re.match(r"\s*[\w .()-]{1,40}:",z))
+
+
 def ablauf(p,nr,einzeln=False):
     """Je Szene ein stummer Takt oder einer je Dialog. Über Clipgrenzen fortschreiben."""
     from kontinuitaet import rollen
@@ -574,6 +594,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 "Wide framing with full bodies and open space above" if any(a.get("gast") and a.get("ortwechsel") or a.get("gast") and a.get("quelle") for a in handlung.clipaktionen(p,nr)) else "Medium close framing from the waist up")
         if not gleich and p.get("hybrid") and p.get("format") in ("9:16","3:4") and len(position)>1:
             vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
+        if not gleich and i==0 and (seiten:=feste_seiten(p,position)):
+            vor.insert(0,seiten)
         if not fest and i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
             vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
         if p.get("beats") and handlung.blickwechsel(p,nr):
