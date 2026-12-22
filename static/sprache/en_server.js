@@ -606,6 +606,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro cannot generate images right now (is an image model such as FLUX.2 Klein installed in Maestro?): $1"
 ],
 [
+"Der Gegenstand „(.+?)“ braucht in der Projektliste einen kurzen englischen Namen, z\\. B\\. (.+?) = a single red cup\\.",
+"Prop “$1” needs a short English name in the project list, e.g. $2 = a single red cup."
+],
+[
 "Steckbrief ist lang \\((.+?) Zeichen\\) – besser unter (.+?), sonst bleibt im Prompt weniger Platz für die Handlung\\.",
 "Character sheet is long ($1 characters) – better under $2, otherwise less room is left in the prompt for the action."
 ],
@@ -656,6 +660,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro liefert den Projektstand nicht \\((.+?)\\) – nehme die Clips aus dem Ausgabeordner\\.",
 "Maestro does not return the project status ($1) – taking the clips from the output folder."
+],
+[
+"Prop “(.+?)” needs a short English name in the project list, e\\.g\\. (.+?) = a single red cup\\.",
+"Prop “$1” needs a short English name in the project list, e.g. $2 = a single red cup."
 ],
 [
 "Liedtext auf die Auswahl umgerechnet: (.+?) Zeilen liegen in den gewählten Abschnitten\\.",

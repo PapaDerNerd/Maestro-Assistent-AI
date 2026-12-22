@@ -12,6 +12,9 @@ WORT = r"[A-Za-z][A-Za-z0-9-]*(?: [A-Za-z][A-Za-z0-9-]*){0,8}"
 FREITEXT = re.compile(r"\b(?:and then|then|says?|moves?|holds?|stands?|walks?|steps?|sits?|smiles?|leans?|gives?|takes?|looks?|camera|shot|final|dialogue|music|der|die|das|und|mit|auf|hinter|neben)\b",re.I)
 
 
+BUDE = re.compile(r"\b(?:stall|kiosk|booth|stand|hut|cabin|food truck)$",re.I)
+
+
 def englisch(wert):
     return bool(isinstance(wert,str) and len(wert)<=90 and re.fullmatch(WORT,wert)
                 and not FREITEXT.search(wert) and not re.match(r"^(?:a|an|the|single) ",wert,re.I))
@@ -259,6 +262,7 @@ def entwurf(p,antwort):
         if not isinstance(x,dict) or not isinstance(x.get("en"),str):
             continue
         en = re.sub(r"^(?:(?:a|the) )?single ", "", x["en"].strip(), flags=re.I)
+        en = re.sub(r"\bGlühwein\b", "mulled wine", en, flags=re.I)
         if not englisch(en):
             continue
         de=x.get("de")
@@ -316,9 +320,10 @@ def entwurf(p,antwort):
     bezug=next(iter(bezuege)) if len(bezuege)==1 else ""
     if not bezug and ortstexte(p) and any(z["wert"]=="behind the counter" for z in zeilen):
         # Eine Theke gehört zur Bude oder Bar, nicht zum ganzen Platz.
-        buden=[o["en"] for o in vorschlaege if re.search(r"\b(?:stall|kiosk|booth|stand|hut|cabin|food truck)$",o["en"].removeprefix("inside the "),re.I)]
-        if len(buden)==1:
-            bezug="inside the "+buden[0].removeprefix("inside the ")
+        buden=sorted({o["en"].removeprefix("inside the ") for o in vorschlaege if BUDE.search(o["en"])},key=len)
+        # "wooden mulled wine stall" und "mulled wine stall" sind dieselbe Bude.
+        if buden and all(b.casefold().endswith(buden[0].casefold()) for b in buden):
+            bezug="inside the "+buden[0]
         elif any(o["en"]=="bar" for o in vorschlaege):
             bezug="bar"
     p.update(ortsbezug=bezug,
@@ -340,6 +345,9 @@ def pruefen(p,k):
         if not isinstance(z,str):
             fehler()
         de,sep,en=z.partition(" = a single ")
+        if de in namen(p) and not englisch(en.strip()):
+            raise ValueError(f"Prop “{de}” needs a short English name in the project list, e.g. {de} = a single red cup." if sprache.englisch()
+                             else f"Der Gegenstand „{de}“ braucht in der Projektliste einen kurzen englischen Namen, z. B. {de} = a single red cup.")
         if not sep or de in liste or not englisch(en) or en.casefold() in [v.casefold() for v in liste.values()]:
             fehler()
         liste[de]=en
@@ -351,6 +359,13 @@ def pruefen(p,k):
     if not isinstance(werte,list) or len(werte)!=len(zeilen):
         fehler()
     stand={}
+    # "Hinter der Theke" bleibt hinter der Theke, auch wenn jemand die Bude selbst auswählt.
+    bude=next((m[1] for z,w in zip(zeilen,werte) if isinstance(w,str) and z["relation"]=="behind"
+               and requisiten.ORTE.get(z["anker"].lower())=="counter" and (m:=re.fullmatch(r"behind the (.+)",w.strip()))
+               and BUDE.search(m[1])),"")
+    if bude:
+        werte=[re.sub(r"^(behind|in front of) the "+re.escape(bude)+"$",r"\1 the counter",w.strip()) if isinstance(w,str) else w for w in werte]
+        k=dict(k,ortsbezug="inside the "+bude)
     for z,wert in zip(zeilen,werte):
         if not isinstance(wert,str):
             fehler()
@@ -420,6 +435,8 @@ def verankern(p,positionen):
         ort=p.get("ortsbezug") or ort
         innen=ort.startswith("inside the ")
         ort=ort.removeprefix("inside the ")
+        if ort.casefold()==voll.casefold():
+            ort,innen="",False
         if innen and seite=="behind":
             aus[figur]=f"{verb} inside the {ort}, behind its {voll}"
         elif ort:

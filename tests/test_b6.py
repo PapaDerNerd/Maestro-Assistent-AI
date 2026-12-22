@@ -125,6 +125,30 @@ class TestB6(unittest.TestCase):
         self.assertEqual(steckbrief.alles_einfuegen(fertig, p), fertig)
         self.assertIn("work boots", steckbrief.alles_einfuegen("[Shot 1] At 00:00.000, Bernd walks.", p))
 
+    def test_bude_statt_theke_gewaehlt(self):
+        p = projekt(BECHER)
+        p["bilder"].append(dict(label="markt", rolle="scene", steckbrief="A Christmas market square, featuring a wooden mulled wine stall and a carousel."))
+        a = antwort(p)
+        a["orte"] = [dict(quelle="wooden mulled wine stall", en="wooden mulled wine stall")]
+        dialogplan.entwurf(p, a)
+        self.assertEqual(p["ortsbezug"], "inside the mulled wine stall")
+        soll = dialogplan.pruefen(p, formular(p))["standorte"]
+        k = dict(formular(p), ortsbezug="mulled wine stall")
+        k["positionen"] = [w.replace("counter", "mulled wine stall") for w in k["positionen"]]
+        neu = dialogplan.pruefen(p, k)
+        self.assertEqual((neu["standorte"], neu["ortsbezug"]), (soll, "inside the mulled wine stall"))
+        with self.assertRaisesRegex(ValueError, "Glühweinbecher"):
+            dialogplan.pruefen(p, dict(formular(p), motive=["Glühweinbecher = a single "]))
+
+    def test_name_automatisch(self):
+        import eingaben_en
+        from unittest.mock import Mock
+        eingaben_en._CACHE.clear()
+        m = Mock()
+        m.json_chat.return_value = dict(english_translation="a Glühwein cup")
+        self.assertEqual(eingaben_en.motive(m, ["Glühweinbecher = a single ", "Hut = a single red hat"]),
+                         ["Glühweinbecher = a single mulled wine cup", "Hut = a single red hat"])
+
     def test_deutsche_angaben(self):
         import eingaben_en
         from unittest.mock import Mock

@@ -73,7 +73,24 @@ def besetzung(client, bilder):
             b["ausruestung"] = phrase(client, "equipment", b["ausruestung"])
 
 
+def motive(client, zeilen):
+    """'Laterne = a single ' oder ein deutscher Name bekommt automatisch die englische Bezeichnung."""
+    import dialogplan
+    aus = []
+    for z in zeilen:
+        de, trenner, en = z.partition(" = a single") if isinstance(z, str) else (z, "", "")
+        if trenner and de.strip() and not dialogplan.englisch(en.strip()):
+            neu = phrase(client, "equipment", en.strip() or de.strip())
+            neu = re.sub(r"^(?:(?:a|an|the|one) )?(?:single )?", "", neu, flags=re.I)
+            if dialogplan.englisch(neu):
+                z = f"{de.strip()} = a single {neu}"
+        aus.append(z)
+    return aus
+
+
 def konzept(client, k):
+    if isinstance(k.get("motive"), list):
+        k["motive"] = motive(client, k["motive"])
     if k.get("ortsbezug"):
         k["ortsbezug"] = phrase(client, "place", k["ortsbezug"])
     if isinstance(k.get("positionen"), list):

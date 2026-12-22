@@ -821,3 +821,5 @@ Zustand fehlt · 	Missing state ·
 Requisit, Geber und Ziel prüfen.	Check prop, giver and destination.
 Besitzwechsel prüfen.	Check ownership change.
 Handlungsliste fehlt.	Missing action list.
+Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.	Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.
+Der Gegenstand „{}“ braucht in der Projektliste einen kurzen englischen Namen, z. B. {} = a single red cup.	Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.

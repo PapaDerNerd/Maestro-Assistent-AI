@@ -593,7 +593,12 @@ def konzept_entwerfen(projekt: dict) -> None:
         text=dialogplan.auftrag(projekt)
         antwort=ollama().json_chat("Follow the response schema.",text,dialogplan.schema(),temperatur=0,max_ausgabe=4000)
         dialogplan.entwurf(projekt,antwort)
-        import dynamik, sprache
+        import dynamik, sprache, eingaben_en
+        try:
+            projekt["konzept"]["motive"]=eingaben_en.motive(ollama(),projekt["konzept"]["motive"])
+            projekt["requisit_namen"]={de:en for de,_,en in (z.partition(" = a single ") for z in projekt["konzept"]["motive"]) if en.strip()}
+        except (ValueError, OllamaFehler):
+            pass   # die Prüfung nennt den fehlenden Namen
         if projekt.get("beats") and all(a.get("quelle") for a in projekt["beats"]):
             # Automatische Liste: Bewegungen stehen fest. Kamera kommt aus dem Szenenbaukasten.
             projekt["dynamik"]={}
