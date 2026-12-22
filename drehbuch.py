@@ -265,8 +265,8 @@ def dialog_check(projekt: dict, nr, prompt: str) -> list:
 UMSCHREIB_SCHEMA = {
     "type": "object",
     "properties": {
-        "szenen": {"type": "array", "items": {"type": "object", "properties": {
-            "beschreibung": {"type": "string"},
+        "szenen": {"type": "array", "minItems": 1, "items": {"type": "object", "properties": {
+            "beschreibung": {"type": "string", "minLength": 1},
             "dialoge": {"type": "array", "items": {"type": "object", "properties": {
                 "name": {"type": "string"}, "text": {"type": "string"}},
                 "required": ["name", "text"]}},
@@ -276,7 +276,7 @@ UMSCHREIB_SCHEMA = {
     "required": ["szenen"],
 }
 
-UMSCHREIB_SYSTEM = """Du bist Drehbuchautor fuer sehr kurze KI-Filme (Clips von 5-10 Sekunden).
+UMSCHREIB_SYSTEM = """Du bist Drehbuchautor für Kurzfilme mit beliebig vielen Clips.
 Erhalte Ursache, Hindernis, gescheiterten Versuch, Reaktion, Pointe und Auflösung in dieser Reihenfolge, sofern vorhanden.
 Ein Versuch ist kein Erfolg. Bewahre körperliche Grenzen, wer etwas austauscht oder übergibt und wann weitere Figuren erscheinen.
 Erhalte auch stumme Handlungen und den ursprünglichen Ort. Keine erfundenen Requisiten.
@@ -297,8 +297,73 @@ Regeln:
   Wuenscht der Nutzer eine Texteinblendung, lass die Szene weg und schreib in den hinweis:
   'Texteinblendung als Zeile Text: ... ergänzen'.
 - Kamera einfach halten (ranfahren, zurueckfahren, schwenken), nie kippen oder drehen.
-- Das Zeitbudget ist ein Richtwert. Bei Platzmangel Handlung und Dialog erhalten und mehr Zeit vorschlagen.
+- Keine Kürzung wegen der Laufzeit. Erhalte Handlung und Dialog vollständig.
 - hinweis: ein kurzer deutscher Satz, was du gekuerzt oder zusammengefasst hast (oder leer)."""
+
+
+def _rede_norm(text):
+    return " ".join(re.findall(r"\w+", text.casefold()))
+
+
+def _szenen_pruefen(antwort, text, erfinden):
+    import sprache
+    en = sprache.englisch()
+    szenen = antwort.get("szenen") if isinstance(antwort, dict) else None
+    if not isinstance(szenen, list) or not szenen:
+        raise ValueError("Missing or empty scene list." if en else "Szenenliste fehlt oder ist leer.")
+    reden, handlungen = [], []
+    for i, sz in enumerate(szenen, 1):
+        if (not isinstance(sz, dict) or not isinstance(sz.get("beschreibung"), str)
+                or not sz["beschreibung"].strip(" .\n\t") or not isinstance(sz.get("dialoge", []), list)):
+            raise ValueError(f"Scene {i} is incomplete." if en else f"Szene {i} ist unvollständig.")
+        handlungen.append(sz["beschreibung"])
+        for d in sz.get("dialoge", []):
+            if not isinstance(d, dict) or any(not isinstance(d.get(k), str) or not _rede_norm(d[k])
+                                              for k in ("name", "text")):
+                raise ValueError(f"Invalid dialogue in scene {i}." if en else f"Dialog in Szene {i} unvollständig.")
+            reden.append(_rede_norm(d["text"]))
+
+    # Nur ausdrücklich markierte Rede prüfen. Freie Erzählung bleibt Sache des Ideenabgleichs.
+    muster = (r':\s*(?:[„“"«»]([^“”"«»\n]+)[“”"«»]|'
+              r'([^:\n.!?]+[!?])(?=\s|$))')
+    cursor = 0
+    gesprochen = " " + " ".join(reden) + " "
+    for m in re.finditer(muster, text):
+        zitat = (m[1] or m[2]).strip()
+        if m[2]:
+            # Doppelpunkte in Überschriften, Aufzählungen und Regie sind keine sichere Rede.
+            davor = text[:m.start()].rsplit("\n", 1)[-1]
+            signal = re.search(r"\b(?:sagt|fragt|ruft|antwortet|verärgert|empört|wütend|flüstert|says|asks|replies)$", davor, re.I)
+            anrede = re.search(r"\b(?:du|deine?|ihr|euch|you|your)\b", zitat, re.I)
+            if not signal and not (zitat.endswith("?") and anrede):
+                continue
+        wortlaut = _rede_norm(zitat)
+        if not wortlaut:
+            continue
+        start = gesprochen.find(" " + wortlaut + " ", cursor)
+        if start < 0:
+            raise ValueError((f'Missing, changed or reordered dialogue: “{zitat[:100]}”.' if en else
+                              f'Dialog fehlt, wurde geändert oder vertauscht: „{zitat[:100]}“.')) from None
+        cursor = start + len(wortlaut) + 1
+    if not erfinden:
+        original = " " + _rede_norm(text) + " "
+        pos = 0
+        for rede in reden:
+            start = original.find(" " + rede + " ", pos)
+            if start < 0:
+                raise ValueError("Check dialogue wording and order." if en else
+                                 "Wortlaut oder Reihenfolge der Dialoge weicht vom Original ab.")
+            pos = start + len(rede) + 1
+
+    # Ein Austausch und eine Übergabe sind unterschiedliche Handlungen.
+    tausch = r"\b(?:austausch\w*|ausgewechselt|ausgetauscht|(?:tausch|wechsel)\w*\b[^.!?]{0,80}\baus|swaps?|replaces?)\b"
+    gabe = r"\b(?:gibt|übergibt|reicht|schenkt|gives|hands over)\b"
+    neu = " ".join(handlungen)
+    if (re.search(tausch, text, re.I) and not re.search(tausch, neu, re.I)
+            and not re.search(gabe, text, re.I) and re.search(gabe, neu, re.I)):
+        raise ValueError("Check swap versus handover." if en else
+                         "Mögliche Verwechslung von Austausch und Übergabe. Austausch beibehalten.")
+    return szenen
 
 
 def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfinden: bool = False) -> dict:
@@ -306,15 +371,28 @@ def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfin
     dauer = max(5.0, float(dauer or 30))
     shots = max(1, round(dauer / 8))
     max_szenen = max(1, min(shots * 2, 12))
-    max_woerter = int(dauer * SPRECHTEMPO * 0.6)
+    from ollama_client import OllamaAntwortFehler
+    import sprache
     nutzer = (f"BESETZUNG: {', '.join(n for n in namen if n) or 'keine (Namen aus dem Text nehmen)'}\n"
-              f"FILMLAENGE: {dauer:.0f} s (ca. {shots} Clips)\n"
-              f"RICHTWERT: {max_szenen} Szenen, Dialog insgesamt etwa {max_woerter} Woerter\n"
+              "Schreibe mindestens eine Szene. Die Dauer wird erst danach berechnet. "
+              "Jede Rede auch ohne Anführungszeichen in Originalreihenfolge übernehmen. "
+              "Eine spätere Handlung nach einer Rede beginnt eine neue Szene.\n"
               f"DIALOGE ERFINDEN: {'ja (kurz, natuerlich, passend zur Handlung)' if dialoge_erfinden else 'nein'}\n\n"
               f"TEXT DES NUTZERS:\n{text.strip()[:6000]}")
-    antwort = ollama.json_chat(UMSCHREIB_SYSTEM, nutzer, UMSCHREIB_SCHEMA, temperatur=0.4, max_ausgabe=2000)
+    korrektur = ""
+    for versuch in range(2):
+        try:
+            antwort = ollama.json_chat(UMSCHREIB_SYSTEM, korrektur + nutzer, UMSCHREIB_SCHEMA,
+                                       temperatur=0 if versuch else 0.2, max_ausgabe=3072 if versuch else 2000)
+            szenen = _szenen_pruefen(antwort, text.strip()[:6000], dialoge_erfinden)
+            break
+        except (ValueError, OllamaAntwortFehler) as exc:
+            if versuch:
+                info = ("Two attempts failed. Original retained." if sprache.englisch() else
+                        "Nach zwei Versuchen bleibt dein Original erhalten.")
+                raise ValueError(f"{info} {exc}") from exc
+            korrektur = f"Vorigen Entwurf korrigieren. {exc} Vollständig neu aus dem Original erstellen.\n"
     zeilen, woerter_ges = [], 0
-    szenen = [s for s in antwort.get("szenen") or [] if isinstance(s, dict)]
     for i, sz in enumerate(szenen, start=1):
         besch = " ".join(str(sz.get("beschreibung") or "").split()).rstrip(".") or "Szene"
         zeilen.append(f"{i}. {besch}")
@@ -329,15 +407,11 @@ def umschreiben(ollama, text: str, namen: list[str], dauer: float, dialoge_erfin
             # Figuren ohne Referenzbild in Anfuehrungszeichen, damit sie als Dialog erkannt werden
             zeilen.append(f"{name}: {rede}" if treffer else f'{name}: "{rede}"')
     zeilen += [f"Text: {t}" for t in texte(text)]  # vorhandene Einblendungen behalten
-    if not zeilen:
-        raise ValueError("Ollama hat keine Szenen geliefert. Bitte noch einmal versuchen oder den Text ausführlicher schreiben.")
     warnungen = []
     if len(szenen) > max_szenen:
-        import sprache
         warnungen.append(f"{len(szenen)} scenes in {dauer:.0f} s. Allow more time for actions and reactions."
                          if sprache.englisch() else f"{len(szenen)} Szenen in {dauer:.0f} s. Mehr Zeit für Handlungen und Reaktionen einplanen.")
     if len(text.strip()) > 6000:
-        import sprache
         warnungen.append("Only the first 6000 characters were processed." if sprache.englisch()
                          else "Nur die ersten 6000 Zeichen wurden verarbeitet.")
     if woerter_ges > dauer * SPRECHTEMPO * 0.85:

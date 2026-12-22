@@ -2,6 +2,13 @@
 
 Test B baut auf 2044ce6 auf. Stabil bleibt 2.2.1. Diese Testfassung in einen eigenen Ordner entpacken und START.bat starten. Intern haben Test A und B die gleiche Versionsnummer. Das Update im Assistenten ist für stabile Releases vorgesehen.
 
+## Nachtrag Test B1 · Umschreiben und Regie
+
+- Die Szenenliste muss mindestens einen Eintrag enthalten. Die gewünschte Laufzeit wird erst nach dem Umschreiben bewertet. Bei leerer, fehlerhafter oder abgeschnittener Antwort folgt ein zweiter Versuch mit dem Ausgangstext und einem konkreten Korrekturhinweis. Scheitert er, bleibt der Text im Eingabefeld.
+- Geprüft werden unter anderem Zitate nach einem Doppelpunkt, bestimmte direkt angesprochene Fragen und die Reihenfolge der übernommenen Dialoge. Einfache Wortmuster weisen auf einen möglichen Wechsel von Austausch zu Übergabe hin. Diese Prüfungen können mehrdeutige Texte falsch beurteilen. Sprecher, Ort und Sinn weiterhin mit der Originalidee vergleichen.
+- Die Regie erhält je Gruppe nur die erlaubten Szenennummern. Bei falschen Nummern bleiben gültige Zeilen erhalten. Der zweite Versuch fordert die offenen Szenen an.
+- Für den Vergleich die unveränderte Idee mit 10 Sekunden Laufzeit erneut umschreiben. Die erste Frage muss vor der Antwort stehen. Die spätere Korrektur, der eigene Austausch, der Schlusssatz, Konfetti und Rettung müssen erhalten bleiben. Die Tests simulieren Ollama.
+
 ## So lässt sich der Ablauf prüfen
 
 1. Im Easy-Modus zu Schritt 2 gehen. Eine Originalidee über „Text ins Drehbuch-Format umschreiben“ verarbeiten. Bei einem fertigen Drehbuch „Mit Ollama vorschlagen“ wählen oder die Liste manuell anlegen. Der Originaltext bleibt unter „Originalidee ansehen“ erhalten. Prüfen, ob ein missglückter Versuch, Ursache, Auflösung, Konfetti und der spätere Auftritt als getrennte Aktionen erfasst sind. Die Anzahl ist offen.

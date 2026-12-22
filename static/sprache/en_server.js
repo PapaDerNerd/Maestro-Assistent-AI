@@ -480,7 +480,9 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Handlungen und Clipzuordnung prüfen.": "Check actions and clip assignment.",
 "Ungültige oder doppelte ID.": "Invalid or duplicate ID.",
 "Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.": "More clips than beats. Split scenes or shorten the film.",
-"Bestätigte Handlungen erfordern den vollständigen Clip.": "Confirmed actions require the full clip."
+"Bestätigte Handlungen erfordern den vollständigen Clip.": "Confirmed actions require the full clip.",
+"Ollama hat die Ausgabe am Tokenlimit abgeschnitten.": "Ollama output truncated.",
+"Ungültiges JSON von Ollama.": "Invalid JSON from Ollama."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -1174,6 +1176,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Clip (.+?) soll neu gedreht werden: (.*)",
 "Clip $1 is to be reshot: $2"
+],
+[
+"Szene (.+?) fehlt oder ist doppelt\\.",
+"Scene $1 missing or duplicated."
 ],
 [
 "(.*?) \\(voll – Windows lagert aus\\)",

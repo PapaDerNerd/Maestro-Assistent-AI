@@ -13,6 +13,10 @@ class OllamaFehler(Exception):
     pass
 
 
+class OllamaAntwortFehler(OllamaFehler):
+    """Erneuter Versuch bei fehlerhafter Ausgabe, nicht bei Verbindungsfehlern."""
+
+
 class Ollama:
     def __init__(self, url: str, modell: str):
         self.url = url.rstrip("/")
@@ -53,6 +57,9 @@ class Ollama:
             "options": {"temperature": temperatur, "num_ctx": 8192, "num_predict": max_ausgabe},
             "keep_alive": "10m",
         })
+        if antwort.get("done_reason") == "length":
+            raise OllamaAntwortFehler("Ollama output truncated." if sprache.englisch()
+                                      else "Ollama hat die Ausgabe am Tokenlimit abgeschnitten.")
         text = antwort.get("message", {}).get("content", "")
         text = re.sub(r"<think>.*?</think>", "", text, flags=re.S).strip()
         try:
@@ -61,7 +68,7 @@ class Ollama:
             m = re.search(r"\{.*\}", text, flags=re.S)
             if m:
                 return json.loads(m.group(0))
-            raise OllamaFehler("Ollama hat kein gueltiges JSON geliefert: " + text[:300])
+            raise OllamaAntwortFehler("Invalid JSON from Ollama." if sprache.englisch() else "Ungültiges JSON von Ollama.")
 
     def bild_json_chat(self, system: str, nutzer: str, bilder_b64: list[str], schema: dict,
                        temperatur: float = 0.2, max_ausgabe: int = 600) -> dict:
