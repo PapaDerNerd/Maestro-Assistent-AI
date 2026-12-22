@@ -113,6 +113,17 @@ class TestB6(unittest.TestCase):
         rede = [d for s in handlung.struktur(dict(szenen=BECHER, namen=["Bernd", "Dino"])) for d in s["dialoge"]]
         self.assertEqual(handlung.zeit(liste, rede, 10), ("", False))   # lief als Video in 10 s
 
+    def test_theke_verdeckt_hose(self):
+        look = "red knit sweater, dark green apron, blue denim jeans, brown lace-up work boots, red Santa hat"
+        p = dict(bilder=[dict(label="Bernd", rolle="character", steckbrief=look), dict(label="Dino", rolle="character", steckbrief="blue scales, clawed feet")])
+        text = ("[Shot 1] At 00:00.000, From outside, the same fixed counter hides the lower body of Bernd inside while Dino remains "
+                "outside. Bernd smiles. Dino nods.")
+        fertig = steckbrief.alles_einfuegen(text, p)
+        self.assertIn("Bernd (red knit sweater, dark green apron, red Santa hat)", fertig)
+        self.assertIn("Dino (blue scales, clawed feet)", fertig)
+        self.assertEqual(steckbrief.alles_einfuegen(fertig, p), fertig)
+        self.assertIn("work boots", steckbrief.alles_einfuegen("[Shot 1] At 00:00.000, Bernd walks.", p))
+
     def test_deutsche_angaben(self):
         import eingaben_en
         from unittest.mock import Mock

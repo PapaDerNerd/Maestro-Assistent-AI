@@ -60,6 +60,23 @@ def steckbriefe(projekt: dict) -> dict[str, str]:
     return {b["label"]: voll(b) for b in figuren(projekt) if voll(b)}
 
 
+# Verdeckt die Theke den Unterkörper, darf der feste Look keine Hose und Schuhe verlangen. Sonst zeigt H3 die Figur
+# ganz und stellt sie dafür vor die Theke (Testvideo 22.12.2026, Seed 581385075).
+UNTEN = re.compile(r"\b(?:jeans|pants|trousers|shorts|leggings|chinos|skirt|boots?|shoes?|sneakers|sandals|slippers|socks)\b", re.I)
+VERDECKT = re.compile(r"hides the lower body of (.+?) inside while")
+
+
+def sichtbare_kleidung(prompt: str, briefe: dict[str, str]) -> dict[str, str]:
+    verdeckt = {n for m in VERDECKT.findall(prompt or "") for n in m.split(" and ")}
+    aus = dict(briefe)
+    for name in verdeckt & set(briefe):
+        teile = re.split(r"([,;]\s*)", briefe[name])
+        rest = [(teile[i - 1] if i else "", t) for i, t in enumerate(teile) if i % 2 == 0 and not UNTEN.search(t)]
+        if rest:
+            aus[name] = "".join(("" if k == 0 else trenner) + t for k, (trenner, t) in enumerate(rest)).strip(" ,;")
+    return aus
+
+
 def mikro(projekt: dict) -> dict[str, str]:
     """{Figurenname: 'kein'|'hand'|'staender'} – nur Figuren mit fester Wahl."""
     return {b["label"]: b["mikro"] for b in figuren(projekt) if b.get("mikro") in MIKRO}
@@ -191,7 +208,7 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
         plan = []
     if plan:   # v1.30.0: Seitenangaben im Handlungstext an den Ortsplan angleichen
         prompt = seiten_angleichen(prompt or "", plan)[0]
-    neu = einfuegen(prompt, steckbriefe(projekt))
+    neu = einfuegen(prompt, sichtbare_kleidung(prompt, steckbriefe(projekt)))
     rest = _alten_satz_weg(neu)
     ort_satz = szenen_satz(rest, orte(projekt), ohne_mikro(projekt))
     einzeln = einzelstuecke(rest)

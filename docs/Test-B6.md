@@ -32,7 +32,8 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 
 ## Offen
 
-- Kein Rendertest mit B6. Bernd/Dino mit Liste gegen Test I steht aus.
+- Erster Render (Testvideo, Seed 581385075, 10,125 s): ein Take ohne Schnitt, drei Repliken in Reihenfolge, ein Becher, Übergabe sauber, Rede endet bei 9,25 s. Fehler: Bernd steht durchgehend vor der Theke statt in der Bude.
+- Verdacht, nicht belegt: Look verlangte Jeans und Stiefel, obwohl die Theke den Unterkörper verdecken soll. Das ist jetzt bereinigt (`sichtbare_kleidung`). Test I hatte ebenfalls Stiefel im Look und klappte, das Ganzkörper-Referenzbild und die Bildreihenfolge (Ort zuerst) kommen also auch infrage.
 - Die Zerlegung arbeitet mit Wortmustern. Verschachtelte Nebensätze bleiben als ein Teilsatz stehen.
 - Der Positionsvorschlag in Schritt 6 richtet sich weiter nach der Sprecherfolge, nicht nach der aktivsten Figur.
 - `bewegung.planen` kann nach der Abnahme entfallen.
