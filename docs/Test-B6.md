@@ -45,6 +45,18 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Ganzer Film mit B6r (Seed 562370840, 24 s): Clip 1 und 2 gut, Seiten bleiben gleich. Clip 3 beginnt als Nahaufnahme und zeigt einen Baseballschläger statt der Ersatzhand. B6s: Ersatzhand in der Handlung genannt, ein statt zwei Handschuhe im Aussehen, erstes Bild mit beiden Figuren. Noch nicht gerendert.
 - Erster Lauf: Baseballschläger am Anfang, steht nicht im Prompt. Vermutlich aus dem Referenzbild. Neue Regeln noch nicht mit echtem Ollama geprüft.
 
+## B6t: Bildgruppen
+
+- `bildgruppen.py`, `static/bildgruppen.js`: Reiter in Galerie und Bildauswahl (Schritt 3). Reihenfolge: eigene Wahl, Rolle im Projekt, Datei- und Ordnername, sonst Sonstiges.
+- Gespeichert in `projekte/bildgruppen.json`, damit die Wahl beim Kopieren von `projekte` mitkommt. Alte Zuordnungen aus dem Browser werden einmal übernommen.
+- Die Werkstatt vererbt die Gruppe des Ausgangsbilds. Ein Bild aus „Orte“ kommt als Ort in die Besetzung.
+
+## Maestro 4.6.1 (21.12.2026), im Quelltext geprüft
+
+- Keine Änderung an Agent Access oder den H3-Leitfäden seit 4.6.0. Der Assistent braucht keine Anpassung.
+- Referenzen gelten weiterhin für jeden Clip, eine Auswahl je Clip lehnt Maestro ab (`_ordered_reference_ids`). Der Director rendert weiter mit Seed −1.
+- `finish_film` (Scope manage) kann Musik und Stimmen auf eigenen Spuren unter fertige Clips legen. Idee für später.
+
 ## Offen
 
 - Abbruch eines Testclips gegen echtes Maestro (bisher nur nachgestellt).

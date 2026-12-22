@@ -210,6 +210,17 @@ input[type=color]{height:38px;padding:3px 4px;cursor:pointer}
 .kiknoepfe .knopf{margin:0;padding:5px 12px;font-size:13px}
 .stilknoepfe{display:flex;gap:6px;flex-wrap:wrap}
 #bilder.ziehen{outline:2px dashed var(--akzent);outline-offset:4px}
+.gruppenreiter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.gruppenreiter button{border:1px solid var(--rand);border-radius:20px;background:var(--feld);color:var(--text);padding:7px 14px;font-size:14px;cursor:pointer}
+.gruppenreiter button span{color:var(--leise);font-size:12px;margin-left:4px}
+.gruppenreiter button[aria-pressed="true"]{border-color:var(--akzent);box-shadow:0 0 0 1px var(--akzent);font-weight:600}
+.gruppenreiter button.ziel{background:var(--akzent);color:#000}
+.gruppenleiste{position:sticky;top:0;z-index:5;padding:8px 12px;border:1px solid var(--akzent);border-radius:8px;background:var(--panel);margin:6px 0}
+.markieren{position:absolute;left:8px;top:8px;z-index:2;width:22px!important;height:22px;margin:0!important;cursor:pointer}
+.bild{padding-bottom:40px}.bild select[data-bildgruppe]{position:absolute;left:6px;bottom:6px;width:calc(100% - 42px);margin:0}
+.bild .markieren{top:auto;left:auto;right:6px;bottom:8px}
+.medium.markiert,.bild.markiert{outline:3px solid var(--akzent);outline-offset:1px}
+.galabschnitt{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:17px}
 .bild.neu-import{box-shadow:0 0 0 2px var(--ok)}
 .bild.neu-import>div::before{content:"🆕 "}
 .stilknoepfe button{background:var(--feld);color:var(--text);border:1px solid var(--rand2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
@@ -578,6 +589,8 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <span class="hinweis" id="importInfo" role="status" aria-live="polite">Oder Dateien einfach auf die Bilder ziehen. Sie landen im Medienordner unter „Import“, die Originale bleiben, wo sie sind.</span>
       <input type="file" id="importDatei" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp,audio/*,.mp3,.wav,.flac,.m4a,.ogg" style="display:none">
     </div>
+    <div class="gruppenreiter" id="bildTabs"></div>
+    <div class="gruppenleiste" id="bildLeiste" hidden></div>
     <div class="bilder" id="bilder"></div>
   </div>
   <div class="karte" id="kKulisse">
@@ -1095,17 +1108,18 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <section class="seite" id="galerie">
   <div class="karte">
     <h2>Galerie</h2>
-    <div class="zeile3">
+    <div class="zeile3" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
       <div><label>Anzeigen</label><select id="galFilter">
         <option value="alle">Alles aus Maestro</option>
         <option value="meine">Nur meine Projekte (Maestro Assistent AI)</option>
-        <option value="komplett">Nur komplette Videos</option>
-        <option value="video">Nur Videos</option>
-        <option value="bild">Nur Bilder</option></select></div>
+        <option value="komplett">Nur komplette Videos</option></select></div>
+      <div><label id="galSortText"></label><select id="galSort"></select></div>
       <div><label>Suche im Dateinamen</label><input id="galSuche"></div>
       <div><label>&nbsp;</label><button class="knopf zweit" id="galNeu" style="margin-top:0">Aktualisieren</button></div>
     </div>
+    <div class="gruppenreiter" id="galTabs"></div>
     <p class="hinweis" id="galInfo" role="status" aria-live="polite"></p>
+    <div class="gruppenleiste" id="galLeiste" hidden></div>
     <div class="galerie" id="galListe"></div>
     <button class="knopf zweit" id="galMehr" style="display:none">Mehr anzeigen</button>
   </div>
@@ -1416,6 +1430,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <script src="/static/sprache.js"></script>
 <script src="/static/lernzeit.js"></script>
 <script src="/static/arbeit.js"></script>
+<script src="/static/bildgruppen.js"></script>
 <script>
 let bau=null;
 const $ = id => document.getElementById(id);
@@ -1713,7 +1728,7 @@ async function dateienLaden(liste){
   $('gesang').innerHTML = '<option value="">– keine, ganzen Song verwenden –</option>' + ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('');
   $('song').innerHTML = ohneStimmen.length ? ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('') : '<option value="">(keine Audiodateien gefunden)</option>';
   AUDIOS = d.audio; MEDIEN_ORDNER = d.ordner;
-  BILDER = d.bilder; bilderZeigen(); wsBilderListe();
+  BILDER = d.bilder; BILD_GRUPPE = d.gruppen || {}; bilderZeigen(); wsBilderListe();
 }
 const ROLLEN = {character:'Figur', scene:'Ort/Szene', object:'Gegenstand', style:'Stil'};   // v1.29.0: Gegenstand = Maestro-Objektreferenz
 function nummern(){
@@ -1721,15 +1736,40 @@ function nummern(){
   Object.entries(GEWAEHLT).forEach(([p,g]) => { z[g.rolle] = (z[g.rolle]||0) + 1; aus[p] = `${ROLLEN[g.rolle]} ${z[g.rolle]}`; });
   return aus;
 }
+let BILD_GRUPPE={}, BILD_TAB='alle';
+const BILD_MARKIERT=new Set(), GRUPPE_ROLLE={person:'character',ort:'scene',ding:'object',offen:'character'};
+const bildGruppeVon=p=>BILD_GRUPPE[p]||'offen';
+async function bildGruppieren(pfade,gruppe){
+  pfade=pfade&&!BILD_MARKIERT.has(pfade[0])?pfade:BILD_MARKIERT.size?[...BILD_MARKIERT]:pfade;
+  if(!pfade?.length)return;
+  try{
+    await bildGruppen.speichern('medien',pfade,gruppe);
+    pfade.forEach(p=>BILD_GRUPPE[p]=gruppe);BILD_MARKIERT.clear();bilderZeigen();
+  }catch(e){$('bilderNeuInfo').textContent='❌ '+e.message;}
+}
+function bildLeiste(){bildGruppen.leiste($('bildLeiste'),BILD_MARKIERT.size,bildGruppieren,()=>{BILD_MARKIERT.clear();bilderZeigen();});}
+$('bilder').addEventListener('change',e=>{
+  const feld=e.target.closest('[data-bildgruppe]'),haken=e.target.closest('[data-bildmark]'),p=e.target.closest('.bild')?.dataset.p;
+  if(feld)bildGruppieren([p],feld.value);
+  if(haken){BILD_MARKIERT[haken.checked?'add':'delete'](p);haken.closest('.bild').classList.toggle('markiert',haken.checked);bildLeiste();}
+});
+$('bilder').addEventListener('dragstart',e=>{const k=e.target.closest('.bild');if(k){e.dataTransfer.clearData();e.dataTransfer.setData('text/bildgruppe',k.dataset.p);e.dataTransfer.effectAllowed='move';}});
+bildGruppen.ziehbar($('bildTabs'),bildGruppieren);
 function bilderZeigen(){
   const f = $('bildfilter').value.toLowerCase(), nr = nummern();
-  $('bilder').innerHTML = BILDER.filter(p => p.toLowerCase().includes(f)).slice(0,300).map(p => {
+  const treffer = BILDER.filter(p => p.toLowerCase().includes(f));
+  for(const p of BILD_MARKIERT)if(!BILDER.includes(p))BILD_MARKIERT.delete(p);
+  bildGruppen.reiter($('bildTabs'),[['alle',uiText('Alle','All'),treffer.length],...Object.entries(bildGruppen.NAMEN).map(([id,n])=>
+    [id,n[0]+' '+bildGruppen.titel(id),treffer.filter(p=>bildGruppeVon(p)===id).length])],BILD_TAB,id=>{BILD_TAB=id;bilderZeigen();$('bilder').scrollTop=0;});
+  bildLeiste();
+  $('bilder').innerHTML = sichtbareBilder().map(p => {
     const g = GEWAEHLT[p];
-    return `<div class="bild ${g?'gewaehlt':''} ${IMPORT_NEU.has(p)?'neu-import':''}" data-p="${esc(p)}">
+    return `<div class="bild ${g?'gewaehlt':''} ${IMPORT_NEU.has(p)?'neu-import':''} ${BILD_MARKIERT.has(p)?'markiert':''}" data-p="${esc(p)}">
       ${g ? `<span class="etikett gruen" style="position:absolute;margin:4px">${esc(nr[p])}: ${esc(g.label)}</span>` : ''}
       <span class="bildknoepfe"><button data-gross="1" title="Große Vorschau">🔍</button><button data-weg="1" title="Bild löschen (Papierkorb)">🗑</button></span>
       <img src="/api/vorschau?pfad=${encodeURIComponent(p)}${BILD_STAND}" loading="lazy" title="${esc(p)}">
-      <div>${esc(name(p))}</div></div>`;}).join('');
+      <div>${esc(name(p))}</div>${bildGruppen.auswahl(bildGruppeVon(p),'data-bildgruppe')}
+      <input type="checkbox" class="markieren" data-bildmark ${BILD_MARKIERT.has(p)?'checked':''} aria-label="${uiText('Markieren','Select')}"></div>`;}).join('');
   document.querySelectorAll('#bilder .bild img').forEach(img => {
     img.onclick = () => bildUmschalten(img.parentElement.dataset.p);
     img.ondblclick = e => { e.preventDefault(); grossbildOeffnen(img.parentElement.dataset.p); };
@@ -1768,13 +1808,13 @@ $('songImport').onclick = () => { const f = document.createElement('input'); f.t
 $('bilder').addEventListener('drop', async e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); await importieren(e.dataTransfer.files, $('importInfo')); });
 function bildUmschalten(p){
   if (GEWAEHLT[p]) delete GEWAEHLT[p];
-  else { const n = Object.values(GEWAEHLT).filter(g => g.rolle === 'character').length + 1;
-         GEWAEHLT[p] = {label: `${t('Figur')} ${n}`, rolle:'character', beschreibung:''}; }   // v1.21.5: im Englisch-Modus „Character 1“
+  else { const rolle = GRUPPE_ROLLE[bildGruppeVon(p)], n = Object.values(GEWAEHLT).filter(g => g.rolle === rolle).length + 1;
+         GEWAEHLT[p] = {label: `${rolle==='scene'?uiText('Ort','Place'):rolle==='object'?uiText('Gegenstand','Object'):t('Figur')} ${n}`, rolle, beschreibung:''}; }   // v1.21.5: im Englisch-Modus „Character 1“
   bilderZeigen();
 }
 function sichtbareBilder(){
   const f = $('bildfilter').value.toLowerCase();
-  return BILDER.filter(p => p.toLowerCase().includes(f)).slice(0,300);
+  return BILDER.filter(p => p.toLowerCase().includes(f) && (BILD_TAB==='alle' || bildGruppeVon(p)===BILD_TAB)).slice(0,300);
 }
 let GROSS = '';
 function grossbildOeffnen(p){
@@ -3709,19 +3749,33 @@ $('ebLos').onclick = async () => {
 
 // --- Galerie
 let GAL = [], GAL_ZEIGEN = 24;
-const galGruppen = {ort:['Orte','Locations'],person:['Personen','People'],ding:['Gegenstände','Objects'],offen:['Nicht zugeordnet','Unassigned']};
-for(const [id,paar] of Object.entries(galGruppen))$('galFilter').add(new Option(uiText(...paar),id));
-let galOrdner='';
-function galKey(name){return JSON.stringify(['maestro-galerie',galOrdner,name]);}
-function galGruppe(name){
-  try{return localStorage.getItem(galKey(name))||'offen';}catch{return 'offen';}
+let galOrdner='', GAL_TAB='alle';
+const GAL_MARKIERT=new Set();
+async function galGruppieren(namen,gruppe){
+  namen=namen&&!GAL_MARKIERT.has(namen[0])?namen:GAL_MARKIERT.size?[...GAL_MARKIERT]:namen;
+  if(!namen?.length)return;
+  try{
+    await bildGruppen.speichern('ausgabe',namen,gruppe);
+    GAL.forEach(d=>{if(namen.includes(d.name)){d.gruppe=gruppe;d.gruppe_fest=true;}});
+    GAL_MARKIERT.clear();galerieZeigen();
+  }catch(e){$('galInfo').textContent='❌ '+e.message;}
+}
+// Zuordnungen aus älteren Versionen lagen nur im Browser. Einmal übernehmen.
+async function galAlteGruppen(){
+  for(const d of GAL)if(d.typ==='bild'&&!d.gruppe_fest)try{
+    const k=JSON.stringify(['maestro-galerie',galOrdner,d.name]),g=localStorage.getItem(k);
+    if(g&&bildGruppen.NAMEN[g]){await bildGruppen.speichern('ausgabe',[d.name],g);d.gruppe=g;d.gruppe_fest=true;}
+    if(g)localStorage.removeItem(k);
+  }catch{return;}
 }
 $('galListe').addEventListener('change',ev=>{
-  const feld=ev.target.closest('[data-galgruppe]');
-  if(!feld)return;
-  try{localStorage.setItem(galKey(feld.dataset.galgruppe),feld.value);galerieZeigen();}
-  catch{$('galInfo').textContent=uiText('Browser konnte die Zuordnung nicht speichern.','Browser could not save category.');}
+  const feld=ev.target.closest('[data-galgruppe]'),haken=ev.target.closest('[data-galmark]');
+  if(feld)galGruppieren([feld.dataset.galgruppe],feld.value);
+  if(haken){GAL_MARKIERT[haken.checked?'add':'delete'](haken.dataset.galmark);haken.closest('.medium').classList.toggle('markiert',haken.checked);galLeiste();}
 });
+$('galListe').addEventListener('dragstart',ev=>{const k=ev.target.closest('[data-galbild]');if(k){ev.dataTransfer.setData('text/bildgruppe',k.dataset.galbild);ev.dataTransfer.effectAllowed='move';}});
+bildGruppen.ziehbar($('galTabs'),galGruppieren);
+function galLeiste(){bildGruppen.leiste($('galLeiste'),GAL_MARKIERT.size,galGruppieren,()=>{GAL_MARKIERT.clear();galerieZeigen();});}
 function mediumKarte(d,galerie=false){
   const url = '/api/medien?name=' + encodeURIComponent(d.name);
   const medium = d.typ === 'video'
@@ -3731,10 +3785,9 @@ function mediumKarte(d,galerie=false){
   const titel = d.clip_nr ? `<div class="cliptitel">Clip ${d.clip_nr}${d.clip_titel ? ' · ' + esc(d.clip_titel) : ''}${d.aeltere_fassung ? ' <span class="hinweis" style="font-weight:400">(ältere Fassung)</span>' : ''}${d.nachgedreht ? ' <span class="fassung-neu">(nachgedreht)</span>' : ''}</div>` : '';
   const etiketten = [d.komplett ? '<span class="etikett gruen">Komplettes Video</span>' : (d.art ? `<span class="etikett">${esc(d.art)}</span>` : ''),
     d.projekt ? `<span class="etikett">${esc(d.projekt)}</span>` : ''].join(' ');
-  return `<div class="medium ${d.komplett?'komplett':''} ${d.nachgedreht?'karte-neu':''} ${d.aeltere_fassung?'karte-alt':''}" ${d.clip_nr && !d.aeltere_fassung ? `data-clip="${d.clip_nr}"` : ''}><div class="bildrahmen">${nr}${medium}</div>
+  return `<div class="medium ${d.komplett?'komplett':''} ${d.nachgedreht?'karte-neu':''} ${d.aeltere_fassung?'karte-alt':''}" ${d.clip_nr && !d.aeltere_fassung ? `data-clip="${d.clip_nr}"` : ''} ${galerie===true&&d.typ==='bild'?`data-galbild="${esc(d.name)}" draggable="true"`:''}><div class="bildrahmen">${nr}${galerie===true&&d.typ==='bild'?`<input type="checkbox" class="markieren" data-galmark="${esc(d.name)}" aria-label="${uiText('Markieren','Select')}">`:''}${medium}</div>
     ${titel}<div class="name">${esc(d.name)}</div>
-    ${galerie===true && d.typ==='bild'? `<select data-galgruppe="${esc(d.name)}" aria-label="${uiText('Bildgruppe','Image category')}">
-      ${Object.entries(galGruppen).map(([id,paar])=>`<option value="${id}" ${galGruppe(d.name)===id?'selected':''}>${uiText(...paar)}</option>`).join('')}</select>`:''}
+    ${galerie===true && d.typ==='bild'? bildGruppen.auswahl(d.gruppe,`data-galgruppe="${esc(d.name)}"`):''}
     <div class="zeile2">${etiketten}<span class="hinweis" style="font-size:11px">${esc(d.datum)} · ${d.groesse_mb} MB</span></div>
     ${d.typ==='video' && /\.mp4$/i.test(d.name) ? `<details data-mp4="${esc(d.name)}"><summary>${uiText('Originalprompt der MP4','Original MP4 prompt')}</summary>
       <select hidden aria-label="${uiText('Promptfassung','Prompt version')}"></select>
@@ -3802,25 +3855,49 @@ function ordnerKnoepfe(el){
     try {
       const v = b.closest('.medium').querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
       await api('/api/galerie_loeschen', {name: b.dataset.loeschen});
-      b.closest('.medium').remove();
+      GAL=GAL.filter(d=>d.name!==b.dataset.loeschen);GAL_MARKIERT.delete(b.dataset.loeschen);
+      b.closest('.medium').remove();galLeiste();
     } catch(e) { alert(e.message); }
   });
   el.querySelectorAll('[data-ordner]').forEach(b => b.onclick = () => api('/api/im_ordner', {name:b.dataset.ordner}).catch(e => alert(e.message)));
 }
 function galerieZeigen(){
-  const f = $('galFilter').value, q = $('galSuche').value.toLowerCase();
-  const liste = GAL.filter(d => (f==='alle') || (f==='meine' && d.projekt) || (f==='komplett' && d.komplett) || (f===d.typ) || (d.typ==='bild' && galGruppe(d.name)===f))
-                   .filter(d => (d.name + ' ' + (d.clip_nr ? 'clip ' + d.clip_nr + ' ' + (d.clip_titel||'') : '')).toLowerCase().includes(q));
-  $('galListe').innerHTML = liste.slice(0, GAL_ZEIGEN).map(d=>mediumKarte(d,true)).join('') || '<p class="hinweis">Nichts gefunden.</p>';
-  $('galMehr').style.display = liste.length > GAL_ZEIGEN ? 'inline-block' : 'none';
+  const f = $('galFilter').value, q = $('galSuche').value.toLowerCase(), sort=$('galSort').value;
+  const basis = GAL.filter(d => f==='alle' || (f==='meine' && d.projekt) || (f==='komplett' && d.komplett))
+                   .filter(d => (d.name + ' ' + (d.projekt||'') + ' ' + (d.clip_nr ? 'clip ' + d.clip_nr + ' ' + (d.clip_titel||'') : '')).toLowerCase().includes(q));
+  if(sort==='alt')basis.reverse();
+  if(sort==='name')basis.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const wo=d=>d.typ==='video'?'video':d.gruppe||'offen';
+  const arten=[['video','🎬 '+uiText('Videos','Videos')],...Object.entries(bildGruppen.NAMEN).map(([id,n])=>[id,n[0]+' '+bildGruppen.titel(id)])]
+    .map(([id,text])=>[id,text,basis.filter(d=>wo(d)===id)]);
+  bildGruppen.reiter($('galTabs'),[['alle',uiText('Übersicht','Overview'),basis.length],...arten.map(([id,text,l])=>[id,text,l.length])],GAL_TAB,
+    id=>{GAL_TAB=id;GAL_ZEIGEN=24;GAL_MARKIERT.clear();galerieZeigen();});
+  let html,mehr=false;
+  if(GAL_TAB==='alle'){
+    // Übersicht: je Gruppe nur die ersten Karten, der Rest liegt hinter dem Reiter.
+    html=arten.filter(([,,l])=>l.length).map(([id,text,l])=>`<h3 class="galabschnitt">${text} ${l.length>4?`<button type="button" class="knopf zweit klein" data-galalle="${id}">${uiText('Alle','Show all')} ${l.length}</button>`:''}</h3>`
+      +l.slice(0,4).map(d=>mediumKarte(d,true)).join('')).join('');
+  }else{
+    const liste=arten.find(([id])=>id===GAL_TAB)[2];
+    html=liste.slice(0,GAL_ZEIGEN).map(d=>mediumKarte(d,true)).join('');mehr=liste.length>GAL_ZEIGEN;
+  }
+  $('galListe').innerHTML = html || `<p class="hinweis">${uiText('Nichts gefunden.','Nothing found.')}</p>`;
+  $('galListe').querySelectorAll('[data-galalle]').forEach(b=>b.onclick=()=>$('galTabs').querySelector(`[data-gruppe="${b.dataset.galalle}"]`).click());
+  $('galListe').querySelectorAll('[data-galmark]').forEach(h=>{h.checked=GAL_MARKIERT.has(h.dataset.galmark);h.closest('.medium').classList.toggle('markiert',h.checked);});
+  $('galMehr').style.display = mehr ? 'inline-block' : 'none';
+  galLeiste();
   ordnerKnoepfe($('galListe'));
 }
 async function galerieLaden(){
-  try { const g = await api('/api/galerie'); galOrdner=g.ordner; GAL = g.dateien; GAL_ZEIGEN = 24;
+  try { const g = await api('/api/galerie'); galOrdner=g.ordner; GAL = g.dateien; GAL_ZEIGEN = 24; GAL_MARKIERT.clear();
+    if(!$('galSort').options.length){$('galSortText').textContent=uiText('Sortieren','Sort');
+      for(const [w,t] of [['neu',uiText('Neueste zuerst','Newest first')],['alt',uiText('Älteste zuerst','Oldest first')],['name','Name A–Z']])$('galSort').add(new Option(t,w));}
     $('galInfo').textContent = g.vorhanden ? `${g.dateien.length} Dateien in ${g.ordner} (neueste zuerst)` : `Ordner nicht gefunden: ${g.ordner}`;
+    await galAlteGruppen();
     galerieZeigen();
   } catch(e) { $('galInfo').textContent = e.message; }
 }
+$('galSort').onchange = galerieZeigen;
 $('galFilter').onchange = galerieZeigen; $('galSuche').oninput = galerieZeigen;
 $('galNeu').onclick = galerieLaden; $('galMehr').onclick = () => { GAL_ZEIGEN += 24; galerieZeigen(); };
 document.querySelector('nav button[data-seite="galerie"]').addEventListener('click', galerieLaden);
@@ -5449,7 +5526,7 @@ function projGespeichert(){ PROJ_GEAENDERT = false; $('ungespeichert').textConte
   });
 });
 $('planerWahl').addEventListener('change', projGeaendert);
-$('bilder').addEventListener('click', e => { if (e.target.closest('.bild') && !e.target.closest('.bildknoepfe')) projGeaendert(); });
+$('bilder').addEventListener('click', e => { if (e.target.closest('.bild') && !e.target.closest('.bildknoepfe,select,.markieren')) projGeaendert(); });
 $('besetzung').addEventListener('click', e => { if (e.target.closest('[data-weg],[data-schiebe]')) projGeaendert(); });
 eingabenSpeichern = (alt => async function(still){ const speichern = alt(still), stand = entwurf(); const r = await speichern; if (stand === entwurf()) projGespeichert(); return r; })(eingabenSpeichern);
 formularSetzen = (alt => async function(...a){ const r = await alt(...a); projGespeichert(); return r; })(formularSetzen);

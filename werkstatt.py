@@ -11,6 +11,7 @@ erst nach OK submit_authored_generation -> get_job -> Datei in den Medienordner 
 """
 from __future__ import annotations
 
+import bildgruppen
 import lernzeit
 import sprache
 from ollama_client import OllamaFehler
@@ -271,6 +272,7 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
                                   "„nur die Vorderansicht als Ganzkörperbild“ wünschen."])
     erg = _vorbereiten(mcp, "Bild bearbeiten", body, anweisung, ziel, zeilen)
     erg["anweisung"] = anweisung
+    ZUSTAND["_gruppe"] = "ort" if ort else bildgruppen.medien(cfg.get("medien_ordner") or "", [str(pfad)])[str(pfad)]
     return erg
 
 
@@ -446,6 +448,12 @@ def status(mcp, cfg: dict) -> dict:
                 n += 1
             shutil.copy2(quelle, ziel)
             ZUSTAND.update(status="fertig", datei=str(ziel))
+            if gruppe := ZUSTAND.pop("_gruppe", ""):
+                try:
+                    bildgruppen.setzen("medien", [k for k in [bildgruppen.schluessel(cfg.get("medien_ordner") or "", ziel)] if k], gruppe)
+                    bildgruppen.setzen("ausgabe", [quelle.name], gruppe)
+                except OSError:
+                    pass   # Die Gruppe ist nur Ordnung, das Bild ist fertig
     return oeffentlich()
 
 

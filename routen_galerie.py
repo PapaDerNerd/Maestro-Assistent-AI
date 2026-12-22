@@ -3,6 +3,7 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import bildgruppen
 import einblendung
 import galerie
 import grafik
@@ -29,7 +30,9 @@ def get(h, url):
                 meine[str(p["job_id"])] = p.get("name", name)
                 titel[str(p["job_id"])] = {int(c["nr"]): c.get("label") or c.get("abschnitt") or ""
                                            for c in (p.get("clips_anzeige") or []) if str(c.get("nr", "")).isdigit()}
-        return h._json(galerie.liste(CONFIG, meine, clip_titel=titel))
+        daten = galerie.liste(CONFIG, meine, clip_titel=titel)
+        bildgruppen.ausgabe(daten["dateien"])
+        return h._json(daten)
     if url.path == "/api/zeitleiste":
         return h._json(grafik.zeitleiste(CONFIG, AKTUELL))
     if url.path == "/api/clipbild":
@@ -69,6 +72,14 @@ def post(h, url, body):
             if aktion in ("stimme", "bild", "neues_bild") and werkstatt.ZUSTAND.get("status") == "laeuft":
                 return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
             return werkstatt_aktion(h, aktion, body)
+    if url.path == "/api/bildgruppe":
+        namen = body.get("namen")
+        try:
+            if body.get("bereich") == "medien" and isinstance(namen, list):
+                namen = [k for k in (bildgruppen.schluessel(CONFIG["medien_ordner"], str(n)) for n in namen) if k]
+            return h._json({"ok": True, "anzahl": bildgruppen.setzen(body.get("bereich"), namen, body.get("gruppe"))})
+        except (ValueError, OSError) as e:
+            return h._json({"fehler": str(e)}, 400)
     if url.path == "/api/galerie_loeschen":
         try:
             return h._json(galerie.loeschen(CONFIG, body.get("name", "")))

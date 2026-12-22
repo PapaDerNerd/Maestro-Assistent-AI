@@ -496,7 +496,9 @@ def dateien_auflisten() -> dict:
                 audio.append(str(p))
             elif p.suffix.lower() in planer.BILD_ENDUNGEN:
                 bilder.append(str(p))
-    return {"ordner": str(wurzel), "vorhanden": wurzel.exists(), "audio": audio, "bilder": bilder}
+    import bildgruppen
+    return {"ordner": str(wurzel), "vorhanden": wurzel.exists(), "audio": audio, "bilder": bilder,
+            "gruppen": bildgruppen.medien(wurzel, bilder)}
 
 
 def verbinden() -> dict:
