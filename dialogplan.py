@@ -309,7 +309,9 @@ def entwurf(p,antwort):
     for z in zeilen:
         gruppe=[x for x in zeilen if (x["clip"],x["shot"])==(z["clip"],z["shot"])]
         if not z["anker"] and not z["wert"] and not any(x["anker"] not in ("","foreground","background") or x["auswahl"] for x in gruppe):
-            index=gruppe.index(z)
+            # Wer am meisten tut, steht vorn. Bei Gleichstand bleibt die Reihenfolge der Sprecher.
+            taten=lambda x: sum((b.get("en") or "").casefold().startswith(x["figur"].casefold()+" ") for b in p.get("beats") or [])
+            index=next(k for k,x in enumerate(sorted(gruppe,key=lambda x:-taten(x))) if x is z)
             ebene = "foreground" if not index else "background" if index==len(gruppe)-1 else "middle ground"
             if len(gruppe)==2 and gruppe[1-index]["anker"]==ebene:
                 ebene="background" if not index else "foreground"

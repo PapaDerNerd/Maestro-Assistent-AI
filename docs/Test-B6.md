@@ -38,5 +38,5 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Dritter Render (Seed 163158996, 10,125 s): bestanden. Bernd durchgehend in der Bude, kein Schnitt, ein Becher, Übergabe sauber, Rede endet bei 9,45 s. Geändert waren mehrere Dinge zugleich: Oberkörperbild ohne Beine, leeres Ortsbild im Hochformat, passende Ortsbeschreibung, Ort als drittes statt erstes Bild. Welcher Punkt den Ausschlag gab, ist nicht einzeln belegt.
 - Daraus gebaut: Zuschnitt auf den Oberkörper in Schritt 3, sobald das Drehbuch eine Figur hinter eine Theke stellt. Offen: Einfrieren des Grinsens kaum sichtbar, Zeigegeste nicht eindeutig.
 - Die Zerlegung arbeitet mit Wortmustern. Verschachtelte Nebensätze bleiben als ein Teilsatz stehen.
-- Der Positionsvorschlag in Schritt 6 richtet sich weiter nach der Sprecherfolge, nicht nach der aktivsten Figur.
+- Positionsvorschlag ohne Anker: Figur mit den meisten Handlungen vorn (seit B6j).
 - `bewegung.planen` kann nach der Abnahme entfallen.

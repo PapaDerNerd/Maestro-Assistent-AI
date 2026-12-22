@@ -56,7 +56,7 @@ def _plural(wort):
 
 def _verb(wort):
     w = wort.strip(",.;:–-").casefold()
-    return bool(w) and wort[:1].islower() and re.fullmatch(VERB, w) is not None and w not in KEIN_VERB
+    return bool(w) and wort[:1].islower() and (w in ("wird", "werden") or re.fullmatch(VERB, w) is not None and w not in KEIN_VERB)
 
 
 def teilsaetze(text, namen=()):
@@ -83,6 +83,10 @@ def teilsaetze(text, namen=()):
     return aus
 
 
+UMSTAND = re.compile(r"(?:dann|danach|plötzlich|jetzt|nun|dort|hier|da|dabei|dazu|zuerst|zuletzt|schließlich|endlich|anschließend|"
+                     r"daraufhin|langsam|schnell|sofort|then|suddenly|now|there|here|finally|slowly|quickly)$", re.I)
+
+
 def mit_subjekt(teile, namen):
     """[(Teilsatz mit ausgeschriebenem Subjekt, Figur oder "")] – 'wühlt in der Tasche' -> 'Tom wühlt in der Tasche'."""
     aus, wer = [], ""
@@ -107,6 +111,8 @@ def mit_subjekt(teile, namen):
         elif i and ARTIKEL.match(teil):
             if not re.match(r"(?:er|sie|es|he|she|it|they)\b", teil, re.I):
                 wer = " ".join(woerter[:i])
+        elif i == 1 and woerter[0][:1].isupper() and not UMSTAND.match(woerter[0]):
+            wer = woerter[0]   # weitere Figur oder Sache ohne Artikel: "Joker seilt sich ab"
         elif not SCHEITERN.search(teil):
             wer = ""
         aus.append((teil, figur))
@@ -128,10 +134,10 @@ def namen_angleichen(satz, namen):
     """'Harley Quinn' und 'Harley' heißen im Prompt genau wie in der Besetzung. Sonst entsteht eine zweite Figur."""
     for n in sorted((x for x in namen if x), key=len, reverse=True):
         kopf = n.split()[0]
-        satz = re.sub(r"(?<![\w'-])" + re.escape(kopf) + r"(?:[ -][A-ZÄÖÜ][\w-]+)*(?![\w-])",
+        satz = re.sub(r"(?<![\w'-])" + (r"(?i:" if kopf.islower() else "(?:") + re.escape(kopf) + r")(?:[ -][A-ZÄÖÜ][\w-]+)*(?![\w-])",
                       lambda m, n=n: n if m[0].split()[0].casefold() == kopf.casefold()
                       and not any(x != n and x.split()[0].casefold() in m[0].casefold().split() for x in namen if x) else m[0],
-                      satz, flags=re.I if kopf.islower() else 0)
+                      satz)
     return satz
 
 
@@ -329,6 +335,10 @@ def planen(client, p, fortschritt=None):
         for i, (teil, _) in enumerate(paare):
             saetze, typ, danach = fertig.get(i + 1, ([], _typ(teil, ""), ""))
             en = ". ".join(saetze)
+            # Ohne "ihr/sein" im Drehbuch rät das Modell das Geschlecht. Dann gilt das Pronomen aus der Besetzung.
+            pron = (p.get("pronomen") or {}).get(paare[i][1])
+            if pron in ("his", "her", "their") and not re.search(r"\b(?:sein|ihr|his|her|their)\w{0,2}\b", teil, re.I):
+                en = re.sub(r"\b(?:his|her|their|its)\b(?= )", pron, en, count=1)
             # Ohne Körperteil zeigt H3 oft auf das Gegenüber (Testvideo 22.12.2026).
             en = re.sub(r"\b(points\b[^.]*?) at (him|her|it)self\b",
                         lambda m: m[1] + " at " + {"him": "his", "her": "her", "it": "its"}[m[2]] + " own chest", en)

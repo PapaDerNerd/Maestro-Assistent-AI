@@ -63,6 +63,22 @@ class TestB6(unittest.TestCase):
         self.assertTrue(liste[12]["ortwechsel"])
         self.assertFalse([e for e in en if "Harley" in e and "Harley Quinn" not in e])
 
+    def test_kleingeschriebene_figuren(self):
+        n = ["harley", "batman"]
+        self.assertEqual(kurzregie.namen_angleichen("Harley Quinn raises both arms at Batman", n), "harley raises both arms at batman")
+        self.assertEqual(kurzregie.namen_angleichen("Rose lifts a rose", ["Rose"]), "Rose lifts a rose")
+        p = dict(szenen=GASSE.replace("Harley Quinn", "Harley"), namen=n)
+        db = [[z.replace("Harley Quinn", "Harley"), note, {k: dict(v, actions=[a.replace("Harley Quinn", "Harley") for a in v["actions"]],
+               result=v["result"].replace("Harley Quinn", "Harley")) for k, v in e.items()}] for z, note, e in DB]
+        liste, _ = kurzregie.planen(Modell(db), p)
+        self.assertEqual(liste[0]["en"], "harley raises both arms")
+        self.assertTrue(all(a["en"] for a in liste))
+        handlung.pruefen(dict(p, beats=liste), entwurf=True)
+
+    def test_dritte_figur(self):
+        self.assertEqual([t for t, _ in kurzregie.mit_subjekt(kurzregie.teilsaetze("Joker seilt sich ab und zieht Harley nach oben. Dann hebt Batman den Arm und lacht.",
+                         ["Harley", "Batman"]), ["Harley", "Batman"])][:2], ["Joker seilt sich ab", "Joker zieht Harley nach oben"])
+
     def test_korrektur_bleibt(self):
         p = dict(szenen=GASSE, namen=NAMEN)
         liste, _ = kurzregie.planen(Modell(), p)

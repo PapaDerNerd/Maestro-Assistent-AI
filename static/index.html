@@ -3935,7 +3935,7 @@ async function beatAutomatik(neu=false){
   const script=$('szenen').value, namen=echteNamen();
   if(projektArt()!=='kurzfilm'||!script.trim()||(!neu&&beatAktuell()))return true;
   if(!neu&&beatRows.some(a=>!a.quelle)&&!confirm(uiText('Das Drehbuch hat sich geändert. Von Hand erstellte Liste durch eine neue ersetzen?','The script has changed. Replace the manual list with a new one?')))return false;
-  const r=await api('/api/handlung',{...beatDaten(),analyse:true,neu,szenen:script,namen,requisit_namen:beatProps,dauer:+$('dauer').value});
+  const r=await api('/api/handlung',{...beatDaten(),analyse:true,neu,szenen:script,namen,pronomen:pronomenListe(),requisit_namen:beatProps,dauer:+$('dauer').value});
   if(script!==$('szenen').value)return false;
   beatRows=r.beats;beatRuhend=r.ruhend||[];beatNext=beatRows.length+1;beatEdit='';
   if(!beatRows.length){   // reiner Dialog: der Planer braucht keine Liste
@@ -4105,7 +4105,7 @@ async function beatPruefen(analyse){
   beatOriginal ||= script;
   const before=JSON.stringify(beatRows);
   try{
-    const r=await api('/api/handlung',{...beatDaten(),analyse,neu:analyse,szenen:script,namen:echteNamen(),requisit_namen:beatProps,dauer:+$('dauer').value});
+    const r=await api('/api/handlung',{...beatDaten(),analyse,neu:analyse,szenen:script,namen:echteNamen(),pronomen:pronomenListe(),requisit_namen:beatProps,dauer:+$('dauer').value});
     if(script!==$('szenen').value||before!==JSON.stringify(beatRows))return;
     if(analyse&&!r.beats.length)throw Error(uiText('Im Drehbuch steht keine sichtbare Handlung.','The script contains no visible action.'));
     if(analyse){
@@ -4149,6 +4149,7 @@ $('szenen').addEventListener('input',e=>{
   if(beatRows.length)beatAendern();else beatEinfachInfo();});
 beatZeigen();
 
+function pronomenListe(){return Object.fromEntries(Object.values(GEWAEHLT).filter(g=>g.rolle==='character'&&g.label&&g.pronomen).map(g=>[g.label.trim(),g.pronomen]));}
 function echteNamen(){ return Object.values(GEWAEHLT).filter(g => g.rolle === 'character').map(g => (g.label||'').trim()).filter(Boolean); }
 // Nummerierte Szenen, darunter nur Dialogzeilen „Name: Text“
 function drehbuchFertig(text){
