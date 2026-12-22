@@ -149,6 +149,24 @@ class TestB6(unittest.TestCase):
         self.assertEqual(eingaben_en.motive(m, ["Glühweinbecher = a single ", "Hut = a single red hat"]),
                          ["Glühweinbecher = a single mulled wine cup", "Hut = a single red hat"])
 
+    def test_ortsbild_ohne_person(self):
+        import tempfile
+        import werkstatt
+        from unittest.mock import Mock, patch
+        with tempfile.TemporaryDirectory() as d:
+            bild = Path(d) / "Bude.png"
+            bild.write_bytes(b"\x89PNG\r\n\x1a\n" + b"\0" * 8 + (529).to_bytes(4, "big") + (941).to_bytes(4, "big"))
+            with patch.object(werkstatt, "_check"), patch.object(werkstatt.planer, "hochladen", return_value="x"), \
+                    patch.object(werkstatt, "_vorbereiten", side_effect=lambda m, a, body, t, z, i: dict(body=body)) as v:
+                with patch.object(werkstatt.prompt_sprache, "pruefen", return_value=[]):
+                    def check(o, c, a): c["prompt_de"] = ""
+                    with patch.object(werkstatt, "_check", side_effect=check):
+                        r = werkstatt.bild_pruefen(Mock(), Mock(), {}, str(bild), "Remove the urns and the lanterns from the counter", "leer", True, ort=True)
+        self.assertNotRegex(r["anweisung"], r"person|standing|Full body|studio")
+        self.assertIn("Remove the urns", r["anweisung"])
+        self.assertIn("No people.", r["anweisung"])
+        self.assertEqual(r["body"]["resolution"], "576x1024")
+
     def test_deutsche_angaben(self):
         import eingaben_en
         from unittest.mock import Mock

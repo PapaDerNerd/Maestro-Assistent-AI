@@ -1124,9 +1124,10 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <p class="hinweis">Ändert ein Referenzbild, z. B. anderes Outfit oder neutraler Hintergrund. Das Original bleibt erhalten, das neue Bild liegt daneben.</p>
       <label>Ausgangsbild</label><select id="wsBildQuelle"></select>
       <div id="wsBildVorschau" style="margin:6px 0"></div>
+      <label id="wsBildArtLabel" for="wsBildArt"></label><select id="wsBildArt"></select>
       <label>Was soll anders sein?</label><textarea id="wsBildWunsch" style="min-height:60px" placeholder="z. B. Sie trägt einen roten Weihnachtspullover und Jeans statt Fell und Leder"></textarea>
       <label>Name des neuen Bildes</label><input id="wsBildName" placeholder="z. B. Anna_Weihnachten">
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wsBildRef" checked style="width:auto"> als gutes Referenzbild (Ganzkörper, aufrecht, neutraler Hintergrund, gleiches Gesicht)</label>
+      <label id="wsBildRefZeile" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wsBildRef" checked style="width:auto"> als gutes Referenzbild (Ganzkörper, aufrecht, neutraler Hintergrund, gleiches Gesicht)</label>
       <button class="knopf" id="wsBildKnopf">Prüfen lassen</button>
       <p class="fehler" id="wsBildFehler" role="alert"></p>
       <div id="wsBildAnwBox" style="display:none;margin-top:10px">
@@ -3468,10 +3469,20 @@ $('wsStKnopf').onclick = () => wsAnfrage('/api/werkstatt/stimme', {name:$('wsStN
 let WS_QUELLE = '';
 function wsBildDaten(anweisung){ WS_QUELLE = $('wsBildQuelle').value;
   return {quelle:$('wsBildQuelle').value, wunsch:$('wsBildWunsch').value, name:$('wsBildName').value,
-          referenz:$('wsBildRef').checked, anweisung: anweisung || ''}; }
+          referenz:$('wsBildRef').checked, ort:$('wsBildArt').value==='ort', anweisung: anweisung || ''}; }
 $('wsBildKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten(''), $('wsBildKnopf'));
 $('wsBildAnwKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten($('wsBildAnw').value), $('wsBildAnwKnopf'));
-$('wsBildQuelle').onchange = () => { $('wsBildVorschau').innerHTML = $('wsBildQuelle').value ? `<img src="/api/vorschau?pfad=${encodeURIComponent($('wsBildQuelle').value)}" style="max-height:140px;border-radius:6px">` : ''; };
+function wsBildArtZeigen(){
+  const sel=$('wsBildArt'), wert=sel.value||'person';
+  $('wsBildArtLabel').textContent=uiText('Was zeigt das Bild?','What does the image show?');
+  sel.replaceChildren(new Option(uiText('Eine Person oder Figur','A person or character'),'person'),new Option(uiText('Einen Ort oder Gegenstand','A place or object'),'ort'));
+  sel.value=wert;
+  $('wsBildRefZeile').style.display=wert==='ort'?'none':'flex';
+}
+$('wsBildArt').onchange=wsBildArtZeigen;wsBildArtZeigen();
+$('wsBildQuelle').onchange = () => {
+  $('wsBildArt').value=GEWAEHLT[$('wsBildQuelle').value]?.rolle==='scene'?'ort':'person';wsBildArtZeigen();
+  $('wsBildVorschau').innerHTML = $('wsBildQuelle').value ? `<img src="/api/vorschau?pfad=${encodeURIComponent($('wsBildQuelle').value)}" style="max-height:140px;border-radius:6px">` : ''; };
 async function wsVerfolgen(z){
   if(WS_TIMER)return;
   WS_TIMER=true;

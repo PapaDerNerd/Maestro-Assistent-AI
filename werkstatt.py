@@ -210,7 +210,7 @@ def _darsteller_zu(pfad: Path) -> dict | None:
 
 
 def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, als_referenz: bool,
-                 modell: str = "", melden=print, anweisung_eigen: str = "") -> dict:
+                 modell: str = "", melden=print, anweisung_eigen: str = "", ort: bool = False) -> dict:
     pfad = Path(quelle)
     if not pfad.is_file():
         raise MaestroFehler("Bild nicht gefunden.")
@@ -220,6 +220,12 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
     mehrfach = bool(groesse and groesse[0] / max(1, groesse[1]) >= 1.35)   # breites Bild: oft Turnaround mit mehreren Ansichten
     if anweisung_eigen.strip():
         anweisung = " ".join(anweisung_eigen.split())
+    elif ort:   # Ort oder Gegenstand: keine Person erwähnen, sonst malt FLUX eine hinein
+        neu = _englisch(ollama, wunsch, "Translate this image-edit instruction to English. Keep every detail, add nothing.")
+        anweisung = (f"Edit this image: {neu.rstrip('. ')}. Keep the composition, camera angle, framing, architecture, signs, "
+                     "decoration, lighting and everything not mentioned exactly as they are.")
+        if not re.search(r"\bno (?:other )?people\b", anweisung, re.I):
+            anweisung += " No people."
     else:
         a = _aenderung_verstehen(ollama, wunsch)
         darsteller = _darsteller_zu(pfad)
@@ -259,7 +265,7 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
         body["model_type"] = modell
     zeilen = [["Ausgangsbild", str(pfad) + (f" ({groesse[0]}×{groesse[1]})" if groesse else "")],
               ["Änderung (an Maestro)", anweisung], ["Deutsch", check["prompt_de"] or prompt_sprache.KEIN_DE], ["Speichern als", str(ziel)]]
-    if mehrfach:
+    if mehrfach and not ort:
         zeilen.append(["Hinweis", "Breites Bild (vermutlich mehrere Ansichten) – das Layout bleibt erhalten. "
                                   "Für ein einzelnes Ganzkörper-Referenzbild danach in einem zweiten Schritt "
                                   "„nur die Vorderansicht als Ganzkörperbild“ wünschen."])

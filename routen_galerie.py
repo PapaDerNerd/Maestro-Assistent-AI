@@ -105,7 +105,7 @@ def werkstatt_aktion(h, aktion: str, body: dict):
             return h._json(werkstatt.bild_pruefen(mcp(), ollama(), CONFIG, body.get("quelle", ""),
                                                      body.get("wunsch", ""), body.get("name", ""),
                                                      bool(body.get("referenz", True)), body.get("modell", ""), melden,
-                                                     body.get("anweisung", "")))
+                                                     body.get("anweisung", ""), ort=bool(body.get("ort"))))
         if aktion == "starten":
             return h._json(werkstatt.starten(mcp(), ollama(), body.get("prepared_id")))
         if aktion == "status":
