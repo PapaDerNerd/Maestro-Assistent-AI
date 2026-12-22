@@ -382,8 +382,18 @@ class FesteSeitenTest(unittest.TestCase):
         self.assertEqual(requisiten.feste_seiten(p, ["Mia is in the background", "Tom is in the foreground"]), soll)
         self.assertEqual(requisiten.feste_seiten(p, ["Mia is in the foreground", "Tom is in the background"]), soll)
         self.assertEqual(requisiten.feste_seiten(p, ["Mia is behind the counter", "Tom is in the foreground"]), "")
-        self.assertEqual(requisiten.feste_seiten(dict(p, szenen="1. Tom steht rechts."),
-                                                 ["Mia is in the background", "Tom is in the foreground"]), "")
+        lage = ["Mia is in the background", "Tom is in the foreground"]
+        andersrum = "Mia is on the left side of the frame, Tom is on the right side"
+        frage = "Kameravorschläge\n1. Tom links\nRegieentscheidungen\nWo im Bild soll {0} sein? (optional) — {0} "
+        for extra in (dict(szenen="1. Tom steht rechts."), dict(briefing=frage.format("Tom") + "steht rechts"),
+                      dict(briefing=frage.format("Mia") + "links im Bild"),
+                      dict(briefing=frage.format("Mia") + "steht links\nTom steht rechts", szenen="1. Tom steht links."),
+                      dict(antworten="Mia is on the left side of the frame")):
+            with self.subTest(extra=extra):
+                self.assertEqual(requisiten.feste_seiten(dict(p, **extra), lage), andersrum)
+        for unklar in ("1. Tom schaut. Ein Hund kommt von links.", "1. Tom steht links. Mia steht links."):
+            self.assertEqual(requisiten.feste_seiten(dict(p, szenen=unklar), lage), "")
+        self.assertEqual(requisiten.feste_seiten(dict(p, szenen="1. Tom hebt den rechten Arm."), lage), soll)
         self.assertEqual(requisiten.feste_seiten(dict(p, beats=[]), ["Mia is in the background", "Tom is in the foreground"]), "")
 
 

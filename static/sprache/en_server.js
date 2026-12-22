@@ -1544,8 +1544,16 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 is in the background"
 ],
 [
+"(.+?) rechts im Bild",
+"$1 is on the right side of the frame"
+],
+[
 "(.+?) GB übernehmen",
 "Use $1 GB"
+],
+[
+"(.+?) links im Bild",
+"$1 is on the left side of the frame"
 ],
 [
 "(.*?) · noch ca\\. (.*)",

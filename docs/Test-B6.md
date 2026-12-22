@@ -41,7 +41,7 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Freigabe stoppt jetzt bei benannten Gästen ohne Aussehen (`steckbrief.gaeste_ohne_aussehen`).
 - Bestehende Handlungslisten bleiben unverändert, bis in Schritt 2 „Neu erstellen“ geklickt wird.
 - Wiederholung mit B6o (Seed 252837150): Joker auf dem Steg, Kamerarückfahrt, Seil, Abgang nach oben, Batman allein. Kein Baseballschläger. Schwach: Ersatzhand sieht aus wie die alte, keine erkennbare Winde. B6p übernimmt die Beschreibung der Ersatzhand (`_ersatzteile`).
-- Clip 2 mit B6p (Seed 431878469): Handtausch klar lesbar. Harley steht dort rechts, in Clip 3 links. Daher feste Bildseiten (`requisiten.feste_seiten`), Reihenfolge der Besetzung = links nach rechts.
+- Clip 2 mit B6p (Seed 431878469): Handtausch klar lesbar. Harley steht dort rechts, in Clip 3 links. Daher feste Bildseiten (`requisiten.feste_seiten`), Reihenfolge der Besetzung = links nach rechts. Antworten aus Schritt 6 („batman steht links“) und das Drehbuch gehen vor (B6r).
 - Erster Lauf: Baseballschläger am Anfang, steht nicht im Prompt. Vermutlich aus dem Referenzbild. Neue Regeln noch nicht mit echtem Ollama geprüft.
 
 ## Offen

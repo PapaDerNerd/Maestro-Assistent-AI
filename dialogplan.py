@@ -171,14 +171,20 @@ def fragen(p):
                     optionen.append(f"{n} {'sitzt' if sitzen else 'steht'} {rel} {artikel} {anker}")
         if not optionen:
             frage=f"Optional framing for {n}?" if en else f"Wo im Bild soll {n} sein? (optional)"
-            optionen=[f"{n} is in the {x}" for x in ("foreground","background")] if en else [
-                f"{n} im Vordergrund", f"{n} im Hintergrund"]
+            optionen=[f"{n} is in the {x}" for x in ("foreground","background")]+[f"{n} is on the {x} side of the frame" for x in ("left","right")] if en else [
+                f"{n} im Vordergrund", f"{n} im Hintergrund", f"{n} links im Bild", f"{n} rechts im Bild"]
         aus.append(dict(frage=frage,optionen=optionen[:8]))
     return aus
 
 
+def regieentscheidungen(p):
+    """Antworten aus Schritt 6. Der Kameraentwurf im Briefing davor zählt nicht."""
+    teile=re.split(r"Regieentscheidungen|Direction decisions",p.get("briefing") or "")
+    return (p.get("antworten") or "")+"\n"+(teile[-1] if len(teile)>1 else "")
+
+
 def entscheidung(p,n):
-    for text in [p.get("antworten",""),re.split(r"Regieentscheidungen|Direction decisions",p.get("briefing") or "")[-1] if re.search(r"Regieentscheidungen|Direction decisions",p.get("briefing") or "") else ""]:
+    for text in regieentscheidungen(p).split("\n"):
         for zeile in (text or "").splitlines():
             for de,en in (("Vordergrund","foreground"),("Hintergrund","background")):
                 if re.search(r"\b"+re.escape(n)+rf" (?:im {de}|is in the {en})\b",zeile,re.I):

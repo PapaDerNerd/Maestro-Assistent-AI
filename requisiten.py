@@ -161,9 +161,13 @@ def kompakt(p):
                for s in szenen)
 
 
+SEITE=r"\b(?:(links|linke[nr]?|left)|(rechts|rechte[nr]?|right))\b(?! (?:hand|arm|ärmchen|hände|hands|arms|bein|fuß|leg|foot|auge|eye)\b)"
+
+
 def feste_seiten(p,position):
     """Jeder Clip wird einzeln gerendert. Ohne feste Bildseite tauschen zwei Figuren von Clip zu Clip den Platz."""
-    if not p.get("beats") or len(position)!=2 or re.search(r"\b(?:links|rechts|linken?|rechten?|left|right)\b",drehbuch_ohne_rede(p),re.I):
+    import dialogplan
+    if not p.get("beats") or len(position)!=2:
         return ""
     namen=[b.get("label","") for b in p.get("bilder") or [] if b.get("rolle")=="character" and b.get("label")]
     wer={}
@@ -174,7 +178,28 @@ def feste_seiten(p,position):
             return ""
         wer[n]=1
     paar=[n for n in namen if n in wer]
-    return f"{paar[0]} is on the left side of the frame, {paar[1]} is on the right side" if len(paar)==2 else ""
+    if len(paar)!=2:
+        return ""
+    # Regieentscheidungen aus Schritt 6 gehen vor, danach das Drehbuch.
+    for text in (dialogplan.regieentscheidungen(p),drehbuch_ohne_rede(p)):
+        wahl={n:s for n in paar if (s:=seite(text,n))}
+        if len(set(wahl.values()))==2:
+            paar=sorted(paar,key=lambda n:wahl[n])
+            break
+        if len(wahl)==1:
+            n,s=next(iter(wahl.items()))
+            andere=next(x for x in paar if x!=n)
+            paar=[n,andere] if s=="left" else [andere,n]
+            break
+        if wahl or re.search(SEITE,text,re.I):
+            return ""   # unklare oder widersprüchliche Angabe nicht überstimmen
+    return f"{paar[0]} is on the left side of the frame, {paar[1]} is on the right side"
+
+
+def seite(text,name):
+    """'batman steht links' -> left"""
+    m=re.search(r"(?<!\w)"+re.escape(name)+r"\b[^.,;:?!\n]{0,40}?"+SEITE,text or "",re.I)
+    return "" if not m else "left" if m[1] else "right"
 
 
 def drehbuch_ohne_rede(p):
