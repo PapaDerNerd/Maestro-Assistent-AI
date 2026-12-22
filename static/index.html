@@ -513,7 +513,6 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <section id="beatPanel">
         <div id="beatEinfach" hidden>
           <h3 id="beatEinfachTitel"></h3>
-          <label><input type="checkbox" id="beatAuto" style="width:auto"> <span id="beatAutoText"></span></label>
           <p id="beatEinfachInfo" class="hinweis"></p>
           <details id="beatKlapp"><summary id="beatKlappText"></summary><div id="beatKarten"></div></details>
           <button type="button" id="beatAnsehen" class="knopf zweit"></button>
@@ -2215,7 +2214,7 @@ async function formularSetzen(d){
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['beat_auto','beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
@@ -3727,18 +3726,16 @@ const VORLAGEN = {
   werbung: "1. Problem: {A} ärgert sich über etwas Alltägliches\n2. Das Produkt erscheint groß im Bild\n3. {A} benutzt es und lächelt\n{A}: Kurzer Werbesatz!\n4. Produkt in der Mitte, ruhiger Hintergrund"
 };
 let beatProps={},beatKontext="";
-let beatAuto=true, beatNamen=null, beatRuhend=[], beatEdit='';
+let beatNamen=null, beatRuhend=[], beatEdit='';
 let beatRequired=false, beatOriginal='', beatScript='', beatRows=[], beatNext=1;
 function beatDaten(){
   if(projektArt()!=='kurzfilm')return {};
-  return {beat_auto:beatAuto,beat_namen:beatNamen,beat_required:beatRequired,idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
+  return {beat_namen:beatNamen,beat_required:beatRequired,idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
 }
 function beatLaden(p){
   beatProps=p.beatProps||p.requisit_namen||{};
   $('beatZiel').value='ollama';beatWahl();
   beatRequired=!!p.beat_required;
-  // Ältere Projekte ohne Handlungsliste bleiben unverändert.
-  beatAuto=p.beat_auto??(beatRequired||!!p.beats?.length||!(p.szenen||'').trim());
   beatNamen=p.beat_namen??null;beatRuhend=[];beatEdit='';
   beatOriginal=p.idee_original||'';
   beatRows=structuredClone(p.beats||[]);
@@ -3758,15 +3755,11 @@ const beatAktuell=()=>beatRows.length&&beatScript&&beatScript===$('szenen').valu
 function beatEinfachInfo(){
   const t=uiText, offen=beatRows.filter(a=>!a.en).length;
   $('beatEinfachTitel').textContent=t('Was im Video passiert','What happens in the video');
-  $('beatAutoText').textContent=t('KI bereitet die Bewegungen aus dem Drehbuch vor','AI prepares the movements from the script');
-  $('beatAuto').checked=beatAuto;
-  $('beatAnsehen').hidden=!beatAuto;
   $('beatAnsehen').textContent=beatAktuell()?t('Neu erstellen','Create again'):beatRows.length?t('Aktualisieren','Update'):t('Jetzt schon ansehen','Preview now');
-  $('beatKlapp').hidden=!beatAuto||!beatRows.length;
+  $('beatKlapp').hidden=!beatRows.length;
   $('beatKlappText').textContent=beatRows.length+t(' Bewegungen ansehen oder ändern',' movements – view or edit');
   if(offen)$('beatKlapp').open=true;
-  $('beatEinfachInfo').textContent=!beatAuto?t('Ausgeschaltet. Der Planer liest das Drehbuch direkt.','Off. The planner reads the script directly.'):
-    offen?t('Bitte die markierte Stelle mit einfachen Worten neu beschreiben.','Please describe the marked action again in simple words.'):
+  $('beatEinfachInfo').textContent=offen?t('Bitte die markierte Stelle mit einfachen Worten neu beschreiben.','Please describe the marked action again in simple words.'):
     beatAktuell()?t('✓ Fertig und geprüft. Du musst nichts weiter tun.','✓ Ready and checked. Nothing else to do.'):
     beatRows.length?t('Das Drehbuch oder die Besetzung hat sich geändert. Die KI gleicht das vor dem Konzept selbst ab.','The script or cast has changed. The AI updates this before planning.'):
     t('Du musst hier nichts ausfüllen. Die KI erledigt das vor dem Konzept.','Nothing to fill in. The AI does this before planning.');
@@ -3800,7 +3793,7 @@ function beatEinfachZeigen(){
     weg.onclick=async()=>{
       beatRows=beatRows.filter(x=>x!==a);
       for(const x of beatRows)x.voraus=x.voraus.filter(v=>v!==a.id);
-      if(!beatRows.length){beatAuto=false;beatRequired=false;}
+      if(!beatRows.length)beatRequired=false;
       beatAendern();beatZeigen();await beatLeisePruefen();
     };
     row.append(weg);area.append(row);
@@ -3847,7 +3840,7 @@ function beatZeitHinweis(r){
 // true = es kann geplant werden. false = eine Zeile braucht den Nutzer.
 async function beatAutomatik(neu=false){
   const script=$('szenen').value, namen=echteNamen();
-  if(projektArt()!=='kurzfilm'||!beatAuto||!script.trim()||(!neu&&beatAktuell()))return true;
+  if(projektArt()!=='kurzfilm'||!script.trim()||(!neu&&beatAktuell()))return true;
   if(!neu&&beatRows.some(a=>!a.quelle)&&!confirm(uiText('Das Drehbuch hat sich geändert. Von Hand erstellte Liste durch eine neue ersetzen?','The script has changed. Replace the manual list with a new one?')))return false;
   const r=await api('/api/handlung',{...beatDaten(),analyse:true,neu,szenen:script,namen,requisit_namen:beatProps,dauer:+$('dauer').value});
   if(script!==$('szenen').value)return false;
@@ -4050,12 +4043,6 @@ $('beatAnsehen').onclick=async()=>{
   if(neu&&!confirm(uiText('Bewegungen neu erstellen? Eigene Änderungen gehen verloren.','Create the movements again? Your edits will be lost.')))return;
   try{await beatAutomatik(neu);$('beatKlapp').open=true;}catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
 };
-$('beatAuto').onchange=()=>{
-  if(!$('beatAuto').checked&&beatRows.length&&!confirm(uiText('Vorbereitete Bewegungen verwerfen?','Discard the prepared movements?'))){$('beatAuto').checked=true;return;}
-  beatAuto=$('beatAuto').checked;
-  if(!beatAuto){beatRows=[];beatRuhend=[];beatRequired=false;beatOriginal='';}
-  beatAendern();beatZeigen();
-};
 $('beatAnalyse').onclick=()=>beatPruefen(true);
 $('beatOk').onclick=()=>beatPruefen(false);
 $('beatPlus').onclick=()=>{
@@ -4102,7 +4089,7 @@ $('umschreibKnopf').onclick = async () => {
     beatRequired=true;
     $('szenen').value = d.text;
     beatAendern();beatZeigen();
-    if(EASY.aktiv){beatAuto=true;await beatAutomatik();}
+    if(EASY.aktiv)await beatAutomatik();
     else if(!beatRows.length&&$('beatZiel').value==='ollama') await beatPruefen(true);
     $('umschreibInfo').textContent = '✅ Umgeschrieben. Bitte durchlesen und anpassen. ' + (d.hinweis ? 'KI: ' + d.hinweis + ' ' : '') + (d.warnungen || []).map(w => '⚠️ ' + w).join(' ');
     szenenInfo();

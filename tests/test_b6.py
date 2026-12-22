@@ -83,6 +83,7 @@ class TestB6(unittest.TestCase):
         p = projekt(BECHER)
         p["briefing"] = "Regieentscheidungen\nDino steht vor der Theke."
         liste, _ = kurzregie.planen(Modell(), dict(p, namen=["Bernd", "Dino"]))
+        self.assertIn("Dino points at his own chest", [a["en"] for a in liste])
         p.update(beats=liste, beat_script=BECHER, beat_required=True)
         handlung.pruefen(p)
         handlung.budget(p)

@@ -329,6 +329,9 @@ def planen(client, p, fortschritt=None):
         for i, (teil, _) in enumerate(paare):
             saetze, typ, danach = fertig.get(i + 1, ([], _typ(teil, ""), ""))
             en = ". ".join(saetze)
+            # Ohne Körperteil zeigt H3 oft auf das Gegenüber (Testvideo 22.12.2026).
+            en = re.sub(r"\b(points\b[^.]*?) at (him|her|it)self\b",
+                        lambda m: m[1] + " at " + {"him": "his", "her": "her", "it": "its"}[m[2]] + " own chest", en)
             # 'a figure' ist ab der zweiten Nennung dieselbe Figur.
             if m := re.match(r"(?:A|An) ([\w -]+?) (?=\w+s\b)", en):
                 if m[1] in bekannt:
