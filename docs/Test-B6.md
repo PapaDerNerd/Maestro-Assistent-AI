@@ -40,7 +40,8 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Fehler im Prompt, behoben: Jokers Platz und die Kamerafahrt fehlten (`_nur_ort`), Joker ohne Aussehen, Harley stand trotz Abgang im Endzustand, „swaps her hand“ ohne Ersatzteil.
 - Freigabe stoppt jetzt bei benannten Gästen ohne Aussehen (`steckbrief.gaeste_ohne_aussehen`).
 - Bestehende Handlungslisten bleiben unverändert, bis in Schritt 2 „Neu erstellen“ geklickt wird.
-- Offen: Baseballschläger am Anfang, steht nicht im Prompt. Vermutlich aus dem Referenzbild. Neue Regeln noch nicht mit echtem Ollama geprüft.
+- Wiederholung mit B6o (Seed 252837150): Joker auf dem Steg, Kamerarückfahrt, Seil, Abgang nach oben, Batman allein. Kein Baseballschläger. Schwach: Ersatzhand sieht aus wie die alte, keine erkennbare Winde. B6p übernimmt die Beschreibung der Ersatzhand (`_ersatzteile`).
+- Erster Lauf: Baseballschläger am Anfang, steht nicht im Prompt. Vermutlich aus dem Referenzbild. Neue Regeln noch nicht mit echtem Ollama geprüft.
 
 ## Offen
 

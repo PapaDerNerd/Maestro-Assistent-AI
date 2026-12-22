@@ -362,6 +362,17 @@ class GastUndFinaleTest(unittest.TestCase):
         self.assertEqual(liste[1]["zustand"], "harley wears the prosthetic hand with a raised middle finger")
         self.assertIn("pulls off her own hand", liste[1]["en"])
 
+    def test_tausch_behaelt_beschreibung(self):
+        for en, ding in [
+                ("harley pulls out a skin-colored replacement hand with an outstretched middle finger",
+                 "skin-colored replacement hand with an outstretched middle finger"),
+                ("harley pulls a yellow spare hand with a middle finger out of her pocket", "yellow spare hand with a raised middle finger"),
+                ("harley takes the spare hand from her pocket", "spare hand")]:
+            with self.subTest(en=en):
+                liste = [dict(en=en), dict(en="harley swaps her hand", merkmal="hand", zustand="x")]
+                kurzregie._ersatzteile(liste)
+                self.assertEqual(liste[1]["zustand"], "harley wears the " + ding)
+
 
 if __name__ == "__main__":
     unittest.main()

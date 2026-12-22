@@ -339,8 +339,9 @@ def _ersatzteile(liste):
         # "with the middle finger" beschreibt nur, dass es ihn gibt. Sichtbar ist er erst ausgestreckt.
         en = re.sub(r"\bwith (?:the|a|its|his|her) middle finger\b", "with a raised middle finger", en)
         en = re.sub(r"\bpoints (his|her|their|its) middle finger (?:at|to|toward) ", r"holds up \1 middle finger toward ", en)
-        if m := re.search(r"\b(?:pulls|takes|draws|digs|fishes) (?:out )?(?:a|an) ((?:[\w-]+ ){0,3}(hand|arm|leg|head|wig)(?: with a [\w -]+)?)", en):
-            teil[a.get("figur") or en.split()[0], m[2]] = re.sub(r" (?:from|out of|in|and)\b.*", "", m[1]).strip()
+        if m := re.search(r"\b(?:pulls|takes|draws|digs|fishes|finds|gets|brings) (?:out )?(?:a|an|the) (?:single )?"
+                          r"((?:[\w-]+,? ){0,5}?(hand|arm|leg|head|wig)\b(?: with (?:a|an|the|its) [\w -]+)?)", en):
+            teil[a.get("figur") or en.split()[0], m[2]] = re.sub(r" (?:from|out|in|and|of)\b.*", "", m[1]).strip()
         m = re.fullmatch(r"([\w-]+(?: [A-Z][\w-]+)*) (?:swaps|exchanges|replaces|changes) (his|her|their|its) (?:\w+ )?(hand|arm|leg|head|wig)", en)
         if m and a.get("merkmal") == m[3]:
             ding = next((d for (f, t), d in reversed(teil.items()) if t == m[3] and (f == m[1] or m[1].startswith(f))), "replacement " + m[3])
