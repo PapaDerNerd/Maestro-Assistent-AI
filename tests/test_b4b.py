@@ -33,3 +33,25 @@ class TestB4b(unittest.TestCase):
         updates=[]
         handlung.vorschlag(Mock(json_chat=modell),projekt(FILM),lambda i,n:updates.append((i,n)))
         self.assertEqual(updates,[(i,11) for i in range(1,12)])
+
+    def test_blick_zum_partner(self):
+        p=fall()
+        p["beats"][0]["blick"]="Mira looks at Kai"
+        t=bauen(p,[dict(nr=1),dict(nr=2)])
+        self.assertIn("face each other",t.split("</d>")[0])
+
+    def test_uebergabe_aus_feldern(self):
+        from test_dialogplan import BECHER
+        p=projekt(BECHER)
+        p["briefing"]="Regieentscheidungen\nDino steht vor der Theke."
+        rows=[dict(aktion(1,"Bernd lifts the mug"),vorgang="lift",objekt="Glühweinbecher",von="Bernd"),
+              aktion(2,"Dino points at himself",0,2),
+              dict(aktion(3,"Bernd offers the mug",0,3),vorgang="pass",objekt="Glühweinbecher",von="Bernd",zu="Dino")]
+        p.update(beats=rows,beat_script=BECHER)
+        handlung.budget(p)
+        t=bauen(p,[dict(nr=i) for i in [1,2,3]])
+        self.assertIn("In silence, Bernd hands the single red mug to Dino, who takes it",t)
+        self.assertIn("Dino holds the single red mug",t.split("Final state:")[-1])
+        self.assertNotIn("offers",t)
+        p["prompts"]=[dict(video_prompt=t)]
+        kontinuitaet.pruefe_freigabe(p)

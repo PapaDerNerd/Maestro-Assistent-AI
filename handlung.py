@@ -41,6 +41,16 @@ def blickwechsel(p,nr):
                for a in clipaktionen(p,nr))
 
 
+def abgewandt(aktionen,figuren):
+    for a in aktionen:
+        if not blickwechsel(dict(beats=[a]),1):
+            continue
+        blick=a.get("blick") or a["en"]
+        if not any(re.search(r"\b(?:at|towards?) "+re.escape(n)+r"[.! ]*$",blick,re.I) for n in figuren):
+            return True
+    return False
+
+
 def pruefen(p, entwurf=False):
     if p.get("szenen") and (p.get("idee_original") or p.get("beats")):
         def dialoge(szenen):
@@ -100,6 +110,8 @@ def pruefen(p, entwurf=False):
         if drehbuch.platzhalter(a.get("text")) or drehbuch.platzhalter(a.get("en")) or any(
                 a.get(k) and drehbuch.platzhalter(a[k]) for k in ("ziel","blick","ende")):
             stop("Konkrete Bewegung fehlt.", "Missing concrete movement.")
+        if any(not isinstance(a.get(k,""),str) for k in ("figur","merkmal","zustand","von","zu","objekt","vorgang")) or type(a.get("abwesend",False))!=bool:
+            stop("Ungültige Handlung.", "Invalid action.")
         wert=a.get("zustand","")
         if (wert or a.get("abwesend")) and (not a.get("figur","").strip() or
                 (wert and (a.get("abwesend") or len(wert)>110 or bewegung.unbrauchbar(wert,namen,dialog)
@@ -148,7 +160,7 @@ def schaetzung(liste,reden):
 def zeit(liste,reden,dauer):
     rede = drehbuch.sprechdauer(reden)
     bedarf = schaetzung(liste,reden)
-    if bedarf < dauer:
+    if bedarf < dauer and not math.isclose(bedarf,dauer):
         return "",False
     clips=max(2,math.ceil(bedarf/max(1,dauer)))
     grenze = ""
@@ -159,7 +171,7 @@ def zeit(liste,reden,dauer):
         key=liste[schnitt-1]["id"]
         grenze=msg(f" · möglicher Schnitt nach {key}", f" · possible cut after {key}")
     return msg(f"Sprache {rede:.1f} s, gesamt ca. {bedarf:.1f} s bei {dauer:.1f} s. Vorschlag {clips} Clips",
-               f"Speech {rede:.1f} s, estimated total {bedarf:.1f} s in {dauer:.1f} s. Consider {clips} clips")+grenze,rede>dauer or bedarf>=1.5*dauer
+               f"Speech {rede:.1f} s, estimated total {bedarf:.1f} s in {dauer:.1f} s. Consider {clips} clips")+grenze,rede>dauer or bedarf>=1.5*dauer or math.isclose(bedarf,1.5*dauer)
 
 
 def budget(p):

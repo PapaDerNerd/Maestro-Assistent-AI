@@ -17,10 +17,17 @@ def vorschlag(a):
 def wechsel(a,obj,namen):
     text=a["en"]
     art=a.get("vorgang","")
-    verb=next((v for v,rx in VERBEN.items() if re.search(r"\b(?:"+rx+r")\b",text,re.I)), "")
+    # Ein fallender Gegenstand ist selbst das Subjekt. Kein Geber.
+    if not art and re.match(r"^(?:A|The) [\w -]+ drops (?:from|out of|onto)\b",text,re.I):
+        return None
+    treffer=[(m.start(),v) for v,rx in VERBEN.items()
+             if (m:=re.search(r"\b(?:"+rx+r")\b",text,re.I))]
+    verb=min(treffer)[1] if treffer else ""
     if not art:
         art=verb
     if not art:
+        if a.get("objekt") or a.get("von") or a.get("zu"):
+            raise ValueError(a["id"]+" · "+handlung.msg("Requisit, Geber und Ziel prüfen.","Check prop, giver and destination."))
         return None
     wahl=a.get("objekt","").strip().casefold()
     kandidaten=[k for k,o in obj.items() if (wahl in (o.de.casefold(),k.casefold(),o.en.casefold()) if wahl
@@ -41,7 +48,7 @@ def wechsel(a,obj,namen):
     ziel=a.get("zu") or ""
     if not o.en:
         return None
-    if not von:
+    if not von or (art in ("lift","hold") and ziel and ziel.casefold()!=von.casefold()):
         fehler()
     ding="the single "+o.farbe+o.en
     if art=="pass":
@@ -71,18 +78,29 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
         if w:
             k,art,von,ziel,satz=w
             alt=stand.get(k,obj[k].start)
-            if art in ("pass","drop","place") and alt and alt!=von:
+            if alt and alt!=von and (not alt.startswith("on ") or art in ("pass","drop","place")):
                 raise ValueError(a["id"]+" · "+handlung.msg("Besitzwechsel prüfen.","Check ownership change."))
-            if art=="lift" and alt and alt.startswith("on "):
-                satz=f"Initially the single {obj[k].farbe}{obj[k].en} rests {alt}. "+satz
-            if alt:
+            vor_rede=t["dialog"] and not a["nach"] and a["zeit"]!="parallel"
+            kurz=any(d.get("emotion") not in (None,"neutral") for d in t["reden"])
+            if art=="pass" and vor_rede:
+                satz=("Before speaking, " if kurz else "In silence, ")+satz
+                if t["fenster"]:
+                    satz=satz.replace(" to "+ziel+","," through the window to "+ziel+",")
+                    if not kurz:
+                        satz+=" before anyone speaks"
+            if art=="lift":
+                if alt and alt.startswith("on "):
+                    satz=f"{ziel} pauses. "+satz.replace(ziel+" lifts",ziel+" then lifts",1)
+                if vor_rede:
+                    satz+=" before speaking" if kurz else " in silence"
+            if alt and k not in t["aktionen"]:
                 t["vor"].setdefault(k,alt)
             stand[k]=ziel
             t["aktionen"][k]=art
             s=handlung.satz(dict(a,en=satz))
         t["saetze"][a["id"]]=s
-        figur=a.get("figur","").strip()
-        merkmal=a.get("merkmal","").strip()
+        figur=a.get("figur","").strip().casefold()
+        merkmal=a.get("merkmal","").strip().casefold()
         wert=a.get("zustand","").strip(" .")
         if a.get("abwesend"):
             for key in list(zustaende):
@@ -90,7 +108,7 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
                     del zustaende[key]
             zustaende[figur,""]=""
             for k in list(stand):
-                if stand[k]==figur:
+                if stand[k].casefold()==figur:
                     del stand[k]
         elif figur:
             zustaende.pop((figur,""),None)
@@ -102,7 +120,7 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
 
 
 def sichtbar(z):
-    return [v for v in z.values() if v]
+    return list(dict.fromkeys(v for v in z.values() if v))
 
 
 def abwesend(z):

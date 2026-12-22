@@ -180,6 +180,7 @@ def ablauf(p,nr,einzeln=False):
     personen=r"\b(?:"+"|".join(map(re.escape,sorted(namen,key=len,reverse=True)))+r")\b" if namen else r"(?!)"
     import regieliste
     besitz,zustaende={},{}
+    gesehen={}
     stand, pos, folge={}, {}, []
     for index,s in enumerate(sz):
         t=s["text"]
@@ -235,6 +236,12 @@ def ablauf(p,nr,einzeln=False):
             if p.get("beats"):
                 clip=p.get("beat_slots",{}).get(f"{index+1}.{j+1}",clip)
                 takt=dict(zeile=j+1,dialog=d,nr=index+1,position=dict(pos),szene=t if not j else "")
+                import dialogplan
+                gesehen[clip]=gesehen.get(clip,0)+int(bool(d))
+                i=max(1,gesehen[clip])
+                positionen=p.get("standorte",{}).get(str(clip),{}).get(str(i),{})
+                takt["fenster"]=any(r.startswith("Seen from outside, ") for r in dialogplan.verankern(p,positionen)[1])
+                takt["reden"]=plan.get(str(clip),[])
                 if ids:
                     takt["beat_ids"]=[ids[j]]
                 regieliste.fortschreiben(p,takt,obj,namen,besitz,zustaende)
@@ -358,7 +365,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         import dialogplan,regieliste
         if p.get("beats"):
             weg=regieliste.abwesend(x["anfang"])
-            figuren=[n for n in figuren if n.casefold() not in weg]
+            figuren=[n for n in dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)) if n.casefold() not in weg]
             x["position"]={n:v for n,v in x["position"].items() if n.casefold() not in weg}
         verortet,barrieren=dialogplan.verankern(p,x["position"])
         position=[n+" "+v for n,v in verortet.items()]
@@ -543,7 +550,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         if not fest and i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
             vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
         if p.get("beats") and handlung.blickwechsel(p,nr):
-            if x["dialog"] and len(figuren)==2 and not handlung.blickwechsel(dict(p,beats=geplant),nr):
+            blick=handlung.am_takt(p,x)
+            if x["dialog"] and len(figuren)==2 and not handlung.abgewandt(blick,figuren):
                 vor.append(" and ".join(figuren)+" face each other in three-quarter profile, not the camera")
         elif i==0 and len(figuren)==2 and any(t["dialog"] for t in takte) and not handlung.blickwechsel(p,nr):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
