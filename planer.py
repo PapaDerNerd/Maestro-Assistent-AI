@@ -422,7 +422,7 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
     clip_sprache = ""
     if alle:
         import drehbuch
-        clip_sprache = drehbuch.sprache(alle)
+        clip_sprache = antwort.get("_projektsprache") or drehbuch.sprache(alle)
     kurz = mit_ton and antwort.get("_dialogtakt") and any(
         x.get("emotion") not in (None, "neutral") for s in shots for x in s.get("dialoge") or [])
     hat_dialog = False
@@ -897,6 +897,7 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     ergebnis["shots"] = shots
     import drehbuch
     ergebnis["_dialogsprache"] = drehbuch.auswahl(projekt)
+    ergebnis["_projektsprache"] = drehbuch.projektsprache(projekt)
     ergebnis["_kurzfilm"] = True
     ergebnis["_stimmen"] = projekt.get("stimmen_audio") or {}
     aus = _antwort_aufbereiten(ergebnis, fenster, mit_ton=True, format_=projekt.get("format", ""))

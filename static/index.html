@@ -2889,6 +2889,15 @@ function markieren(ta, warnungen){
 }
 function warnBinden(ta){
   const td = ta.closest('td');
+  td.querySelectorAll('.warnliste [data-sprachziel]').forEach(b=>b.onclick=ev=>{
+    ev.stopPropagation();
+    const m=[...ta.value.matchAll(/<d>[^]*?<\/d>/gi)][Number(b.dataset.zeile)];
+    if(!m||m[0]!==b.dataset.fund)return alert(uiText('Bitte Änderungen erneut prüfen lassen.','Please recheck changes.'));
+    const neu=m[0].replace(/^(<d>\s*)(?:\[[^\]]+\])?/i,'$1['+b.dataset.sprachziel+']');
+    ta.setRangeText(neu,m.index,m.index+m[0].length,'select');
+    ta.dispatchEvent(new Event('input',{bubbles:true}));
+    b.disabled=true;
+  });
   td.querySelectorAll('.warnliste [data-stelle]').forEach(d => d.onclick = ev => { if (ev.target.tagName !== 'BUTTON') zurStelle(d); });
   td.querySelectorAll('.warnliste [data-fix]').forEach(b => b.onclick = ev => { ev.stopPropagation(); promptKorrigieren(ta, b.dataset.fix === 'alle' ? null : [b.dataset.fix]); });
 }
@@ -2963,7 +2972,7 @@ function tokenStand(box,text,entwurf=false){
 }
 function warnHtml(liste, mitKnoepfen = true){
   const auto = (liste || []).filter(w => w.korrigierbar).length;
-  return (liste || []).map(w => `<div class="w-${w.stufe}"${w.stellen && w.stellen.length ? ` data-stelle="${esc(JSON.stringify(w.stellen))}" title="Klicken: Stelle im Prompt markieren"` : ''}>${w.stufe === 'rot' ? '🔴' : '🟡'} <span>${esc(w.text)}</span>${w.fund ? ` <i>(„${esc(w.fund)}“)</i>` : ''}${mitKnoepfen && w.korrigierbar ? ` <button class="knopf zweit" style="margin:0 0 0 4px;padding:0 6px;font-size:11px" data-fix="${w.regel}" title="Nur diese Stelle korrigieren">🔧</button>` : ''}</div>`).join('')
+  return (liste || []).map(w => `<div class="w-${w.stufe}"${w.stellen && w.stellen.length ? ` data-stelle="${esc(JSON.stringify(w.stellen))}" title="Klicken: Stelle im Prompt markieren"` : ''}>${w.stufe === 'rot' ? '🔴' : '🟡'} <span>${esc(w.text)}</span>${w.fund ? ` <i>(„${esc(w.fund)}“)</i>` : ''}${mitKnoepfen && w.sprachziel ? ` <button class="knopf zweit" data-sprachziel="${esc(w.sprachziel)}" data-zeile="${w.zeile}" data-fund="${esc(w.fund)}">${uiText('Ändern auf','Change to')} [${esc(w.sprachziel)}]</button>` : ''}${mitKnoepfen && w.korrigierbar ? ` <button class="knopf zweit" style="margin:0 0 0 4px;padding:0 6px;font-size:11px" data-fix="${w.regel}" title="Nur diese Stelle korrigieren">🔧</button>` : ''}</div>`).join('')
     + (mitKnoepfen && auto ? `<button class="knopf zweit" style="margin:4px 0 0;padding:3px 10px;font-size:12px" data-fix="alle">🔧 ${auto > 1 ? 'Alle ' + auto + ' Stellen' : 'Stelle'} automatisch korrigieren</button>` : '')
     + (mitKnoepfen && (liste || []).some(w => !w.korrigierbar) ? '<div class="hinweis" style="font-size:11px">Ohne 🔧: bitte selbst entscheiden und ändern.</div>' : '');
 }
