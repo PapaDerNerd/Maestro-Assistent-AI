@@ -2,6 +2,10 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.2.2 (22.12.2026)
+
+Kurze Dialogzeilen berücksichtigen die Projektsprache. Die Promptprüfung bietet eine Korrektur pro Sprachmarke an.
+
 ## 2.2.1 (21.12.2026)
 
 - Im neuen Easy-Schritt 4 und in der Profi-Ansicht unter der Besetzung kannst du Ortsplan und feste Gegenstände vor der KI-Regie festlegen. Der Schritt ist optional.
