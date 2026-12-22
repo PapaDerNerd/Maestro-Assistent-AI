@@ -136,16 +136,16 @@ class EasyTest(unittest.TestCase):
         js+=r'''
 const assert=require("node:assert/strict"), EASY={aktiv:true};
 const select=()=>({options:[{value:'ollama'},{value:'chatgpt'}],dataset:{},value:'chatgpt',onchange(){}});
-const el={planerWahl:select(),regieZiel:select(),planerAuto:{},c_externe_chats:{checked:false}}, $=k=>el[k];
+const beatWahl=()=>{};const el={beatZiel:select(),planerWahl:select(),regieZiel:select(),planerAuto:{},c_externe_chats:{checked:false}}, $=k=>el[k];
 const document={body:{classList:{toggle(){}}}},projektArt=()=>'kurzfilm',uiText=x=>x;
 const db=drehbuchZerlegen("1. Dino steht da.\nDino (empört): Klein?",["dino"]);
 assert.equal(db.dialoge[0].text,"Klein?");
 assert.equal(db.dialoge[0].emotion,"empört");
 assert.equal(sprecherErsetzen("Dino (empört): Klein?","Dino","Max"),"Max (empört): Klein?");
 ollamaDa=true;chatOptionen(db);
-assert.equal(el.planerWahl.value,"ollama");assert(el.regieZiel.options[1].disabled);
+assert.equal(el.planerWahl.value,"ollama");assert(el.regieZiel.options[1].disabled);assert(el.beatZiel.options[1].disabled);
 el.c_externe_chats.checked=true;chatOptionen(db);
-assert(!el.regieZiel.options[1].disabled);assert(el.planerWahl.disabled);
+assert(!el.regieZiel.options[1].disabled);assert(!el.beatZiel.options[1].disabled);assert(el.planerWahl.disabled);
 chatOptionen({dialoge:[],szenen:["Tom übergibt das Buch."]});assert(el.planerWahl.disabled);
 chatOptionen({dialoge:[],szenen:["Tom liest."]});assert.equal(el.planerWahl.value,"chatgpt");
 ollamaDa=false;chatOptionen(db);assert(!el.planerWahl.disabled);

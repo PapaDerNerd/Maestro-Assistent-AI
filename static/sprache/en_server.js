@@ -493,7 +493,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Übergabe": "Transfer",
 "Figur und kurzen positiven Zustand prüfen.": "Check actor and short positive state.",
 "Requisit, Geber und Ziel prüfen.": "Check prop, giver and destination.",
-"Besitzwechsel prüfen.": "Check ownership change."
+"Besitzwechsel prüfen.": "Check ownership change.",
+"Handlungsliste fehlt.": "Missing action list."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

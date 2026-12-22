@@ -9,6 +9,12 @@ ausdrücklicher Erlaubnis des Autors.
 The source code is published for viewing only. Use, redistribution or modification only with
 the author's explicit permission.
 
-Maestro (Blizaine) und die verwendeten Modelle stehen unter eigenen Lizenzen und sind nicht Teil
-dieses Projekts. / Maestro (Blizaine) and the models used have their own licences and are not part
-of this project.
+Maestro (Blizaine), WanGP (deepbeepmeep) und die verwendeten Modelle sind separat
+lizenziert und gehören nicht zu diesem Projekt.
+
+Maestro (Blizaine), WanGP (deepbeepmeep) and the models used are licensed separately
+and are not part of this project.
+
+Maestro  https://github.com/Blizaine/Maestro
+WanGP    https://github.com/deepbeepmeep/Wan2GP
+Lizenz / License  https://github.com/Blizaine/Maestro/blob/main/app/LICENSE.txt

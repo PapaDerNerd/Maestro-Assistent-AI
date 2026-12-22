@@ -19,6 +19,10 @@ Agent-Access-Schnittstelle (Local MCP)**, ohne Klick-Automatisierung.
 
 ---
 
+### Grundlage
+
+Der Assistent steuert [Maestro](https://github.com/Blizaine/Maestro) über Local MCP. Maestro nutzt [WanGP](https://github.com/deepbeepmeep/Wan2GP) für die Medienerzeugung. Beide Projekte sind separat lizenziert. [Lizenz im Maestro-Repository](https://github.com/Blizaine/Maestro/blob/main/app/LICENSE.txt)
+
 ## Inhalt
 [Was er kann](#was-er-kann) · [So läuft ein Projekt](#so-läuft-ein-projekt) · [Screenshots](#screenshots) ·
 [Voraussetzungen](#voraussetzungen) · [Installation](#installation) · [Updates](#updates) ·
@@ -162,6 +166,11 @@ Sie laufen bei jedem Push automatisch unter Windows (Python 3.10 und 3.12). Im P
 
 <a name="english"></a>
 ## English
+
+### Based on
+
+The assistant controls [Maestro](https://github.com/Blizaine/Maestro) through Local MCP. Maestro uses [WanGP](https://github.com/deepbeepmeep/Wan2GP) for media generation. Both projects are licensed separately. [License in the Maestro repository](https://github.com/Blizaine/Maestro/blob/main/app/LICENSE.txt)
+
 
 **Maestro Assistent AI** is a local AI director's assistant for [Maestro](https://github.com/Blizaine/Maestro)
 (Pinokio, by Blizaine). From your song or script, images and characters it plans a music video or short film, writes

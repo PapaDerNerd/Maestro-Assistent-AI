@@ -421,6 +421,14 @@ def post(h, url, body):
             return h._json(briefing.antwort_lesen(body.get("text", "")))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
+    if url.path in ("/api/handlung_auftrag","/api/handlung_antwort"):
+        import handlung_chat
+        try:
+            if url.path.endswith("_auftrag"):
+                return h._json(dict(auftrag=handlung_chat.auftrag(body)))
+            return h._json(dict(beats=handlung_chat.lesen(body)))
+        except (ValueError,TypeError,KeyError,AttributeError) as e:
+            return h._json({"fehler":str(e)},400)
     if url.path == "/api/handlung":
         import handlung
         try:

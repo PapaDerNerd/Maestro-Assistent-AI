@@ -261,6 +261,8 @@ PROMPT_SCHEMA = {
     "required": ["label", "shots", "image_prompt", "prompt_de"],
 }
 
+# Gekürzte Promptregeln, abgeleitet aus der Maestro-Anleitung für MiniMax H3.
+# https://github.com/Blizaine/Maestro/blob/main/app/services/llm_guides/enhance/minimax_h3_video.md
 H3_REGELN = """How MiniMax H3 prompts work (official Maestro guide, condensed):
 - Characters with a FIXED LOOK: the assistant inserts their exact look into every clip. Do NOT describe their
   clothing, hair or accessories yourself (no "wearing …", no colours of their outfit) – only actions and positions.

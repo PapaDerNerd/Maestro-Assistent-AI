@@ -511,6 +511,15 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <section id="beatPanel">
         <h3 id="beatTitel"></h3><details id="beatQuelle"><summary></summary><p id="beatOriginal" style="white-space:pre-wrap"></p></details>
         <p id="beatHilfe" class="hinweis"></p><div id="beatRows"></div>
+        <select id="beatZiel" aria-label="KI" style="width:auto"><option value="ollama">Ollama</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select>
+        <section id="beatChat" class="karte" hidden>
+          <p id="beatChatInfo" class="hinweis"></p>
+          <button type="button" class="knopf zweit" id="beatKopie"></button>
+          <details><summary id="beatVorschau"></summary><textarea id="beatAuftrag" readonly rows="6"></textarea></details>
+          <textarea id="beatAntwort" rows="5"></textarea>
+          <button type="button" class="knopf" id="beatImport"></button>
+          <p role="status" id="beatMeldung"></p>
+        </section>
         <button id="beatAnalyse" class="knopf zweit"></button>
         <button id="beatPlus" class="knopf zweit"></button>
         <button id="beatOk" class="knopf"></button>
@@ -1271,6 +1280,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <section class="seite" id="hilfe">
   <div class="karte">
     <div class="inhalt"><a href="#hEinrichtung">🛠 Einrichtung</a><a href="#hAblauf">🎬 Ablauf &amp; Funktionen</a><a href="#hProbleme">🩺 Wenn etwas nicht klappt</a><a href="#hVersionen">🆕 Neu in dieser Version</a></div>
+  </div>
+  <div class="karte">
+    <h2 id="hGrundlage">Grundlage</h2>
+    <p>Der Assistent steuert Maestro über Local MCP. Maestro nutzt WanGP für die Medienerzeugung. Beide Projekte sind separat lizenziert.</p>
+    <p><a href="https://github.com/Blizaine/Maestro" target="_blank" rel="noopener noreferrer">Maestro</a> ·
+    <a href="https://github.com/deepbeepmeep/Wan2GP" target="_blank" rel="noopener noreferrer">WanGP</a> ·
+    <a href="https://github.com/Blizaine/Maestro/blob/main/app/LICENSE.txt" target="_blank" rel="noopener noreferrer">Lizenz im Maestro-Repository</a></p>
   </div>
   <div class="karte">
     <h2 id="hEinrichtung">Einrichtung (einmalig)</h2>
@@ -2220,6 +2236,7 @@ $('oeffnenKnopf').onclick = async () => {
     if (!d) { $('speicherInfo').textContent = '❌ Projekt nicht gefunden.'; return; }
     if(!d.kulisse_leer && !d.kulisse_fest && r.projekt && (r.projekt.ortsplan?.length||r.projekt.gegenstaende?.length))
       Object.assign(d,{ortsplan:r.projekt.ortsplan,gegenstaende:r.projekt.gegenstaende,ortsplan_bild:r.projekt.ortsplan_bild});
+    d.beatProps=r.projekt?.requisit_namen||d.beatProps||{};
     const fehlen = await formularSetzen(d);
     $('speicherInfo').textContent = `📂 „${n}“ geöffnet` + (d.gespeichert ? ` (Stand ${d.gespeichert})` : ' (aus dem letzten Plan übernommen)') +
       (fehlen.length ? ` ⚠️ ${fehlen.length} Bild(er) nicht mehr im Medienordner: ` + fehlen.map(name).join(', ') : '');
@@ -2702,6 +2719,7 @@ function planZeigen(p){
       b.type='button'; b.onclick=()=>pruefenStart({projekt:p.name,de,alt,neu:input.value});
     }
   }
+  if(p?.requisit_namen && p.name===$('name').value)beatProps=p.requisit_namen;
   if(p?.requisit_namen && p.konzept?.motive) $('k_motive').value=p.konzept.motive.join('\n');
   lookInfo();
   if (planBasis === null) planBasis = entwurf();
@@ -3676,12 +3694,15 @@ const VORLAGEN = {
   action: "1. Totale: Ort, Wetter, Stimmung, {A} läuft auf die Kamera zu\n2. Nahaufnahme: {A} bleibt stehen und blickt sich um\n3. Etwas passiert: eine Tür fliegt auf, ein Verfolger taucht auf\n4. {A} rennt los, die Kamera folgt von der Seite\n5. Schlussbild: {A} in Sicherheit, atmet durch",
   werbung: "1. Problem: {A} ärgert sich über etwas Alltägliches\n2. Das Produkt erscheint groß im Bild\n3. {A} benutzt es und lächelt\n{A}: Kurzer Werbesatz!\n4. Produkt in der Mitte, ruhiger Hintergrund"
 };
+let beatProps={},beatKontext="";
 let beatRequired=false, beatOriginal='', beatScript='', beatRows=[], beatNext=1;
 function beatDaten(){
   if(projektArt()!=='kurzfilm')return {};
   return {beat_required:beatRequired,idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
 }
 function beatLaden(p){
+  beatProps=p.beatProps||p.requisit_namen||{};
+  $('beatZiel').value='ollama';beatWahl();
   beatRequired=!!p.beat_required;
   beatOriginal=p.idee_original||'';
   beatRows=structuredClone(p.beats||[]);
@@ -3743,6 +3764,7 @@ function beatZeigen(){
       <details ${a.blick||a.ziel||a.ende||a.gast||a.sekunden?'open':''}><summary>${t('Bewegungsregie · optional','Movement direction · optional')}</summary>
       <p class="hinweis">${t('Oben Figur, Körperteil und Bewegung angeben. Hier bei Bedarf je einen kurzen englischen Satz ergänzen.','Specify actor, body part and movement above. Add one short English sentence per field if needed.')}</p>
       <div class="zeile3">${field('ziel',t('Richtung und Ziel','Direction and target'))}${field('blick',t('Blickrichtung','Gaze'))}${field('ende',t('Sichtbares Ergebnis','Visible outcome'))}</div>
+      <label><input type="checkbox" name="ortwechsel" style="width:auto"> ${t('Ortswechsel','Location change')}</label>
       <label><input type="checkbox" name="gast" style="width:auto"> ${t('Weitere Person tritt auf','Another person enters')}</label>
       <label>${t('Eigene Zeitreserve in Sekunden · leer für Automatik','Custom time reserve in seconds · blank for automatic')}<input type="number" min="0.1" max="300" step="0.1" name="sekunden"></label></details>
       <label>${t('Zeitbedarf','Timing')}<select name="zeit"></select></label>`;
@@ -3790,9 +3812,61 @@ function beatZeigen(){
         beatAendern();beatZeigen();
       };
     }
+    const frage=document.createElement('p');frage.className='w-gelb';
+    function zustandFrage(){
+      const tausch=/^(austausch|swap|tausch)$/i.test(a.typ?.trim())||/\b(swaps|replaces|exchanges)\b/i.test(a.en);
+      const ort=a.gast||a.ortwechsel||/^(auftritt|arrival|rettung|rescue|ortswechsel|relocation)$/i.test(a.typ?.trim());
+      frage.hidden=!!((a.figur?.trim()&&(a.abwesend||a.zustand?.trim()))||!(tausch||ort));
+      frage.textContent=tausch?t('Was ist nach dem Austausch anders? Figur und bleibenden Zustand prüfen.','What changes after the swap? Review the character and lasting state.'):t('Wer ist danach wo zu sehen? Position oder Verlassen des Bildes prüfen.','Who is visible where afterwards? Check the new position or exit.');
+    }
+    row.append(frage);row.addEventListener('input',zustandFrage);zustandFrage();
     area.append(row);
   });
 }
+function beatWahl(){
+  const ziel=$('beatZiel').value;
+  $('beatChat').hidden=ziel==='ollama';
+  $('beatAnalyse').hidden=ziel!=='ollama';
+  beatKontext='';
+  for(const id of ['beatAntwort','beatAuftrag'])$(id).value='';
+  $('beatMeldung').textContent='';
+  $('beatChatInfo').textContent=uiText('Der Auftrag enthält Originalidee, Drehbuch, Namen und Requisiten. Im Chat einfügen und die komplette JSON-Antwort hier prüfen.','The request includes the original idea, script, names and props. Paste it in chat and check the full JSON response here.');
+  $('beatKopie').textContent=uiText('Auftrag kopieren und ','Copy request and open ')+(KI[ziel]?.name||'')+uiText(' öffnen','');
+  $('beatVorschau').textContent=uiText('Auftrag ansehen','View request');
+  $('beatAntwort').placeholder=uiText('JSON-Antwort einfügen','Paste JSON response');
+  $('beatImport').textContent=uiText('Antwort prüfen und als Entwurf übernehmen','Check response and use as draft');
+}
+function beatQuelleDaten(){
+  return {szenen:$('szenen').value,idee_original:beatOriginal||$('szenen').value,namen:echteNamen(),requisit_namen:beatProps,dauer:+$('dauer').value};
+}
+$('beatZiel').onchange=beatWahl;
+beatWahl();
+async function beatChatAktion(importieren){
+  const ziel=$('beatZiel').value, daten=beatQuelleDaten(),stand=JSON.stringify(daten),info=$('beatMeldung');
+  const vorher=JSON.stringify(beatRows);
+  info.className='hinweis';info.textContent='';
+  if(!daten.szenen.trim())return info.textContent=uiText('Erst Drehbuch eintragen.','Enter a script first.');
+  if(importieren&&beatKontext!==stand)return info.textContent=uiText('Auftrag bitte für den aktuellen Stand kopieren.','Copy the request for the current script.');
+  try{
+    const r=await api(importieren?'/api/handlung_antwort':'/api/handlung_auftrag',{...daten,antwort:importieren?$('beatAntwort').value:''});
+    if(ziel!==$('beatZiel').value||stand!==JSON.stringify(beatQuelleDaten())||vorher!==JSON.stringify(beatRows))return;
+    if(importieren){
+      if(beatRows.length&&!confirm(uiText('Liste durch neue Vorschläge ersetzen?','Replace list with new suggestions?')))return;
+      beatOriginal ||= daten.idee_original;
+      beatRows=r.beats;beatNext=1+Math.max(...beatRows.map(a=>Number(a.id.slice(1))));
+      beatAendern();beatZeigen();info.textContent=uiText('Entwurf übernommen. Liste prüfen und bestätigen.','Draft imported. Review and confirm the list.');
+    }else{
+      if(beatKontext!==stand)$('beatAntwort').value='';
+      beatKontext=stand;$('beatAuftrag').value=r.auftrag;
+      try{await navigator.clipboard.writeText(r.auftrag);}
+      catch{ $('beatAuftrag').parentElement.open=true;$('beatAuftrag').select();info.textContent=uiText('Bitte selbst kopieren.','Copy manually.');return;}
+      info.textContent=uiText('Kopiert. Im Chat einfügen.','Copied. Paste in chat.');
+      window.open(KI[ziel].url,'_blank','noopener');
+    }
+  }catch(e){info.className='w-rot';info.textContent=e.message;}
+}
+$('beatKopie').onclick=()=>beatChatAktion(false);
+$('beatImport').onclick=()=>beatChatAktion(true);
 async function beatPruefen(analyse){
   const script=$('szenen').value;
   if(!script.trim())return $('beatStatus').textContent=uiText('Erst Drehbuch eintragen.','Enter a script first.');
@@ -3859,7 +3933,7 @@ $('umschreibKnopf').onclick = async () => {
     beatRequired=true;
     $('szenen').value = d.text;
     beatAendern();beatZeigen();
-    if(!beatRows.length) await beatPruefen(true);
+    if(!beatRows.length&&$('beatZiel').value==='ollama') await beatPruefen(true);
     $('umschreibInfo').textContent = '✅ Umgeschrieben. Bitte durchlesen und anpassen. ' + (d.hinweis ? 'KI: ' + d.hinweis + ' ' : '') + (d.warnungen || []).map(w => '⚠️ ' + w).join(' ');
     szenenInfo();
   } catch (e) { $('umschreibInfo').textContent = '❌ ' + e; }
@@ -5111,7 +5185,7 @@ function chatOptionen(db){
   const kompakt=projektArt()==='kurzfilm' && (db.dialoge.length ||
     db.szenen.some(z=>/(?:^|[^\p{L}])(gibt|übergibt|reicht|hands|passes|gives|übernimmt|receives|accepts)(?!\p{L})/iu.test(z)));
   const auto=easy && !offline && !!kompakt;
-  for(const id of ['planerWahl','regieZiel']){
+  for(const id of ['planerWahl','regieZiel','beatZiel']){
     const sel=$(id), sperre=lokal||(id==='planerWahl'&&auto);
     for(const o of sel.options)if(o.value!=='ollama')o.hidden=o.disabled=sperre;
     const vorher=sel.value;
@@ -5120,6 +5194,7 @@ function chatOptionen(db){
     }else if(!sperre && sel.dataset.vorher){
       sel.value=sel.dataset.vorher;delete sel.dataset.vorher;
     }
+    if(id==='beatZiel'&&sel.value!==vorher)beatWahl();
     if(id==='regieZiel'&&sel.value!==vorher)sel.onchange(null,true);
     if(id==='planerWahl')sel.disabled=sperre;
   }
