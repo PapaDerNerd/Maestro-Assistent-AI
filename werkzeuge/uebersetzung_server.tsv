@@ -825,3 +825,5 @@ Prop “{}” needs a short English name in the project list, e.g. {} = a single
 Der Gegenstand „{}“ braucht in der Projektliste einen kurzen englischen Namen, z. B. {} = a single red cup.	Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.
 Testlauf auf Wunsch abgebrochen	Test run cancelled on request
 Testclip auf Wunsch abgebrochen.	Test clip cancelled on request.
+{} hat noch kein Aussehen. Bitte unter „Nebenfiguren“ eintragen und den Plan erneut prüfen lassen.	{} has no look yet. Please enter it under “Supporting characters” and check the plan again.
+{} has no look yet. Please enter it under “Supporting characters” and check the plan again.	{} has no look yet. Please enter it under “Supporting characters” and check the plan again.

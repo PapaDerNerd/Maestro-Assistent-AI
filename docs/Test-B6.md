@@ -34,6 +34,14 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Die Antworten in `tests/qwen_b6.json` stammen vom echten qwen3:8b (temperature 0, num_ctx 8192).
 - Bernd/Dino und Batman/Harley laufen mit automatischer Liste bis zur Freigabe ohne roten Hinweis.
 
+## Batman, Testclip 3 (Seed 542924845, 8 s)
+
+- Gut: kein zweiter Batman, Seil fällt, Harley greift es und schwebt hinaus, Batman bleibt allein.
+- Fehler im Prompt, behoben: Jokers Platz und die Kamerafahrt fehlten (`_nur_ort`), Joker ohne Aussehen, Harley stand trotz Abgang im Endzustand, „swaps her hand“ ohne Ersatzteil.
+- Freigabe stoppt jetzt bei benannten Gästen ohne Aussehen (`steckbrief.gaeste_ohne_aussehen`).
+- Bestehende Handlungslisten bleiben unverändert, bis in Schritt 2 „Neu erstellen“ geklickt wird.
+- Offen: Baseballschläger am Anfang, steht nicht im Prompt. Vermutlich aus dem Referenzbild. Neue Regeln noch nicht mit echtem Ollama geprüft.
+
 ## Offen
 
 - Abbruch eines Testclips gegen echtes Maestro (bisher nur nachgestellt).

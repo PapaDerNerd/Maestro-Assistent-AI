@@ -208,7 +208,7 @@ def abdeckung(p,nr,texte,hinweis):
         for z,teil in [(takte[0]["anfang"],texte[0].split("<d>")[0].split("Final state:")[0]),
                        (takte[-1]["schluss"],texte[-1].partition("Final state:")[2])]:
             for wert in regieliste.sichtbar(z):
-                if wert not in teil:
+                if wert.casefold() not in teil.casefold():
                     hinweis(1,"","Zustand fehlt · "+wert,"Missing state · "+wert,True)
     cursor={}
     if not p.get("beat_plan"):

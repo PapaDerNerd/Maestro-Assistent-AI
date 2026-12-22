@@ -10,6 +10,7 @@ import bewegung
 import drehbuch
 import handlung
 import regieliste
+import steckbrief
 
 # Teilsatz beginnt mit einem Verb ("wühlt in …") – ohne Wortartenerkennung an Endung und Ausnahmen erkannt.
 KEIN_VERB = set("nicht mit dort jetzt selbst fast fest weit laut seit sonst leicht sanft bereits zuletzt erst bunt alt kalt "
@@ -21,6 +22,18 @@ SCHEITERN = re.compile(r"\b(?:klappt|funktioniert|gelingt|geht|schafft|works?|su
                        r"\b(?:misslingt|scheitert|vergeblich|fails?)\b", re.I)
 RUHE = re.compile(r"\b(?:steht|stehen|sitzt|sitzen|liegt|liegen|ist|sind|wartet|warten|befinde\w+|stands?|sits?|lies|is|are|waits?)\b", re.I)
 KAMERA = re.compile(r"\b(?:kamera|totale|nahaufnahme|schwenk\w*|zoom\w*|schnitt|camera|wide shot|close-up)\b", re.I)
+
+# Kamerafahrten aus dem Drehbuch. "camera" selbst ist in Handlungszeilen gesperrt, daher "the view".
+FAHRT = ((re.compile(r"\b(?:fährt|zoomt|geht|pulls|zooms|moves)\b.*\b(?:zurück|heraus|raus|weg|back|out)\b", re.I),
+          "The view pulls back smoothly to a wide shot of the whole scene"),
+         (re.compile(r"\b(?:fährt|zoomt|geht|pushes|zooms|moves)\b.*\b(?:heran|ran|näher|hinein|rein|in|closer)\b", re.I),
+          "The view moves smoothly closer"),
+         (re.compile(r"\b(?:schwenkt|fährt|pans|tilts|moves)\b.*\b(?:oben|hoch|up)\b", re.I), "The view tilts smoothly upward"),
+         (re.compile(r"\b(?:schwenkt|fährt|pans|tilts|moves)\b.*\b(?:unten|runter|down)\b", re.I), "The view tilts smoothly downward"))
+# Eine benannte Figur außerhalb der Besetzung steht schon da: "Joker steht oben auf einem Metallsteg".
+STEHT = re.compile(r"\b(?:steht|sitzt|wartet|hockt|lehnt|kniet|lauert|stands|sits|waits|crouches|leans|kneels)\b", re.I)
+WEG = re.compile(r"\b(?:floats|flies|rises|walks|runs|steps|climbs|jumps|leaves|disappears|vanishes|swings|glides|rides|drives|hovers|"
+                 r"moves|goes)\b[^.]*\b(?:out of (?:the )?(?:frame|picture|image|shot|view|scene)|off[- ]?screen)\b", re.I)
 
 BEWEGT = re.compile(r"\b(?:nimmt|hebt|holt|zieht|wirft|reicht|gibt|übergibt|klaut|schnappt|tauscht|austauscht|trägt|"
                     r"takes?|lifts?|pulls?|throws?|hands|gives?|passes|steals?|grabs?|swaps?|carries|drops?)\b", re.I)
@@ -119,10 +132,26 @@ def mit_subjekt(teile, namen):
     return aus
 
 
-def _nur_ort(teil):
+def kamerafahrt(teil):
+    if not re.search(r"\b(?:kamera|camera)\b", teil, re.I):
+        return ""
+    return next((en for muster, en in FAHRT if muster.search(teil)), "")
+
+
+def gast_steht(teil, namen):
+    """'Joker steht oben auf einem Steg' – Joker gehört nicht zur Besetzung, sein Platz muss in den Prompt."""
+    wort = teil.split()[0] if teil.split() else ""
+    return bool(wort[:1].isupper() and not UMSTAND.match(wort) and not ARTIKEL.match(teil) and not _mehrere(teil, namen)
+                and not any(n and n.split()[0].casefold() == wort.casefold() for n in namen)
+                and len(teil.split()) > 2 and STEHT.fullmatch(teil.split()[1]))
+
+
+def _nur_ort(teil, namen=()):
     """Ortsangabe oder Ausgangslage. Darf ohne Handlung bleiben."""
     if KAMERA.search(teil):
-        return True
+        return not kamerafahrt(teil)
+    if gast_steht(teil, namen):
+        return False
     woerter = teil.split()
     if re.search(r"\b(?:steht|stehen|stands?|gets?)\b.*\b(?:auf|up)$", teil, re.I):   # "steht auf" ist eine Bewegung
         return False
@@ -255,9 +284,9 @@ def _zeile(nr, text, en, typ, danach, namen):
         if weg[2] in ("away", "out"):
             return dict(a, figur=weg[1], abwesend=True)
         return dict(a, figur=weg[1], merkmal="position", zustand=weg[1] + " hangs high above the ground", ortwechsel=True)
-    if typ == "arrival":
+    if typ == "arrival" or steckbrief.gast_name(dict(a, gast=True), namen):
         a["gast"] = not figur
-    if typ == "exit" and figur:
+    if figur and (typ == "exit" or WEG.search(en)):
         a.update(figur=figur, abwesend=True)
     elif danach and typ in ("swap", "arrival", "rescue") and len(danach) <= 110:
         wer = next((n for n in namen if n and re.match(re.escape(n) + r"(?!\w)", danach)), "")
@@ -294,6 +323,32 @@ def _uebergaben(paare, namen, obj):
     return aus, geben
 
 
+def _platz(client, teil):
+    """'Joker steht oben auf einem Metallsteg' vollständig ins Englische."""
+    import eingaben_en
+    en = eingaben_en.phrase(client, "stand", teil)
+    wort = teil.split()[0]
+    return wort + en[len(wort):] if en[:len(wort)].casefold() == wort.casefold() else en
+
+
+def _ersatzteile(liste):
+    """Jeder Clip wird einzeln gerendert. Der Tausch nennt deshalb das Ersatzteil und zeigt beide Schritte."""
+    teil = {}
+    for a in liste:
+        en = a.get("en") or ""
+        # "with the middle finger" beschreibt nur, dass es ihn gibt. Sichtbar ist er erst ausgestreckt.
+        en = re.sub(r"\bwith (?:the|a|its|his|her) middle finger\b", "with a raised middle finger", en)
+        en = re.sub(r"\bpoints (his|her|their|its) middle finger (?:at|to|toward) ", r"holds up \1 middle finger toward ", en)
+        if m := re.search(r"\b(?:pulls|takes|draws|digs|fishes) (?:out )?(?:a|an) ((?:[\w-]+ ){0,3}(hand|arm|leg|head|wig)(?: with a [\w -]+)?)", en):
+            teil[a.get("figur") or en.split()[0], m[2]] = re.sub(r" (?:from|out of|in|and)\b.*", "", m[1]).strip()
+        m = re.fullmatch(r"([\w-]+(?: [A-Z][\w-]+)*) (?:swaps|exchanges|replaces|changes) (his|her|their|its) (?:\w+ )?(hand|arm|leg|head|wig)", en)
+        if m and a.get("merkmal") == m[3]:
+            ding = next((d for (f, t), d in reversed(teil.items()) if t == m[3] and (f == m[1] or m[1].startswith(f))), "replacement " + m[3])
+            en = f"{m[1]} pulls off {m[2]} own {m[3]} and clicks the {ding} into its place"
+            a["zustand"] = f"{m[1]} wears the {ding}"
+        a["en"] = en
+
+
 def kennung(text, namen):
     return hashlib.sha1((text + "\n" + "|".join(n for n in namen if n)).encode()).hexdigest()[:12]
 
@@ -325,12 +380,21 @@ def planen(client, p, fortschritt=None):
                 liste.append(dict(a, szene=nr, nach=min(a.get("nach", 0), len(s["dialoge"]))))
             continue
         paare = mit_subjekt(teilsaetze(text, namen), namen)
-        ruhend += [t for t, _ in paare if _nur_ort(t) and not KAMERA.search(t)]
-        paare, geben = _uebergaben([x for x in paare if not _nur_ort(x[0])], namen, obj)
+        ruhend += [t for t, _ in paare if _nur_ort(t, namen) and not KAMERA.search(t)]
+        paare, geben = _uebergaben([x for x in paare if not _nur_ort(x[0], namen)], namen, obj)
         if not paare:
             continue
-        fertig = _szene(client, text, [x[0] for x in paare], namen, reden, [x[1] for x in paare],
-                        {de: en for de, en in feste.items() if obj and any(o.de == de and o.genannt(text) for o in obj.values())})
+        fertig = {}
+        for i, (teil, _) in enumerate(paare, 1):
+            if fahrt := kamerafahrt(teil):
+                fertig[i] = ([fahrt], "action", "")
+            elif gast_steht(teil, namen):
+                fertig[i] = ([_platz(client, teil)], "action", "")
+        rest = [i for i in range(1, len(paare) + 1) if i not in fertig]
+        if rest:
+            neu = _szene(client, text, [paare[i - 1][0] for i in rest], namen, reden, [paare[i - 1][1] for i in rest],
+                         {de: en for de, en in feste.items() if obj and any(o.de == de and o.genannt(text) for o in obj.values())})
+            fertig.update({rest[k - 1]: v for k, v in neu.items()})
         bekannt = set()
         for i, (teil, _) in enumerate(paare):
             saetze, typ, danach = fertig.get(i + 1, ([], _typ(teil, ""), ""))
@@ -357,8 +421,13 @@ def planen(client, p, fortschritt=None):
                     if arme:
                         wort = (arme[1] or arme[2]).casefold()
                         a["en"] += ", who takes it with both " + {"ärmchen": "tiny arms", "armen": "arms", "händen": "hands"}.get(wort, wort)
+            if kamerafahrt(teil):
+                a.update(zeit="teil", kamera=True)
+            elif gast_steht(teil, namen):
+                a.update(zeit="teil")
             a["quelle"] = quelle
             liste.append(a)
+    _ersatzteile(liste)
     versuch = ""
     for i, a in enumerate(liste, 1):
         a["id"], a["voraus"] = f"B{i}", []

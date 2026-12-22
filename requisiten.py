@@ -565,7 +565,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 vor.insert(0, FESTE_KAMERA + winkel + ", the same " + bild + " for the whole video")
         elif kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
             vor.insert(0,kamera.capitalize())
-        elif i==0 and (streng or p.get("art")=="kurzfilm"):
+        elif i==0 and (streng or p.get("art")=="kurzfilm") and not any(a.get("kamera") for a in handlung.clipaktionen(p,nr)):
             vor.insert(0,"The camera stays steady")
         if not fest and wahl.get("framing") in ("wide shot","medium shot","close-up","extreme close-up"):
             vor.insert(0,wahl["framing"].capitalize())

@@ -372,6 +372,12 @@ def pruefe_freigabe(projekt, nur=None, zeit_ok=""):
     for i,clip in enumerate(projekt.get("prompts") or [],1):
         text = clip.get("video_prompt","")
         if nur is None or nur==i:
+            import steckbrief
+            if fehlt := steckbrief.gaeste_ohne_aussehen(projekt,text):
+                import handlung
+                raise MaestroFehler(handlung.msg(
+                    f"{fehlt[0]} hat noch kein Aussehen. Bitte unter „Nebenfiguren“ eintragen und den Plan erneut prüfen lassen.",
+                    f"{fehlt[0]} has no look yet. Please enter it under “Supporting characters” and check the plan again."))
             if projekt.get("dialog_plan"):
                 import drehbuch
                 if any(w["stufe"]=="rot" for w in drehbuch.dialog_check(projekt,i,text)):

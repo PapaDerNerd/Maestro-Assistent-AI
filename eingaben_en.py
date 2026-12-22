@@ -10,6 +10,7 @@ BASIS = ("You are a German to English translator. Translate every German word of
          "completely. Add nothing. If the phrase is already English, repeat it. ")
 ART = dict(
     equipment="The phrase names worn or carried items.",
+    stand="The phrase is a sentence about where a character stands or sits. Keep the character name and every place detail.",
     look="The phrase describes how one character looks.",
     position='The phrase says where someone is, e.g. "hinter der Theke" is "behind the counter". Use only: behind, in front of, '
              'at, beside, on, by, in, to the left of, to the right of, followed by "the" and the object.')

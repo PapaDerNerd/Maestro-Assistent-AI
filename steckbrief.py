@@ -261,11 +261,31 @@ def nebenfiguren_konzept(projekt: dict) -> list[tuple[str, str]]:
     # Auftritte aus der Handlungsliste, z. B. "Joker lowers himself". Ohne Aussehen erfindet H3 die Figur.
     bekannt = {n.casefold() for n in haupt | {n for n, _ in aus} if n}
     for a in projekt.get("beats") or []:
-        m = re.match(r"([A-ZÄÖÜ][\w-]+)\b \w+", a.get("en") or "") if a.get("gast") else None
-        if m and m[1].casefold() not in bekannt | {"a", "an", "the", "another", "one", "someone"}:
-            bekannt.add(m[1].casefold())
-            aus.append((m[1], ""))
+        name = gast_name(a)
+        if name and name.casefold() not in bekannt:
+            bekannt.add(name.casefold())
+            aus.append((name, ""))
     return aus
+
+
+def gast_name(a: dict, namen=()) -> str:
+    """Eigenname eines Gasts, z. B. „Joker“. Er steht in beiden Sprachen gleich, Dinge wie Konfetti nicht."""
+    m = re.match(r"([A-ZÄÖÜ][\w-]+)\b \w+", a.get("en") or "") if a.get("gast") else None
+    if not m or str(a.get("typ", "")).casefold() in ("effect", "effekt") or not re.search(
+            r"(?<!\w)" + re.escape(m[1]) + r"(?!\w)", a.get("text") or a["en"]):
+        return ""
+    if m[1].casefold() in {"a", "an", "the", "another", "one", "someone", "both", "they", "he", "she", "it", "confetti", "smoke", "rain",
+                           "snow", "fog", "water", "music", "light", "lights", "fire", "dust", "everyone", "everybody", "people", "nobody",
+                           "his", "her", "their", "its", "suddenly", "then", "two", "three", "glitter", "sparks", "steam", "wind"}:
+        return ""
+    return "" if any(n and n.split()[0].casefold() == m[1].casefold() for n in namen) else m[1]
+
+
+def gaeste_ohne_aussehen(projekt: dict, prompt: str) -> list[str]:
+    """Benannte Gäste im Prompt, deren Aussehen H3 nur raten könnte."""
+    da = {n.casefold() for n in nebenfiguren(projekt)} | {str(b.get("label")).casefold() for b in figuren(projekt)}
+    namen = dict.fromkeys(filter(None, (gast_name(a) for a in projekt.get("beats") or [])))
+    return [n for n in namen if n.casefold() not in da and _kommt_vor(n, prompt)]
 
 
 def nebenfiguren_ohne_steckbrief(projekt: dict) -> list[tuple[str, str]]:

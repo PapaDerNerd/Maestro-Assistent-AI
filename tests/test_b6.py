@@ -320,5 +320,48 @@ class SperrfensterRendernTest(unittest.TestCase):
         self.assertNotIn("Santa", steckbrief.nebenfigur_anweisung("joker", "grüne Haare", ["batman"])[0])
 
 
+class GastUndFinaleTest(unittest.TestCase):
+    """Befunde aus dem Batman-Testclip vom 22.12.2026, 21:58 Uhr."""
+    SZENE = ("Die Kamera fährt zurück und zeigt die Gasse. Joker steht oben auf einem Steg und lacht. "
+             "Harley schwebt nach oben aus dem Bild.")
+
+    def _liste(self):
+        class M:
+            def json_chat(self, system, user, schema, **kw):
+                if user.startswith("Phrase"):
+                    return {"english_translation": "Joker stands on top of a platform"}
+                d = {"lacht": "Joker laughs", "schwebt": "Harley floats upward out of the frame"}
+                return {i: dict(actions=[next(v for k, v in d.items() if k in t)], type="action", result="")
+                        for i, t in json.loads(user)["clauses"].items()}
+        return kurzregie.planen(M(), dict(szenen=self.SZENE, namen=["harley", "batman"]))[0]
+
+    def test_platz_kamera_und_abgang(self):
+        liste = self._liste()
+        self.assertEqual([a["en"] for a in liste], [
+            "The view pulls back smoothly to a wide shot of the whole scene", "Joker stands on top of a platform",
+            "Joker laughs", "harley floats upward out of the frame"])
+        self.assertEqual([a["gast"] for a in liste], [False, True, True, False])
+        self.assertTrue(liste[0]["kamera"])
+        self.assertTrue(liste[3]["abwesend"])
+
+    def test_gast_braucht_aussehen(self):
+        p = dict(beats=self._liste(), bilder=[dict(label="harley", rolle="character")])
+        self.assertEqual(steckbrief.gaeste_ohne_aussehen(p, "Joker laughs."), ["Joker"])
+        self.assertEqual(steckbrief.gaeste_ohne_aussehen(p, "Harley laughs."), [])
+        p["nebenfiguren"] = {"joker": "A single minifigure with green hair"}
+        self.assertEqual(steckbrief.gaeste_ohne_aussehen(p, "Joker laughs."), [])
+
+    def test_dinge_sind_keine_gaeste(self):
+        for text, en in [("Konfetti regnet", "Confetti falls"), ("Ein Hund bellt", "A dog barks"), ("Smoke rises", "Smoke rises")]:
+            self.assertEqual(steckbrief.gast_name(dict(gast=True, text=text, en=en)), "")
+
+    def test_tausch_nennt_ersatzteil(self):
+        liste = [dict(en="harley pulls out a prosthetic hand with the middle finger"),
+                 dict(en="harley swaps her hand", merkmal="hand", zustand="harley wears the replacement hand")]
+        kurzregie._ersatzteile(liste)
+        self.assertEqual(liste[1]["zustand"], "harley wears the prosthetic hand with a raised middle finger")
+        self.assertIn("pulls off her own hand", liste[1]["en"])
+
+
 if __name__ == "__main__":
     unittest.main()

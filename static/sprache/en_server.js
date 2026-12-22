@@ -624,6 +624,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro is upscaling ($1), job $2 – the first time Maestro downloads the FlashVSR weights …"
 ],
 [
+"(.+?) hat noch kein Aussehen\\. Bitte unter „Nebenfiguren“ eintragen und den Plan erneut prüfen lassen\\.",
+"$1 has no look yet. Please enter it under “Supporting characters” and check the plan again."
+],
+[
 "Passt nicht zum gewählten Bild\\-Look „(.+?)“: „(.+?)“ – H3 mischt dann zwei Looks\\. 🔧 streicht die Angabe\\.",
 "Does not match the chosen visual look “$1”: “$2” – H3 then mixes two looks. 🔧 removes the term."
 ],
@@ -642,6 +646,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "⚠ „(.+?)“ steht mal links \\(Clip (.+?)\\), mal rechts \\(Clip (.+?)\\) – auf Seite 2 einen Ortsplan anlegen\\.",
 "⚠ “$1” is sometimes on the left (clip $2), sometimes on the right (clip $3) – create a layout plan on page 2."
+],
+[
+"(.+?) has no look yet\\. Please enter it under “Supporting characters” and check the plan again\\.",
+"$1 has no look yet. Please enter it under “Supporting characters” and check the plan again."
 ],
 [
 "❌ Clip (.+?) dauert ungewöhnlich lange – die Reihe hört hier auf\\. Bitte in Maestro nachsehen\\.",
