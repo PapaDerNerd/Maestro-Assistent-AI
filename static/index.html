@@ -425,6 +425,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   </div>
   <p class="hinweis" id="easyText"></p>
   <div class="easy-hinweis" id="easyLeer" style="display:none"></div>
+  <button type="button" class="knopf zweit" id="konzeptWieder" hidden></button>
   <p class="hinweis" id="easyHw" style="display:none"></p>
   <div id="easyInhalt"></div>
   <div class="easy-nav"><span id="easyDirty" class="ungespeichert"></span>
@@ -4504,6 +4505,10 @@ function konzeptEasy(p){
   for(const w of p.zeitbudget||[])neu('p',w.hart?w.text:t('Clip '+w.clip+' ist recht voll. Es kann gehetzt wirken. Mehr Ruhe gibt eine längere Filmlänge in Schritt 2.','Clip '+w.clip+' is quite full and may feel rushed. A longer film in step 2 gives it more room.'),w.hart?'w-rot':'w-gelb');
   konzeptAuf(offen);
 }
+$('konzeptWieder').onclick=async()=>{   // übernommenes Konzept ändern, ohne neu zu planen
+  try{const a=await api('/api/aufgabe');if(a.projekt){konzeptZeigen(a.projekt);konzeptAuf();easySpiegeln();}}
+  catch(e){easyFehlerText(e.message);}
+};
 $('konzeptDetails').onclick=()=>konzeptAuf($('konzeptAlles').hidden);
 function konzeptLesen(){
   const zeilen = id => $(id).value.split('\n').map(z => z.trim()).filter(Boolean);
@@ -5538,8 +5543,8 @@ function easyZeigen(n){
   $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = uiText('Schritt '+n+' von 11','Step '+n+' of 11')+' · '+t(easyWert(st.titel));
   $('easyText').textContent = easyWert(st.text);
   if(n===7 && $('konzeptKarte').dataset.hybrid==='1'){
-    $('easyTitel').textContent=uiText('Stimmen Handlung und Positionen?','Are actions and positions correct?');
-    $('easyText').textContent=uiText('Vergleiche die Bewegungen mit dem Drehbuch. Prüfe danach Positionen und Requisiten.','Compare movements with the script. Then review positions and props.');
+    $('easyTitel').textContent=uiText('Passt der Ablauf?','Does the sequence look right?');
+    $('easyText').textContent=uiText('Kurz durchlesen und übernehmen. Danach schreibt der Assistent die Prompts für Maestro.','Read it through and accept. The assistant then writes the prompts for Maestro.');
   }
   EASY.status = ''; easyStatus();
   const aktiv = $('easySchritte').querySelector('.jetzt');
@@ -5558,8 +5563,10 @@ function easySpiegeln(){
   const uebernommen = EASY.schritt===7 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none';
   if (EASY.schritt===7) $('easyWeiter').textContent = $('claudeKarte').style.display!=='none' ?
     uiText('Antwort übernehmen →','Accept response →') : uebernommen ? uiText('Zur Promptprüfung →','Check prompts →') : st.weiterText;
-  const leer = uebernommen ? uiText('Konzept bereits übernommen. Für einen neuen Entwurf zurück zur KI-Regie.','Concept accepted. Return to AI director for a new draft.') : st.leer ? st.leer() : '';
+  const leer = uebernommen ? uiText('Konzept bereits übernommen. Du kannst es zum Ändern wieder öffnen.','Concept accepted. Open it again to make changes.') : st.leer ? st.leer() : '';
   $('easyLeer').style.display = leer ? 'block' : 'none'; $('easyLeer').textContent = leer;
+  $('konzeptWieder').hidden = !uebernommen || !zeitPlan?.hybrid || !['wartet_auf_ok','abgelehnt','ungeprueft'].includes(STAND.status);
+  $('konzeptWieder').textContent = uiText('Konzept noch einmal öffnen','Open the concept again');
   const log = ($('log').textContent || '').trim();
   $('easyLog').textContent = log && log !== '–' ? log.split('\n').slice(-4).join('\n') : '';
   const info = ($('speicherInfo').textContent || '').trim();
