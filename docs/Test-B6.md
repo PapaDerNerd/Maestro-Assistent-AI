@@ -24,6 +24,10 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 | Positionen | Steht eine von zwei Figuren hinter einem Element, wird die andere davor vorgeschlagen, sichtbar als Vorschlag. |
 | Chat-Import | `null`, Zahlen als Text, fehlende Kürfelder und Szene 0 werden angenommen. |
 
+- **Sperrfenster beim Rendern** (`#renderDialog`, `renderSperre()` in `static/index.html`): Testclip, ganzer Film, Nachdreh. Ausblendbar, erscheint nach F5 wieder, Abbruch mit Rückfrage (Testclip: `render.test_abbrechen`, neu).
+- Statusabfragen (`test_status`, `job`, `nachdreh/status`) werfen bei einem gescheiterten Lauf nicht mehr. Vorher stand dort „Status nicht abrufbar“ statt des echten Fehlers.
+- Aussehen von Nebenfiguren wird wörtlich übersetzt (`eingaben_en.phrase("look")`), ohne „no Santa hat“.
+
 ## Belegt
 
 - Alle Tests grün. Acht Prompts ohne Handlungsliste sind bytegleich zu B3.
@@ -31,6 +35,9 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Bernd/Dino und Batman/Harley laufen mit automatischer Liste bis zur Freigabe ohne roten Hinweis.
 
 ## Offen
+
+- Abbruch eines Testclips gegen echtes Maestro (bisher nur nachgestellt).
+
 
 - Erster Render (Testvideo, Seed 581385075, 10,125 s): ein Take ohne Schnitt, drei Repliken in Reihenfolge, ein Becher, Übergabe sauber, Rede endet bei 9,25 s. Fehler: Bernd steht durchgehend vor der Theke statt in der Bude.
 - Verdacht, nicht belegt: Look verlangte Jeans und Stiefel, obwohl die Theke den Unterkörper verdecken soll. Das ist jetzt bereinigt (`sichtbare_kleidung`). Test I hatte ebenfalls Stiefel im Look und klappte, das Ganzkörper-Referenzbild und die Bildreihenfolge (Ort zuerst) kommen also auch infrage.

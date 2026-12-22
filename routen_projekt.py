@@ -348,7 +348,7 @@ def post(h, url, body):
         import eingaben_en
         if text and (eingaben_en.prompt_sprache.deutsch(text) or re.search("[äöüß]", text, re.I)):
             try:
-                text = steckbrief.nebenfigur_uebersetzen(ollama(), name, text, list(steckbrief.steckbriefe(AKTUELL)), 0)
+                text = steckbrief._einzeln_sichern(name, eingaben_en.phrase(ollama(), "look", text))
             except (OllamaFehler, OSError, ValueError) as e:
                 return h._json({"fehler": f"Ollama: {e}"}, 500)
         if text:
@@ -582,7 +582,7 @@ def post(h, url, body):
             return h._json({"fehler": "Abbrechen nur nach Bestätigung."}, 400)
         import render as _render
         try:
-            return h._json({"ok": True, "maestro": _render.abbrechen(AKTUELL)})
+            return h._json({"ok": True, "maestro": _render.test_abbrechen() if body.get("test") else _render.abbrechen(AKTUELL)})
         except MaestroFehler as e:
             return h._json({"fehler": str(e)}, 400)
     if url.path == "/api/rendern":

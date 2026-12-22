@@ -823,3 +823,5 @@ Besitzwechsel prüfen.	Check ownership change.
 Handlungsliste fehlt.	Missing action list.
 Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.	Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.
 Der Gegenstand „{}“ braucht in der Projektliste einen kurzen englischen Namen, z. B. {} = a single red cup.	Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.
+Testlauf auf Wunsch abgebrochen	Test run cancelled on request
+Testclip auf Wunsch abgebrochen.	Test clip cancelled on request.

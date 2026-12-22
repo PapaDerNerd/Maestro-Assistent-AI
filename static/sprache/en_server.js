@@ -494,7 +494,9 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Figur und kurzen positiven Zustand prüfen.": "Check actor and short positive state.",
 "Requisit, Geber und Ziel prüfen.": "Check prop, giver and destination.",
 "Besitzwechsel prüfen.": "Check ownership change.",
-"Handlungsliste fehlt.": "Missing action list."
+"Handlungsliste fehlt.": "Missing action list.",
+"Testlauf auf Wunsch abgebrochen": "Test run cancelled on request",
+"Testclip auf Wunsch abgebrochen.": "Test clip cancelled on request."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

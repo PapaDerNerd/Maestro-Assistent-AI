@@ -93,6 +93,23 @@ def rendern(bestaetigte_id: str = "",zeit_ok="") -> None:
 
 
 FERTIG_WOERTER = ("completed", "complete", "done", "finished", "success", "succeeded")
+def test_abbrechen() -> dict:
+    """Laufenden Testclip stoppen. Projekt und Freigabe bleiben unverändert."""
+    pid = str(TEST.get("job_id") or "")
+    if not pid or TEST.get("status") != "rendert":
+        raise MaestroFehler("Es läuft gerade kein Rendern, das abgebrochen werden könnte.")
+    op = schutz._op_id(mcp(), "api.post_director_pipeline_by_pid_stop")
+    antwort = mcp().aufruf("execute_operation", {"operation_id": op, "path_params": {"pid": pid},
+                                                 "request_id": planer.neue_request_id("stop")}, timeout=120)
+    erg = antwort.get("result", antwort) if isinstance(antwort, dict) else {}
+    if isinstance(erg, dict) and erg.get("cancelled") is False:
+        raise MaestroFehler(f"Maestro hat nicht abgebrochen (Status: {erg.get('status') or 'unbekannt'}).")
+    lernzeit.job(pid, False)
+    TEST.update(status="fehler", fehler="Testclip auf Wunsch abgebrochen.", dauer_sek=round(time.time() - TEST["start"]))
+    protokoll.eintragen(AKTUELL, "test", "Testlauf auf Wunsch abgebrochen", job_id=pid)
+    return erg if isinstance(erg, dict) else {}
+
+
 def abbrechen(projekt: dict) -> dict:
     """v1.27.1: laufendes Rendern in Maestro stoppen (Director-Pipeline 'stop', Scope generate).
     Fertige Clips bleiben in Maestros Ordner; danach kann neu geplant/geprueft und neu gerendert werden."""

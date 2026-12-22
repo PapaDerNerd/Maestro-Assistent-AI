@@ -329,8 +329,7 @@ def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = 
     """(Systemtext, Nutzertext) fuer den Nebenfiguren-Vorschlag – fuer Ollama und fuer die Claude/Gemini-Bruecke.
     v1.27.3: Gruppen bekommen abwechslungsreiche, zum Ort passende Kleidung je Person statt alle Pullover + Jeans."""
     verbot = (" Never give them a costume, uniform, signature outfit, hat or accessory of the main character(s) "
-              + ", ".join(hauptfiguren) + ", and say so explicitly (e.g. 'no Santa hats') when the main outfit is a "
-              "costume.") if hauptfiguren else ""
+              + ", ".join(hauptfiguren) + ". Describe only what is visible, never what is absent.") if hauptfiguren else ""
     zahl = (f" The group has exactly {anzahl} people – use this number." if anzahl else "")
     system = ("You turn a German or English description of a supporting character or a group of people in a "
               f"{art} into ONE concise English line that fixes their look for a video model. For a group: the exact "

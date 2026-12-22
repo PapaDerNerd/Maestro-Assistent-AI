@@ -354,7 +354,11 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 .wsStern{color:var(--akzent)}
 #wsFunktionen{overflow-x:auto}
 #wsFunktionen td{vertical-align:top;overflow-wrap:anywhere;min-width:120px}
-html:has(#arbeitDialog[open]){overflow:hidden}
+html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
+#renderDialog{box-sizing:border-box;width:min(460px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006}
+#renderDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px)}
+#renderDialog progress{width:100%;margin:12px 0}
+#renderZeit{font-size:34px;font-variant-numeric:tabular-nums}
 #arbeitDialog{box-sizing:border-box;width:min(440px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006;cursor:progress}
 #arbeitDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px);cursor:progress}
 #arbeitTitel{margin:14px 0 8px;font-size:1.35rem}
@@ -1394,6 +1398,16 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   <div id="arbeitBasis"></div>
   <p id="arbeitInfo"></p>
 </dialog>
+<dialog id="renderDialog" aria-labelledby="renderTitel">
+  <span id="renderZeit" role="timer"></span>
+  <h2 id="renderTitel"></h2>
+  <div id="renderPhase" role="status"></div>
+  <div id="renderRest" class="hinweis"></div>
+  <progress id="renderFortschritt" max="100"></progress>
+  <p id="renderText" class="hinweis"></p>
+  <div id="renderTasten"><button type="button" class="knopf zweit" id="renderZu"></button> <button type="button" class="knopf zweit" id="renderStopp"></button></div>
+  <div id="renderFrage" hidden><p id="renderFrageText"></p><button type="button" class="knopf" id="renderJa"></button> <button type="button" class="knopf zweit" id="renderNein"></button></div>
+</dialog>
 <script src="/static/versionen.js"></script>
 <script src="/static/sprache/en_seite.js"></script>
 <script src="/static/sprache/en_skript.js"></script>
@@ -1425,7 +1439,8 @@ const api = arbeit.api;
 const anfrage = async (pfad, daten, signal, arbeitId) => {
   const r = await fetch(pfad, daten === undefined ? {signal} : {method:'POST', headers:{'Content-Type':'application/json',...(arbeitId?{'X-Arbeit':arbeitId}:{})}, body:JSON.stringify(daten)});
   const j = await r.json().catch(()=>({fehler:'Ungültige Antwort'}));
-  const status = pfad === '/api/aufgabe' && typeof j.laeuft === 'boolean';
+  // Diese Antworten beschreiben einen gescheiterten Lauf. Die Abfrage selbst hat geklappt.
+  const status = r.ok && (pfad === '/api/aufgabe' && typeof j.laeuft === 'boolean' || ['/api/test_status','/api/job','/api/nachdreh/status'].includes(pfad) && ('status' in j || 'projekt_status' in j));
   if (!r.ok || (j.fehler && !status)) throw new Error(j.fehler || r.statusText);
   return j;
 };
@@ -2941,6 +2956,49 @@ function planZeigen(p){
   window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen();
 }
 // --- Testlauf
+// Sperrfenster beim Rendern: Testclip, ganzer Film und Nachdreh. Ausblenden bleibt möglich, der Render läuft weiter.
+const RENDER={art:'',zu:new Set(),basis:0,start:0,timer:null};
+function renderSperre(art,laeuft,d={}){
+  const dlg=$('renderDialog');
+  if(!laeuft){
+    RENDER.zu.delete(art);
+    if(RENDER.art===art){RENDER.art='';clearInterval(RENDER.timer);if(dlg.open)dlg.close();}
+    return;
+  }
+  if(RENDER.zu.has(art)||(RENDER.art&&RENDER.art!==art))return;
+  const t=uiText, neu=RENDER.art!==art;
+  RENDER.art=art;
+  if(d.sek!=null){RENDER.basis=d.sek;RENDER.start=performance.now();}
+  else if(neu){RENDER.basis=0;RENDER.start=performance.now();}
+  $('renderTitel').textContent=art==='test'?t('Testclip wird gerendert','Rendering test clip'):art==='nd'?t('Clip wird neu gedreht','Rendering retake'):t('Dein Film wird gerendert','Rendering your film');
+  $('renderPhase').textContent=d.phase||'';$('renderRest').textContent=d.rest||'';
+  if(d.prozent!=null)$('renderFortschritt').value=d.prozent;else $('renderFortschritt').removeAttribute('value');
+  $('renderText').textContent=t('Die Grafikkarte ist voll ausgelastet. Bitte so lange nichts anderes starten. Das Fenster schließt sich von selbst.','The graphics card is fully in use. Please do not start anything else. This window closes by itself.');
+  $('renderZu').textContent=t('Fenster ausblenden','Hide window');$('renderStopp').textContent=t('Rendern abbrechen','Cancel rendering');
+  $('renderFrageText').textContent=art==='film'?t('Wirklich abbrechen? Fertige Clips bleiben erhalten.','Really cancel? Finished clips are kept.'):t('Wirklich abbrechen?','Really cancel?');
+  $('renderJa').textContent=t('Ja, abbrechen','Yes, cancel');$('renderNein').textContent=t('Weiter rendern','Keep rendering');
+  $('renderStopp').hidden=art==='nd';
+  if(neu){
+    $('renderFrage').hidden=true;$('renderTasten').hidden=false;
+    clearInterval(RENDER.timer);
+    const uhr=()=>{const s=Math.floor(RENDER.basis+(performance.now()-RENDER.start)/1000);$('renderZeit').textContent=(s>=3600?Math.floor(s/3600)+':':'')+[Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');};
+    uhr();RENDER.timer=setInterval(uhr,1000);
+  }
+  if(!dlg.open)dlg.showModal();
+}
+$('renderDialog').addEventListener('cancel',e=>e.preventDefault());
+$('renderZu').onclick=()=>{RENDER.zu.add(RENDER.art);RENDER.art='';clearInterval(RENDER.timer);$('renderDialog').close();};
+$('renderStopp').onclick=()=>{$('renderFrage').hidden=false;$('renderTasten').hidden=true;};
+$('renderNein').onclick=()=>{$('renderFrage').hidden=true;$('renderTasten').hidden=false;};
+$('renderJa').onclick=async()=>{
+  const art=RENDER.art;$('renderJa').disabled=true;
+  try{
+    await api('/api/abbrechen',{bestaetigt:true,test:art==='test'});
+    renderSperre(art,false);
+    if(art==='test')testZeigen(await api('/api/test_status',{}));else{jobVerfolgen();standHolen();}
+  }catch(e){$('renderText').textContent='❌ '+e.message;$('renderNein').onclick();}
+  finally{$('renderJa').disabled=false;}
+};
 let TEST_TIMER = null;
 async function testAuflFuellen(p){
   const alt = $('testAufl').value;
@@ -2976,6 +3034,8 @@ function testZeigen(t){
   if (t?.status === 'fertig') EASY.testBesucht = true;
   if (t && t.verlauf) testVerlaufZeigen(t.verlauf);
   if (!t || !t.status) return;
+  renderSperre('test',t.status==='rendert',{sek:t.laeuft_sek,phase:(t.clip?'Clip '+t.clip:'')+(t.schritt?' · '+uiText('Schritt ','Step ')+t.schritt:''),
+    rest:t.eta_maestro!=null?'Maestro ≈ '+laufzeitUI.dauer(t.eta_maestro):t.zeitprognose?.n!=null?laufzeitUI.zeile(t.zeitprognose):''});
   if (t.status === 'wartet_auf_ok') window.TEST_PREPARED_ID = t.prepared_id || '';
   $('testBereich').style.display = 'block';
   $('testTabelle').innerHTML = (t.tabelle || []).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(typeof r[1] === 'object' ? JSON.stringify(r[1]) : r[1])}</td></tr>`).join('');
@@ -3008,17 +3068,22 @@ $('testPruefen').onclick = async () => {
     testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
+function testVerfolgen(){
+  clearInterval(TEST_TIMER);let fehler=0;
+  TEST_TIMER = setInterval(async () => {
+    try { const t = await api('/api/test_status', {}); fehler=0; testZeigen(t); if (t.status !== 'rendert') clearInterval(TEST_TIMER); }
+    catch(e) { if(++fehler<4)return; $('testFehler').textContent = '❌ ' + e.message; clearInterval(TEST_TIMER); renderSperre('test',false); }
+  }, 4000);
+}
+// Nach F5 einen laufenden Testclip wieder anzeigen
+setTimeout(async()=>{try{const t=await api('/api/test_status',{});if(t.status==='rendert'){testZeigen(t);testVerfolgen();}}catch(e){}},2500);
 $('testOk').onclick = async () => {
   renderKnopfPruefen();
   if (!window.TEST_PREPARED_ID || testStand() !== testBasis) return;
   $('testFehler').textContent = '';
   try {
     testZeigen(await api('/api/test_starten', {prepared_id: window.TEST_PREPARED_ID || ''}));
-    clearInterval(TEST_TIMER);
-    TEST_TIMER = setInterval(async () => {
-      try { const t = await api('/api/test_status', {}); testZeigen(t); if (t.status !== 'rendert') clearInterval(TEST_TIMER); }
-      catch(e) { $('testFehler').textContent = '❌ ' + e.message; clearInterval(TEST_TIMER); }
-    }, 4000);
+    testVerfolgen();
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
 
@@ -3410,6 +3475,14 @@ function clipZeigen(nr){
   karte.classList.add('leuchten'); setTimeout(() => karte.classList.remove('leuchten'), 2500);
   const v = karte.querySelector('video'); if (v) { v.currentTime = 0; v.play().catch(() => {}); }
 }
+// "12:34", "1:02:03" oder "5 Min 3 s" in Sekunden
+function sekunden(s){
+  if(typeof s==='number')return s;
+  const uhr=/^(?:(\d+):)?(\d+):(\d\d)\b/.exec(s||'');
+  if(uhr)return (+uhr[1]||0)*3600+ +uhr[2]*60+ +uhr[3];
+  const w=/(?:(\d+)\s*(?:h|Std)\S*\s*)?(?:(\d+)\s*min\S*\s*)?(?:(\d+)\s*s)?/i.exec(s||'');
+  return w&&w[0]?(+w[1]||0)*3600+(+w[2]||0)*60+(+w[3]||0):null;
+}
 function jobVerfolgen(){
   clearInterval(jobTimer);clearInterval(zeitTimer);
   const anfrage=++jobAnfrage;
@@ -3430,12 +3503,14 @@ function jobVerfolgen(){
         const start=performance.now();
         zeitTimer=setInterval(()=>jobFortschritt(j,(performance.now()-start)/1000),1000);
       }
+      renderSperre('film',j.projekt_status==='rendert',{phase:[j.phase_titel||j.status_de,j.aktueller_clip?'Clip '+j.aktueller_clip+' / '+j.clips_gesamt:''].filter(Boolean).join(' · '),
+        sek:j.vergangen_sek??j.zeitprognose?.laufzeit,prozent:j.prozent>0?j.prozent:null,rest:j.rest_gesamt?uiText('Noch ca. ','About ')+j.rest_gesamt:laufzeitUI.rest(j.zeitprognose)});
       $('jobFehler').textContent = j.fehler ? 'Fehler: ' + j.fehler : '';
       $('jobRoh').textContent = JSON.stringify(j.roh, null, 2);
       zeitleisteZeigen(j);
       ergebnisZeigen(j.ausgaben || []);
       if (['fertig','fehler'].includes(j.projekt_status)) clearInterval(jobTimer);
-    } catch(e) { if(anfrage!==jobAnfrage)return;clearInterval(zeitTimer);$('jobBalken').classList.remove('suche');$('jobTitel').textContent = 'Status nicht abrufbar'; $('jobFehler').textContent = e.message; }
+    } catch(e) { if(anfrage!==jobAnfrage)return;clearInterval(zeitTimer);$('jobBalken').classList.remove('suche');$('jobTitel').textContent = 'Status nicht abrufbar';if(RENDER.art==='film')$('renderPhase').textContent=uiText('Verbindung unterbrochen, ich versuche es weiter …','Connection lost, still trying …'); $('jobFehler').textContent = e.message; }
   };
   holen(); jobTimer = setInterval(holen, 10000);
 }
@@ -4736,6 +4811,7 @@ function nachdrehVerfolgen(){
       const de = {rendert:'wird gerendert …', fertig:'fertig – bitte vergleichen', fehler:'fehlgeschlagen', uebernommen:'übernommen, Video neu geschnitten', verworfen:'verworfen – im Video bleibt die bisherige Fassung'};
       $('ndStatus').textContent = (de[r.phase] || r.status) + (r.phase === 'rendert' && ndSchritt(r.fortschritt) ? ' (' + ndSchritt(r.fortschritt) + ')' : ''); $('ndZeit').textContent = r.laufzeit || '–';
       $('ndZeitText').textContent = r.phase === 'rendert' ? t('läuft seit') : t('Renderzeit');
+      renderSperre('nd',r.phase==='rendert',{phase:'Clip '+r.clip+(ndSchritt(r.fortschritt)?' · '+ndSchritt(r.fortschritt):''),sek:sekunden(r.laufzeit)});
       $('ndFehler').textContent = r.fehler ? 'Fehler: ' + r.fehler : '';
       if (r.phase === 'fertig' && r.dateien && r.dateien.length) {
         $('ndVergleich').style.display = 'grid'; $('ndEntscheidung').style.display = 'block';
@@ -5296,6 +5372,7 @@ async function standHolen(){
   schrittSetzen('st3', s === 'fehler' ? 'rot' : s === 'fertig' ? 'ok' : s === 'rendert' ? 'jetzt' : '',
     s === 'fehler' ? 'Fehler' : s === 'rendert' ? 'läuft' : s === 'fertig' ? (st.exporte ? '✓ exportiert' : (st.schnitte || st.rejoins) ? '✓ geschnitten' : '✓ fertig') : '');
   $('abbruchBox').style.display = s === 'rendert' ? '' : 'none';   // v1.27.1
+  if (s === 'rendert' && !jobTimer) jobVerfolgen();   // auch nach F5 wieder anzeigen
   if (s === 'rendert' && vorher !== undefined && vorher !== 'rendert') { RENDER_REITER_GEWAEHLT = false; reiterZeigen('live'); }
 }
 $('projektKopf').onclick = () => { const s = STAND.status || '';

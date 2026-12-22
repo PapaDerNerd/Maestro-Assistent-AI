@@ -286,5 +286,39 @@ class TestB6(unittest.TestCase):
             eingaben_en.phrase(m, "place", "Bude für Glühwein")
 
 
+class SperrfensterRendernTest(unittest.TestCase):
+    def _lauf(self, antwort):
+        import render
+        from unittest import mock
+        maestro = mock.Mock(); maestro.aufruf.return_value = {"result": antwort}
+        with mock.patch.dict(render.TEST, {"status": "rendert", "job_id": "j1", "start": 0}, clear=True), \
+                mock.patch.object(render, "mcp", return_value=maestro), \
+                mock.patch.object(render.schutz, "_op_id", return_value="stop"), \
+                mock.patch.object(render.lernzeit, "job"), mock.patch.object(render.protokoll, "eintragen"):
+            try:
+                render.test_abbrechen()
+            except render.MaestroFehler:
+                pass
+            return dict(render.TEST), maestro.aufruf.call_args
+
+    def test_testclip_abbrechen(self):
+        stand, aufruf = self._lauf({"cancelled": True})
+        self.assertEqual(stand["status"], "fehler")
+        self.assertEqual(aufruf.args[1]["path_params"], {"pid": "j1"})
+
+    def test_maestro_lehnt_ab(self):
+        self.assertEqual(self._lauf({"cancelled": False})[0]["status"], "rendert")
+
+    def test_ohne_render_kein_abbruch(self):
+        import render
+        from unittest import mock
+        with mock.patch.dict(render.TEST, {}, clear=True), self.assertRaises(render.MaestroFehler):
+            render.test_abbrechen()
+
+    def test_aussehen_ohne_verneintes_beispiel(self):
+        import steckbrief
+        self.assertNotIn("Santa", steckbrief.nebenfigur_anweisung("joker", "grüne Haare", ["batman"])[0])
+
+
 if __name__ == "__main__":
     unittest.main()

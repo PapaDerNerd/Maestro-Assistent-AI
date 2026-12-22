@@ -10,6 +10,7 @@ BASIS = ("You are a German to English translator. Translate every German word of
          "completely. Add nothing. If the phrase is already English, repeat it. ")
 ART = dict(
     equipment="The phrase names worn or carried items.",
+    look="The phrase describes how one character looks.",
     position='The phrase says where someone is, e.g. "hinter der Theke" is "behind the counter". Use only: behind, in front of, '
              'at, beside, on, by, in, to the left of, to the right of, followed by "the" and the object.')
 # Einzelne Ortsnamen hält qwen3:8b für Eigennamen. Im ganzen Satz übersetzt es sie zuverlässig.
@@ -46,7 +47,8 @@ def phrase(client, art, text):
             if art == "place":
                 r = client.json_chat(ORT, f"Der Drehort ist: {text}.", FORM, temperatur=0, max_ausgabe=160)
             else:
-                r = client.json_chat(BASIS + ART[art], "Phrase: " + text, FORM, temperatur=0, max_ausgabe=160)
+                r = client.json_chat(BASIS + ART[art], "Phrase: " + text, FORM, temperatur=0,
+                                     max_ausgabe=400 if art == "look" else 160)
         except OllamaFehler:
             # Ohne Ollama nur anhalten, wenn der Text erkennbar deutsch ist.
             if deutsch(text):
@@ -61,7 +63,7 @@ def phrase(client, art, text):
             en = en[0].lower() + en[1:]
         if deutsch(en) and not deutsch(text):
             en = text
-        if not en or len(en) > 160 or deutsch(en) or (art == "position" and not POSITION.fullmatch(en)):
+        if not en or len(en) > (600 if art == "look" else 160) or deutsch(en) or (art == "position" and not POSITION.fullmatch(en)):
             raise ValueError(f"Could not translate “{text}”. Please describe it differently." if sprache.englisch()
                              else f"„{text}“ ließ sich nicht übersetzen. Bitte anders beschreiben.")
         _CACHE[key] = en
