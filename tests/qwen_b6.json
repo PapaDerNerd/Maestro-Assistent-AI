@@ -1,0 +1,317 @@
+[
+[
+"Batman und Harley Quinn in",
+false,
+{
+"1": {
+"actions": [
+"Harley Quinn raises both arms"
+],
+"type": "action",
+"result": ""
+},
+"2": {
+"actions": [
+"Harley Quinn tries to show Batman her middle finger with Minifigure hands"
+],
+"type": "action",
+"result": ""
+},
+"3": {
+"actions": [],
+"type": "failure",
+"result": ""
+}
+}
+],
+[
+"Batman und Harley Quinn in",
+true,
+{
+"3": {
+"actions": [
+"Harley Quinn's hand stays closed"
+],
+"type": "failure",
+"result": ""
+}
+}
+],
+[
+"Batman schaut auf",
+false,
+{
+"1": {
+"actions": [
+"Harley Quinn looks at her hands"
+],
+"type": "action",
+"result": ""
+},
+"2": {
+"actions": [
+"Batman looks at her hands"
+],
+"type": "action",
+"result": ""
+},
+"3": {
+"actions": [
+"Harley Quinn rummages in her pockets"
+],
+"type": "action",
+"result": ""
+},
+"4": {
+"actions": [
+"Harley Quinn throws some items away"
+],
+"type": "action",
+"result": ""
+},
+"5": {
+"actions": [
+"Harley Quinn pulls out a suitable replacement hand"
+],
+"type": "action",
+"result": ""
+},
+"6": {
+"actions": [
+"Harley Quinn swaps her hand"
+],
+"type": "swap",
+"result": "Harley Quinn has a replacement hand"
+}
+}
+],
+[
+"Harley zeigt stolz",
+false,
+{
+"1": {
+"actions": [
+"Harley Quinn raises her middle finger"
+],
+"type": "action",
+"result": ""
+}
+}
+],
+[
+"Konfetti regnet",
+false,
+{
+"1": {
+"actions": [
+"Confetti falls"
+],
+"type": "effect",
+"result": ""
+},
+"2": {
+"actions": [
+"A figure descends on a rope"
+],
+"type": "action",
+"result": ""
+},
+"3": {
+"actions": [
+"A figure pulls Harley upward"
+],
+"type": "action",
+"result": ""
+}
+}
+],
+[
+"Bernd steht hinter",
+false,
+{
+"1": {
+"actions": [
+"Bernd lifts the only red glühwein mug"
+],
+"type": "action",
+"result": ""
+},
+"2": {
+"actions": [
+"Bernd smiles at Dino"
+],
+"type": "action",
+"result": ""
+}
+}
+],
+[
+"Dino plustert",
+false,
+{
+"1": {
+"actions": [
+"Dino puffs out his chest"
+],
+"type": "action",
+"result": ""
+},
+"2": {
+"actions": [
+"Dino points at himself"
+],
+"type": "action",
+"result": ""
+}
+}
+],
+[
+"Bernd reicht ihm",
+false,
+{
+"1": {
+"actions": [
+"Bernd extends his arm with the cup over the counter.",
+"Dino takes the cup with both arms"
+],
+"type": "action",
+"result": ""
+}
+}
+],
+[
+"Tom und Mia sitzen",
+false,
+{
+"1": {
+"actions": [
+"Tom laughs",
+"Mia laughs"
+],
+"type": "action",
+"result": ""
+},
+"2": {
+"actions": [
+"Mia stands up"
+],
+"type": "action",
+"result": ""
+},
+"3": {
+"actions": [
+"Mia walks to the door"
+],
+"type": "action",
+"result": ""
+},
+"4": {
+"actions": [
+"Mia opens it"
+],
+"type": "action",
+"result": ""
+}
+}
+],
+[
+"Ein Hund rennt",
+false,
+{
+"1": {
+"actions": [
+"A dog runs in"
+],
+"type": "action",
+"result": ""
+},
+"2": {
+"actions": [
+"A dog jumps onto the sofa"
+],
+"type": "action",
+"result": ""
+},
+"3": {
+"actions": [
+"A dog steals Tom's pizza"
+],
+"type": "action",
+"result": ""
+},
+"4": {
+"actions": [
+"Tom drops the remote control"
+],
+"type": "action",
+"result": ""
+}
+}
+],
+[
+"Anna stands",
+false,
+{
+"1": {
+"actions": [
+"Anna opens the fridge"
+],
+"type": "action",
+"result": ""
+},
+"2": {
+"actions": [
+"Anna takes out the cake"
+],
+"type": "action",
+"result": ""
+},
+"3": {
+"actions": [
+"Anna gives the cake to Paul"
+],
+"type": "transfer",
+"result": "Paul holds the cake"
+}
+}
+],
+[
+"Paul tries",
+false,
+{
+"1": {
+"actions": [
+"Paul grips the knife",
+"Paul slices the cake"
+],
+"type": "action",
+"result": ""
+},
+"2": {
+"actions": [],
+"type": "failure",
+"result": ""
+},
+"3": {
+"actions": [
+"Anna giggles"
+],
+"type": "reaction",
+"result": ""
+}
+}
+],
+[
+"Paul tries",
+true,
+{
+"2": {
+"actions": [
+"Paul's knife stays in the cake"
+],
+"type": "failure",
+"result": ""
+}
+}
+]
+]

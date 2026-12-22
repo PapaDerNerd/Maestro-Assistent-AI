@@ -1,0 +1,368 @@
+"""Handlungsliste ohne Handarbeit (Easy-Modus).
+
+Das Drehbuch bestimmt, WAS passiert: Der Assistent zerlegt jede Szene selbst in Teilsätze. So kann keine Handlung
+verloren gehen, und Szene sowie Reihenfolge müssen nicht geraten werden. Die KI übersetzt nur noch je Szene in kurze
+englische Bewegungen und ordnet sie ein. Ein Aufruf je Szene, Nachfragen nur für fehlerhafte Zeilen."""
+import hashlib
+import re
+
+import bewegung
+import drehbuch
+import handlung
+import regieliste
+
+# Teilsatz beginnt mit einem Verb ("wühlt in …") – ohne Wortartenerkennung an Endung und Ausnahmen erkannt.
+KEIN_VERB = set("nicht mit dort jetzt selbst fast fest weit laut seit sonst leicht sanft bereits zuletzt erst bunt alt kalt "
+                "nackt rechts gut echt direkt schlecht spät breit bereit tot rot mitsamt samt somit damit womit "
+                "with without that what out it but not left right about front shut".split())
+VERB = r"(?:\w{2,}(?:t|st)|\w{3,}s)"
+SCHEITERN = re.compile(r"\b(?:klappt|funktioniert|gelingt|geht|schafft|works?|succeeds?)\b[^.!?]*\b(?:nicht|not)\b|"
+                       r"\b(?:nicht|not|n't)\b[^.!?]*\b(?:klappt|funktioniert|gelingt|geht|schafft|work|succeed)|"
+                       r"\b(?:misslingt|scheitert|vergeblich|fails?)\b", re.I)
+RUHE = re.compile(r"\b(?:steht|stehen|sitzt|sitzen|liegt|liegen|ist|sind|wartet|warten|befinde\w+|stands?|sits?|lies|is|are|waits?)\b", re.I)
+KAMERA = re.compile(r"\b(?:kamera|totale|nahaufnahme|schwenk\w*|zoom\w*|schnitt|camera|wide shot|close-up)\b", re.I)
+
+BEWEGT = re.compile(r"\b(?:nimmt|hebt|holt|zieht|wirft|reicht|gibt|übergibt|klaut|schnappt|tauscht|austauscht|trägt|"
+                    r"takes?|lifts?|pulls?|throws?|hands|gives?|passes|steals?|grabs?|swaps?|carries|drops?)\b", re.I)
+ARTIKEL = re.compile(r"(?:der|die|das|ein|eine|einer|sein|seine|ihr|ihre|er|sie|es|the|an?|his|her|he|she|it|they)\b", re.I)
+
+SYSTEM = """You prepare physical actions for a video model. Input: one scene, its cast and numbered German or English clauses.
+Answer in English only. Return one entry per clause number, in order, with
+actions: the visible physical actions of this clause as short English present-tense sentences. Usually one, split only
+ if the clause contains several movements. Every sentence is complete: named character + verb + body part or object.
+ Keep the subject of the clause. Replace pronouns by the character name. Translate literally, never invent, soften or repeat actions of other clauses.
+ If the clause only names a place or describes someone standing or sitting, return [].
+ If something fails, show the visible failure (e.g. "Tom's hand stays closed"), not the word failure.
+type: attempt, failure, reaction, search, discovery, transfer, swap, payoff, effect, arrival, rescue, exit or action.
+ transfer = an object goes to another character. swap = a character replaces a part, garment or object of their own.
+result: only for swap, arrival, rescue or exit: one short positive English sentence that describes what stays visibly
+ different afterwards (e.g. "Tom wears the new hat"). Otherwise an empty string.
+Never write spoken words, quotes, camera directions or sounds."""
+
+TYPEN = ("action", "attempt", "failure", "reaction", "search", "discovery", "transfer", "swap", "payoff", "effect",
+         "arrival", "rescue", "exit")
+
+
+def _mehrere(text, namen):
+    """Satz mit mehreren Figuren als Subjekt: 'Tom und Mia sitzen …'"""
+    return bool(re.match(r"(?:beide|die beiden|both|they)\b", text, re.I) or
+                any(re.match(re.escape(n.split()[0]) + r"(?: [A-ZÄÖÜ][\w-]+)*(?:, [A-ZÄÖÜ][\w-]+)* (?:und|and) [A-ZÄÖÜ]", text, re.I)
+                    for n in namen if n))
+
+
+def _plural(wort):
+    return re.fullmatch(r"[a-zäöü]{2,}(?:en|ern|eln)", wort.strip(",.;:")) is not None
+
+
+def _verb(wort):
+    w = wort.strip(",.;:–-").casefold()
+    return bool(w) and wort[:1].islower() and re.fullmatch(VERB, w) is not None and w not in KEIN_VERB
+
+
+def teilsaetze(text, namen=()):
+    """'Tom schaut hin, wühlt in der Tasche und lacht.' -> drei Teilsätze. Reine Aufzählungen bleiben zusammen."""
+    aus = []
+    personen = [n for n in namen if n]
+    for satz in re.split(r"(?<=[.!?;])\s+|\n+", (text or "").strip()):
+        satz = satz.strip(" .;")
+        if not satz:
+            continue
+        stuecke = re.split(r"(\s*,\s*(?:und|and|dann|then|aber|but|doch)?\s*|\s+[–—-]\s+|\s+(?:und dann|und|and then|and)\s+)", satz)
+        teile, mehrere = [stuecke[0]], _mehrere(satz, personen)
+        for trenner, stueck in zip(stuecke[1::2], stuecke[2::2]):
+            woerter = stueck.split()
+            erstes = woerter[0] if woerter else ""
+            name = next((n for n in personen if re.match(re.escape(n.split()[0]) + r"\b", stueck, re.I)), "")
+            neu = (_verb(erstes) or (mehrere and _plural(erstes)) or bool(SCHEITERN.search(stueck))
+                   or bool((name or ARTIKEL.match(stueck)) and any(_verb(w) for w in woerter[1:4])))
+            if neu and stueck.strip():
+                teile.append(stueck)
+            else:
+                teile[-1] += trenner + stueck
+        aus.extend(t.strip(" ,.;") for t in teile if t.strip(" ,.;"))
+    return aus
+
+
+def mit_subjekt(teile, namen):
+    """[(Teilsatz mit ausgeschriebenem Subjekt, Figur oder "")] – 'wühlt in der Tasche' -> 'Tom wühlt in der Tasche'."""
+    aus, wer = [], ""
+    for teil in teile:
+        woerter = teil.split()
+        if _mehrere(teil, namen):
+            i = next((k for k, w in enumerate(woerter) if k and _plural(w)), 0)
+            wer = " ".join(woerter[:i])
+            aus.append((teil, ""))
+            continue
+        if wer and _plural(woerter[0]) and _mehrere(wer + " X", namen):
+            aus.append((wer + " " + teil, ""))
+            continue
+        figur = next((n for n in namen if n and re.match(re.escape(n.split()[0]) + r"(?![\w'-])", teil, re.I)), "")
+        i = next((k for k, w in enumerate(woerter[:5]) if _verb(w)), None)
+        if i == 0:
+            if wer:
+                teil = wer + " " + teil
+            figur = next((n for n in namen if n and wer.casefold().startswith(n.split()[0].casefold())), "")
+        elif figur:
+            wer = " ".join(woerter[:i]) if i else figur
+        elif i and ARTIKEL.match(teil):
+            if not re.match(r"(?:er|sie|es|he|she|it|they)\b", teil, re.I):
+                wer = " ".join(woerter[:i])
+        elif not SCHEITERN.search(teil):
+            wer = ""
+        aus.append((teil, figur))
+    return aus
+
+
+def _nur_ort(teil):
+    """Ortsangabe oder Ausgangslage. Darf ohne Handlung bleiben."""
+    if KAMERA.search(teil):
+        return True
+    woerter = teil.split()
+    if re.search(r"\b(?:steht|stehen|stands?|gets?)\b.*\b(?:auf|up)$", teil, re.I):   # "steht auf" ist eine Bewegung
+        return False
+    return bool(RUHE.search(teil)) or not (any(_verb(w) for w in woerter) or
+                                           bool(re.search(r" (?:und|and) ", teil)) and any(_plural(w) for w in woerter[1:]))
+
+
+def namen_angleichen(satz, namen):
+    """'Harley Quinn' und 'Harley' heißen im Prompt genau wie in der Besetzung. Sonst entsteht eine zweite Figur."""
+    for n in sorted((x for x in namen if x), key=len, reverse=True):
+        kopf = n.split()[0]
+        satz = re.sub(r"(?<![\w'-])" + re.escape(kopf) + r"(?:[ -][A-ZÄÖÜ][\w-]+)*(?![\w-])",
+                      lambda m, n=n: n if m[0].split()[0].casefold() == kopf.casefold()
+                      and not any(x != n and x.split()[0].casefold() in m[0].casefold().split() for x in namen if x) else m[0],
+                      satz, flags=re.I if kopf.islower() else 0)
+    return satz
+
+
+def _sauber(satz, namen, reden):
+    if not isinstance(satz, str):
+        return ""
+    satz = namen_angleichen(re.sub(r"\s+", " ", satz).strip(" .\"'"), namen)
+    if len(satz.split()) < 2 or len(satz) > 160 or bewegung.unbrauchbar(satz, namen, reden):
+        return ""
+    return satz[0].upper() + satz[1:] if not any(satz.startswith(n) for n in namen if n) else satz
+
+
+def _form(nummern):
+    zeile = bewegung.objekt(actions=dict(type="array", maxItems=3, items=bewegung.TEXT),
+                            type=bewegung.auswahl(TYPEN), result=bewegung.TEXT)
+    return bewegung.objekt(**{str(n): zeile for n in nummern})
+
+
+def _subjekt(satz, wer, namen):
+    """Satz mit richtigem Subjekt oder "". Vertauscht das Modell nur den Namen vorn, wird er zurückgetauscht."""
+    if not wer or re.match(re.escape(wer) + r"(?![\w-])", satz):
+        return satz
+    falsch = next((n for n in namen if n and re.match(re.escape(n) + r"(?![\w-])", satz)), "")
+    if falsch and not re.search(r"(?<!\w)" + re.escape(wer) + r"(?!\w)", satz):
+        return wer + satz[len(falsch):]
+    return ""
+
+
+def _szene(client, text, teile, namen, reden, figuren=(), requisiten=None):
+    """{Nummer: (sätze, typ, danach)} – unbrauchbare Zeilen werden einmal gezielt nachgefragt."""
+    offen, fertig, notfalls = list(range(1, len(teile) + 1)), {}, {}
+    for versuch in range(2):
+        daten = dict(scene=text, cast=[n for n in namen if n], clauses={str(i): teile[i - 1] for i in offen})
+        if requisiten:
+            daten["fixed_names"] = requisiten
+        if versuch:
+            daten["note"] = ("The last answer was unusable. Write complete English sentences, keep the subject of each clause "
+                             "and name the thing instead of writing it or them. If something fails, describe what the body part "
+                             "or object visibly does instead. If someone only tries, write tries to.")
+        antwort = bewegung.frage(client, SYSTEM, daten, _form(offen), 200 + 170 * len(offen))
+        for i in list(offen):
+            z = antwort.get(str(i))
+            if not isinstance(z, dict) or not isinstance(z.get("actions"), list):
+                continue
+            wer = figuren[i - 1] if figuren else ""
+            saetze = [x for x in (_sauber(s, namen, reden) for s in z["actions"]) if x]
+            if wer and not any(_subjekt(x, wer, namen) == x for x in saetze):
+                saetze = [_subjekt(x, wer, namen) for x in saetze]
+            saetze = list(dict.fromkeys(filter(None, saetze)))
+            if not saetze or any(bewegung.fremdtausch(teile[i - 1], s) for s in saetze):
+                continue
+            typ = _typ(teile[i - 1], z.get("type"))
+            if typ == "attempt" and not re.search(r"\b(?:tries|try|attempts?)\b", " ".join(saetze)):
+                continue   # sonst zeigt das Video ein Gelingen
+            ergebnis = (saetze, typ, _sauber(z.get("result") or "", namen, reden))
+            if not versuch and any(re.search(r"\b(?:it|them)\b", s) for s in saetze):
+                notfalls[i] = ergebnis
+                continue
+            fertig[i] = ergebnis
+            offen.remove(i)
+        if not offen:
+            break
+    for i in offen:
+        if i in notfalls:
+            fertig[i] = notfalls[i]
+        elif SCHEITERN.search(teile[i - 1]):
+            wer = next((w for w in reversed((figuren or [""])[:i]) if w), "")
+            if wer:
+                fertig[i] = ([f"{wer} stops halfway and looks puzzled"], "failure", "")
+    return fertig
+
+
+# Eindeutige Verben gehen vor der Einordnung durch das Modell.
+ARTEN = (
+    ("failure", SCHEITERN),
+    ("attempt", re.compile(r"\b(?:versucht|versuchen|probiert|tries|try|attempts?)\b", re.I)),
+    ("swap", re.compile(r"\b\w*tauscht\b|\b(?:wechselt|ersetzt|swaps|replaces)\b", re.I)),
+    ("transfer", re.compile(r"\b(?:reicht|übergibt|überreicht|hands|passes|gives)\b|\bgibt\b.*\b(?:den|die|das|einen?)\b", re.I)),
+    ("search", re.compile(r"\b(?:sucht|wühlt|kramt|durchsucht|searches|rummages)\b", re.I)),
+    ("arrival", re.compile(r"\bseilt sich ab\b|\b(?:kommt|rennt|läuft|springt|stürmt|tritt|platzt|fliegt|schwebt|fährt|reitet)\b.*"
+                           r"\b(?:herein|rein|hinein|dazu|herunter|runter|von oben|ins bild)\b|\b(?:erscheint|taucht)\b|"
+                           r"\b(?:enters|appears|arrives)\b|\b(?:runs|walks|comes|bursts) in\b", re.I)),
+)
+
+
+def _typ(teil, vorschlag):
+    for typ, muster in ARTEN:
+        if muster.search(teil):
+            return typ
+    return vorschlag if vorschlag in TYPEN and vorschlag not in ("failure", "transfer", "swap") else "action"
+
+
+# Mimik, Blicke und kleine Gesten laufen neben der Rede her und brauchen kaum eigene Zeit.
+KLEIN = re.compile(r"\b(?:smiles|grins|smirks|laughs|giggles|chuckles|looks|glances|nods|blinks|winks|shrugs|frowns|puffs|"
+                   r"points|waves|freezes)\b", re.I)
+
+
+def einzeln(client, text, szene, nr, namen, reden=(), requisiten=None):
+    """Eine von Hand geänderte Zeile neu übersetzen."""
+    paar = mit_subjekt([text.strip(" .")], namen)[0]
+    saetze, typ, danach = _szene(client, szene, [paar[0]], namen, list(reden), [paar[1]], requisiten).get(1, ([], "action", ""))
+    return _zeile(nr, text, ". ".join(saetze), typ, danach, namen)
+
+
+def _zeile(nr, text, en, typ, danach, namen):
+    deutsch = dict(bewegung.TYPEN, exit="Abgang")
+    a = dict(szene=nr, nach=0, text=text, en=en, typ=typ if handlung.sprache.englisch() else deutsch.get(typ, "Handlung"),
+             pflicht=True, voraus=[], zeit={"transfer": "wechsel", "swap": "wechsel", "effect": "teil"}.get(typ, "solo"),
+             gast=False)
+    if a["zeit"] == "solo" and KLEIN.search(en):
+        a["zeit"] = "teil"
+    figur = next((n for n in namen if n and re.match(re.escape(n) + r"(?!\w)", en)), "")
+    if weg := re.search(r"\b(?:pulls|lifts|carries|drags|hoists) (" + "|".join(re.escape(n) for n in namen if n) + r") "
+                        r"(?:\w+ )?(up\w*|into the air|away|out)\b", en) if any(namen) else None:
+        if weg[2] in ("away", "out"):
+            return dict(a, figur=weg[1], abwesend=True)
+        return dict(a, figur=weg[1], merkmal="position", zustand=weg[1] + " hangs high above the ground", ortwechsel=True)
+    if typ == "arrival":
+        a["gast"] = not figur
+    if typ == "exit" and figur:
+        a.update(figur=figur, abwesend=True)
+    elif danach and typ in ("swap", "arrival", "rescue") and len(danach) <= 110:
+        wer = next((n for n in namen if n and re.match(re.escape(n) + r"(?!\w)", danach)), "")
+        if wer and not re.search(r"\b(?:no|not|never|absent|without|missing)\b", danach, re.I):
+            a.update(figur=wer, merkmal="swap" if typ == "swap" else "position", zustand=danach, ortwechsel=typ != "swap")
+    if typ == "swap":
+        regieliste.vorschlag(a)
+    if not en:
+        a["offen"] = ["en"]
+    return a
+
+
+def _uebergaben(paare, namen, obj):
+    """'Bernd reicht ihm den Becher' + 'Dino nimmt ihn mit beiden Ärmchen' ist eine Bewegung.
+    Rückgabe: Paare ohne die doppelte Annahme und {Index: Angaben zur Übergabe}."""
+    aus, geben = [], {}
+    k = 0
+    while k < len(paare):
+        teil, wer = paare[k]
+        aus.append(paare[k])
+        if wer and _typ(teil, "") == "transfer":
+            andere = [n for n in namen if n and n != wer]
+            ziel = next((n for n in andere if re.search(r"(?<!\w)" + re.escape(n.split()[0]) + r"(?!\w)", teil, re.I)),
+                        andere[0] if len(andere) == 1 else "")
+            treffer = [o for o in obj.values() if o.genannt(teil)] or (list(obj.values()) if len(obj) == 1 else [])
+            if ziel and len(treffer) == 1:
+                angaben = dict(vorgang="pass", von=wer, zu=ziel, objekt=treffer[0].de)
+                if k + 1 < len(paare) and paare[k + 1][1] == ziel and re.search(
+                        r"\b(?:nimmt|übernimmt|greift|takes|accepts)\b", paare[k + 1][0], re.I):
+                    aus[-1] = (teil + ". " + paare[k + 1][0], wer)
+                    k += 1
+                geben[len(aus) - 1] = angaben
+        k += 1
+    return aus, geben
+
+
+def kennung(text, namen):
+    return hashlib.sha1((text + "\n" + "|".join(n for n in namen if n)).encode()).hexdigest()[:12]
+
+
+def planen(client, p, fortschritt=None):
+    """(Liste, nicht übernommene Teilsätze). Unveränderte Szenen behalten ihre Zeilen samt Korrekturen."""
+    import requisiten
+    szenen = handlung.struktur(p)
+    namen = p.get("namen") or [b.get("label", "") for b in p.get("bilder", []) if b.get("rolle") == "character"]
+    reden = [drehbuch._rede_norm(d["text"]) for s in szenen for d in s["dialoge"]]
+    if not any(namen):   # Besetzung folgt im Easy-Modus erst einen Schritt später
+        namen = list(dict.fromkeys(d["name"] for s in szenen for d in s["dialoge"]))
+    obj = requisiten.inventar(p)
+    feste = {o.de: o.en for o in obj.values() if o.en}
+    alt = {}
+    if not p.get("neu"):
+        for a in p.get("beats") or []:
+            if isinstance(a, dict) and a.get("quelle"):
+                alt.setdefault(a["quelle"], []).append(a)
+    liste, ruhend = [], []
+    for nr, s in enumerate(szenen, 1):
+        if fortschritt:
+            fortschritt(nr, len(szenen))
+        text, quelle = s["text"], kennung(s["text"], namen)
+        if not text.strip():
+            continue
+        if all(a.get("en") for a in alt.get(quelle, [{}])):
+            for a in alt.pop(quelle):
+                liste.append(dict(a, szene=nr, nach=min(a.get("nach", 0), len(s["dialoge"]))))
+            continue
+        paare = mit_subjekt(teilsaetze(text, namen), namen)
+        ruhend += [t for t, _ in paare if _nur_ort(t) and not KAMERA.search(t)]
+        paare, geben = _uebergaben([x for x in paare if not _nur_ort(x[0])], namen, obj)
+        if not paare:
+            continue
+        fertig = _szene(client, text, [x[0] for x in paare], namen, reden, [x[1] for x in paare],
+                        {de: en for de, en in feste.items() if obj and any(o.de == de and o.genannt(text) for o in obj.values())})
+        bekannt = set()
+        for i, (teil, _) in enumerate(paare):
+            saetze, typ, danach = fertig.get(i + 1, ([], _typ(teil, ""), ""))
+            en = ". ".join(saetze)
+            # 'a figure' ist ab der zweiten Nennung dieselbe Figur.
+            if m := re.match(r"(?:A|An) ([\w -]+?) (?=\w+s\b)", en):
+                if m[1] in bekannt:
+                    en = "The " + en.split(" ", 1)[1]
+                bekannt.add(m[1])
+            a = _zeile(nr, teil, en, typ, danach, namen)
+            if i in geben and en:
+                a.update(geben[i])
+                paar = geben[i]
+                if feste.get(paar["objekt"]):
+                    a["en"] = f"{paar['von']} hands the {feste[paar['objekt']]} to {paar['zu']}"
+                    arme = re.search(r"\bbeiden (Ärmchen|Armen|Händen)\b|\bboth (?:tiny )?(arms|hands)\b", teil, re.I)
+                    if arme:
+                        wort = (arme[1] or arme[2]).casefold()
+                        a["en"] += ", who takes it with both " + {"ärmchen": "tiny arms", "armen": "arms", "händen": "hands"}.get(wort, wort)
+            a["quelle"] = quelle
+            liste.append(a)
+    versuch = ""
+    for i, a in enumerate(liste, 1):
+        a["id"], a["voraus"] = f"B{i}", []
+        typ = str(a.get("typ", "")).casefold()
+        if typ in ("versuch", "attempt"):
+            versuch = a["id"]
+        elif typ in ("scheitern", "failure") and versuch:
+            a["voraus"] = [versuch]
+    return liste, ruhend
+
+
+def bewegt(name, p):
+    """True, wenn das Drehbuch den Gegenstand bewegt. Dann ist er kein fester Gegenstand."""
+    kern = name.strip().split()[-1:] if name.strip() else []
+    if not kern or not p.get("szenen"):
+        return False
+    wort = re.compile(r"(?<!\w)(?:" + re.escape(name.strip()) + "|" + re.escape(kern[0]) + r")(?!\w)", re.I)
+    if any(wort.search(a.get("en") or "") and BEWEGT.search(a.get("en") or "") for a in p.get("beats") or []):
+        return True
+    return any(wort.search(t) and BEWEGT.search(t) for t in teilsaetze(p["szenen"]))

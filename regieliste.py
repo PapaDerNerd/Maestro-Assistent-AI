@@ -74,7 +74,13 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
     t.update(vor=dict(stand),anfang=dict(zustaende),saetze={},aktionen={},ankunft=None)
     for a in handlung.am_takt(p,t)+handlung.am_takt(p,t,True):
         s=handlung.satz(a)
-        w=wechsel(a,obj,namen)
+        try:
+            w=wechsel(a,obj,namen)
+        except ValueError:
+            # Vom Assistenten erzeugte Zeilen: Satz unverändert verwenden statt eine Tabelle abzufragen.
+            if not a.get("quelle"):
+                raise
+            w=None
         if w:
             k,art,von,ziel,satz=w
             alt=stand.get(k,obj[k].start)
@@ -93,7 +99,7 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
                     elif re.search(r"\b(?:beiden Händen|both hands)\b",clause,re.I):
                         satz+=" with both hands"
                     break
-            if alt and alt!=von and (not alt.startswith("on ") or art in ("pass","drop","place")):
+            if alt and alt!=von and not a.get("quelle") and (not alt.startswith("on ") or art in ("pass","drop","place")):
                 raise ValueError(a["id"]+" · "+handlung.msg("Besitzwechsel prüfen.","Check ownership change."))
             vor_rede=t["dialog"] and not a["nach"] and a["zeit"]!="parallel"
             kurz=any(d.get("emotion") not in (None,"neutral") for d in t["reden"])
@@ -115,7 +121,7 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
             s=handlung.satz(dict(a,en=satz))
         t["saetze"][a["id"]]=s
         figur=a.get("figur","").strip().casefold()
-        merkmal=a.get("merkmal","").strip().casefold()
+        merkmal="position" if a.get("ortwechsel") and a.get("zustand") else a.get("merkmal","").strip().casefold()
         wert=a.get("zustand","").strip(" .")
         if a.get("abwesend"):
             for key in list(zustaende):
@@ -136,6 +142,11 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
 
 def sichtbar(z):
     return list(dict.fromkeys(v for v in z.values() if v))
+
+
+def verlagert(z):
+    """Figuren mit neuem Platz. Ihre Startposition aus Schritt 6 gilt nicht mehr."""
+    return {f.casefold() for (f,k),v in z.items() if k=="position" and v}
 
 
 def abwesend(z):

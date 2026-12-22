@@ -33,7 +33,7 @@ const arbeit = (() => {
     vision:['Bilder und Projekt werden analysiert','Analysing images and project'],
     briefing_vorschlag:['Briefing wird erstellt','Preparing brief'],
     briefing_antwort:['Briefing wird geprüft','Checking brief'],
-    handlung:['Handlungsliste wird geprüft','Checking actions'],
+    handlung:['Bewegungen werden aus dem Drehbuch vorbereitet','Preparing movements from the script'],
     drehbuch_umschreiben:['Drehbuch wird überarbeitet','Revising screenplay'],
     prompt_fix:['Prompt wird korrigiert','Correcting prompt'],
     prompt_sprache:['Prompt wird übersetzt','Translating prompt'],
@@ -114,7 +114,7 @@ const arbeit = (() => {
         async function stand(){
           try {
             const s=await anfrage('/api/handlung_status',undefined,AbortSignal.timeout(3000));
-            if(!fertig && s.token===token)info(uiText('Handlung '+s.i+' von '+s.n,'Action '+s.i+' of '+s.n));
+            if(!fertig && s.token===token)info(uiText('Schritt '+s.i+' von '+s.n,'Step '+s.i+' of '+s.n));
           } catch {} // Der Hauptauftrag läuft auch bei fehlender Statusantwort weiter.
           if(!fertig)setTimeout(stand,850);
         }

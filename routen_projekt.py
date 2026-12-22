@@ -122,11 +122,24 @@ def post(h, url, body):
             return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
         try:
             if url.path=="/api/handlung":
-                import handlung
+                import handlung, kurzregie
                 def melden_aktion(i,n):
                     _fortschritt.update(i=i,n=n,token=body.get("fortschritt"))
                 try:
-                    daten=dict(beats=handlung.vorschlag(ollama(),body,melden_aktion))
+                    if body.get("gruendlich"):
+                        daten=dict(beats=handlung.vorschlag(ollama(),body,melden_aktion))
+                    elif body.get("zeile"):
+                        import requisiten
+                        z=body["zeile"]
+                        sz=handlung.struktur(body)
+                        obj=requisiten.inventar(body)
+                        neu=kurzregie.einzeln(ollama(),z["text"],sz[z["szene"]-1]["text"],z["szene"],body.get("namen") or [],
+                            [handlung.drehbuch._rede_norm(d["text"]) for x in sz for d in x["dialoge"]],
+                            {o.de:o.en for o in obj.values() if o.en and o.genannt(z["text"])})
+                        daten=dict(zeile=dict(neu,id=z["id"],nach=z["nach"],voraus=z.get("voraus",[]),quelle=z.get("quelle") or "hand"))
+                    else:
+                        beats,ruhend=kurzregie.planen(ollama(),body,melden_aktion)
+                        daten=dict(beats=beats,ruhend=ruhend)
                 finally:
                     _fortschritt.clear()
             elif url.path == "/api/kulisse":

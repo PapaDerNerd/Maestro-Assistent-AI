@@ -925,6 +925,10 @@ def gegenstaende(projekt: dict) -> list[dict]:
         name = planer.eine_zeile(g.get("name")).strip()
         aussehen = planer.eine_zeile(g.get("aussehen")).strip().rstrip(".")
         if name and aussehen:
+            if projekt.get("beats"):
+                import kurzregie
+                if kurzregie.bewegt(name, projekt):
+                    continue   # wird im Drehbuch genommen oder getauscht, also kein fester Gegenstand
             aus.append({"name": name, "aussehen": aussehen, "lage": planer.eine_zeile(g.get("lage")).strip().rstrip("."),
                         "haltung": planer.eine_zeile(g.get("haltung")).strip().rstrip("."), "bild": str(g.get("bild") or "")})
     return aus

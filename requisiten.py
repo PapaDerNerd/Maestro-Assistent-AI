@@ -365,7 +365,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             x["position"]={a:"is in the foreground",b:"is slightly further back"}
         import dialogplan,regieliste
         if p.get("beats"):
-            weg=regieliste.abwesend(x["anfang"])
+            weg=regieliste.abwesend(x["anfang"])|regieliste.verlagert(x["anfang"])
             figuren=[n for n in dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)) if n.casefold() not in weg]
             x["position"]={n:v for n,v in x["position"].items() if n.casefold() not in weg}
         verortet,barrieren=dialogplan.verankern(p,x["position"])
@@ -563,7 +563,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         if not fest and wahl.get("framing") in ("wide shot","medium shot","close-up","extreme close-up"):
             vor.insert(0,wahl["framing"].capitalize())
         elif not fest and i==0 and any(t["dialog"] for t in takte):
-            vor.insert(0,"Wide shot" if re.search(r"\b(?:Totale|wide shot)\b",x["szene"],re.I) else "Medium close framing from the waist up")
+            vor.insert(0,"Wide shot" if re.search(r"\b(?:Totale|wide shot)\b",x["szene"],re.I) else
+                "Wide framing with full bodies and open space above" if any(a.get("gast") and a.get("ortwechsel") or a.get("gast") and a.get("quelle") for a in handlung.clipaktionen(p,nr)) else "Medium close framing from the waist up")
         if not gleich and p.get("hybrid") and p.get("format") in ("9:16","3:4") and len(position)>1:
             vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
         if not fest and i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
@@ -590,7 +591,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 schluss = []
         if p.get("beats"):
             zustand_am_ende=(gruppe.get("nachher") or [x])[-1]["schluss"]
-            weg=regieliste.abwesend(zustand_am_ende)
+            weg=regieliste.abwesend(zustand_am_ende)|regieliste.verlagert(zustand_am_ende)
             if fest and i<len(takte)-1:
                 anfang=(gruppe.get("vorher") or [x])[0]
                 geaendert={k:v for k,v in gruppe["nach"].items() if anfang["vor"].get(k)!=v}
@@ -600,7 +601,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                 schluss=regieliste.besitz(geaendert,obj)+regieliste.sichtbar({
                     k:v for k,v in zustand_am_ende.items() if anfang["anfang"].get(k)!=v})
             else:
-                schluss=[s for s in position+ende if s.split()[0].casefold() not in weg] or ["The scene remains steady"]
+                schluss=[s for s in position if not any(s.casefold().startswith(n+" ") for n in weg)]+[
+                    s for s in ende if s.split()[0].casefold() not in regieliste.abwesend(zustand_am_ende)] or ["The scene remains steady"]
         beschreibung = ". ".join(vor)+"."
         if schluss:
             beschreibung += " Final state: "+", ".join(schluss)+"."

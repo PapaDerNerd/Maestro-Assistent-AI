@@ -388,6 +388,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 .kulZeile label,.kulBar select{flex:1 1 155px;min-width:0}
 .kulZeile input{display:block;width:100%;margin-top:5px}
 #kulKorrektur>summary{cursor:pointer;color:var(--akzent);padding:12px}
+.beat-kurz{display:flex;gap:.4em;align-items:center;margin:.25em 0}.beat-kurz>span,.beat-kurz>input{flex:1}.beat-kurz .knopf{margin:0;padding:.2em .6em}
 </style>
 </head>
 <body>
@@ -509,6 +510,14 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       </div>
       <p class="hinweis" id="umschreibInfo" role="status" aria-live="polite"></p>
       <section id="beatPanel">
+        <div id="beatEinfach" hidden>
+          <h3 id="beatEinfachTitel"></h3>
+          <label><input type="checkbox" id="beatAuto" style="width:auto"> <span id="beatAutoText"></span></label>
+          <p id="beatEinfachInfo" class="hinweis"></p>
+          <details id="beatKlapp"><summary id="beatKlappText"></summary><div id="beatKarten"></div></details>
+          <button type="button" id="beatAnsehen" class="knopf zweit"></button>
+        </div>
+        <div id="beatProfi">
         <h3 id="beatTitel"></h3><details id="beatQuelle"><summary></summary><p id="beatOriginal" style="white-space:pre-wrap"></p></details>
         <p id="beatHilfe" class="hinweis"></p><div id="beatRows"></div>
         <select id="beatZiel" aria-label="KI" style="width:auto"><option value="ollama">Ollama</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select>
@@ -523,6 +532,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
         <button id="beatAnalyse" class="knopf zweit"></button>
         <button id="beatPlus" class="knopf zweit"></button>
         <button id="beatOk" class="knopf"></button>
+        </div>
         <button id="beatDauer" class="knopf zweit" hidden></button>
         <p id="beatStatus" role="status" class="hinweis"></p>
       </section>
@@ -2196,7 +2206,7 @@ async function formularSetzen(d){
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_auto','beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
@@ -2531,6 +2541,19 @@ $('briefingAntwortNehmen').onclick = async () => {
 $('briefingBrueckeZu').onclick = () => { $('briefingBruecke').style.display = 'none'; };
 
 $('planKnopf').onclick = async () => {
+  if(EASY.aktiv && projektArt()==='kurzfilm' && !nurLook()){
+    $('fehler').textContent='';
+    let bereit=false;
+    try{bereit=await beatAutomatik();}
+    catch(e){
+      if(beatRows.length||!/ollama/i.test(e.message)){$('fehler').textContent=e.message;return;}
+      beatRequired=false;bereit=true;   // ohne Ollama plant der gewählte Chat direkt aus dem Drehbuch
+    }
+    if(!bereit){
+      const grund=beatRows.some(a=>!a.en)?uiText('Eine Stelle im Ablauf braucht dich kurz.','One action needs your input.'):$('beatStatus').textContent;
+      easyZeigen(2);$('fehler').textContent=grund;$('beatPanel').scrollIntoView();return;
+    }
+  }
   if(projektArt()==='kurzfilm' && (beatRequired || beatRows.length) && (!beatRows.length || !beatScript||beatScript!==$('szenen').value)){
     $('fehler').textContent=uiText('Bitte Handlungsliste im Drehbuch bestätigen.','Confirm the action list in the script.');
     if(EASY.aktiv)easyZeigen(2);
@@ -3695,15 +3718,19 @@ const VORLAGEN = {
   werbung: "1. Problem: {A} ärgert sich über etwas Alltägliches\n2. Das Produkt erscheint groß im Bild\n3. {A} benutzt es und lächelt\n{A}: Kurzer Werbesatz!\n4. Produkt in der Mitte, ruhiger Hintergrund"
 };
 let beatProps={},beatKontext="";
+let beatAuto=true, beatNamen=null, beatRuhend=[], beatEdit='';
 let beatRequired=false, beatOriginal='', beatScript='', beatRows=[], beatNext=1;
 function beatDaten(){
   if(projektArt()!=='kurzfilm')return {};
-  return {beat_required:beatRequired,idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
+  return {beat_auto:beatAuto,beat_namen:beatNamen,beat_required:beatRequired,idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
 }
 function beatLaden(p){
   beatProps=p.beatProps||p.requisit_namen||{};
   $('beatZiel').value='ollama';beatWahl();
   beatRequired=!!p.beat_required;
+  // Ältere Projekte ohne Handlungsliste bleiben unverändert.
+  beatAuto=p.beat_auto??(beatRequired||!!p.beats?.length||!(p.szenen||'').trim());
+  beatNamen=p.beat_namen??null;beatRuhend=[];beatEdit='';
   beatOriginal=p.idee_original||'';
   beatRows=structuredClone(p.beats||[]);
   beatScript=p.beat_script||'';
@@ -3713,8 +3740,115 @@ function beatLaden(p){
 function beatAendern(){
   beatScript='';
   $('beatDauer').hidden=true;
-  $('beatStatus').textContent=beatRows.length?uiText('Liste erneut bestätigen.','Confirm the list again.'):'';
+  $('beatStatus').textContent=beatRows.length&&!EASY?.aktiv?uiText('Liste erneut bestätigen.','Confirm the list again.'):'';
+  beatEinfachInfo();
   projGeaendert();
+}
+// Easy: Die KI erstellt die Liste, der Assistent prüft sie. Gefragt wird nur bei einer Zeile, die keiner lesen konnte.
+const beatAktuell=()=>beatRows.length&&beatScript&&beatScript===$('szenen').value&&(beatNamen===null||beatNamen===echteNamen().join('|'));
+function beatEinfachInfo(){
+  const t=uiText, offen=beatRows.filter(a=>!a.en).length;
+  $('beatEinfachTitel').textContent=t('Was im Video passiert','What happens in the video');
+  $('beatAutoText').textContent=t('KI bereitet die Bewegungen aus dem Drehbuch vor','AI prepares the movements from the script');
+  $('beatAuto').checked=beatAuto;
+  $('beatAnsehen').hidden=!beatAuto;
+  $('beatAnsehen').textContent=beatAktuell()?t('Neu erstellen','Create again'):beatRows.length?t('Aktualisieren','Update'):t('Jetzt schon ansehen','Preview now');
+  $('beatKlapp').hidden=!beatAuto||!beatRows.length;
+  $('beatKlappText').textContent=beatRows.length+t(' Bewegungen ansehen oder ändern',' movements – view or edit');
+  if(offen)$('beatKlapp').open=true;
+  $('beatEinfachInfo').textContent=!beatAuto?t('Ausgeschaltet. Der Planer liest das Drehbuch direkt.','Off. The planner reads the script directly.'):
+    offen?t('Bitte die markierte Stelle mit einfachen Worten neu beschreiben.','Please describe the marked action again in simple words.'):
+    beatAktuell()?t('✓ Fertig und geprüft. Du musst nichts weiter tun.','✓ Ready and checked. Nothing else to do.'):
+    beatRows.length?t('Das Drehbuch oder die Besetzung hat sich geändert. Die KI gleicht das vor dem Konzept selbst ab.','The script or cast has changed. The AI updates this before planning.'):
+    t('Du musst hier nichts ausfüllen. Die KI erledigt das vor dem Konzept.','Nothing to fill in. The AI does this before planning.');
+}
+function beatEinfachZeigen(){
+  const easy=!!EASY?.aktiv, t=uiText, area=$('beatKarten');
+  $('beatEinfach').hidden=!easy;$('beatProfi').hidden=easy;
+  beatEinfachInfo();
+  area.replaceChildren();
+  if(!easy)return;
+  let szene=0;
+  for(const a of beatRows){
+    if(a.szene!==szene){
+      szene=a.szene;
+      const h=document.createElement('strong');h.textContent=t('Szene ','Scene ')+szene;h.style.display='block';h.style.marginTop='.6em';area.append(h);
+    }
+    const row=document.createElement('div');row.className='beat-kurz'+(a.en?'':' w-gelb');row.dataset.id=a.id;
+    if(!a.en||beatEdit===a.id){
+      const ein=document.createElement('input');ein.type='text';ein.value=a.text;ein.setAttribute('aria-label',t('Was passiert?','What happens?'));
+      const ok=document.createElement('button');ok.type='button';ok.className='knopf zweit';ok.textContent=t('Übernehmen','Apply');
+      ok.onclick=()=>beatZeileNeu(a,ein.value.trim());
+      ein.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok.click();}};
+      row.append(ein,ok);
+    }else{
+      const text=document.createElement('span');text.textContent=a.text;text.title=a.en;
+      const edit=document.createElement('button');edit.type='button';edit.className='knopf zweit';edit.textContent='✎';edit.setAttribute('aria-label',t('Ändern','Edit'));
+      edit.onclick=()=>{beatEdit=a.id;beatZeigen();$('beatKarten').querySelector('input')?.focus();};
+      row.append(text,edit);
+    }
+    const weg=document.createElement('button');weg.type='button';weg.className='knopf zweit';weg.textContent='✕';weg.setAttribute('aria-label',t('Entfernen','Remove'));
+    weg.onclick=async()=>{
+      beatRows=beatRows.filter(x=>x!==a);
+      for(const x of beatRows)x.voraus=x.voraus.filter(v=>v!==a.id);
+      if(!beatRows.length){beatAuto=false;beatRequired=false;}
+      beatAendern();beatZeigen();await beatLeisePruefen();
+    };
+    row.append(weg);area.append(row);
+  }
+  if(beatRuhend.length){
+    const p=document.createElement('p');p.className='hinweis';
+    p.textContent=t('Als Ort oder Ausgangslage gelesen · ','Read as place or starting position · ')+beatRuhend.join(' · ');area.append(p);
+  }
+}
+async function beatZeileNeu(a,text){
+  if(!text)return;
+  try{
+    const r=await api('/api/handlung',{analyse:true,zeile:{...a,text},szenen:$('szenen').value,namen:echteNamen(),requisit_namen:beatProps});
+    const i=beatRows.indexOf(a);if(i<0)return;
+    beatRows[i]=r.zeile;beatEdit='';
+    beatAendern();beatZeigen();
+    if(r.zeile.en)await beatLeisePruefen();
+  }catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
+}
+// Prüft die Liste und übernimmt sie ohne weiteren Klick, wenn alles stimmt.
+async function beatLeisePruefen(){
+  const script=$('szenen').value, namen=echteNamen();
+  if(!beatRows.length||beatRows.some(a=>!a.en))return false;
+  try{
+    const r=await api('/api/handlung',{...beatDaten(),analyse:false,szenen:script,namen,dauer:+$('dauer').value});
+    if(script!==$('szenen').value)return false;
+    beatScript=script;beatNamen=namen.join('|');projGeaendert();beatZeigen();
+    beatZeitHinweis(r);
+    return true;
+  }catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';return false;}
+}
+function beatZeitHinweis(r){
+  const dauer=Math.ceil(r.dauer), zuKurz=r.info&&dauer>+$('dauer').value;
+  $('beatDauer').hidden=!zuKurz||dauer>300;
+  $('beatDauer').textContent=uiText('Filmlänge auf '+dauer+' s setzen','Set film length to '+dauer+' s');
+  $('beatDauer').onclick=()=>{
+    $('dauer').value=dauer;$('dauer').dispatchEvent(new Event('input',{bubbles:true}));
+    $('beatDauer').hidden=true;$('beatStatus').textContent='';
+  };
+  $('beatStatus').className=r.rot?'w-rot':'w-gelb';
+  $('beatStatus').textContent=zuKurz?uiText('Für alles, was passiert, sind etwa '+dauer+' s nötig. Eingestellt sind '+$('dauer').value+' s.',
+    'Everything that happens needs about '+dauer+' s. The film is set to '+$('dauer').value+' s.'):'';
+}
+// true = es kann geplant werden. false = eine Zeile braucht den Nutzer.
+async function beatAutomatik(neu=false){
+  const script=$('szenen').value, namen=echteNamen();
+  if(projektArt()!=='kurzfilm'||!beatAuto||!script.trim()||(!neu&&beatAktuell()))return true;
+  if(!neu&&beatRows.some(a=>!a.quelle)&&!confirm(uiText('Das Drehbuch hat sich geändert. Von Hand erstellte Liste durch eine neue ersetzen?','The script has changed. Replace the manual list with a new one?')))return false;
+  const r=await api('/api/handlung',{...beatDaten(),analyse:true,neu,szenen:script,namen,requisit_namen:beatProps,dauer:+$('dauer').value});
+  if(script!==$('szenen').value)return false;
+  beatRows=r.beats;beatRuhend=r.ruhend||[];beatNext=beatRows.length+1;beatEdit='';
+  if(!beatRows.length){   // reiner Dialog: der Planer braucht keine Liste
+    beatRequired=false;beatOriginal='';beatScript='';beatZeigen();return true;
+  }
+  beatRequired=true;
+  beatAendern();beatZeigen();
+  return beatLeisePruefen();
 }
 function beatZeigen(){
   const area=$('beatRows'), t=uiText;
@@ -3729,7 +3863,9 @@ function beatZeigen(){
   $('beatQuelle').querySelector('summary').textContent=t('Originalidee ansehen','View original idea');
   $('beatHilfe').textContent=t('Die erste Analyse sichert den Originaltext. 0 bedeutet vor dem Dialog oder stumm. 2 bedeutet nach der zweiten Zeile dieser Szene. Voraussetzungen mit Komma trennen.','The first analysis saves the source. 0 means before speech or silent. 2 means after line two of this scene. Separate prerequisites with commas.');
   area.replaceChildren();
-  $('beatStatus').textContent=beatRows.length?(beatScript=== $('szenen').value && beatScript?t('✓ Bestätigt','✓ Confirmed'):t('Bitte Liste bestätigen.','Please confirm.')):'';
+  beatEinfachZeigen();
+  $('beatStatus').className='hinweis';
+  $('beatStatus').textContent=EASY?.aktiv?'':beatRows.length?(beatScript=== $('szenen').value && beatScript?t('✓ Bestätigt','✓ Confirmed'):t('Bitte Liste bestätigen.','Please confirm.')):'';
   let scriptBeiAnzeige, counts;
   function grenzen(){
     const script=$('szenen').value;
@@ -3874,8 +4010,9 @@ async function beatPruefen(analyse){
   beatOriginal ||= script;
   const before=JSON.stringify(beatRows);
   try{
-    const r=await api('/api/handlung',{...beatDaten(),analyse,szenen:script,namen:echteNamen(),dauer:+$('dauer').value});
+    const r=await api('/api/handlung',{...beatDaten(),analyse,neu:analyse,szenen:script,namen:echteNamen(),requisit_namen:beatProps,dauer:+$('dauer').value});
     if(script!==$('szenen').value||before!==JSON.stringify(beatRows))return;
+    if(analyse&&!r.beats.length)throw Error(uiText('Im Drehbuch steht keine sichtbare Handlung.','The script contains no visible action.'));
     if(analyse){
       beatRows=r.beats;beatNext=beatRows.length+1;beatAendern();beatZeigen();
       if(beatRows.some(a=>!a.en)){
@@ -3886,7 +4023,7 @@ async function beatPruefen(analyse){
         $('beatStatus').textContent=uiText('Szene 0 bedeutet, dass die Handlung fehlt oder abweicht. Drehbuch prüfen und zuordnen.','Scene 0 means missing or changed action. Review the script and assign a scene.');
       }
     }else{
-      beatScript=script;projGeaendert();
+      beatScript=script;beatNamen=echteNamen().join('|');projGeaendert();
       const dauer=Math.ceil(r.dauer);
       $('beatDauer').hidden=!r.info||dauer>300;
       $('beatDauer').textContent=uiText('Für Neuplanung übernehmen · ','Use for replanning · ')+dauer+' s';
@@ -3899,6 +4036,17 @@ async function beatPruefen(analyse){
     }
   }catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
 }
+$('beatAnsehen').onclick=async()=>{
+  const neu=!!beatAktuell();
+  if(neu&&!confirm(uiText('Bewegungen neu erstellen? Eigene Änderungen gehen verloren.','Create the movements again? Your edits will be lost.')))return;
+  try{await beatAutomatik(neu);$('beatKlapp').open=true;}catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
+};
+$('beatAuto').onchange=()=>{
+  if(!$('beatAuto').checked&&beatRows.length&&!confirm(uiText('Vorbereitete Bewegungen verwerfen?','Discard the prepared movements?'))){$('beatAuto').checked=true;return;}
+  beatAuto=$('beatAuto').checked;
+  if(!beatAuto){beatRows=[];beatRuhend=[];beatRequired=false;beatOriginal='';}
+  beatAendern();beatZeigen();
+};
 $('beatAnalyse').onclick=()=>beatPruefen(true);
 $('beatOk').onclick=()=>beatPruefen(false);
 $('beatPlus').onclick=()=>{
@@ -3907,10 +4055,17 @@ $('beatPlus').onclick=()=>{
   beatRows.push({id:'B'+beatNext++,text:'',en:'',typ:'',pflicht:true,szene:last?.szene||1,nach:last?.nach||0,voraus:[],zeit:'solo'});
   beatAendern();beatZeigen();
 };
-$('szenen').addEventListener('input',()=>{if(beatRows.length)beatAendern();});
+$('szenen').addEventListener('input',e=>{
+  if(EASY.aktiv&&e.isTrusted)beatOriginal='';   // eigene Änderungen am Drehbuch gelten
+  if(beatRows.length)beatAendern();else beatEinfachInfo();});
 beatZeigen();
 
 function echteNamen(){ return Object.values(GEWAEHLT).filter(g => g.rolle === 'character').map(g => (g.label||'').trim()).filter(Boolean); }
+// Nummerierte Szenen, darunter nur Dialogzeilen „Name: Text“
+function drehbuchFertig(text){
+  const z=text.split('\n').map(x=>x.trim()).filter(Boolean), szene=/^(szene\s*)?\d+\s*[:.)-]/i;
+  return szene.test(z[0]||'')&&z.every(x=>szene.test(x)||/^[^\s:][^:]{0,40}:\s*\S/.test(x));
+}
 let DREHBUCH_VORHER = null;
 $('vorlage').onchange = () => {
   const v = VORLAGEN[$('vorlage').value]; $('vorlage').value = ''; if (!v) return;
@@ -3924,6 +4079,11 @@ $('vorlage').onchange = () => {
 $('umschreibKnopf').onclick = async () => {
   const text = $('szenen').value.trim() || $('briefing').value.trim();
   if (!text) { $('umschreibInfo').textContent = 'Schreib zuerst deine Geschichte (frei formuliert) ins Drehbuch- oder Story-Feld.'; return; }
+  if(!$('erfinden').checked && drehbuchFertig(text)){
+    $('umschreibInfo').textContent = uiText('✅ Dein Drehbuch hat schon das richtige Format. Es bleibt, wie es ist.','✅ Your script already uses the right format. It stays as it is.');
+    if(EASY.aktiv&&!beatAktuell()) $('beatAnsehen').onclick();
+    return;
+  }
   const k = $('umschreibKnopf'); k.disabled = true; k.textContent = '⏳ Ollama schreibt um …';
   $('umschreibInfo').textContent = 'Das dauert meist 20–60 Sekunden (länger, wenn Ollama auf dem Prozessor läuft).';
   try {
@@ -3933,7 +4093,8 @@ $('umschreibKnopf').onclick = async () => {
     beatRequired=true;
     $('szenen').value = d.text;
     beatAendern();beatZeigen();
-    if(!beatRows.length&&$('beatZiel').value==='ollama') await beatPruefen(true);
+    if(EASY.aktiv){beatAuto=true;await beatAutomatik();}
+    else if(!beatRows.length&&$('beatZiel').value==='ollama') await beatPruefen(true);
     $('umschreibInfo').textContent = '✅ Umgeschrieben. Bitte durchlesen und anpassen. ' + (d.hinweis ? 'KI: ' + d.hinweis + ' ' : '') + (d.warnungen || []).map(w => '⚠️ ' + w).join(' ');
     szenenInfo();
   } catch (e) { $('umschreibInfo').textContent = '❌ ' + e; }
@@ -5367,7 +5528,7 @@ for (const ev of ['input','change','click']) document.addEventListener(ev, () =>
   if (EASY.aktiv) queueMicrotask(easyStatus);
 });
 function easyBetreten(n){
-  EASY.aktiv = true; try { localStorage.setItem('uiModus', 'easy'); } catch(e) {}
+  EASY.aktiv = true; beatZeigen(); try { localStorage.setItem('uiModus', 'easy'); } catch(e) {}
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('aktiv', x.dataset.seite === 'easy'));
   document.querySelectorAll('.seite').forEach(s => s.classList.toggle('aktiv', s.id === 'easy'));
   easyZeigen(n || easyStartSchritt());
@@ -5375,7 +5536,7 @@ function easyBetreten(n){
 }
 function easyVerlassen(){
   if (!EASY.aktiv) return;
-  EASY.aktiv = false; clearInterval(EASY.timer); easyZurueckLegen(); szenenInfo();
+  EASY.aktiv = false; clearInterval(EASY.timer); easyZurueckLegen(); szenenInfo(); beatZeigen();
 }
 function easyNach(seite){
   if (seite === 'pruefung') return easyZeigen(8);

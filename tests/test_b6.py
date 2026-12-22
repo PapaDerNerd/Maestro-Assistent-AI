@@ -1,0 +1,113 @@
+"""Test B6: Handlungsliste ohne Handarbeit. Die Modellantworten stammen vom echten qwen3:8b (22.12.2026)."""
+import json
+import re
+import unittest
+from pathlib import Path
+
+import handlung
+import handlung_chat
+import kontinuitaet
+import kurzregie
+import planer
+import dialogplan
+import steckbrief
+from test_dialogplan import BECHER, antwort, formular, projekt
+
+DB = json.loads(Path(__file__).with_name("qwen_b6.json").read_text(encoding="utf-8"))
+GASSE = """1. Batman und Harley Quinn in einer Gasse. Harley hebt beide Ärmchen und versucht grinsend, Batman den Mittelfinger zu zeigen – mit Minifigur-Händen, was nicht klappt
+Batman: "Was wird das?"
+2. Batman schaut auf ihre Hände. Harley schaut auf ihre Hände, wühlt in ihren Taschen, wirft einige Dinge weg, zieht eine passende Ersatzhand heraus und tauscht sie aus
+3. Harley zeigt stolz den Mittelfinger
+Harley (frech): "So fatman, nimm das!"
+4. Konfetti regnet, eine Figur seilt sich ab und zieht Harley nach oben"""
+NAMEN = ["Batman", "Harley Quinn"]
+
+
+class Modell:
+    def __init__(self, db=DB):
+        self.db, self.fragen = db, []
+
+    def json_chat(self, system, user, schema, **kw):
+        d = json.loads(user)
+        self.fragen.append(d)
+        for anfang, note, a in self.db:
+            if d["scene"].startswith(anfang) and note == ("note" in d):
+                return {k: v for k, v in a.items() if k in d["clauses"]}
+        return {}
+
+
+class TestB6(unittest.TestCase):
+    def test_zerlegung_verliert_nichts(self):
+        for text, soll in [
+                ("Tom und Mia sitzen auf dem Sofa und lachen. Mia steht auf, geht zur Tür und öffnet sie.",
+                 ["Tom und Mia sitzen auf dem Sofa", "Tom und Mia lachen", "Mia steht auf", "Mia geht zur Tür", "Mia öffnet sie"]),
+                ("Mia trägt einen Hut, einen Schal und einen Mantel.", ["Mia trägt einen Hut, einen Schal und einen Mantel"]),
+                ("Tom opens the box, looks inside and laughs.", ["Tom opens the box", "Tom looks inside", "Tom laughs"])]:
+            with self.subTest(text=text):
+                self.assertEqual([t for t, _ in kurzregie.mit_subjekt(kurzregie.teilsaetze(text, ["Tom", "Mia"]), ["Tom", "Mia"])], soll)
+
+    def test_gasse(self):
+        m = Modell()
+        p = dict(szenen=GASSE, namen=NAMEN)
+        liste, ruhend = kurzregie.planen(m, p)
+        handlung.pruefen(dict(p, beats=liste), entwurf=True)
+        self.assertEqual(len(m.fragen), 5)   # eine Frage je Szene, eine Nachfrage
+        self.assertEqual(ruhend, ["Batman und Harley Quinn in einer Gasse"])
+        en = [a["en"] for a in liste]
+        self.assertEqual([a["szene"] for a in liste], [1]*3+[2]*6+[3]+[4]*3)
+        self.assertIn("Batman looks at her hands", en)          # Modell hatte die Figuren vertauscht
+        self.assertEqual(en[2], "Harley Quinn's hand stays closed")
+        self.assertEqual(liste[2]["voraus"], ["B2"])
+        self.assertTrue(liste[8]["zustand"])
+        self.assertTrue(liste[11]["gast"])
+        self.assertTrue(liste[12]["ortwechsel"])
+        self.assertFalse([e for e in en if "Harley" in e and "Harley Quinn" not in e])
+
+    def test_korrektur_bleibt(self):
+        p = dict(szenen=GASSE, namen=NAMEN)
+        liste, _ = kurzregie.planen(Modell(), p)
+        liste[0]["en"] = "Harley Quinn waves"
+        m = Modell()
+        neu, _ = kurzregie.planen(m, dict(p, szenen=GASSE.replace("Was wird das?", "Was soll das?"), beats=liste))
+        self.assertEqual((neu[0]["en"], m.fragen), ("Harley Quinn waves", []))
+        m = Modell()
+        kurzregie.planen(m, dict(p, namen=["Batman", "Harley"], beats=liste))
+        self.assertTrue(m.fragen)
+
+    def test_offene_zeile(self):
+        liste, _ = kurzregie.planen(Modell([]), dict(szenen="1. Tom öffnet die Tür.\nTom: Hallo", namen=["Tom"]))
+        self.assertEqual((liste[0]["en"], liste[0]["offen"]), ("", ["en"]))
+        self.assertEqual(kurzregie.planen(Modell([]), dict(szenen="1. Küche.\nTom: Hallo", namen=["Tom"]))[0], [])
+
+    def test_becher_bis_freigabe(self):
+        p = projekt(BECHER)
+        p["briefing"] = "Regieentscheidungen\nDino steht vor der Theke."
+        liste, _ = kurzregie.planen(Modell(), dict(p, namen=["Bernd", "Dino"]))
+        p.update(beats=liste, beat_script=BECHER, beat_required=True)
+        handlung.pruefen(p)
+        handlung.budget(p)
+        dialogplan.entwurf(p, antwort(p))
+        p.update(dialogplan.pruefen(p, formular(p)))
+        t = planer.kurzfilm_nachbearbeiten({}, p, p["fenster"][0])["video_prompt"]
+        p["prompts"] = [dict(video_prompt=t)]
+        self.assertEqual(len(re.findall("hands the single red mug to Dino, who takes it with both tiny arms", t)), 1)
+        self.assertEqual(t.count("Final state:"), 1)
+        self.assertNotRegex(t, r"\bcup\b|glühwein mug")
+        kontinuitaet.pruefe_freigabe(p, zeit_ok=handlung.stand(p))
+
+    def test_beweglich_ist_nicht_fest(self):
+        g = [dict(name=n, aussehen="a plain thing") for n in ("Ersatzhand", "red neon sign")]
+        p = dict(szenen=GASSE, gegenstaende=g)
+        self.assertEqual(len(steckbrief.gegenstaende(p)), 2)
+        self.assertEqual([x["name"] for x in steckbrief.gegenstaende(dict(p, beats=[dict(en="")]))], ["red neon sign"])
+
+    def test_chat_tolerant(self):
+        p = dict(szenen=GASSE, namen=NAMEN)
+        zeile = dict(id="B1", text="winkt", en="Batman waves", szene="1", typ="Geste", ziel=None, sekunden="1,5", extra="x")
+        aus = handlung_chat.lesen(dict(p, antwort=json.dumps(dict(beats=[zeile, dict(zeile, id="B2", szene=0)]))))
+        self.assertEqual([a["szene"] for a in aus], [1, 0])
+        self.assertEqual((aus[0]["ziel"], aus[0]["sekunden"], "extra" in aus[0]), ("", 1.5, False))
+
+
+if __name__ == "__main__":
+    unittest.main()

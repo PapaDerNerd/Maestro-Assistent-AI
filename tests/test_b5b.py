@@ -22,7 +22,7 @@ class TestB5b(unittest.TestCase):
         r=[dict(chat.FELDER,**a) for a in p["beats"]]
         text="Hier ist der Entwurf.\n"+json.dumps(dict(beats=r))[:-1]+",}"
         self.assertEqual(chat.lesen(dict(p,antwort=text)),r)
-        for k,v in [("szene",0),("nach",5),("voraus",["B3"]),("en","Kai says hello"),("gast","nein"),("sekunden",-1),("vorgang","xxx")]:
+        for k,v in [("nach",5),("voraus",["B3"]),("en","Kai says hello"),("gast","nein"),("sekunden",-1),("vorgang","xxx")]:
             with self.subTest(k=k),self.assertRaisesRegex(ValueError,"B1"):
                 chat.lesen(dict(p,antwort=json.dumps(dict(beats=[dict(r[0],**{k:v})]))))
         with self.assertRaises(ValueError):

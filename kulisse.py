@@ -69,6 +69,9 @@ def vorschlag(d, ordner, text, vision):
                         neu[x] = ""
                     elif not neu[x].strip():
                         raise ValueError("Unvollständige Antwort von Ollama.")
+    if aktion == "script":
+        import kurzregie
+        r["gegenstaende"] = [g for g in r["gegenstaende"] if not kurzregie.bewegt(g["name"], d)]
     pruefen(r)
     return textdaten(r)
 

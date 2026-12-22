@@ -1,0 +1,34 @@
+# Test B6 · Handlungsliste ohne Handarbeit (Übergabe an Codex)
+
+Stand 22.12.2026, Basis 61b85be (Test B5b), Zweig `feature/2.3.0`. Gebaut von Claude.
+
+## Anlass
+
+Batman/Harley-Test mit B4b. Die Liste in Easy war zu technisch. Ollama hatte eine Handlung erfunden („Batman throws Harley Quinn“),
+zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutscher „fester Gegenstand“ standen im Prompt.
+
+## Was neu ist
+
+| Bereich | Änderung |
+|---|---|
+| `kurzregie.py` (neu) | Szenen werden im Code in Teilsätze zerlegt, das Subjekt wird übernommen. Ollama übersetzt nur noch: 1 Aufruf je Szene, höchstens 1 Nachfrage. |
+| Prüfung | Vertauschte Figuren, deutsche Antworten, fehlende Sätze und ein Versuch, der als Gelingen übersetzt wurde, werden erkannt. Offene Zeilen bleiben sichtbar. |
+| Easy Schritt 2 | Kurze Übersicht statt Formular. Die KI läuft spätestens vor dem Konzept selbst. Bei bestandener Prüfung wird die Liste automatisch bestätigt. |
+| Profi | Editor unverändert. „Mit Ollama vorschlagen“ nutzt ebenfalls `kurzregie`. Der alte Weg ist nur noch über `gruendlich` in `/api/handlung` erreichbar. |
+| Übergaben | „Bernd reicht …“ und „Dino nimmt …“ werden eine Zeile mit `vorgang=pass`. |
+| Feste Gegenstände | Was das Drehbuch bewegt, wird mit Handlungsliste nicht mehr als fester Gegenstand in den Prompt geschrieben. |
+| Ortswechsel | Der neue Platz ersetzt die Startposition. Auftritte bekommen einen weiteren Bildausschnitt. |
+| Chat-Import | `null`, Zahlen als Text, fehlende Kürfelder und Szene 0 werden angenommen. |
+
+## Belegt
+
+- Alle Tests grün. Acht Prompts ohne Handlungsliste sind bytegleich zu B3.
+- Die Antworten in `tests/qwen_b6.json` stammen vom echten qwen3:8b (temperature 0, num_ctx 8192).
+- Bernd/Dino und Batman/Harley laufen mit automatischer Liste bis zur Freigabe ohne roten Hinweis.
+
+## Offen
+
+- Kein Rendertest mit B6. Bernd/Dino mit Liste gegen Test I steht aus.
+- Die Zerlegung arbeitet mit Wortmustern. Verschachtelte Nebensätze bleiben als ein Teilsatz stehen.
+- Der Positionsvorschlag in Schritt 6 richtet sich weiter nach der Sprecherfolge, nicht nach der aktivsten Figur.
+- `bewegung.planen` kann nach der Abnahme entfallen.

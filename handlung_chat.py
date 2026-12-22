@@ -19,6 +19,34 @@ def auftrag(p):
     return claude_bruecke.HANDLUNG_REGEL+json.dumps({"beats":[FELDER]})+"\nProject data\n"+json.dumps(daten,ensure_ascii=False)
 
 
+def _angleichen(r,i):
+    """Harmlose Abweichungen fremder Chats annehmen: null, Zahlen als Text, fehlende Kür, unbekannte Felder."""
+    aus={}
+    for k,standard in FELDER.items():
+        v=r.get(k)
+        if v is None:
+            if k in ("text","en","szene"):
+                raise ValueError(f"B{i} · {k}")
+            v=f"B{i}" if k=="id" else [] if k=="voraus" else standard
+        elif type(standard)==int or k=="sekunden":
+            if isinstance(v,str):
+                v=v.strip().replace(",",".")
+                v=float(v) if re.fullmatch(r"\d+(?:\.\d+)?",v) else None if k=="sekunden" and not v else v
+            if isinstance(v,float) and v==int(v):
+                v=int(v)
+        elif type(standard)==bool and isinstance(v,str) and v.strip().lower() in ("true","false"):
+            v=v.strip().lower()=="true"
+        elif k=="voraus" and isinstance(v,str):
+            v=[x for x in re.split(r"[,\s]+",v) if x]
+        if k=="sekunden":
+            if v is not None and type(v) not in (int,float):
+                raise ValueError(f"B{i} · {k}")
+        elif type(v)!=type(standard):
+            raise ValueError(f"B{i} · {k}")
+        aus[k]=v
+    return aus
+
+
 def lesen(p):
     antwort=claude_bruecke.json_lesen(p["antwort"])
     rows=antwort.get("beats")
@@ -28,12 +56,7 @@ def lesen(p):
     for i,r in enumerate(rows,1):
         if not isinstance(r,dict):
             raise ValueError(f"B{i} · JSON")
-        for k in ("id","text","typ","en","szene","nach","pflicht","zeit","voraus"):
-            if k not in r:
-                raise ValueError(f"B{i} · {k}")
-        for k,v in r.items():
-            if k not in FELDER or (k!="sekunden" and type(v)!=type(FELDER[k])):
-                raise ValueError(f"B{i} · {k}")
+        r=_angleichen(r,i)
         if r["voraus"] and not all(isinstance(x,str) for x in r["voraus"]):
             raise ValueError(f"B{i} · voraus")
         if r.get("vorgang") not in (None,"","lift","hold","pass","drop","place"):
@@ -41,5 +64,10 @@ def lesen(p):
         if not re.fullmatch(r"B[1-9][0-9]{0,5}",r["id"]):
             raise ValueError(f"B{i} · id")
         aus.append(dict(FELDER,**r))
-    handlung.pruefen(dict(p,beats=aus),entwurf=True)
-    return aus
+    # Szene 0 heißt: Handlung fehlt im Drehbuch. Sie bleibt als offene Zeile sichtbar.
+    offen=[a for a in aus if a["szene"]==0]
+    ids={a["id"] for a in offen}
+    zugeordnet=[dict(a,voraus=[v for v in a["voraus"] if v not in ids]) for a in aus if a["szene"]!=0]
+    if zugeordnet:
+        handlung.pruefen(dict(p,beats=zugeordnet),entwurf=True)
+    return aus if offen else zugeordnet

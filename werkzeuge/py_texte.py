@@ -27,7 +27,7 @@ def texte(datei: Path):
             yield k.lineno, s
 
 # Dateien/Texte, die nicht in der Oberflaeche landen (KI-Anweisungen, Programmstart, Code-Werte)
-NICHT_UI_DATEIEN = {"konzept.py", "briefing.py", "drehbuch.py", "sprache.py", "claude_bruecke.py", "app.py", "umgebung.py"}
+NICHT_UI_DATEIEN = {"konzept.py", "briefing.py", "drehbuch.py", "sprache.py", "claude_bruecke.py", "app.py", "umgebung.py", "kurzregie.py"}
 NICHT_UI_TEXTE = {"neu", "laeuft", "aus", "fertig", "kein", "keine", "mit", "von", "gespeichert", ".neu", "--kein-browser",
                   "[aus]", "Clip", "Projekt", "zeitüberschreitung", "der KI", "„{}“", '"„“ ', '"„“”*', "Szene {}", "Clip {}"}
 
