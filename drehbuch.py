@@ -172,7 +172,17 @@ def erkennen(text: str) -> str:
 
 
 def sprache(text: str) -> str:
-    return erkennen(text) or "English"
+    import sprache as ui
+    return erkennen(text) or ("English" if ui.englisch() else "German")
+
+
+def projektsprache(projekt):
+    plan = projekt.get("dialog_plan") or {}
+    dialoge = " ".join(d["text"] for gruppe in plan.values() for d in gruppe)
+    skript = projekt.get("szenen") or ""
+    if not dialoge and skript:
+        dialoge = " ".join(d["text"] for s in zerlegen(skript) for d in s["dialoge"])
+    return erkennen(dialoge) or sprache(skript)
 
 
 def auswahl(projekt: dict) -> str:
@@ -181,18 +191,20 @@ def auswahl(projekt: dict) -> str:
 
 def sprachwarnungen(projekt, prompt):
     ergebnis = []
-    for m in re.finditer(r"<d>\s*(?:\[([^]]+)\])?\s*(.*?)</d>", prompt, re.S | re.I):
+    basis = projektsprache(projekt)
+    for i,m in enumerate(re.finditer(r"<d>\s*(?:\[([^]]+)\])?\s*(.*?)</d>", prompt, re.S | re.I)):
         tag, text = m.groups()
         erkannt = erkennen(text)
         fest = auswahl(projekt)
-        if not tag or (fest and tag != fest) or (erkannt and erkannt != tag):
+        ziel = fest or erkannt or basis
+        if tag != ziel or (erkannt and erkannt != tag):
             hinweis = "Dialogsprache passt möglicherweise nicht zum Text oder zur Auswahl."
-        elif not fest and not erkannt:
+        elif not fest and not erkannt and not (projekt.get("dialog_plan") or projekt.get("szenen")):
             hinweis = "Dialogsprache unsicher. Bitte die Sprachmarke prüfen."
         else:
             continue
         ergebnis.append(dict(regel="dialogsprache", stufe="gelb", text=hinweis,
-                              fund=m.group(), stellen=[m.group()]))
+                              fund=m.group(), stellen=[m.group()], zeile=i, sprachziel=ziel if ziel!=tag else ""))
     return ergebnis
 
 
