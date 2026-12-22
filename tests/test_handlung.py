@@ -75,7 +75,7 @@ class Handlung(unittest.TestCase):
         m=Mock()
         m.json_chat.return_value=dict(actions=[dict(text="Versuch",typ="Versuch",en="Mira tries",voraus="",szene=0,nach=0,zeit="solo")])
         p["beats"]=handlung.vorschlag(m,p)
-        self.assertIn("x Ende",m.json_chat.call_args.args[1])
+        self.assertIn("x Ende",m.json_chat.call_args_list[0].args[1])
         with self.assertRaises(ValueError):
             handlung.pruefen(p)
 

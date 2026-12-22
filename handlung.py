@@ -1,10 +1,9 @@
 """Bestätigte Aktionen werden je Szene und Dialogzeile an den Clip gebunden."""
-import json
+import bewegung
 import math
 import re
 
 import drehbuch
-import prompt_sprache
 import sprache
 
 
@@ -13,34 +12,7 @@ def msg(de, en):
 
 
 def vorschlag(client, p):
-    original = p.get("idee_original") or p["szenen"]
-    szenen = struktur(p)
-    daten = dict(original=original, script=szenen, language=msg("German", "English"))
-    eingabe = json.dumps(daten, ensure_ascii=False)
-    if len(eingabe) > 12500:
-        raise ValueError(msg("Text zu lang für einen Durchgang. Handlungsliste manuell anlegen.",
-                             "Too long for one pass. Enter actions manually."))
-    import dynamik
-    feld = dynamik.schema(text="string", en="string", typ="string", szene="integer",
-                          nach="integer", voraus="string", zeit="string", ziel="string",
-                          blick="string", ende="string", gast="boolean")
-    form = dict(type="object", required=["actions"], properties=dict(actions=dict(type="array",minItems=1,items=feld)))
-    antwort = client.json_chat(drehbuch.BEAT_REGEL, eingabe, form, temperatur=0, max_ausgabe=2900)
-    liste = []
-    for i, a in enumerate((antwort.get("actions") or []) if isinstance(antwort,dict) else [], 1):
-        if not isinstance(a,dict):
-            raise ValueError(msg("Ungültige Handlungsliste.", "Invalid action list."))
-        def feldtext(k):
-            wert = a.get(k)
-            return "" if drehbuch.platzhalter(wert) else wert.strip(" .")
-        liste.append(dict(id=f"B{i}", text=feldtext("text"), en=feldtext("en"), typ=a.get("typ",""),
-                          ziel=feldtext("ziel"), blick=feldtext("blick"), ende=feldtext("ende"), gast=a.get("gast") is True,
-                          szene=a["szene"], nach=a["nach"], pflicht=True,
-                          voraus=re.findall(r"B[1-9]\d*", a["voraus"]),
-                          zeit=a["zeit"] if a["zeit"] in ZEIT else "solo"))
-    if not liste:
-        raise ValueError(msg("Keine Handlungen erkannt.", "No actions detected."))
-    return liste
+    return bewegung.planen(client,p,struktur(p))
 
 
 ZEIT = {"parallel": 0, "teil": .7, "solo": 1.5, "wechsel": 2.5}
@@ -98,6 +70,8 @@ def pruefen(p, entwurf=False):
     if not isinstance(liste, list) or not liste or (not entwurf and p.get("beat_script") != p["szenen"]):
         raise ValueError(msg("Handlungsliste zum aktuellen Drehbuch bestätigen.", "Confirm actions for this script."))
     szenen = struktur(p)
+    namen = p.get("namen") or [b.get("label","") for b in p.get("bilder",[])]
+    dialog = [drehbuch._rede_norm(d["text"]) for sz in szenen for d in sz["dialoge"]]
     gesehen = {}
     vorher = (0,0)
     for a in liste:
@@ -127,10 +101,7 @@ def pruefen(p, entwurf=False):
                 a.get(k) and drehbuch.platzhalter(a[k]) for k in ("ziel","blick","ende")):
             stop("Konkrete Bewegung fehlt.", "Missing concrete movement.")
         en = satz(a)
-        if (not isinstance(a.get("text"),str) or not a["text"].strip() or not isinstance(en,str)
-                or not en.strip(" .") or len(en)>400 or re.search(
-                    r"[<>\[\]{}\n:]|\(S\d+\)|\b(?:camera|says|whispers|soundscape|stays in place)\b", en,re.I)
-                or prompt_sprache.deutsch(en,p.get("namen") or [b.get("label","") for b in p.get("bilder",[])])):
+        if len(en)>400 or any(bewegung.unbrauchbar(a[k],namen,dialog) for k in bewegung.FELDER if a.get(k)):
             stop("Handlung und englische Bewegung prüfen.", "Check action and English movement.")
 
 

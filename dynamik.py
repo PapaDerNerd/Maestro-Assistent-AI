@@ -3,7 +3,6 @@ import json
 import re
 
 import drehbuch
-import prompt_sprache
 import sprache
 
 KAMERAS = ("", "static camera", "slow pan", "tracking shot", "slow pullback", "slow zoom")
@@ -48,7 +47,10 @@ def paketgroesse(vram,modell):
 
 def lesen(p,antwort,formular=False):
     import planer
+    import bewegung
     quelle=zeilen(p)
+    reden=[drehbuch._rede_norm(d["text"]) for sz in drehbuch.zerlegen(p["szenen"],planer.namen(p))
+           for d in sz["dialoge"]]
     rows=antwort.get("regie",[]) if isinstance(antwort,dict) else None
     if not isinstance(rows,list) or any(not isinstance(x,dict) or type(x.get("nr"))!=int for x in rows):
         raise ValueError("Invalid scene list." if sprache.englisch() else "Ungültige Szenenliste.")
@@ -60,9 +62,7 @@ def lesen(p,antwort,formular=False):
         z.update(vor="",nach="",gast=x.get("gast") is True,kamera="",hinweis=str(x.get("hinweis") or "")[:400])
         for k in ("vor","nach"):
             s=x.get(k,"")
-            if (not isinstance(s,str) or (s and drehbuch.platzhalter(s)) or len(s)>400 or re.search(
-                    r'[<>\[\]{}\n":]|\(S\d+\)|\b(?:says|shouts|whispers|soundscape|camera|final state|stays in place)\b',s,re.I)
-                    or prompt_sprache.deutsch(s,planer.namen(p))):
+            if not isinstance(s,str) or (s and bewegung.unbrauchbar(s,planer.namen(p),reden)):
                 raise ValueError(f"Scene {z['nr']} · {k} – English actions only." if sprache.englisch()
                                  else f"Szene {z['nr']} · {k} – Bitte nur englische Handlungen eintragen.")
             z[k]=s.strip(" .")
@@ -81,7 +81,7 @@ def planen(p,client,config,melden):
     quelle=zeilen(p)
     if not quelle:
         return {}
-    from ollama_client import OllamaFehler
+    from ollama_client import OllamaFehler, OllamaAntwortFehler
     groesse=paketgroesse(config.get("vram_gb"),client.modell)
     denken=str(client.modell).lower().startswith("qwen3:")
     def frage(system,daten,form,think=False):
@@ -91,7 +91,14 @@ def planen(p,client,config,melden):
         nutzer=json.dumps(daten,ensure_ascii=False)
         if len(nutzer)>12500:
             raise ValueError("Text too long for one pass." if sprache.englisch() else "Text zu lang für einen Durchgang. Handlungsliste manuell anlegen.")
-        return client.json_chat(system,nutzer,form,**optionen)
+        try:
+            result = client.json_chat(system,nutzer,form,**optionen)
+            if not optionen.get("denken") or (isinstance(result,dict) and isinstance(result.get("bogen"),str) and result["bogen"].strip()):
+                return result
+        except (OllamaAntwortFehler,json.JSONDecodeError):
+            if not optionen.get("denken"):
+                raise
+        return client.json_chat(system,nutzer,form,temperatur=0,max_ausgabe=1200,denken=False)
     melden("Analysing story and payoff" if sprache.englisch() else "Handlungsbogen und Pointe prüfen")
     kontext=dict(idee=p.get("idee_original") or p.get("briefing") or "",figuren=planer.namen(p),
                  referenzen=[str(b.get("steckbrief",""))[:300] for b in p.get("bilder",[]) if b.get("rolle")=="character"],

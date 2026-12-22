@@ -489,7 +489,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Ungültige Handlungsliste.": "Invalid action list.",
 "Platzhalter statt Bewegung prüfen.": "Replace the action placeholder.",
 "Clip fehlt.": "Missing clip.",
-"Sprecher und Dialogfolge mit dem Original abgleichen.": "Check speakers and dialogue order against the original."
+"Sprecher und Dialogfolge mit dem Original abgleichen.": "Check speakers and dialogue order against the original.",
+"Übergabe": "Transfer"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

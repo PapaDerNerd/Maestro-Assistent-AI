@@ -3690,6 +3690,20 @@ function beatZeigen(){
   $('beatHilfe').textContent=t('Die erste Analyse sichert den Originaltext. 0 bedeutet vor dem Dialog oder stumm. 2 bedeutet nach der zweiten Zeile dieser Szene. Voraussetzungen mit Komma trennen.','The first analysis saves the source. 0 means before speech or silent. 2 means after line two of this scene. Separate prerequisites with commas.');
   area.replaceChildren();
   $('beatStatus').textContent=beatRows.length?(beatScript=== $('szenen').value && beatScript?t('✓ Bestätigt','✓ Confirmed'):t('Bitte Liste bestätigen.','Please confirm.')):'';
+  let scriptBeiAnzeige, counts;
+  function grenzen(){
+    const script=$('szenen').value;
+    if(scriptBeiAnzeige===script)return;
+    scriptBeiAnzeige=script;
+    const reden=new Set(drehbuchZerlegen(script).dialoge.map(d=>d.nr));
+    counts=[];
+    for(const [index,raw] of script.split('\n').entries()){
+      if(reden.has(index)){
+        if(!counts.length)counts.push(0);
+        counts[counts.length-1]++;
+      }else if(raw.trim()&&!/^(text|einblendung|titel|schrift)\s*:/i.test(raw.trim()))counts.push(0);
+    }
+  }
   beatRows.forEach((a,i)=>{
     const row=document.createElement('div');
     row.className='karte';
@@ -3707,14 +3721,37 @@ function beatZeigen(){
       <label><input type="checkbox" name="gast" style="width:auto"> ${t('Weitere Person tritt auf','Another person enters')}</label>
       <label>${t('Eigene Zeitreserve in Sekunden · leer für Automatik','Custom time reserve in seconds · blank for automatic')}<input type="number" min="0.1" max="300" step="0.1" name="sekunden"></label></details>
       <label>${t('Zeitbedarf','Timing')}<select name="zeit"></select></label>`;
-    if(a.szene===0)row.querySelector('[name=szene]').style.borderColor='var(--rot,red)';
+    if(a.abgleich_fehlt||a.offen?.length){
+      const note=document.createElement('p');note.className='w-gelb';
+      note.textContent=(a.abgleich_fehlt?t('Vollständigkeitsprüfung ausgefallen. Bitte mit der Originalidee vergleichen. ','Completeness check unavailable. Compare with the original idea. '):'')+
+        (a.offen?.length?t('Bitte prüfen · ','Please check · ')+a.offen.map(k=>({en:t('Aktion','Action'),ziel:t('Ziel','Target'),blick:t('Blick','Gaze'),ende:t('Ergebnis','Outcome')})[k]).join(', '):'');
+      row.prepend(note);
+    }
+    const scene=row.querySelector('[name=szene]'), line=row.querySelector('[name=nach]');
+    const limits=()=>{
+      grenzen();
+      scene.max=counts.length;
+      const count=counts[a.szene-1];
+      line.max=count??0;
+      line.disabled=count===undefined;
+      scene.style.borderColor=count===undefined?'var(--rot,red)':'';
+      line.style.borderColor=a.nach>Number(line.max)?'var(--rot,red)':'';
+    };
+    scene.onfocus=line.onfocus=limits;
+    limits();
     const sel=row.querySelector('select');
     [['parallel','Gleichzeitig','Simultaneous'],['teil','Teilweise gleichzeitig','Overlap'],['solo','Eigene Zeit','Separate'],['wechsel','Übergabe oder Tausch','Transfer or swap']].forEach(([v,de,en])=>sel.add(new Option(t(de,en),v)));
     for(const el of row.querySelectorAll('[name]')){
       const k=el.name;
       if(el.type==='checkbox')el.checked=!!a[k];else el.value=k==='voraus'?a[k].join(', '):(a[k]??'');
+      if(k==='typ'){
+        const de={attempt:'Versuch',discovery:'Erkenntnis',payoff:'Pointe',action:'Handlung',failure:'Scheitern',obstacle:'Hindernis',reaction:'Reaktion',swap:'Austausch',transfer:'Übergabe',arrival:'Auftritt',resolution:'Auflösung',search:'Suche',setup:'Vorbereitung',rescue:'Rettung',effect:'Effekt'};
+        el.value=t(de[el.value.toLowerCase()]||el.value,el.value);
+      }
       el.oninput=()=>{
         if(k==='sekunden'&&!el.value)delete a[k];else a[k]=el.type==='checkbox'?el.checked:k==='voraus'?el.value.toUpperCase().split(/[,\s]+/).filter(Boolean):el.type==='number'?Number(el.value):el.value;
+        if(k==='szene'||k==='nach')limits();
+        if(a.offen?.includes(k))a.offen=a.offen.filter(x=>x!==k);
         beatAendern();
       };
     }
@@ -3758,7 +3795,7 @@ async function beatPruefen(analyse){
         $('dauer').value=dauer;$('dauer').dispatchEvent(new Event('input',{bubbles:true}));
         $('beatDauer').hidden=true;beatPruefen(false);
       };
-      $('beatStatus').textContent=uiText('✓ Bestätigt. ','✓ Confirmed. ')+(r.info||'');
+      $('beatStatus').textContent=uiText('✓ Bestätigt. ','✓ Confirmed. ')+(r.info||uiText('Geschätzte Gesamtdauer · ','Estimated duration · ')+r.dauer.toFixed(1)+' s');
       $('beatStatus').className=r.rot?'w-rot':r.info?'w-gelb':'hinweis';
     }
   }catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
