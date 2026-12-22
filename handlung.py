@@ -22,12 +22,19 @@ def vorschlag(client, p):
                              "Too long for one pass. Enter actions manually."))
     import dynamik
     feld = dynamik.schema(text="string", en="string", typ="string", szene="integer",
-                          nach="integer", voraus="string", zeit="string")
-    form = dict(type="object", required=["actions"], properties=dict(actions=dict(type="array",items=feld)))
+                          nach="integer", voraus="string", zeit="string", ziel="string",
+                          blick="string", ende="string", gast="boolean")
+    form = dict(type="object", required=["actions"], properties=dict(actions=dict(type="array",minItems=1,items=feld)))
     antwort = client.json_chat(drehbuch.BEAT_REGEL, eingabe, form, temperatur=0, max_ausgabe=2900)
     liste = []
-    for i, a in enumerate(antwort["actions"], 1):
-        liste.append(dict(id=f"B{i}", text=a["text"], en=a["en"].strip(" ."), typ=a["typ"],
+    for i, a in enumerate((antwort.get("actions") or []) if isinstance(antwort,dict) else [], 1):
+        if not isinstance(a,dict):
+            raise ValueError(msg("Ungültige Handlungsliste.", "Invalid action list."))
+        def feldtext(k):
+            wert = a.get(k)
+            return "" if drehbuch.platzhalter(wert) else wert.strip(" .")
+        liste.append(dict(id=f"B{i}", text=feldtext("text"), en=feldtext("en"), typ=a.get("typ",""),
+                          ziel=feldtext("ziel"), blick=feldtext("blick"), ende=feldtext("ende"), gast=a.get("gast") is True,
                           szene=a["szene"], nach=a["nach"], pflicht=True,
                           voraus=re.findall(r"B[1-9]\d*", a["voraus"]),
                           zeit=a["zeit"] if a["zeit"] in ZEIT else "solo"))
@@ -44,7 +51,47 @@ def struktur(p):
     return drehbuch.zerlegen(p["szenen"], p.get("namen") or planer.namen(p))
 
 
+def satz(a):
+    return ". ".join(a[k].strip(" .") for k in ("en","ziel","blick","ende") if a.get(k))
+
+
+def reserve(a):
+    return a.get("sekunden") or ZEIT[a["zeit"]]
+
+
+def clipaktionen(p,nr):
+    ids = {x["id"] for x in p.get("beat_plan",[]) if x["clip"]==nr}
+    return [a for a in p.get("beats",[]) if a["id"] in ids or not p.get("beat_plan")]
+
+
+def blickwechsel(p,nr):
+    return any(a.get("blick") or re.search(r"\b(?:looks?|glances?|stares?|gazes?|peers?) (?:at|down|up|away|toward|into)\b",satz(a),re.I)
+               for a in clipaktionen(p,nr))
+
+
 def pruefen(p, entwurf=False):
+    if p.get("szenen") and (p.get("idee_original") or p.get("beats")):
+        def dialoge(szenen):
+            return [(d["name"].casefold(), drehbuch._rede_norm(d["text"]))
+                    for sz in szenen for d in sz["dialoge"]]
+        aktuell = dialoge(struktur(p))
+        original = p.get("idee_original") or ""
+        drehbuch.zitate_pruefen(original,[text for _,text in aktuell])
+        fehler = msg("Sprecher und Dialogfolge mit dem Original abgleichen.",
+                     "Check speakers and dialogue order against the original.")
+        if any(drehbuch.NUMMER.match(z) for z in original.splitlines()):
+            quelle = dialoge(struktur(dict(p,szenen=original)))
+            rest = iter(aktuell)
+            if any(d not in rest for d in quelle):
+                raise ValueError(fehler)
+        if not entwurf and "dialog_plan" in p:
+            plan = dialoge([{"dialoge":p["dialog_plan"].get(str(f["index"]),[])}
+                            for f in p.get("fenster",[])])
+            if plan != aktuell:
+                raise ValueError(fehler)
+    if p.get("beat_required") and not p.get("beats"):
+        raise ValueError(msg("Bitte die Handlungsliste ergänzen und bestätigen.",
+                             "Complete and confirm the action list."))
     liste = p.get("beats", [])
     if not liste and not p.get("beat_script"):
         return
@@ -73,7 +120,13 @@ def pruefen(p, entwurf=False):
                 stop(f"Voraussetzung {dep} fehlt, ist optional oder kommt zu spät.",
                      f"Prerequisite {dep} missing, optional or too late.")
         gesehen[key] = a["pflicht"]
-        en = a.get("en")
+        sek = a.get("sekunden")
+        if sek is not None and (type(sek) not in (int,float) or not 0 < sek <= 300):
+            stop("Zeitbedarf prüfen.", "Check action duration.")
+        if drehbuch.platzhalter(a.get("text")) or drehbuch.platzhalter(a.get("en")) or any(
+                a.get(k) and drehbuch.platzhalter(a[k]) for k in ("ziel","blick","ende")):
+            stop("Konkrete Bewegung fehlt.", "Missing concrete movement.")
+        en = satz(a)
         if (not isinstance(a.get("text"),str) or not a["text"].strip() or not isinstance(en,str)
                 or not en.strip(" .") or len(en)>400 or re.search(
                     r"[<>\[\]{}\n:]|\(S\d+\)|\b(?:camera|says|whispers|soundscape|stays in place)\b", en,re.I)
@@ -90,7 +143,7 @@ def am_takt(p, takt, nach=False):
 
 def ergaenzen(teile, beats):
     for a in beats:
-        en = a["en"].strip(" .")
+        en = satz(a)
         if not any(en.casefold() == t.strip(" .").casefold() for t in teile):
             teile.append(en)
 
@@ -109,9 +162,9 @@ def beleg(p, nr, gruppen):
 
 def schaetzung(liste,reden):
     rede = drehbuch.sprechdauer(reden)
-    reserve = sum(ZEIT[a["zeit"]] for a in liste)
+    zusatz = sum(reserve(a) for a in liste)
     wechsel = sum(a["name"]!=b["name"] for a,b in zip(reden,reden[1:]))
-    return rede + reserve + .5*wechsel
+    return rede + zusatz + .5*wechsel
 
 
 def zeit(liste,reden,dauer):
@@ -169,7 +222,7 @@ def abdeckung(p,nr,texte,hinweis):
         teil=teile[-1 if b["nach"] else 0].split("Final state:")[0]
         norm=lambda s:" "+" ".join(re.findall(r"\w+",s.casefold()))+" "
         key=(i,b["nach"])
-        ziel=norm(a["en"])
+        ziel=norm(satz(a))
         pos=norm(teil).find(ziel,cursor.get(key,0))
         if pos<0:
             label=a["id"]+" · "+a["text"]
@@ -186,7 +239,7 @@ def verteilen(p, szenen, fenster):
         for j,d in enumerate(s["dialoge"] or [None],1):
             t=dict(nr=nr,zeile=j)
             aktionen=am_takt(p,t)+am_takt(p,t,True)
-            kosten=sum(ZEIT[a["zeit"]] for a in aktionen)
+            kosten=sum(reserve(a) for a in aktionen)
             gruppen.append((nr,j,d,max(.5,kosten+(drehbuch.sprechdauer([d]) if d else 0))))
     if len(gruppen)<len(fenster):
         raise ValueError(msg("Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.",

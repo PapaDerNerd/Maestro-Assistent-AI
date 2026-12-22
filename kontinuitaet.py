@@ -183,6 +183,8 @@ def bericht(p, nr, text, vorher="", de=""):
         warn.append(dict(regel="kontinuitaet", stufe="rot" if rot else "gelb", fund=fund,
                          text=f"{einheit} {i} · "+(englisch if en else deutsch), korrigierbar=fix,
                          stellen=[fund] if fund else []))
+    if re.search(r"(?:^|[.,]\s+)(?:0+|null|undefined|n/a|none)\.(?=\s|$)",REDE.sub("",text),re.I):
+        hinweis(1,"","Platzhalter statt Bewegung prüfen.","Replace the action placeholder.",True)
     if p.get("beats"):
         import handlung
         handlung.abdeckung(p,nr,planer.takttexte(text),hinweis)
@@ -337,14 +339,17 @@ def kamera_beruhigen(p, text):
 
 def pruefe_freigabe(projekt, nur=None):
     from mcp_client import MaestroFehler
-    if projekt.get("beats"):
+    if projekt.get("beats") or projekt.get("beat_required") or projekt.get("idee_original"):
         import handlung
         try:
             handlung.pruefen(projekt)
-            handlung.budget(projekt)
+            if projekt.get("beats"):
+                handlung.budget(projekt)
+                if len(projekt.get("prompts",[])) != len(projekt["fenster"]):
+                    raise ValueError(handlung.msg("Clip fehlt.", "Missing clip."))
         except ValueError as exc:
             raise MaestroFehler(str(exc)) from exc
-        for w in projekt["zeitbudget"]:
+        for w in projekt.get("zeitbudget",[]):
             if w["rot"] and nur in (None,w["clip"]):
                 raise MaestroFehler(w["text"])
     vorher = ""
@@ -354,6 +359,10 @@ def pruefe_freigabe(projekt, nur=None):
     for i,clip in enumerate(projekt.get("prompts") or [],1):
         text = clip.get("video_prompt","")
         if nur is None or nur==i:
+            if projekt.get("dialog_plan"):
+                import drehbuch
+                if any(w["stufe"]=="rot" for w in drehbuch.dialog_check(projekt,i,text)):
+                    raise MaestroFehler(FEHLER)
             if any(w["stufe"]=="rot" for w in bericht(projekt,i,text,vorher)["hinweise"]):
                 raise MaestroFehler(FEHLER)
         vorher = text

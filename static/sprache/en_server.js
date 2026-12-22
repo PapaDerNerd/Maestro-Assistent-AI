@@ -482,7 +482,14 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.": "More clips than beats. Split scenes or shorten the film.",
 "Bestätigte Handlungen erfordern den vollständigen Clip.": "Confirmed actions require the full clip.",
 "Ollama hat die Ausgabe am Tokenlimit abgeschnitten.": "Ollama output truncated.",
-"Ungültiges JSON von Ollama.": "Invalid JSON from Ollama."
+"Ungültiges JSON von Ollama.": "Invalid JSON from Ollama.",
+"Bitte die Handlungsliste ergänzen und bestätigen.": "Complete and confirm the action list.",
+"Zeitbedarf prüfen.": "Check action duration.",
+"Konkrete Bewegung fehlt.": "Missing concrete movement.",
+"Ungültige Handlungsliste.": "Invalid action list.",
+"Platzhalter statt Bewegung prüfen.": "Replace the action placeholder.",
+"Clip fehlt.": "Missing clip.",
+"Sprecher und Dialogfolge mit dem Original abgleichen.": "Check speakers and dialogue order against the original."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

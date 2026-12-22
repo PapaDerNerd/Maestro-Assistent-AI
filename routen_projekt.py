@@ -368,7 +368,7 @@ def post(h, url, body):
             n = neu.get(str(b.get("pfad")))
             if not n:
                 continue
-            for feld in ("steckbrief", "mikro", "pronomen"):
+            for feld in ("steckbrief", "mikro", "pronomen", "ausruestung", "dabei"):
                 if feld not in n:
                     continue
                 wert_neu = planer.eine_zeile(n.get(feld))

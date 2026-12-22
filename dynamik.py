@@ -60,7 +60,7 @@ def lesen(p,antwort,formular=False):
         z.update(vor="",nach="",gast=x.get("gast") is True,kamera="",hinweis=str(x.get("hinweis") or "")[:400])
         for k in ("vor","nach"):
             s=x.get(k,"")
-            if (not isinstance(s,str) or len(s)>400 or re.search(
+            if (not isinstance(s,str) or (s and drehbuch.platzhalter(s)) or len(s)>400 or re.search(
                     r'[<>\[\]{}\n":]|\(S\d+\)|\b(?:says|shouts|whispers|soundscape|camera|final state|stays in place)\b',s,re.I)
                     or prompt_sprache.deutsch(s,planer.namen(p))):
                 raise ValueError(f"Scene {z['nr']} · {k} – English actions only." if sprache.englisch()

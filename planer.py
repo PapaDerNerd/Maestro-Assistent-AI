@@ -495,10 +495,12 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
         if klang:
             prompt += " Soundscape: " + klang.rstrip(".") + "."
         if kurz and hat_dialog:
-            if "look at each other in three-quarter profile" not in prompt:
+            if not antwort.get("_blickwechsel") and "look at each other in three-quarter profile" not in prompt:
                 prompt += " Speakers maintain eye contact, not looking at the camera."
             # Maestro erkennt diesen Präfix und hängt keine zweite Schweigeregel an.
             prompt += " Only the tagged lines are spoken, once each, with silence otherwise."
+        elif antwort.get("_kurzfilm") and hat_dialog and antwort.get("_blickwechsel"):
+            prompt += " Only the written dialogue lines are spoken; everyone else stays quiet."
         elif antwort.get("_kurzfilm"):
             prompt += (" While talking, the characters look at each other and keep eye contact, never into the camera."
                        " Only the written dialogue lines are spoken; everyone else stays quiet." if hat_dialog
@@ -882,8 +884,9 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     ergebnis["_pronomen"] = {n:requisiten.pronomen(projekt,n) for n in ergebnis["_figuren"]}
     geruest = requisiten.ablauf(projekt,fenster["index"])
     if geruest:
-        import dynamik
-        ergebnis["_gast"]=any(dynamik.takt(projekt,x).get("gast") for x in requisiten.ablauf(projekt,fenster["index"],einzeln=True))
+        import dynamik, handlung
+        ergebnis["_blickwechsel"]=handlung.blickwechsel(projekt,fenster["index"])
+        ergebnis["_gast"]=any(a.get("gast") for a in handlung.clipaktionen(projekt,fenster["index"])) or any(dynamik.takt(projekt,x).get("gast") for x in requisiten.ablauf(projekt,fenster["index"],einzeln=True))
         shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster),ergebnis.get("aktionen"))
         ergebnis["_dialogtakt"] = True
     elif projekt.get("hybrid"):

@@ -808,3 +808,10 @@ Bestätigte Handlungen erfordern den vollständigen Clip.	Confirmed actions requ
 Szene {} fehlt oder ist doppelt.	Scene {} missing or duplicated.
 Ollama hat die Ausgabe am Tokenlimit abgeschnitten.	Ollama output truncated.
 Ungültiges JSON von Ollama.	Invalid JSON from Ollama.
+Bitte die Handlungsliste ergänzen und bestätigen.	Complete and confirm the action list.
+Zeitbedarf prüfen.	Check action duration.
+Konkrete Bewegung fehlt.	Missing concrete movement.
+Ungültige Handlungsliste.	Invalid action list.
+Platzhalter statt Bewegung prüfen.	Replace the action placeholder.
+Clip fehlt.	Missing clip.
+Sprecher und Dialogfolge mit dem Original abgleichen.	Check speakers and dialogue order against the original.

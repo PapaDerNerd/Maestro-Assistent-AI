@@ -44,6 +44,8 @@ def voll(b: dict) -> str:
     """Steckbrief einer Figur inklusive Mikrofon-Regel."""
     teile = [planer.eine_zeile(b.get("steckbrief")).rstrip(". ")]
     teile[0] = re.sub(r"(?i)(?:^|[,;]\s*)(?:both\s+)?(?:empty hands|hands (?:are )?empty|leere Hände)(?=\s*[,;]|$)", "", teile[0]).strip(" ,;")
+    if b.get("dabei")=="ja" and b.get("ausruestung"):
+        teile.append(planer.eine_zeile(b["ausruestung"]))
     if MIKRO.get(b.get("mikro") or ""):
         teile.append(MIKRO[b["mikro"]])
     return "; ".join(t for t in teile if t)

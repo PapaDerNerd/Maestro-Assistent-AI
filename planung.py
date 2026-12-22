@@ -766,7 +766,9 @@ def umbenennen(projekt, wahl):
     if not funde:
         raise ValueError("Requisitenname nicht im Prompt gefunden.")
     for a in projekt.get("beats",[]):
-        a["en"]=rx.sub(neu,a["en"])
+        for feld in ("en","ziel","blick","ende"):
+            if a.get(feld):
+                a[feld]=rx.sub(neu,a[feld])
     for row in (projekt.get("dynamik") or {}).get("regie",[]):
         for feld in ("vor","nach"):
             row[feld]=rx.sub(neu,row[feld])

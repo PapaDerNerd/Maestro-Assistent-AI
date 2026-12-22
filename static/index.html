@@ -1749,10 +1749,20 @@ function stimmepruefen(tr){
     info.querySelector('[data-hoeren]').onclick = ev => { ev.preventDefault(); a.paused ? a.play() : a.pause(); }; };
   a.onerror = () => { if(sel.value===pfad) {info.style.color='var(--rot)';info.textContent = '⚠️ Datei kann nicht gelesen werden';} };
 }
+function ausruestungTrennen(g){
+  if(g.rolle!=='character'||!g.steckbrief||projektArt()!=='kurzfilm')return;
+  const teile=g.steckbrief.split(/;\s*/);
+  const getragen=teile.filter(x=>/^(?:(?:holding|carrying|holds|carries)\s+|(?:[\w-]+\s+){0,4}(?:bat|racket|sword|umbrella|suitcase|guitar|baseballschläger)(?:$| with | in ))/i.test(x.trim())&&!/^(?:no |never |without )/i.test(x.trim()));
+  if(!getragen.length||getragen.length===teile.length)return;
+  g.ausruestung=[...new Set([g.ausruestung,...getragen].filter(Boolean))].join('; ');
+  g.steckbrief=teile.filter(x=>!getragen.includes(x)).join('; ');
+  g.dabei='';
+}
 function besetzungZeigen(){
   kulQuellen();
   bau?.zeigen();
   const eintraege = Object.entries(GEWAEHLT), nr = nummern();
+  eintraege.forEach(([,g])=>ausruestungTrennen(g));
   if (!eintraege.length) { $('besetzung').innerHTML = ''; return; }
   $('besetzung').innerHTML = `<table style="margin-bottom:12px"><tr><th></th><th>Nr.</th><th>Name (so heißt die Figur im Video)</th><th>Art</th><th>Wer ist das? (optional)</th><th class="nur-film">Stimme (Kurzfilm, optional)</th><th></th></tr>` +
     eintraege.map(([p,g], i) => `<tr data-p="${esc(p)}">
@@ -1771,6 +1781,9 @@ function besetzungZeigen(){
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
           <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${uiText(({'':'Automatisch',his:'er / sein',her:'sie / ihr',their:'geschlechtsneutral'})[v],v||'Auto')}</option>`).join('')}</select></label>
           <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
+        ${g.rolle==='character'&&projektArt()==='kurzfilm'?`<div class="zeile3"><label>${uiText('Ausrüstung · Englisch','Equipment · English')}<input data-feld="ausruestung" value="${esc(g.ausruestung||'')}"></label>
+          <label>${uiText('Im Film','In film')}<select data-feld="dabei"><option value="">${uiText('Abgelegt','Set aside')}</option><option value="ja" ${g.dabei==='ja'?'selected':''}>${uiText('Dabei','Included')}</option></select></label>
+          <span class="hinweis">${g.ausruestung?uiText('Zuordnung prüfen. Für Gesten und Übergaben Hände frei halten.','Check equipment. Keep hands free for gestures and transfers.'):''}</span></div>`:''}
         <details ${g.steckbrief ? '' : 'open'}><summary class="hinweis">${g.rolle === 'scene' ? '🏭 Ort-Steckbrief – so sieht der Ort in jedem Clip aus' : '👕 Steckbrief – festes Aussehen'} ${g.steckbrief ? '✓ <span style="color:var(--leise)">' + esc(g.steckbrief.slice(0, 90)) + (g.steckbrief.length > 90 ? '…' : '') + '</span>' : '(empfohlen)'}</summary>
         <textarea data-feld="steckbrief" style="min-height:54px" placeholder="${g.rolle === 'scene' ? 'Art des Ortes, Wände, Decke, Boden, Licht, Nebel … – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt.' : `Haare, Brille, Oberteil, Hose, Schuhe, Accessoires – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt, in dem ${esc(g.label)} vorkommt.`}">${esc(g.steckbrief || '')}</textarea>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -1788,7 +1801,7 @@ function besetzungZeigen(){
         </div>
         <span class="hinweis" data-sbinfo></span></details></td></tr>` : '')).join('') + '</table>';
   $('besetzung').querySelectorAll('[data-feld]').forEach(el => {
-    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
+    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen','ausruestung','dabei'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
     if (el.dataset.feld === 'mikro') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].mikro = el.value; besetzungSync(); };
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
     if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); };
@@ -1805,9 +1818,18 @@ function besetzungZeigen(){
       darstellerZeigen(n); $('darstellerInfo').textContent = `★ „${n}“ in der Bibliothek gespeichert.`; } catch(e) { $('darstellerInfo').textContent = '❌ ' + e.message; }
   });
   $('besetzung').querySelectorAll('[data-weg]').forEach(b => b.onclick = () => { delete GEWAEHLT[b.closest('tr').dataset.p]; bilderZeigen(); });
-  const sbErgebnis = (tr, r) => {
-    const g = GEWAEHLT[tr.dataset.p], feld = tr.querySelector('[data-feld="steckbrief"]'), info = tr.querySelector('[data-sbinfo]');
-    feld.value = r.look; g.steckbrief = r.look; besetzungSync();
+  const lookSetzen = (tr, r) => {
+    const g = GEWAEHLT[tr.dataset.p], feld = tr.querySelector('[data-feld="steckbrief"]');
+    g.steckbrief = r.look; ausruestungTrennen(g); feld.value=g.steckbrief;
+    if(tr.querySelector('[data-feld=ausruestung]')){
+      tr.querySelector('[data-feld=ausruestung]').value=g.ausruestung||'';
+      tr.querySelector('[data-feld=dabei]').value=g.dabei||'';
+    }
+    besetzungSync();
+  };
+  const sbErgebnis = (tr,r) => {
+    lookSetzen(tr,r);
+    const info = tr.querySelector('[data-sbinfo]');
     const teile = [];
     if (r.unsicher) teile.push('🔎 Schwer zu erkennen: ' + r.unsicher);
     if ((r.hinweise || []).length) teile.push('⚠️ ' + r.hinweise.join(' '));
@@ -1847,7 +1869,7 @@ function besetzungZeigen(){
     if (!feld.value.trim()) { info.textContent = 'Bitte zuerst das Aussehen beschreiben.'; return; }
     b.disabled = true; info.textContent = '🤖 Ollama übersetzt …';
     try { const r = await api('/api/steckbrief_uebersetzen', {text: feld.value, ort: g.rolle === 'scene', name: g.label || ''});
-      feld.value = r.look; g.steckbrief = r.look; besetzungSync();
+      lookSetzen(tr,r);
       info.textContent = r.hinweise.length ? '⚠️ ' + r.hinweise.join(' ') : '✅ Fertig – bitte kurz prüfen. Mit ★ in der Bibliothek speichern.';
     } catch(e) { info.textContent = '❌ ' + e.message; }
     b.disabled = false;
@@ -1857,7 +1879,7 @@ let SYNC_UHR = null;
 function besetzungSync(){   // Steckbrief/Mikro sofort ins geöffnete Projekt (für den Nachdreh)
   clearTimeout(SYNC_UHR);
   SYNC_UHR = setTimeout(() => api('/api/besetzung_aktualisieren', {bilder: Object.entries(GEWAEHLT).map(([pfad, g]) =>
-    ({pfad, steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
+    ({pfad, ausruestung:g.ausruestung||'',dabei:g.dabei||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
 }
 function bilderMarken(){
   const nr = nummern();
@@ -2158,14 +2180,14 @@ async function formularSetzen(d){
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
   const tk = p.titelkarten || {};
   Object.entries({vorspann:'tk_vorspann', vorspann_unter:'tk_vorspann_unter', abspann:'tk_abspann', abspann_unter:'tk_abspann_unter',
     stil:'tk_stil', hintergrund:'tk_hintergrund', textfarbe:'tk_textfarbe', dauer:'tk_dauer'}).forEach(([k, f]) => { if (tk[k] !== undefined) d[f] = tk[k]; });
-  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', steckbrief: b.steckbrief || '', pronomen:b.pronomen||'', mikro: b.mikro || ''});
+  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', steckbrief: b.steckbrief || '', ausruestung:b.ausruestung||'',dabei:b.dabei||'',pronomen:b.pronomen||'', mikro: b.mikro || ''});
   return d;
 }
 async function eingabenListe(auswahl){
@@ -2492,7 +2514,7 @@ $('briefingAntwortNehmen').onclick = async () => {
 $('briefingBrueckeZu').onclick = () => { $('briefingBruecke').style.display = 'none'; };
 
 $('planKnopf').onclick = async () => {
-  if(projektArt()==='kurzfilm' && beatRows.length && (!beatScript||beatScript!==$('szenen').value)){
+  if(projektArt()==='kurzfilm' && (beatRequired || beatRows.length) && (!beatRows.length || !beatScript||beatScript!==$('szenen').value)){
     $('fehler').textContent=uiText('Bitte Handlungsliste im Drehbuch bestätigen.','Confirm the action list in the script.');
     if(EASY.aktiv)easyZeigen(2);
     $('beatStatus').textContent=$('fehler').textContent;
@@ -2511,7 +2533,7 @@ $('planKnopf').onclick = async () => {
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},
-    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
+    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', ausruestung:g.ausruestung||'',dabei:projektArt()==='kurzfilm'?(g.dabei||''):'',steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
@@ -3635,12 +3657,13 @@ const VORLAGEN = {
   action: "1. Totale: Ort, Wetter, Stimmung, {A} läuft auf die Kamera zu\n2. Nahaufnahme: {A} bleibt stehen und blickt sich um\n3. Etwas passiert: eine Tür fliegt auf, ein Verfolger taucht auf\n4. {A} rennt los, die Kamera folgt von der Seite\n5. Schlussbild: {A} in Sicherheit, atmet durch",
   werbung: "1. Problem: {A} ärgert sich über etwas Alltägliches\n2. Das Produkt erscheint groß im Bild\n3. {A} benutzt es und lächelt\n{A}: Kurzer Werbesatz!\n4. Produkt in der Mitte, ruhiger Hintergrund"
 };
-let beatOriginal='', beatScript='', beatRows=[], beatNext=1;
+let beatRequired=false, beatOriginal='', beatScript='', beatRows=[], beatNext=1;
 function beatDaten(){
   if(projektArt()!=='kurzfilm')return {};
-  return {idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
+  return {beat_required:beatRequired,idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
 }
 function beatLaden(p){
+  beatRequired=!!p.beat_required;
   beatOriginal=p.idee_original||'';
   beatRows=structuredClone(p.beats||[]);
   beatScript=p.beat_script||'';
@@ -3678,15 +3701,20 @@ function beatZeigen(){
       <button type="button" class="knopf zweit" data-dir="0">${t('Entfernen','Remove')}</button>
       <div class="zeile3">${field('text',t('Handlung','Action'))}${field('en',t('Sichtbare Aktion · Englisch','Visible action · English'))}${field('typ',t('Bedeutung','Purpose'))}</div>
       <div class="zeile3">${field('szene',t('Szene','Scene'),'number')}${field('nach',t('Nach Dialogzeile','After line'),'number')}${field('voraus',t('Benötigt z. B. B1, B2','Requires e.g. B1, B2'))}</div>
+      <details ${a.blick||a.ziel||a.ende||a.gast||a.sekunden?'open':''}><summary>${t('Bewegungsregie · optional','Movement direction · optional')}</summary>
+      <p class="hinweis">${t('Oben Figur, Körperteil und Bewegung angeben. Hier bei Bedarf je einen kurzen englischen Satz ergänzen.','Specify actor, body part and movement above. Add one short English sentence per field if needed.')}</p>
+      <div class="zeile3">${field('ziel',t('Richtung und Ziel','Direction and target'))}${field('blick',t('Blickrichtung','Gaze'))}${field('ende',t('Sichtbares Ergebnis','Visible outcome'))}</div>
+      <label><input type="checkbox" name="gast" style="width:auto"> ${t('Weitere Person tritt auf','Another person enters')}</label>
+      <label>${t('Eigene Zeitreserve in Sekunden · leer für Automatik','Custom time reserve in seconds · blank for automatic')}<input type="number" min="0.1" max="300" step="0.1" name="sekunden"></label></details>
       <label>${t('Zeitbedarf','Timing')}<select name="zeit"></select></label>`;
     if(a.szene===0)row.querySelector('[name=szene]').style.borderColor='var(--rot,red)';
     const sel=row.querySelector('select');
     [['parallel','Gleichzeitig','Simultaneous'],['teil','Teilweise gleichzeitig','Overlap'],['solo','Eigene Zeit','Separate'],['wechsel','Übergabe oder Tausch','Transfer or swap']].forEach(([v,de,en])=>sel.add(new Option(t(de,en),v)));
     for(const el of row.querySelectorAll('[name]')){
       const k=el.name;
-      if(k==='pflicht')el.checked=a[k];else el.value=k==='voraus'?a[k].join(', '):a[k];
+      if(el.type==='checkbox')el.checked=!!a[k];else el.value=k==='voraus'?a[k].join(', '):(a[k]??'');
       el.oninput=()=>{
-        a[k]=k==='pflicht'?el.checked:k==='voraus'?el.value.toUpperCase().split(/[,\s]+/).filter(Boolean):el.type==='number'?Number(el.value):el.value;
+        if(k==='sekunden'&&!el.value)delete a[k];else a[k]=el.type==='checkbox'?el.checked:k==='voraus'?el.value.toUpperCase().split(/[,\s]+/).filter(Boolean):el.type==='number'?Number(el.value):el.value;
         beatAendern();
       };
     }
@@ -3714,7 +3742,10 @@ async function beatPruefen(analyse){
     if(script!==$('szenen').value||before!==JSON.stringify(beatRows))return;
     if(analyse){
       beatRows=r.beats;beatNext=beatRows.length+1;beatAendern();beatZeigen();
-      if(beatRows.some(a=>a.szene===0)){
+      if(beatRows.some(a=>!a.en)){
+        $('beatStatus').className='w-rot';
+        $('beatStatus').textContent=uiText('Konkrete Bewegung fehlt bei ','Missing movement for ')+beatRows.filter(a=>!a.en).map(a=>a.id).join(', ');
+      }else if(beatRows.some(a=>a.szene===0)){
         $('beatStatus').className='w-rot';
         $('beatStatus').textContent=uiText('Szene 0 bedeutet, dass die Handlung fehlt oder abweicht. Drehbuch prüfen und zuordnen.','Scene 0 means missing or changed action. Review the script and assign a scene.');
       }
@@ -3763,6 +3794,7 @@ $('umschreibKnopf').onclick = async () => {
     const d = await api('/api/drehbuch_umschreiben', {text, namen: echteNamen(), dauer: +$('dauer').value || 30, erfinden: $('erfinden').checked});
     DREHBUCH_VORHER = $('szenen').value; $('rueckKnopf').style.display = '';
     beatOriginal ||= $('szenen').value.trim()?$('szenen').value:$('briefing').value;
+    beatRequired=true;
     $('szenen').value = d.text;
     beatAendern();beatZeigen();
     if(!beatRows.length) await beatPruefen(true);
@@ -3795,7 +3827,11 @@ function drehbuchZerlegen(text, namen = figurenNamen()){
       fehler.push(nr+1); continue;
     }
     if (!nummer && m) {
-      const name = m[1].trim(), bekannt = namen.includes(name.toLowerCase());
+      const name = m[1].trim(), key=name.toLowerCase(), first=key.split(/\s+/)[0];
+      const cast=namen.filter(n=>n.toLowerCase().split(/\s+/)[0]===first);
+      const voices=new Set(text.split('\n').map(z=>z.trim().match(SPRECHER_ZEILE)?.[1]?.trim().toLowerCase())
+        .filter(n=>n&&n.split(/\s+/)[0]===first));
+      const bekannt = namen.includes(key)||(cast.length===1&&voices.size===1&&(key===first||cast[0].toLowerCase()===first));
       const imText = /^\p{Lu}/u.test(name) && name.split(/\s+/).length <= 2 &&
         !/^(kamera|ort|szene|ton|licht|musik|zeit|aktion|regie|stimmung|dialog|beschreibung|camera|sound|scene)$/i.test(name) &&
         (' '+(szenen[szenen.length-1]||'').replace(/[^\p{L}\p{N}_'-]+/gu,' ')+' ').includes(' '+name+' ');
@@ -4073,7 +4109,7 @@ function konzeptZeigen(p){
       const a=p.beats.find(x=>x.id===slot.id);
       if(!a)continue;
       const line=document.createElement('p');
-      line.textContent=a.id+' · Clip '+slot.clip+uiText(' · Takt ',' · Beat ')+slot.takt+' · '+a.text+' → '+a.en;
+      line.textContent=a.id+' · Clip '+slot.clip+uiText(' · Takt ',' · Beat ')+slot.takt+' · '+a.text+' → '+[a.en,a.ziel,a.blick,a.ende].filter(Boolean).join('. ');
       summary.append(line);
     }
     $('bewegungen').prepend(summary);

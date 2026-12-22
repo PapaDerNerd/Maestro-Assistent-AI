@@ -487,7 +487,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         wechsel=any(k in x["vor"] and x["vor"][k]!=ziel and
                      not x["vor"][k].startswith("on ") and not ziel.startswith("on ")
                      for k,ziel in x["nach"].items())
-        phasenliste.append(max(2 if wechsel else 1,phasen))
+        geplant = [a for a in handlung.clipaktionen(p,nr) if any(
+            b["id"]==a["id"] and b["clip"]==nr and b["takt"]==i+1 for b in p.get("beat_plan",[]))]
+        phasenliste.append(sum(handlung.reserve(a) for a in geplant) if geplant else max(2 if wechsel else 1,phasen))
         if barrieren:
             # Auch beim Ablegen und Aufnehmen dasselbe feste Element nennen.
             for wert in x["position"].values():
@@ -520,7 +522,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
         if not fest and i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
             vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
-        if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte):
+        if i==0 and len(figuren)==2 and any(t["dialog"] for t in takte) and not handlung.blickwechsel(p,nr):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if kurz:
             vor = raum + vor
