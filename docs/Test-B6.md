@@ -42,6 +42,7 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Bestehende Handlungslisten bleiben unverändert, bis in Schritt 2 „Neu erstellen“ geklickt wird.
 - Wiederholung mit B6o (Seed 252837150): Joker auf dem Steg, Kamerarückfahrt, Seil, Abgang nach oben, Batman allein. Kein Baseballschläger. Schwach: Ersatzhand sieht aus wie die alte, keine erkennbare Winde. B6p übernimmt die Beschreibung der Ersatzhand (`_ersatzteile`).
 - Clip 2 mit B6p (Seed 431878469): Handtausch klar lesbar. Harley steht dort rechts, in Clip 3 links. Daher feste Bildseiten (`requisiten.feste_seiten`), Reihenfolge der Besetzung = links nach rechts. Antworten aus Schritt 6 („batman steht links“) und das Drehbuch gehen vor (B6r).
+- Ganzer Film mit B6r (Seed 562370840, 24 s): Clip 1 und 2 gut, Seiten bleiben gleich. Clip 3 beginnt als Nahaufnahme und zeigt einen Baseballschläger statt der Ersatzhand. B6s: Ersatzhand in der Handlung genannt, ein statt zwei Handschuhe im Aussehen, erstes Bild mit beiden Figuren. Noch nicht gerendert.
 - Erster Lauf: Baseballschläger am Anfang, steht nicht im Prompt. Vermutlich aus dem Referenzbild. Neue Regeln noch nicht mit echtem Ollama geprüft.
 
 ## Offen

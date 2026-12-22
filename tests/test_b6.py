@@ -362,6 +362,19 @@ class GastUndFinaleTest(unittest.TestCase):
         self.assertEqual(liste[1]["zustand"], "harley wears the prosthetic hand with a raised middle finger")
         self.assertIn("pulls off her own hand", liste[1]["en"])
 
+    def test_ersatzhand_im_folgeclip(self):
+        liste = [dict(en="harley pulls out a skin-colored spare hand with a middle finger"),
+                 dict(en="harley swaps her hand", merkmal="hand", zustand="x"),
+                 dict(en="harley points her middle finger at batman")]
+        kurzregie._ersatzteile(liste)
+        self.assertEqual(liste[2]["en"], "harley holds up the skin-colored spare hand with a raised middle finger toward batman, "
+                                         "her other hand is empty")
+        look = {"harley": "red jacket; white gloves", "batman": "black gloves"}
+        folge = "Harley wears the spare hand. Harley says <d>x</d> Final state: harley wears the spare hand."
+        self.assertEqual(steckbrief.sichtbare_kleidung(folge, look),
+                         {"harley": "red jacket; one white glove on the other hand", "batman": "black gloves"})
+        self.assertEqual(steckbrief.sichtbare_kleidung("Harley waves. <d>x</d> Final state: harley wears the spare hand.", look), look)
+
     def test_tausch_behaelt_beschreibung(self):
         for en, ding in [
                 ("harley pulls out a skin-colored replacement hand with an outstretched middle finger",

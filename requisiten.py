@@ -621,6 +621,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
         if not gleich and i==0 and (seiten:=feste_seiten(p,position)):
             vor.insert(0,seiten)
+            if nr>1 and "The very first frame already shows" not in " ".join(vor):
+                # Sonst beginnt ein Folgeclip gern als Nahaufnahme des Referenzbilds.
+                vor.insert(0,"The very first frame already shows "+" and ".join(re.findall(r"(?:^|, )(.+?) is on the",seiten))+" together at their assigned positions in the scene")
         if not fest and i==0 and p.get("hybrid") and barrieren and len(verortet)==2 and not x["ankunft"] and wahl.get("framing") not in ("close-up","extreme close-up"):
             vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
         if p.get("beats") and handlung.blickwechsel(p,nr):

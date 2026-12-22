@@ -74,6 +74,11 @@ def sichtbare_kleidung(prompt: str, briefe: dict[str, str]) -> dict[str, str]:
         rest = [(teile[i - 1] if i else "", t) for i, t in enumerate(teile) if i % 2 == 0 and not UNTEN.search(t)]
         if rest:
             aus[name] = "".join(("" if k == 0 else trenner) + t for k, (trenner, t) in enumerate(rest)).strip(" ,;")
+    # Beginnt der Clip mit einer Ersatzhand, passen zwei Handschuhe im festen Aussehen nicht mehr.
+    anfang = (prompt or "").split("<d>")[0].split("Final state:")[0]
+    for name in aus:
+        if re.search(r"(?<![\w-])" + re.escape(name) + r" wears the [^.]*\bhand\b", anfang, re.I):
+            aus[name] = re.sub(r"(?<![\w-])(?:(?:a )?pair of )?((?:[\w-]+ )?)gloves\b", r"one \1glove on the other hand", aus[name], count=1, flags=re.I)
     return aus
 
 

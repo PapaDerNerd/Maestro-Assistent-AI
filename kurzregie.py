@@ -333,7 +333,7 @@ def _platz(client, teil):
 
 def _ersatzteile(liste):
     """Jeder Clip wird einzeln gerendert. Der Tausch nennt deshalb das Ersatzteil und zeigt beide Schritte."""
-    teil = {}
+    teil, getauscht = {}, {}
     for a in liste:
         en = a.get("en") or ""
         # "with the middle finger" beschreibt nur, dass es ihn gibt. Sichtbar ist er erst ausgestreckt.
@@ -346,7 +346,12 @@ def _ersatzteile(liste):
         if m and a.get("merkmal") == m[3]:
             ding = next((d for (f, t), d in reversed(teil.items()) if t == m[3] and (f == m[1] or m[1].startswith(f))), "replacement " + m[3])
             en = f"{m[1]} pulls off {m[2]} own {m[3]} and clicks the {ding} into its place"
+            getauscht[m[1].casefold()] = (ding, m[2])
             a["zustand"] = f"{m[1]} wears the {ding}"
+        elif m := re.fullmatch(r"([\w-]+(?: [A-Z][\w-]+)*) holds up (?:his|her|their|its) middle finger toward (.+)", en):
+            ding, pron = getauscht.get(m[1].casefold(), ("", ""))
+            if "middle finger" in ding:   # Das Ersatzteil nennen, sonst zeigt H3 die alte Hand oder ein Requisit vom Bild
+                en = f"{m[1]} holds up the {ding} toward {m[2]}, {pron} other hand is empty"
         a["en"] = en
 
 
