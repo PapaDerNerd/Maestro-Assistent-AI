@@ -314,7 +314,8 @@ def entwurf(p,antwort):
     # Relative Positionen sind editierbar, nie einen unbekannten Ort erfinden.
     for z in zeilen:
         gruppe=[x for x in zeilen if (x["clip"],x["shot"])==(z["clip"],z["shot"])]
-        if not z["anker"] and not z["wert"] and not any(x["anker"] not in ("","foreground","background") or x["auswahl"] for x in gruppe):
+        if not z["anker"] and not z["wert"] and not any(x["anker"] not in ("","foreground","background") or
+                (x["auswahl"] and not p.get("beats")) for x in gruppe):
             # Wer am meisten tut, steht vorn. Bei Gleichstand bleibt die Reihenfolge der Sprecher.
             taten=lambda x: sum((b.get("en") or "").casefold().startswith(x["figur"].casefold()+" ") for b in p.get("beats") or [])
             index=next(k for k,x in enumerate(sorted(gruppe,key=lambda x:-taten(x))) if x is z)

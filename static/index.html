@@ -4889,7 +4889,7 @@ async function nebenLaden(){
 function nebenZeigen(liste){
   $('nebenKarte').style.display = (liste && liste.length) ? 'block' : 'none';
   if (!liste || !liste.length) return;
-  $('nebenTab').innerHTML = '<tr><th>Name</th><th>im Konzept</th><th>Aussehen (Englisch, kommt so in jeden Clip)</th><th></th></tr>' +
+  $('nebenTab').innerHTML = '<tr><th>Name</th><th>im Konzept</th><th>Aussehen (gern auf Deutsch, kommt so in jeden Clip)</th><th></th></tr>' +
     liste.map(n => `<tr data-name="${esc(n.name)}"><td><b>${esc(n.name)}</b><br><span class="hinweis">${n.clips.length ? 'Clips ' + esc(n.clips.join(', ')) : 'in keinem Prompt'}</span></td>
       <td class="de">${esc(n.konzept)}</td>
       <td><textarea data-neben="aussehen" style="min-height:54px" placeholder="wird beim nächsten Prüfen automatisch vorgeschlagen">${esc(n.aussehen)}</textarea>

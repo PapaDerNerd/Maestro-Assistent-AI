@@ -174,6 +174,10 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
         if o.en and sichtbar(o.en) and o.en not in requisiten:
             requisiten[:]=[w for w in requisiten if w!=key and not o.en.endswith(" "+w)]
             requisiten.append(o.en)
+    if projekt.get("beats") and ende:   # Zustände stehen im Startbild als einzelne Sätze
+        flach = " ".join(start.casefold().split())
+        if all(teil.strip().casefold() in flach for teil in ende.strip(" .").split(", ")):
+            start += ende
     vergleich = not vorher or not ende or steckbrief.uebergabe_satz(vorher, text, projekt)
     return {
         "figuren": [n for n in dict.fromkeys(namen) if genannt(n)],

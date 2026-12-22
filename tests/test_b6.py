@@ -223,6 +223,24 @@ class TestB6(unittest.TestCase):
         self.assertEqual([x["de"] for x in q["positionsliste"][0]["auswahl"]], ["Backsteinmauern", "Theke"])
         self.assertEqual(o[1]["en"], "brick walls")
 
+    def test_nebenfigur_und_uebergang(self):
+        import kulisse
+        import planung
+        from unittest.mock import Mock
+        p = dict(bilder=[dict(label="harley", rolle="character", steckbrief="pigtails")], szenen="1. harley steht.",
+                 beats=[dict(en="Confetti falls"), dict(en="Joker lowers himself", gast=True), dict(en="A figure descends", gast=True)])
+        self.assertEqual(steckbrief.nebenfiguren_konzept(p), [("Joker", "")])
+        p["nebenfiguren"] = {"Joker": "lego minifigure, green hair, purple suit"}
+        self.assertIn("Joker = lego minifigure, green hair, purple suit", steckbrief.alles_einfuegen("[Shot 1] At 00:00.000, Joker waves.", p))
+        a = "[Shot 1] At 00:00.000, Harley waves. Final state: harley is in the foreground, batman is in the background."
+        for start, fehlt in [("Batman is in the background. Harley is in the foreground.", False), ("Harley sits.", True)]:
+            self.assertEqual(planung.clip_details(p, "[Shot 1] At 00:00.000, " + start, a)["anschluss"], fehlt)
+        m = Mock()
+        leer = dict(lage="left", haltung="")
+        m.json_chat.return_value = dict(ortsplan=[], gegenstaende=[dict(leer, name=n, aussehen="old") for n in ("brick wall", "window", "bronze statue", "garbage bag")])
+        r = kulisse.vorschlag(dict(aktion="script", szenen="x"), None, lambda: m, None)
+        self.assertEqual([g["name"] for g in r["gegenstaende"]], ["bronze statue"])
+
     def test_deutsche_angaben(self):
         import eingaben_en
         from unittest.mock import Mock

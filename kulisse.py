@@ -1,5 +1,6 @@
 """Ortsplan und unbewegliche Gegenstände vor der Planung."""
 import json
+import re
 from pathlib import Path
 import steckbrief
 
@@ -7,6 +8,10 @@ FELDER = {"ortsplan": ("ding", "lage"), "gegenstaende": ("name", "aussehen", "la
 SCHEMA = {"type": "object", "required": list(FELDER), "properties": {
     k: {"type": "array", "items": {"type": "object", "required": list(f),
         "properties": {x: {"type": "string"} for x in f}}} for k, f in FELDER.items()}}
+
+
+BAUTEIL = re.compile(r"\b(?:walls?|windows?|doors?|pipes?|panels?|bricks?|floor|ceiling|roof|pavement|sidewalk|street|buildings?|"
+                     r"fire escapes?|garbage bags?|facade|column|pillar|sky|skyscrapers?|streetlights?|street lamps?)$", re.I)
 
 
 def textdaten(d):
@@ -69,6 +74,9 @@ def vorschlag(d, ordner, text, vision):
                         neu[x] = ""
                     elif not neu[x].strip():
                         raise ValueError("Unvollständige Antwort von Ollama.")
+    if aktion in ("image", "script"):
+        # Wände, Fenster und Rohre zeigt schon das Ortsbild. Als "Gegenstand" füllen sie nur den Prompt.
+        r["gegenstaende"] = [g for g in r["gegenstaende"] if not BAUTEIL.search(g["name"].strip())][:3]
     if aktion == "script":
         import kurzregie
         r["gegenstaende"] = [g for g in r["gegenstaende"] if not kurzregie.bewegt(g["name"], d)]

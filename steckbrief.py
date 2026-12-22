@@ -258,6 +258,13 @@ def nebenfiguren_konzept(projekt: dict) -> list[tuple[str, str]]:
         text = str((f or {}).get("beschreibung") if isinstance(f, dict) else str(f).partition(":")[2]).strip()
         if name and name not in haupt:
             aus.append((name, text))
+    # Auftritte aus der Handlungsliste, z. B. "Joker lowers himself". Ohne Aussehen erfindet H3 die Figur.
+    bekannt = {n.casefold() for n in haupt | {n for n, _ in aus} if n}
+    for a in projekt.get("beats") or []:
+        m = re.match(r"([A-ZÄÖÜ][\w-]+)\b \w+", a.get("en") or "") if a.get("gast") else None
+        if m and m[1].casefold() not in bekannt | {"a", "an", "the", "another", "one", "someone"}:
+            bekannt.add(m[1].casefold())
+            aus.append((m[1], ""))
     return aus
 
 
