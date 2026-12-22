@@ -414,6 +414,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 </nav>
 <main>
 
+<dialog id="zuschnittDialog" class="karte" style="max-width:min(92vw,520px)">
+  <h2 id="zuschnittTitel"></h2><p class="hinweis" id="zuschnittText"></p>
+  <canvas id="zuschnittBild" style="display:block;max-width:100%;max-height:50vh;margin:auto;border-radius:8px"></canvas>
+  <input type="range" id="zuschnittHoehe" aria-labelledby="zuschnittTitel">
+  <p class="hinweis" id="zuschnittFehler" role="status"></p>
+  <button type="button" class="knopf" id="zuschnittOk"></button> <button type="button" class="knopf zweit" id="zuschnittZu"></button>
+</dialog>
 <!-- EASY (v1.18.0): geführter Modus. Er baut keine eigenen Felder, sondern holt die vorhandenen Karten
      Schritt für Schritt hierher und legt sie beim Verlassen wieder an ihren Platz zurück. -->
 <section class="seite" id="easy">
@@ -1812,6 +1819,56 @@ function ausruestungTrennen(g){
   g.steckbrief=teile.filter(x=>!getragen.includes(x)).join('; ');
   g.dabei='';
 }
+// Hinter einer Theke darf das Referenzbild keine Beine zeigen (bestätigt: Testvideo 22.12.2026).
+function zuschnittNoetig(p,g){
+  if(g.rolle!=='character'||projektArt()!=='kurzfilm'||/Oberk(ö|oe)rper/i.test(p)||!g.label)return false;
+  const n=g.label.trim().split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return new RegExp('(?<![\\p{L}\\d])'+n+'(?![\\p{L}\\d])[^.!?\\n]*\\b(?:hinter (?:der|dem|einer|einem|seiner|ihrer) (?:\\p{L}+ )?\\p{L}*(?:theke|tresen|bar|pult|schalter)|behind (?:the|a|an|his|her) (?:\\w+ )?(?:counter|bar|desk))(?!\\p{L})','iu').test($('szenen').value);
+}
+let ZUSCHNITT=null;
+$('zuschnittOk').onclick=()=>zuschnittSpeichern();
+$('zuschnittZu').onclick=()=>$('zuschnittDialog').close();
+async function zuschnittOeffnen(p){
+  const img=new Image();img.src='/api/vorschau?pfad='+encodeURIComponent(p)+'&gross=1';
+  await img.decode();
+  const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,w,h).data, ecke=[0,1,2].map(k=>(d[k]+d[(w-1)*4+k])/2);
+  const fremd=(i)=>Math.abs(d[i]-ecke[0])+Math.abs(d[i+1]-ecke[1])+Math.abs(d[i+2]-ecke[2])>60;
+  // Bei einfarbigem Hintergrund die erste Ansicht (von vorn) finden
+  const spalten=Array.from({length:w},(_,s)=>{let n=0;for(let y=0;y<h;y+=4)if(fremd((y*w+s)*4))n++;return n>h/4*.04;});
+  let von=spalten.indexOf(true),bis=von;
+  if(von>=0){while(bis<w&&spalten.slice(bis,bis+Math.max(4,w*.01|0)).some(Boolean))bis++;}
+  let oben=0,unten=Math.round(h*.55);
+  if(von<0||bis-von<w*.08||bis-von>w*.97){von=0;bis=w;}
+  else{
+    aussen:for(let y=0;y<h;y+=2)for(let s=von;s<bis;s+=3)if(fremd((y*w+s)*4)){oben=y;break aussen;}
+    const rand=Math.round((bis-von)*.06);unten=Math.min(h,Math.round(oben+(bis-von)*1.13));
+    von=Math.max(0,von-rand);bis=Math.min(w,bis+rand);oben=Math.max(0,oben-rand);
+  }
+  ZUSCHNITT={p,img,von,bis,oben,h};
+  $('zuschnittTitel').textContent=uiText('Oberkörper zuschneiden','Crop to upper body');
+  $('zuschnittText').textContent=uiText('Schiebe die Unterkante bis knapp über den Gürtel. Schürze, Hose und Beine sollen nicht zu sehen sein. Das Original bleibt erhalten.','Move the lower edge to just above the belt. Apron, trousers and legs should be out of view. The original is kept.');
+  $('zuschnittOk').textContent=uiText('Zuschnitt verwenden','Use crop');$('zuschnittZu').textContent=uiText('Abbrechen','Cancel');
+  $('zuschnittFehler').textContent='';
+  const r=$('zuschnittHoehe');r.min=Math.round(oben+(h-oben)*.15);r.max=h;r.value=unten;r.oninput=zuschnittMalen;
+  zuschnittMalen();$('zuschnittDialog').showModal();
+}
+function zuschnittMalen(){
+  const z=ZUSCHNITT,c=$('zuschnittBild'),hoch=+$('zuschnittHoehe').value-z.oben,breit=z.bis-z.von;
+  c.width=breit;c.height=hoch;c.getContext('2d').drawImage(z.img,z.von,z.oben,breit,hoch,0,0,breit,hoch);
+}
+async function zuschnittSpeichern(){
+  const z=ZUSCHNITT;$('zuschnittOk').disabled=true;
+  try{
+    const blob=await new Promise(r=>$('zuschnittBild').toBlob(r,'image/png'));
+    const neu=await importieren([new File([blob],name(z.p).replace(/\.[^.]+$/,'')+'_Oberkoerper.png',{type:'image/png'})],$('zuschnittFehler'));
+    if(!neu.length)return;
+    GEWAEHLT=Object.fromEntries(Object.entries(GEWAEHLT).map(([p,g])=>[p===z.p?neu[0]:p,g]));   // Name, Steckbrief und Reihenfolge bleiben
+    $('zuschnittDialog').close();bilderZeigen();besetzungSync();projGeaendert();
+  }catch(e){$('zuschnittFehler').textContent=e.message;}
+  finally{$('zuschnittOk').disabled=false;}
+}
 function besetzungZeigen(){
   kulQuellen();
   bau?.zeigen();
@@ -1838,6 +1895,7 @@ function besetzungZeigen(){
         ${g.rolle==='character'&&projektArt()==='kurzfilm'?`<div class="zeile3"><label>${uiText('Ausrüstung (optional)','Equipment (optional)')}<input data-feld="ausruestung" placeholder="${uiText('z. B. roter Umhang, Rucksack','e.g. red cape, backpack')}" value="${esc(g.ausruestung||'')}"></label>
           <label>${uiText('Im Film','In film')}<select data-feld="dabei"><option value="">${uiText('Abgelegt','Set aside')}</option><option value="ja" ${g.dabei==='ja'?'selected':''}>${uiText('Dabei','Included')}</option></select></label>
           <span class="hinweis">${g.ausruestung?uiText('Zuordnung prüfen. Für Gesten und Übergaben Hände frei halten.','Check equipment. Keep hands free for gestures and transfers.'):''}</span></div>`:''}
+        ${zuschnittNoetig(p,g)?`<p class="w-gelb" style="margin:4px 0">${uiText('Steht laut Drehbuch hinter einer Theke. Zeigt das Bild Beine, stellt H3 die Figur oft davor.','Stands behind a counter in the script. If the image shows legs, H3 often places the character in front of it.')} <button type="button" class="knopf zweit" style="margin:2px 0;padding:4px 10px;font-size:12px" data-zuschnitt="1">✂ ${uiText('Auf Oberkörper zuschneiden','Crop to upper body')}</button></p>`:''}
         <details ${g.steckbrief ? '' : 'open'}><summary class="hinweis">${g.rolle === 'scene' ? '🏭 Ort-Steckbrief – so sieht der Ort in jedem Clip aus' : '👕 Steckbrief – festes Aussehen'} ${g.steckbrief ? '✓ <span style="color:var(--leise)">' + esc(g.steckbrief.slice(0, 90)) + (g.steckbrief.length > 90 ? '…' : '') + '</span>' : '(empfohlen)'}</summary>
         <textarea data-feld="steckbrief" style="min-height:54px" placeholder="${g.rolle === 'scene' ? 'Art des Ortes, Wände, Decke, Boden, Licht, Nebel … – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt.' : `Haare, Brille, Oberteil, Hose, Schuhe, Accessoires – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt, in dem ${esc(g.label)} vorkommt.`}">${esc(g.steckbrief || '')}</textarea>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -1893,6 +1951,7 @@ function besetzungZeigen(){
     if ((r.hinweise || []).length) teile.push('⚠️ ' + r.hinweise.join(' '));
     info.textContent = (teile.length ? teile.join(' – ') + ' – ' : '✅ ') + 'Bitte kurz mit dem Bild vergleichen, dann mit ★ in der Bibliothek speichern.';
   };
+  $('besetzung').querySelectorAll('[data-zuschnitt]').forEach(b => b.onclick = () => zuschnittOeffnen(b.closest('tr').dataset.p).catch(e => alert(e.message)));
   $('besetzung').querySelectorAll('[data-sbbild]').forEach(b => b.onclick = async () => {
     const tr = b.closest('tr'), p = tr.dataset.p, g = GEWAEHLT[p], feld = tr.querySelector('[data-feld="steckbrief"]'),
           info = tr.querySelector('[data-sbinfo]'), ziel = b.dataset.sbbild, br = tr.querySelector('[data-sbbruecke]');
