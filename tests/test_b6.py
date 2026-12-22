@@ -241,6 +241,22 @@ class TestB6(unittest.TestCase):
         r = kulisse.vorschlag(dict(aktion="script", szenen="x"), None, lambda: m, None)
         self.assertEqual([g["name"] for g in r["gegenstaende"]], ["bronze statue"])
 
+    def test_keine_erfundene_bar(self):
+        import briefing
+        from unittest.mock import Mock
+        ort = dict(label="gasse", rolle="scene", steckbrief="narrow alley, brick walls, metal fire escapes")
+        text = "Harley ärgert Batman. Die Story bleibt im Bar-Setting, wo Harley sich wohl fühlt. Wichtig ist eine Bartheke. Barfuß ist niemand."
+        m = Mock()
+        m.json_chat.return_value = dict(briefing=text)
+        d = dict(art="kurzfilm", szenen="1. Harley und Batman stehen in einer Gasse.", orte=[ort], figuren=[])
+        self.assertEqual(briefing.mit_ollama(m, d)["briefing"], "Harley ärgert Batman. Barfuß ist niemand.")
+        self.assertIn("narrow alley", m.json_chat.call_args.args[1])
+        self.assertIn("Bar-Setting", briefing.ohne_erfundene_orte(text, dict(d, szenen="1. Harley steht an der Bar.")))
+        p = dict(szenen=d["szenen"], briefing=text, bilder=[dict(label=n, rolle="character") for n in ("Harley", "Batman")] + [ort])
+        self.assertNotIn("Bar", str(dialogplan.fragen(p)))
+        p["briefing"] = text + "\nRegieentscheidungen\nHarley steht vor der Bar."
+        self.assertIn("Bar", dialogplan.kontext(p))
+
     def test_deutsche_angaben(self):
         import eingaben_en
         from unittest.mock import Mock

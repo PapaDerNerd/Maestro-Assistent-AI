@@ -36,7 +36,7 @@ def _daten_text(d: dict) -> str:
     film = d.get("art") == "kurzfilm"
     figuren = [f"- {f.get('label')}" + (f": {f['beschreibung']}" if f.get("beschreibung") else "")
                for f in d.get("figuren") or [] if f.get("label")]
-    orte = [f"- {f.get('label')}" for f in d.get("orte") or [] if f.get("label")]
+    orte = [f"- {f.get('label')}" + (f": {f['steckbrief']}" if f.get("steckbrief") else "") for f in d.get("orte") or [] if f.get("label")]
     teile = [f"PROJEKTART: {'Kurzfilm' if film else 'Musikvideo'}", f"FORMAT: {d.get('format') or '16:9'}"]
     if d.get("name"):
         teile.append(f"TITEL: {d['name']}")
@@ -51,7 +51,7 @@ def _daten_text(d: dict) -> str:
     if figuren:
         teile.append("FIGUREN (Referenzbilder vorhanden):\n" + "\n".join(figuren))
     if orte:
-        teile.append("SZENEN-/ORTSBILDER (vorhanden, bitte bevorzugt nutzen):\n" + "\n".join(orte))
+        teile.append("SCHAUPLATZ (Bild vorhanden, NUR diesen Ort verwenden, keinen anderen erfinden):\n" + "\n".join(orte))
     if d.get("briefing"):
         teile.append("BISHERIGE IDEEN DES NUTZERS (aufgreifen und verbessern):\n" + d["briefing"])
     if film:
@@ -71,9 +71,12 @@ def pruefen(d: dict) -> None:
 
 def mit_ollama(ollama, d: dict) -> dict:
     pruefen(d)
-    antwort = ollama.json_chat(REGELN + '\n\nAntworte als JSON: {"briefing": "...", "titel_idee": "..."}',
-                               _daten_text(d), SCHEMA, temperatur=0.8, max_ausgabe=1200)
-    return {"briefing": aufraeumen(antwort.get("briefing", "")), "titel_idee": planer.eine_zeile(antwort.get("titel_idee"))}
+    drehbuch_da = d.get("art") == "kurzfilm" and (d.get("szenen") or "").strip()
+    treue = ("\n\nDas Drehbuch steht fest. Übernimm Handlung und Ort genau. Erfinde keine Orte, Möbel, Requisiten oder Ereignisse dazu."
+             if drehbuch_da else "")
+    antwort = ollama.json_chat(REGELN + treue + '\n\nAntworte als JSON: {"briefing": "...", "titel_idee": "..."}',
+                               _daten_text(d), SCHEMA, temperatur=0.3 if drehbuch_da else 0.8, max_ausgabe=1200)
+    return {"briefing": ohne_erfundene_orte(aufraeumen(antwort.get("briefing", "")), d), "titel_idee": planer.eine_zeile(antwort.get("titel_idee"))}
 
 
 @sprache.ki_text
@@ -102,6 +105,23 @@ def antwort_lesen(text: str) -> dict:
     if len(briefing) < 40:
         raise ValueError("Die Antwort enthält kein brauchbares Briefing – bitte den kompletten Text bzw. JSON-Block einfügen.")
     return {"briefing": briefing, "titel_idee": planer.eine_zeile(titel)}
+
+
+def ohne_erfundene_orte(text: str, d: dict) -> str:
+    """Sätze mit einer Bar, Theke o. Ä. streichen, die weder im Drehbuch noch in den Ortsangaben stehen."""
+    if not d.get("orte") or d.get("art") != "kurzfilm":
+        return text
+    import dialogplan
+    quelle = " ".join([d.get("szenen") or "", *(str(o.get(k) or "") for o in d["orte"] for k in ("label", "steckbrief"))])
+    fremd = []
+    for de, en, alias, _ in dialogplan.ELEMENTE:
+        woerter = "|".join(re.escape(w) for w in (de, en, *alias.split("|")) if w)
+        if not re.search(rf"(?<!\w)(?:{woerter})", quelle, re.I):
+            fremd.append(rf"(?<!\w){re.escape(de)}(?:theke|-\w+)?(?!\w)")
+    muster = re.compile("|".join(fremd)) if fremd else None
+    saetze = re.split(r"(?<=[.!?])\s+", text)
+    rest = [s for s in saetze if not (muster and muster.search(s))]
+    return " ".join(rest) if rest else text
 
 
 def aufraeumen(text: str) -> str:

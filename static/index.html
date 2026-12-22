@@ -2360,7 +2360,7 @@ $('neuKnopf').onclick = async () => {
 // --- Briefing-Vorschlag aus dem Songtext (Ollama / Claude / Gemini)
 function briefingDaten(){
   const film = projektArt() === 'kurzfilm';
-  const bilder = Object.entries(GEWAEHLT).map(([pfad,g]) => ({label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim()}));
+  const bilder = Object.entries(GEWAEHLT).map(([pfad,g]) => ({label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), ...(g.rolle==='scene'?{steckbrief:(g.steckbrief||'').trim()}:{})}));
   return { art: projektArt(), format:$('format').value, briefing:$('briefing').value,
     name: $('name').value || (film ? '' : name($('song').value || '').replace(/\.[^.]+$/,'')),
     liedtext: film ? '' : $('liedtext').value, style: film ? '' : $('style').value, szenen: film ? $('szenen').value : '',

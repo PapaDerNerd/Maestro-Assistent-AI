@@ -72,7 +72,11 @@ def kulissenanker(p):
 
 
 def kontext(p):
-    return " ".join([p.get("briefing") or "", ortstexte(p),
+    briefing=p.get("briefing") or ""
+    if ortstexte(p):
+        # Der Ort steht im Ortssteckbrief. Vom Briefing zählen nur Entscheidungen des Nutzers, keine KI-Ideen.
+        briefing=(re.split(r"(Regieentscheidungen|Direction decisions)",briefing)+["",""])[2]
+    return " ".join([briefing, ortstexte(p),
         *(name+" "+lage for name,lage in kulissenanker(p)),
         *(b.get("label","") for b in p.get("bilder",[]) if b.get("rolle")=="scene")])
 
