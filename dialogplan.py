@@ -313,7 +313,15 @@ def entwurf(p,antwort):
             z["vorschlag"]=True
     bezuege={ortsbezug(p,z["wert"].partition(" the ")[2])[0] for z in zeilen}
     bezuege.discard("")
-    p.update(ortsbezug=next(iter(bezuege)) if len(bezuege)==1 else "",
+    bezug=next(iter(bezuege)) if len(bezuege)==1 else ""
+    if not bezug and ortstexte(p) and any(z["wert"]=="behind the counter" for z in zeilen):
+        # Eine Theke gehört zur Bude oder Bar, nicht zum ganzen Platz.
+        buden=[o["en"] for o in vorschlaege if re.search(r"\b(?:stall|kiosk|booth|stand|hut|cabin|food truck)$",o["en"].removeprefix("inside the "),re.I)]
+        if len(buden)==1:
+            bezug="inside the "+buden[0].removeprefix("inside the ")
+        elif any(o["en"]=="bar" for o in vorschlaege):
+            bezug="bar"
+    p.update(ortsbezug=bezug,
              hybrid=True, ortsvorschlaege=vorschlaege, positionsliste=zeilen, status="konzept_wartet",
              konzept=dict(motive=[k+" = a single "+v for k,v in liste.items()],shots=[]),
              requisit_namen={k:v for k,v in liste.items() if v})
