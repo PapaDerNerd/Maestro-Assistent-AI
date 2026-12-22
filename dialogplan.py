@@ -248,7 +248,7 @@ def schema():
 
 
 def belegt(p,de):
-    return bool(de[:1].isupper() and re.fullmatch(r"[\w-]{2,61}",de) and de not in figuren(p)
+    return bool(not requisiten.KOERPER.fullmatch(de) and de[:1].isupper() and re.fullmatch(r"[\w-]{2,61}",de) and de not in figuren(p)
                 and de.lower() not in requisiten.ORTE and re.search(r"\b"+re.escape(de)+r"\b",kontinuitaet.quelle(p)))
 
 
@@ -318,13 +318,13 @@ def entwurf(p,antwort):
     bezuege={ortsbezug(p,z["wert"].partition(" the ")[2])[0] for z in zeilen}
     bezuege.discard("")
     bezug=next(iter(bezuege)) if len(bezuege)==1 else ""
-    if not bezug and ortstexte(p) and any(z["wert"]=="behind the counter" for z in zeilen):
+    if ortstexte(p) and any(z["wert"]=="behind the counter" for z in zeilen) and not BUDE.search(bezug):
         # Eine Theke gehört zur Bude oder Bar, nicht zum ganzen Platz.
         buden=sorted({o["en"].removeprefix("inside the ") for o in vorschlaege if BUDE.search(o["en"])},key=len)
         # "wooden mulled wine stall" und "mulled wine stall" sind dieselbe Bude.
-        if buden and all(b.casefold().endswith(buden[0].casefold()) for b in buden):
+        if len({b.casefold().split()[-1] for b in buden})==1 and all(b.casefold().endswith(buden[0].casefold()) for b in buden):
             bezug="inside the "+buden[0]
-        elif any(o["en"]=="bar" for o in vorschlaege):
+        elif not bezug and any(o["en"]=="bar" for o in vorschlaege):
             bezug="bar"
     p.update(ortsbezug=bezug,
              hybrid=True, ortsvorschlaege=vorschlaege, positionsliste=zeilen, status="konzept_wartet",
@@ -408,6 +408,7 @@ def ortsbezug(p,element):
     gruppen=[]
     for teil in teile:
         s=re.sub(r"^(?:(?:a|an|the|its|one|single)\s+)+","",teil.strip(),flags=re.I)
+        s=re.sub(r"^(?:empty|bare)\s+","",s,flags=re.I)   # auf der Theke steht gleich die Requisite
         if englisch(s):
             gruppen.append(s)
     for i,gruppe in enumerate(gruppen):

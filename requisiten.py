@@ -59,6 +59,12 @@ def pronomen(p,name):
     return {"mallemaus":"her","tom":"his","bernd":"his","dino":"his"}.get(name.casefold(),"their")
 
 
+# Körperteile sind nie Requisiten, auch wenn ein Modell sie als Gegenstand meldet.
+KOERPER = re.compile(r"\b(?:Arme?|Armen|Ärmchen|Hand|Hände|Händen|Händchen|Kopf|Blick|Beine?|Beinen|Fuß|Füße|Füßen|Stimme|Finger|Fingern|"
+                     r"Mittelfinger|Zeigefinger|Auge|Augen|Mund|Maul|Schulter|Schultern|Faust|Fäuste|Atem|Brust|Bauch|Rücken|Schwanz|"
+                     r"Pfoten?|Krallen?|Nase|Zähne|Zunge|Gesicht|Grinsen|Lächeln|Haare?)",re.I)
+
+
 def inventar(p):
     from kontinuitaet import DINGE, TRAGBAR, wort, quelle
     text = quelle(p)
@@ -73,10 +79,9 @@ def inventar(p):
     kandidaten = re.findall(r"\b(?:hebt|nimmt|hält|übergibt|trägt|legt|stellt|greift nach|mit|reicht|gibt)\s+"
         r"(?:den|die|das|eine[nmr]?|dem|der)\s+(?:[a-zäöüß-]+\s+){0,5}([A-ZÄÖÜ][\w-]+)",text)
     kandidaten = [n for n in dict.fromkeys(kandidaten) if not any(o.genannt(n) for o in obj.values())]
-    kandidaten = [n for n in kandidaten if not re.fullmatch(
-        r"Arm|Ärmchen|Hand|Hände|Kopf|Blick|Bein|Fuß|Stimme|Finger|Augen|Mund|Schultern|Faust|Atem",n,re.I) and n.lower() not in ORTE]
+    kandidaten = [n for n in kandidaten if not KOERPER.fullmatch(n) and n.lower() not in ORTE]
     # Kurzform und Kompositum sind dasselbe Objekt, sofern die Zuordnung eindeutig ist.
-    projektliste=p.get("requisit_namen") or {}
+    projektliste={k:v for k,v in (p.get("requisit_namen") or {}).items() if not KOERPER.fullmatch(k)}
     langformen=list(dict.fromkeys(kandidaten+list(projektliste)))
     kurz={}
     for key,o in list(obj.items()):
@@ -98,6 +103,8 @@ def inventar(p):
             else:
                 continue
         de=de.strip()
+        if KOERPER.fullmatch(de):
+            continue
         en=re.sub(r"^(?:a single|one|a|an|the|single)\s+","",en.strip(),flags=re.I).lower()
         if not re.fullmatch(r"[\w-]+(?: [\w-]+){0,10}", en) or not re.fullmatch(r"[\w-]+(?: [\w-]+){0,9}",de):
             continue

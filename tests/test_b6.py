@@ -149,6 +149,25 @@ class TestB6(unittest.TestCase):
         self.assertEqual(eingaben_en.motive(m, ["Glühweinbecher = a single ", "Hut = a single red hat"]),
                          ["Glühweinbecher = a single mulled wine cup", "Hut = a single red hat"])
 
+    def test_offene_front_und_aermchen(self):
+        p = projekt(BECHER)
+        p["bilder"].append(dict(label="markt", rolle="scene", steckbrief="A wooden mulled wine stall at a snow-dusted Christmas market at night, "
+            "with an open serving front, an empty wooden counter, a warmly lit wooden interior, a garland with fairy lights and a Christmas tree behind it"))
+        p["bilder"][0]["steckbrief"] = "red knit sweater, blue jeans"
+        p["requisit_namen"] = {"Ärmchen": "arm"}
+        a = antwort(p)
+        a["requisiten"].append(dict(de="Ärmchen", en="arm"))
+        dialogplan.entwurf(p, a)
+        self.assertEqual(p["ortsbezug"], "inside the mulled wine stall")
+        self.assertEqual(p["requisit_namen"], {"Glühweinbecher": "red mug"})
+        p.update(dialogplan.pruefen(p, formular(p)))
+        t = planer.kurzfilm_nachbearbeiten({}, p, p["fenster"][0])["video_prompt"]
+        t = steckbrief.alles_einfuegen(t, p)
+        self.assertIn("inside the mulled wine stall, behind its wooden counter", t)
+        self.assertNotRegex(t.split("Scene (")[0], "jeans")
+        self.assertNotIn("open serving front stays", t)
+        self.assertNotIn("on the empty", t)
+
     def test_ortsbild_ohne_person(self):
         import tempfile
         import werkstatt

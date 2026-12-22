@@ -562,6 +562,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     </div>
     <p class="hinweis" style="margin:4px 0">Über ein Bild fahren: 🔍 große Vorschau (oder Doppelklick), 🗑 Bild löschen (geht in den Papierkorb). Die Liste lässt sich unten rechts in der Höhe ziehen.</p>
     <div class="zeile" style="gap:10px;align-items:center;margin:4px 0"><!-- v1.34.0 -->
+      <button type="button" class="knopf zweit" style="margin:0" id="bilderNeu"></button><span class="hinweis" id="bilderNeuInfo" role="status"></span>
       <button class="knopf zweit" style="margin:0" id="importKnopf" title="Bilder und Songs in den Medienordner (Unterordner „Import“) kopieren">📥 Bilder &amp; Songs importieren</button>
       <span class="hinweis" id="importInfo" role="status" aria-live="polite">Oder Dateien einfach auf die Bilder ziehen. Sie landen im Medienordner unter „Import“, die Originale bleiben, wo sie sind.</span>
       <input type="file" id="importDatei" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp,audio/*,.mp3,.wav,.flac,.m4a,.ogg" style="display:none">
@@ -1662,8 +1663,30 @@ $('aufloesung').onchange = aufAmpelZeigen;
 
 // --- Dateien
 let BILDER = [], GEWAEHLT = {}, AUDIOS = [], MEDIEN_ORDNER = '';
-async function dateienLaden(){
-  const d = await api('/api/dateien');
+// Neue Dateien ohne F5 übernehmen. Auswahl, Song und Eingaben bleiben stehen.
+let BILD_STAND = '', dateienPruefung = 0;
+async function dateienAktualisieren(still=false){
+  const info=$('bilderNeuInfo');
+  if(still&&(Date.now()-dateienPruefung<4000||document.activeElement?.matches('input,textarea,select')))return;
+  dateienPruefung=Date.now();
+  try{
+    const d=await api('/api/dateien');
+    const neu=d.bilder.filter(p=>!BILDER.includes(p)), weg=BILDER.filter(p=>!d.bilder.includes(p));
+    const audio=d.audio.join('|')!==AUDIOS.join('|');
+    if(still&&!neu.length&&!weg.length&&!audio)return;
+    const song=$('song').value, gesang=$('gesang').value;
+    neu.forEach(p=>IMPORT_NEU.add(p));
+    if(!still)BILD_STAND='&v='+Date.now();   // auch überschriebene Bilder neu laden
+    await dateienLaden(d);
+    for(const [id,wert] of [['song',song],['gesang',gesang]])if([...$(id).options].some(o=>o.value===wert))$(id).value=wert;
+    info.textContent=neu.length?uiText('✅ '+neu.length+' neu','✅ '+neu.length+' new'):weg.length?uiText(weg.length+' entfernt',weg.length+' removed'):still?'':uiText('Alles aktuell','Up to date');
+  }catch(e){if(!still)info.textContent='❌ '+e.message;}
+}
+$('bilderNeu').onclick=()=>dateienAktualisieren();
+window.addEventListener('focus',()=>dateienAktualisieren(true));
+async function dateienLaden(liste){
+  $('bilderNeu').textContent=uiText('🔄 Bilder aktualisieren','🔄 Refresh images');
+  const d = liste?.bilder ? liste : await api('/api/dateien');
   const ohneStimmen = d.audio.filter(p => !istStimme(p, d.ordner));
   $('gesang').innerHTML = '<option value="">– keine, ganzen Song verwenden –</option>' + ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('');
   $('song').innerHTML = ohneStimmen.length ? ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('') : '<option value="">(keine Audiodateien gefunden)</option>';
@@ -1683,7 +1706,7 @@ function bilderZeigen(){
     return `<div class="bild ${g?'gewaehlt':''} ${IMPORT_NEU.has(p)?'neu-import':''}" data-p="${esc(p)}">
       ${g ? `<span class="etikett gruen" style="position:absolute;margin:4px">${esc(nr[p])}: ${esc(g.label)}</span>` : ''}
       <span class="bildknoepfe"><button data-gross="1" title="Große Vorschau">🔍</button><button data-weg="1" title="Bild löschen (Papierkorb)">🗑</button></span>
-      <img src="/api/vorschau?pfad=${encodeURIComponent(p)}" loading="lazy" title="${esc(p)}">
+      <img src="/api/vorschau?pfad=${encodeURIComponent(p)}${BILD_STAND}" loading="lazy" title="${esc(p)}">
       <div>${esc(name(p))}</div></div>`;}).join('');
   document.querySelectorAll('#bilder .bild img').forEach(img => {
     img.onclick = () => bildUmschalten(img.parentElement.dataset.p);
