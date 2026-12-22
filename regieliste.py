@@ -9,8 +9,8 @@ VERBEN = {"lift":"lifts|picks up|raises", "pass":"passes|hands|gives",
 
 def vorschlag(a):
     """Sichtbarer, editierbarer Vorschlag vor der Bestätigung."""
-    m = re.match(r"([\w-]+) (?:swaps|replaces|changes) (?:\w+ ){0,4}(hand|arm|leg|head|wig)\b",a["en"],re.I)
-    if m:
+    m = re.match(r"([\w-]+) (?:swaps|exchanges|replaces|changes) (?:\w+ ){0,4}(hand|arm|leg|head|wig)\b",a["en"],re.I)
+    if m and not re.search(r"\bwith [A-Z]",a["en"]):
         a.update(figur=m[1],merkmal=m[2],zustand=f"{m[1]} wears the replacement {m[2]}")
 
 

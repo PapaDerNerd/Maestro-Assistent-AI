@@ -96,12 +96,25 @@ def entwurf(client, original):
             else:
                 zusatz.setdefault(pos,[]).extend(teile)
         else:
-            aus = zusatz.get(0,[])
+            # Nur durch den Ergänzungslauf wiederholte Einträge überspringen.
+            # Absichtlich wiederholte Originalaktionen bleiben erhalten.
+            bekannt={drehbuch._rede_norm(a["text"]) for i,a in enumerate(rows,1) if i not in neu}
+            def ergaenzung(i):
+                return [a for a in zusatz.get(i,[]) if drehbuch._rede_norm(a["text"]) not in bekannt]
+            aus = ergaenzung(0)
             for i,a in enumerate(rows,1):
                 aus.extend(neu.get(i,[a]))
-                aus.extend(zusatz.get(i,[]))
+                aus.extend(ergaenzung(i))
             return aus, True
     return rows, False
+
+
+def sichtbare_aktionen(rows,reden):
+    """Keine zweite Regieaktion aus bloßer Wiedergabe einer Dialogzeile."""
+    for r in rows:
+        m=re.fullmatch(r'[\w .-]+ (?:sagt|fragt|antwortet|ruft|says|asks|replies)\s*:\s*[„“"«»]?([^“”"«»]+)[“”"«»]?[.!]?',r["text"],re.I)
+        if not m or drehbuch._rede_norm(m[1]) not in reden:
+            yield r
 
 
 def zuordnen(client, rows, szenen):
@@ -178,6 +191,15 @@ def unbrauchbar(s,namen,reden):
     return any(r and (r==norm or (" " in r and f" {r} " in f" {norm} ")) for r in reden)
 
 
+EINZELAKTION = """Translate this single physical action into one short English sentence. Preserve the subject and verb. Return only en."""
+
+
+def fremdtausch(text,en):
+    eigen=re.search(r"\b(?:austausch\w*|tauscht|wechselt|ersetzt|swaps|replaces)\b",text,re.I)
+    return bool(eigen and not re.search(r"\b(?:mit|with)\b",text,re.I)
+                and re.search(r"\b(?:swaps|exchanges|trades)\b.*?\bwith [A-Z][\w-]*",en))
+
+
 def uebersetzen(client,a,namen,reden):
     offen = list(FELDER)
     result = {}
@@ -193,6 +215,15 @@ def uebersetzen(client,a,namen,reden):
         offen = [k for k in FELDER if k not in result]
         if not offen:
             break
+    if "en" in offen or fremdtausch(a["text"],result.get("en","")):
+        # Bei einer falschen Person sind auch Blick und Ergebnis unzuverlässig.
+        res=frage(client,EINZELAKTION,dict(action=a["text"]),objekt(en=TEXT),120)
+        en=res.get("en","")
+        if (not unbrauchbar(en,namen,reden) and not fremdtausch(a["text"],en)
+                and not re.search(r"\b(?:then|afterwards|and finally)\b",en,re.I)):
+            result,offen={"en":en.strip(" .")},[]
+        else:
+            result,offen={},["en"]
     return {k:result.get(k,"") for k in FELDER},offen
 
 
@@ -200,6 +231,9 @@ def planen(client,p,szenen,fortschritt=None):
     rows,geprueft = entwurf(client,p.get("idee_original") or p["szenen"])
     namen = p.get("namen") or [b.get("label","") for b in p.get("bilder",[])]
     reden = [drehbuch._rede_norm(d["text"]) for s in szenen for d in s["dialoge"]]
+    rows=list(sichtbare_aktionen(rows,reden))
+    if not rows:
+        raise ValueError("No actions detected." if sprache.englisch() else "Keine Handlungen erkannt.")
     liste = list(zuordnen(client,rows,szenen))
     for i,(a,r) in enumerate(zip(liste,rows)):
         if fortschritt:

@@ -23,3 +23,15 @@ Die ZIPs in der PR getrennt entpacken und START.bat starten. Als Erstes eine Pro
 Die automatisierten Beispiele verwenden vorbereitete Handlungen oder simulierte Modellantworten. Beim Fünf-Clip-Test steht der Handtausch in Clip 3 im Endzustand und in Clip 4 und 5 am Anfang. Entfernen des Zustands verhindert die Freigabe. Acht Prompts ohne Liste wurden für vier Drehbücher in 9:16 und 16:9 mit B3 verglichen. Alle acht waren bytegleich.
 
 Eine bestandene Strukturprüfung zeigt, dass die bestätigten Bewegungen an den vorgesehenen Stellen stehen. Sie kann weder eine in der Vorschlagsliste fehlende Pointe erkennen noch die visuelle Umsetzung in Maestro garantieren. Die praktische Abnahme ist in der PR separat ausgewiesen.
+
+## Echter Modelllauf am 22.12.2026
+
+Ollama 0.11.10, qwen3:8b Q4_K_M, 8.192 Kontexttokens, Cloud-CPU mit zwei verfügbaren Kernen. Der erste vollständige Modelllauf vom freien Originaltext bis zum Listenvorschlag brauchte 36 min 23 s für 33 Aufrufe. Davon entfielen 6 min 48 s auf das Umschreiben einschließlich Modellstart und rund 29 min 35 s auf die Liste. Die Zeiten sind kein Richtwert für die RTX 4060.
+
+Die vier Dialogzeilen waren vorhanden. Die Umschreibung enthielt eine Regieeinleitung in der Rede und wiederholte die letzte Replik in der Handlung. Von 19 Listeneinträgen fehlte bei drei die englische Bewegung, sechs hatten Szene 0. Die erste Sperre griff bei B3. Der Tausch der eigenen Hand wurde zum Tausch mit der anderen Figur. Das Scheitern der Geste war nicht als eigener Schritt abgesichert.
+
+Der aktuelle Stand warnt bei verdächtigen Dialogzeilen, filtert reine Dialogwiederholungen vor der Zuordnung, überspringt wortgleiche Zusätze des Ergänzungslaufs und fragt bei einer fehlenden oder widersprüchlichen Bewegung gezielt nach. Drei betroffene Handlungen wurden separat mit Qwen nachgefragt. Mit der kurzen Übersetzungsfrage blieben Versuch, Herausholen und Tausch unterscheidbar. Ein Vorschlag muss vor der Übernahme immer noch auf seine Bedeutung und Zuordnung geprüft werden.
+
+Der gesamte Lauf wurde nach den Korrekturen nicht wiederholt. Die strukturelle Abnahme mit bestätigter Liste und die isolierten Modellantworten ersetzen keine vollständige praktische Abnahme. Keine Renderfreigabe. Kein Video wurde erzeugt.
+
+Der anschließende gezielte Durchlauf über die geänderte Übersetzungsfunktion mit echtem Qwen ergab für B3 „Harley Quinn grins and tries to show him the middle finger“, für B14 „Harley pulls out a suitable replacement hand“ und für B15 „Harley exchanges her hand“. Zu B15 schlägt der Assistent „Harley wears the replacement hand“ als editierbaren Zustand vor. Diese drei Nachprüfungen liefen ohne manuelle Änderung der englischen Felder.

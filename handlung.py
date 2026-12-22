@@ -118,6 +118,8 @@ def pruefen(p, entwurf=False):
                  or re.search(r"\b(no|not|never|absent|without|missing|abwesend)\b",wert,re.I)))):
             stop("Figur und kurzen positiven Zustand prüfen.","Check actor and short positive state.")
         en = satz(a)
+        if bewegung.fremdtausch(a["text"],a["en"]):
+            stop("Besitzwechsel prüfen.","Check ownership change.")
         if len(en)>400 or any(bewegung.unbrauchbar(a[k],namen,dialog) for k in bewegung.FELDER if a.get(k)):
             stop("Handlung und englische Bewegung prüfen.", "Check action and English movement.")
 

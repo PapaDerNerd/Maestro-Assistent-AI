@@ -67,3 +67,22 @@ class TestB4b(unittest.TestCase):
         self.assertIn("Doppelpunkt",r["warnungen"][0])
         self.assertIn("Doppelung",r["warnungen"][1])
         self.assertIn("Kai: Er empört: Was ist das?",r["text"])
+
+    def test_wiederholte_ergaenzung(self):
+        row=dict(text="Mira hebt die Arme",typ="action")
+        note=dict(text="Kai winkt",typ="action")
+        client=Mock()
+        client.json_chat.side_effect=[dict(actions=[row,row]),dict(changes=[dict(after=2,replace=False,parts=[row,note])])]
+        self.assertEqual(bewegung.entwurf(client,"Test"),([row,row,note],True))
+        self.assertEqual(list(bewegung.sichtbare_aktionen([row,dict(text='Mira fragt: „Was ist das?“')],["was ist das"])),[row])
+
+    def test_eigener_tausch(self):
+        a=dict(text="Mira tauscht ihre Hand aus",typ="Austausch")
+        client=Mock()
+        client.json_chat.side_effect=[dict(en="Mira swaps her hand with Kai",blick="Mira looks at Kai"),dict(en="Mira replaces her own hand")]
+        werte,offen=bewegung.uebersetzen(client,a,["Kai","Mira"],[])
+        self.assertEqual((werte["en"],werte["blick"],offen),("Mira replaces her own hand","",[]))
+        p=fall()
+        p["beats"][0].update(a,en="Mira swaps her hand with Kai")
+        with self.assertRaisesRegex(ValueError,"B1"):
+            handlung.pruefen(p)
