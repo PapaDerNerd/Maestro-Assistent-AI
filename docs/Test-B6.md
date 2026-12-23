@@ -153,6 +153,11 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Nahtlos: Der Clip beginnt mit Referenzbildern ohne Ortsbild (`kette.neustarts`, `render.einzelclip`). Beim normalen Rendern geht das Ortsbild an alle Clips, darum ein gelber Hinweis.
 - Mit echtem Maestro noch nicht geprüft.
 
+## B18: Paar geht gemeinsam
+
+- qwen3 lieferte für „Onkel_Bernd und Tante_Marie gehen raus“ zwei Sätze und meldete nur Bernd als weg. Marie blieb mit „stands upright“ im Endzustand und im Clip draußen stehen.
+- `aussen.verschwindet`: alle genannten Figuren gelten als weg. `kurzregie.gemeinsam`: zwei gleiche Sätze werden zu „A and B walk … together“.
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.

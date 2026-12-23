@@ -172,6 +172,22 @@ PLATZ = (
 )
 
 
+def gemeinsam(en, namen):
+    """'Tom walks out. Mia walks out' -> 'Tom and Mia walk out together'. Sonst gehen sie nacheinander."""
+    teile = en.rstrip(". ").split(". ")
+    if len(teile) != 2:
+        return en
+    wer = [next((n for n in namen if n and t.startswith(n + " ")), "") for t in teile]
+    rest = [t[len(n) + 1:] for t, n in zip(teile, wer)]
+    if not all(wer) or wer[0] == wer[1] or rest[0] != rest[1]:
+        return en
+    verb, _, ziel = rest[0].partition(" ")
+    if not re.fullmatch(r"(?:walk|run|step|stroll|leave|exit|hurr|go|jog|march|wander)(?:s|es|ies)", verb):
+        return en
+    verb = verb[:-3] + "y" if verb.endswith("ies") else "go" if verb == "goes" else verb[:-1]
+    return f"{wer[0]} and {wer[1]} {verb} {ziel} together".replace("  ", " ")
+
+
 def neuer_platz(en, figur):
     """'Tom approaches the table' -> 'Tom stands at the table'. Leer, wenn die Figur ihren Platz behält."""
     letzter = en.rstrip(". ").split(". ")[-1]
@@ -447,7 +463,7 @@ def planen(client, p, fortschritt=None):
         bekannt = set()
         for i, (teil, _) in enumerate(paare):
             saetze, typ, danach = fertig.get(i + 1, ([], _typ(teil, ""), ""))
-            en = ". ".join(saetze)
+            en = gemeinsam(". ".join(saetze), namen)
             # Ohne "ihr/sein" im Drehbuch rät das Modell das Geschlecht. Dann gilt das Pronomen aus der Besetzung.
             pron = (p.get("pronomen") or {}).get(paare[i][1])
             if pron in ("his", "her", "their") and not re.search(r"\b(?:sein|ihr|his|her|their)\w{0,2}\b", teil, re.I):

@@ -34,6 +34,13 @@ def geht_raus(a: dict, namen: list[str]) -> list[str]:
     return _wer(a.get("en") or "", namen)
 
 
+def verschwindet(a: dict, namen: list[str]) -> list[str]:
+    """Figuren, die danach nicht mehr zu sehen sind: aus dem Gebäude oder gemeinsam aus dem Bild."""
+    en = a.get("en") or ""
+    paar = _wer(en, namen) if re.search(r"\b(?:walk|run|step|go|move|leave|climb)(?:s|es)?\b[^.]*\bout of " + BILD, en, re.I) else []
+    return geht_raus(a, namen) or (paar if len(paar) > 1 else [])
+
+
 def szenen(p: dict) -> set[int]:
     """Nummern der Szenen draußen. Nur, wenn vorher alle Figuren hinausgegangen sind."""
     import planer

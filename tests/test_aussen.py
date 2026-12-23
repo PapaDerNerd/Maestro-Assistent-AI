@@ -41,6 +41,23 @@ class AussenTest(unittest.TestCase):
         self.assertEqual(aussen.geht_raus(dict(en="Bernd and Marie go", text="Bernd und Marie gehen nach draußen"), N), N)
         self.assertEqual(aussen.geht_raus(dict(en="Bernd relies on Marie", text="Bernd verlässt sich auf Marie"), N), [])
 
+    def test_paar_verschwindet(self):
+        import kurzregie
+        import regieliste
+        # So antwortete qwen3 am 23.12.2026: zwei Sätze, als weg gemeldet wurde nur Bernd. Marie blieb stehen.
+        a = dict(id="B1", szene=2, nach=0, zeit="solo", text="", en="Bernd walks out of the cafe. Marie walks out of the cafe", figur="Bernd", abwesend=True)
+        p = projekt(SZENEN, BEATS)
+        p.update(beats=[a], beat_plan=[])
+        z = {("marie", "position"): "Marie stands upright"}
+        with mock.patch.object(handlung, "am_takt", side_effect=lambda p, t, danach=False: [] if danach else [a]):
+            regieliste.fortschreiben(p, dict(nr=2, szene="", dialog=None, reden=[], fenster=False), {}, N, {}, z)
+        self.assertEqual(z, {("bernd", ""): "", ("marie", ""): ""})
+        self.assertEqual(kurzregie.gemeinsam(a["en"], N), "Bernd and Marie walk out of the cafe together")
+        self.assertEqual(kurzregie.gemeinsam("Bernd goes outside. Marie goes outside", N), "Bernd and Marie go outside together")
+        for en in ("Bernd smiles. Marie smiles", "Bernd walks left. Marie walks right", "Bernd leaves"):
+            self.assertEqual(kurzregie.gemeinsam(en, N), en)
+        self.assertEqual(aussen.verschwindet(dict(en="Bernd and Marie walk out of the frame"), N), N)
+
     def test_eigener_clip(self):
         p = projekt(SZENEN, BEATS)
         for n in (2, 3):

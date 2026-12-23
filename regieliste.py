@@ -125,7 +125,15 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
         figur=a.get("figur","").strip().casefold()
         merkmal="position" if a.get("ortwechsel") and a.get("zustand") else a.get("merkmal","").strip().casefold()
         wert=a.get("zustand","").strip(" .")
-        if a.get("abwesend"):
+        raus=[] if t["nr"] in draussen else aussen.verschwindet(a,namen)
+        if raus:   # auch zu zweit: die KI meldet bei einem Paar nur die erste Figur als weg
+            for n in raus:
+                for key in [k for k in zustaende if k[0]==n.casefold()]:
+                    del zustaende[key]
+                zustaende[n.casefold(),""]=""
+                for k in [k for k,wer in stand.items() if wer.casefold()==n.casefold()]:
+                    del stand[k]
+        elif a.get("abwesend"):
             for key in list(zustaende):
                 if key[0]==figur:
                     del zustaende[key]
@@ -133,11 +141,6 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
             for k in list(stand):
                 if stand[k].casefold()==figur:
                     del stand[k]
-        elif t["nr"] not in draussen and (raus:=aussen.geht_raus(a,namen)):
-            for n in raus:
-                for key in [k for k in zustaende if k[0]==n.casefold()]:
-                    del zustaende[key]
-                zustaende[n.casefold(),""]=""
         elif t["nr"] in draussen:
             for n in namen:
                 if re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",a.get("en") or ""):
