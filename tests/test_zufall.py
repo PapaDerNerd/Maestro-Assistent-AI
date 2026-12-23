@@ -38,6 +38,13 @@ class ZufallTest(unittest.TestCase):
                     self.assertFalse([t for t in ruhend if t != "Alte Bibliothek" and not re.search(r"steh(?:t|en) da|stands? (?:there|next)", t)], e[0])
                     self.assertTrue(gesehen, e[0])
 
+    def test_mehrzahl_fester_gegenstaende(self):
+        import steckbrief
+        satz = steckbrief.dinge_satz("", [dict(name="bar stools", aussehen="wooden", lage="along bar", haltung="upright"),
+                                          dict(name="tip jar", aussehen="white", lage="on bar", haltung="upright")], True)
+        self.assertIn("bar stools = wooden; they stand along bar, upright; they never move;", satz)
+        self.assertIn("tip jar = white; it stands on bar, upright; it never moves and exists exactly once", satz)
+
     def test_wuerfeln(self):
         rng = random.Random(1)
         titel = ""

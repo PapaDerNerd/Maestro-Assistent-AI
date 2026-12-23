@@ -1045,6 +1045,9 @@ def dinge_satz(prompt: str, liste: list[dict], alle=False) -> str:
         if haltung:
             t += f", {haltung}"
         t += "; it never moves and exists exactly once in the whole scene"
+        # "bar stools" und "tables": eine Mehrzahl gibt es nicht "genau einmal"
+        if re.search(r"(?:[^s'u]s|ches|shes|xes)$", g["name"].strip(), re.I) and not re.search(r"\b(?:canvas|christmas|gas|glass|chaos|atlas)$", g["name"].strip(), re.I):
+            t = re.sub(r"; it stands? ", "; they stand ", t).replace("; it ", "; they ").replace("they never moves and exists exactly once in the whole scene", "they never move")
         teile.append(t)
     return (MARKE_DINGE + " " + "; ".join(teile) + ". ") if teile else ""
 

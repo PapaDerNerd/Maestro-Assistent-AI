@@ -396,7 +396,7 @@ html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #arbeitTitel,#renderTitel,#nahtTitel{margin:14px 0 8px;font-size:1.35rem}
 #arbeitPhase,#renderPhase{font-weight:bold;color:var(--akzent)}
 #arbeitInfo,#arbeitDetail,#renderText{font-size:.94rem;color:var(--leise);line-height:1.5;margin:12px 0 0}
-#arbeitDetail{overflow-wrap:anywhere;max-height:22vh;overflow:auto}
+#arbeitDetail{overflow-wrap:anywhere;white-space:pre-line;max-height:22vh;overflow:auto}
 #arbeitDetail:empty{display:none}
 #arbeitZeit,#renderZeit{font:600 1rem monospace;display:inline-flex;align-items:center;gap:12px}
 #arbeitZeit::before,#renderZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}

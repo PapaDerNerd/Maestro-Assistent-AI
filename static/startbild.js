@@ -39,7 +39,7 @@ const startbild = (() => {
       $('startbildBild').src = '/api/vorschau?pfad='+encodeURIComponent(z.datei)+'&t='+Date.now();
       $('startbildBild').alt = T('Startbild von Clip 1','Start image of clip 1');
       $('startbildHinweis').textContent = (spaeter.length ? T('Noch nicht zu sehen, weil sie später ins Bild kommen: ','Not visible yet because they enter later: ')+spaeter.join(', ')+'. ' : '')+
-        T('Gespeichert unter: ','Saved as: ')+z.datei;
+        T('Gespeichert unter: ','Saved as: ')+z.datei+'. '+T('Das Bildmodell bleibt in Maestro geladen. Klick vor dem nächsten Planen dort links unten bei „System“ auf „Unload“, sonst wird Ollama sehr langsam.','The image model stays loaded in Maestro. Click “Unload” under “System” at the bottom left there before you plan again, otherwise Ollama becomes very slow.');
       $('startbildErgebnis').hidden = false;
     } catch(e) { $('startbildFehler').textContent = '❌ '+e.message; }
     finally { $('startbildOk').disabled = false; $('startbildPlan').hidden = true; $('startbildKnopf').textContent = T('↻ Noch ein Startbild','↻ Another start image'); }

@@ -921,3 +921,5 @@ Bitte zuerst einen Plan mit Prompts erstellen.	Please create a plan with prompts
 Im ersten Bild ist keine Figur mit Referenzbild zu sehen.	No character with a reference image is visible in the first frame.
 Zu viele Figuren für ein Startbild (höchstens vier).	Too many characters for a start image (four at most).
 Bitte zuerst den Medienordner in den Einstellungen eintragen.	Please set the media folder in the settings first.
+Ollama hat sich verlaufen, neuer Versuch …	Ollama lost its way, trying again …
+Ollama fand keine brauchbare Antwort. Das Konzept entsteht aus dem Drehbuch. Bitte Plätze und Gegenstände kurz prüfen.	Ollama found no usable answer. The concept is built from the script. Please check positions and objects.

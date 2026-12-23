@@ -10,6 +10,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - „Ort, Tom und Mia tanzen“ und „bleibt plötzlich stehen“ werden richtig gelesen.
 - Fehler behoben: „Bild bearbeiten“ und Startbild übergaben die Vorlagenbilder so, dass Maestro sie nicht benutzte.
 - Easy geht auch ohne Projektnamen weiter.
+- Endlosantworten von Ollama beim Konzept werden begrenzt. Danach zweiter Versuch, sonst Konzept aus dem Drehbuch.
 
 ## 2.3.0 (23.12.2026)
 

@@ -98,7 +98,10 @@ const arbeit = (() => {
         continue;
       }
       if (a.art !== art) throw new Error(uiText('Aufgabe gewechselt. Bitte Projekt prüfen.','Task changed. Please check the project.'));
-      info(((a.log || []).slice(-1)[0] || '').replace(/^\d\d:\d\d:\d\d /,''));
+      // Eine Warnung bleibt sichtbar, auch wenn danach andere Meldungen kommen
+      const zeilen = (a.log || []).map(z => z.replace(/^\d\d:\d\d:\d\d /,'')), letzte = zeilen.slice(-1)[0] || '';
+      const warnung = zeilen.filter(z => /^(Achtung|Warning|⚠)/.test(z)).slice(-1)[0] || '';
+      info(letzte + (warnung && warnung !== letzte ? '\n\n' + warnung : ''));
       if (!a.laeuft) return a;
     }
   }

@@ -895,7 +895,8 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     geruest = requisiten.ablauf(projekt,fenster["index"])
     if geruest:
         import dynamik, handlung
-        ergebnis["_blickwechsel"]=handlung.blickwechsel(projekt,fenster["index"])
+        # Mit nur einer Figur gibt es keinen Blickkontakt. Der Satz lud H3 ein, ein Gegenüber zu erfinden.
+        ergebnis["_blickwechsel"]=handlung.blickwechsel(projekt,fenster["index"]) or len([n for n in namen(projekt) if n])==1 and not any(b.get("gast") for b in projekt.get("beats") or [])
         ergebnis["_gast"]=any(a.get("gast") for a in handlung.clipaktionen(projekt,fenster["index"])) or any(dynamik.takt(projekt,x).get("gast") for x in requisiten.ablauf(projekt,fenster["index"],einzeln=True))
         shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster),ergebnis.get("aktionen"))
         ergebnis["_dialogtakt"] = True

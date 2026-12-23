@@ -14,3 +14,8 @@
 
 - Startbild mit Rick und Nashville-Bar: Wohnzimmer und fremder Mann. Ursache: `native_creative.py` setzt bei Bildern `image_prompt_type`, `wgp.py` liest `image_refs` aber nur, wenn `video_prompt_type` ein „I“ enthält. `planer.bildvorlagen` setzt es jetzt für Startbild, Werkstatt und Gegenstand im Ortsbild. Betrifft auch 2.3.0 und älter. Mit echtem Maestro noch nicht geprüft.
 - Easy Schritt 1: ohne Namen wird einer vorgeschlagen.
+
+## Test D
+
+- Rick-Projekt: „Szenen und Konzept werden geplant“ über 5 Minuten, dann „Ausgabe am Tokenlimit abgeschnitten“. FLUX hielt den Grafikspeicher (7,7 von 8 GB), nach „Unload“ in Maestro lief es. Entladen geht über Agent Access nur mit Admin-Rechten, also bewusst nicht automatisch.
+- `dialogplan.schema(p)` begrenzt die Listen, `dialogplan.entwurf_fragen` versucht es zweimal und macht sonst ohne KI-Antwort weiter.
