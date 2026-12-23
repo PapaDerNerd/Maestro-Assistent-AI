@@ -61,7 +61,7 @@ const kette = (() => {
       (k.gesamt-n > 1 ? ` <button type="button" class="knopf zweit" data-k="durch">⏩ ${T('Rest ohne Pause','Rest without pause')}</button>` : '');
     const tun = {weiter:{modus:'pause'},noch:{ab:n,modus:'pause'},durch:{modus:'durch'}};
     $('ketteKnoepfe').querySelectorAll('button').forEach(b => b.onclick = () => weiter({...tun[b.dataset.k]}));
-    const frei = [naechster,n].filter(c => c > 1 && !k.neu.includes(c));
+    const frei = [naechster,n].filter(c => c > 0);
     promptClip = 0; promptAlt = ''; $('kettePrompt').value = '';
     $('kettePromptBox').hidden = !frei.length; $('kettePromptBox').open = false;
     $('kettePromptTitel').textContent = T('Prompt ansehen oder ändern (Englisch)','View or edit prompt');
@@ -86,7 +86,7 @@ const kette = (() => {
       const nur = $('ketteKnoepfe').querySelector('[data-k=nur]'); if (nur) nur.onclick = () => neuDrehen(nr);
       const ab = $('ketteKnoepfe').querySelector('[data-k=ab]'); if (ab) ab.onclick = () => abHier(nr);
       promptClip = 0; promptAlt = ''; $('kettePrompt').value = ''; $('ketteFehler').textContent = '';
-      $('kettePromptBox').hidden = !k.nur.includes(nr) || k.neu.includes(nr) && letzter; $('kettePromptBox').open = false;
+      $('kettePromptBox').hidden = !k.nur.includes(nr); $('kettePromptBox').open = false;
     };
     wahl.onchange = setzen;
     $('kettePromptTitel').textContent = T('Prompt ansehen oder ändern (Englisch)','View or edit prompt');

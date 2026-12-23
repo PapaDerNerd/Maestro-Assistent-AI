@@ -7,6 +7,7 @@ Jeder Clip steht im Nachdreh-Verlauf. „uebernommen“ heißt: Er ist Teil des 
 from __future__ import annotations
 
 import copy
+import re
 import time
 
 import aussen
@@ -188,6 +189,9 @@ def weiter(ab: int | None = None, prompt: str = "", modus: str = "", nur: bool =
     ci = n if ab is None else int(ab) - 1
     if not 0 <= ci <= n or ci >= gesamt:
         raise MaestroFehler(_msg("Dieser Clip kann noch nicht gerendert werden.", "This clip cannot be rendered yet."))
+    if (ci == 0 or ci in k["neu"]) and not (nur and einzeln_moeglich(p, ci)):
+        _referenz_prompt(ci, prompt if prompt.strip() else _auffrischen(ci), k.get("zeit_ok") or "")
+        prompt = ""
     kontinuitaet.pruefe_freigabe(p, nur=ci + 1, zeit_ok=k.get("zeit_ok") or "")   # Prompts können sich seit dem Start geändert haben
     if nur and _haengt(p, ci + 1) and not einzeln_moeglich(p, ci):
         raise MaestroFehler(_msg("Dieser Clip lässt sich wegen seiner Länge nicht einzeln erneuern. Nutze „Ab hier neu“.",
@@ -197,8 +201,6 @@ def weiter(ab: int | None = None, prompt: str = "", modus: str = "", nur: bool =
     if nur:
         k["einzeln"] = {"clip": ci, "prompt": nahtlos.pruefe_prompt(p, ci, prompt) if prompt.strip() else ""}
     elif prompt.strip():
-        if ci == 0 or ci in k["neu"]:
-            raise MaestroFehler(_msg("Der Prompt lässt sich hier nur bei nahtlosen Clips ändern.", "Only prompts of seamless clips can be edited here."))
         k["prompts"][str(ci)] = nahtlos.pruefe_prompt(p, ci, prompt)
     if modus in MODI:
         k["modus"] = modus
@@ -210,13 +212,44 @@ def weiter(ab: int | None = None, prompt: str = "", modus: str = "", nur: bool =
     return ci
 
 
+def _referenz_prompt(ci: int, prompt: str, zeit_ok: str = "") -> None:
+    """Geänderten Prompt eines Clips mit Referenzbildern übernehmen. Besteht er die Prüfung nicht, bleibt der alte."""
+    import prompt_sprache
+    p, neu = AKTUELL, " ".join(prompt.split())
+    alt = p["prompts"][ci]
+    if neu == alt.get("video_prompt"):
+        return
+    rede = lambda t: re.findall(r"<d>.*?</d>", t)
+    if rede(neu) != rede(alt["video_prompt"]):
+        raise MaestroFehler(_msg("Der gesprochene Text muss unverändert bleiben.", "Keep the spoken lines unchanged."))
+    if prompt_sprache.deutsch(re.sub(r"<d>.*?</d>", " ", neu), planer.namen(p)):
+        raise MaestroFehler(prompt_sprache.FEHLER)
+    p["prompts"][ci] = {**alt, "video_prompt": neu, "prompt_de": ""}
+    try:
+        kontinuitaet.pruefe_freigabe(p, nur=ci + 1, zeit_ok=zeit_ok)
+    except MaestroFehler:
+        p["prompts"][ci] = alt
+        raise
+
+
+def _auffrischen(ci: int) -> str:
+    """Prompt eines Referenzclips. Ein Clip draußen aus einer älteren Testversion wird mit den heutigen Regeln neu gebaut."""
+    p = AKTUELL
+    text = p["prompts"][ci].get("video_prompt", "")
+    if aussen.ALT in text and p.get("beats"):
+        text = steckbrief.alles_einfuegen(planer.kurzfilm_nachbearbeiten({}, p, p["fenster"][ci])["video_prompt"], p)
+    return text
+
+
 def prompt_fuer(ci: int, nur: bool = False) -> str:
-    """Startbild-Prompt zum Ansehen und Ändern. Leer bei Clips mit Referenzbildern."""
+    """Prompt zum Ansehen und Ändern."""
     p, k = AKTUELL, AKTUELL.get("kette") or {}
     if nur and 0 <= ci and einzeln_moeglich(p, ci):
         return nahtlos.endbild_prompt(p, ci, nahtlos.bilder(nachbearbeitung.clip_dauer(p, ci)))
-    if not 0 < ci < len(p.get("prompts") or []) or ci in k.get("neu", []):
+    if not 0 <= ci < len(p.get("prompts") or []):
         return ""
+    if ci == 0 or ci in k.get("neu", []):
+        return _auffrischen(ci)
     return (k.get("prompts") or {}).get(str(ci)) or nahtlos.startbild_prompt(p, ci)
 
 

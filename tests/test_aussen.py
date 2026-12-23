@@ -58,6 +58,23 @@ class AussenTest(unittest.TestCase):
             self.assertEqual(kurzregie.gemeinsam(en, N), en)
         self.assertEqual(aussen.verschwindet(dict(en="Bernd and Marie walk out of the frame"), N), N)
 
+    def test_gehen(self):
+        geht = dict(en="Marie and Bernd walk past the cafe window together")
+        self.assertEqual(aussen.unterwegs(geht, N), N)
+        self.assertEqual(aussen.unterwegs(dict(en="Bernd walks to the car"), N), [])
+        erstes, kamera = aussen.beginn({}, [geht], N)
+        self.assertIn("Marie and Bernd side by side on the sidewalk, already walking", erstes)
+        self.assertIn("moves sideways along with Marie and Bernd", kamera)
+        self.assertEqual(aussen.beginn({}, [dict(en="Bernd laughs")], N), ("The very first frame already shows Bernd on the sidewalk", ""))
+        p = projekt(SZENEN, BEATS)
+        gehend = "Marie and Bernd are still walking side by side on the sidewalk"
+        self.assertEqual(aussen.platz(p, geht, "Bernd", N, ""), gehend)
+        self.assertEqual(aussen.platz(p, dict(en="Bernd laughs"), "Bernd", N, gehend), gehend)
+        self.assertEqual(aussen.platz(p, dict(en="Bernd stops"), "Bernd", N, gehend), "Bernd is outside in front of the cafe")
+        # Aus der erwähnten Tür kam im Testfilm ein zweites Paar.
+        self.assertNotRegex(aussen.satz(p), "door|interior|now")
+        self.assertTrue(aussen.im_prompt(aussen.ALT))
+
     def test_eigener_clip(self):
         p = projekt(SZENEN, BEATS)
         for n in (2, 3):

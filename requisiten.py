@@ -731,6 +731,11 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             if i==0:
                 if not wahl.get("framing") and not any("framing" in s or " shot" in s for s in vor):
                     vor.insert(0,"Wide framing with full bodies")
+                erstes,mitfahrt=aussen.beginn(p,handlung.clipaktionen(p,nr),planer.namen(p))
+                if mitfahrt:
+                    vor=[mitfahrt if s=="The camera stays steady" else s for s in vor]
+                if erstes:
+                    vor.insert(0,erstes)
                 vor.insert(0,aussen.satz(p))
         if i==0:
             vor=sitzt_schon(vor,[a.get("en") or "" for a in p.get("beats") or []])

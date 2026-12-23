@@ -252,7 +252,20 @@ class KetteTest(unittest.TestCase):
         neu = t.replace("Harley nods", "Harley shrugs")
         kette.laufen(kette.weiter(prompt=neu))
         self.assertEqual(self.p["nachdreh_verlauf"][-1]["prompt"], neu)
-        self.assertEqual(kette.prompt_fuer(0), "")
+        self.assertEqual(kette.prompt_fuer(0), self.p["prompts"][0]["video_prompt"])
+
+    def test_prompt_eines_referenzclips(self):
+        self.start()
+        alt = self.p["prompts"][0]["video_prompt"]
+        with self.assertRaises(MaestroFehler):
+            kette.weiter(1, prompt=alt + " <d>[German] Neu</d>")
+        self.assertEqual(self.p["prompts"][0]["video_prompt"], alt)
+        neu = alt.replace("Harley waves", "Harley bows")
+        with mock.patch.object(kontinuitaet, "pruefe_freigabe", side_effect=MaestroFehler("rot")), self.assertRaises(MaestroFehler):
+            kette.weiter(1, prompt=neu)
+        self.assertEqual(self.p["prompts"][0]["video_prompt"], alt)   # abgelehnt: der alte Prompt bleibt
+        kette.weiter(1, prompt=neu)
+        self.assertEqual(self.p["prompts"][0]["video_prompt"], neu)
 
     def test_neustarts(self):
         self.assertEqual(kette.neustarts(self.p), {})

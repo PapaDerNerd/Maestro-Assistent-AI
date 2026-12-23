@@ -6,7 +6,8 @@ from __future__ import annotations
 
 import re
 
-MARKE = "The scene is now outside on the street"
+MARKE = "The scene takes place outside on the street"
+ALT = "The scene is now outside on the street"   # bis Test B18, mit Eingangstür: Daraus kam ein zweites Paar (23.12.2026)
 BILD = r"(?:dem |the )?(?:bild|frame|picture|image|shot|view|scene)\b"
 # "verlässt den Tisch" ist kein Ortswechsel
 MOEBEL = r"(?:den |die |das |the )?(?:tisch|table|stuhl|chair|sofa|couch|bühne|stage|theke|counter|bett|bed|bank|bench|bild|frame|picture)\b"
@@ -85,12 +86,44 @@ def gebaeude(p: dict) -> str:
 def satz(p: dict) -> str:
     """Erster Satz des äußeren Clips. Er ersetzt die Beschreibung des Innenraums."""
     text = " ".join([p.get("szenen") or "", p.get("briefing") or "", *(b.get("steckbrief") or "" for b in p.get("bilder") or [] if b.get("rolle") == "scene")])
-    return (f"{MARKE} in front of the {gebaeude(p)}, " + ("at night under street lamps" if NACHT.search(text) else "in natural daylight")
-            + ", with its facade, shop window and entrance door behind the characters and no part of the interior around them")
+    haus = gebaeude(p)
+    # Keine Tür und keinen Innenraum nennen: H3 ließ die Figuren sonst noch einmal herauskommen.
+    return (f"{MARKE}, " + ("at night under street lamps" if NACHT.search(text) else "in natural daylight") + ", with the facade"
+            + (" and the long shop window" if haus in ("cafe", "café", "shop", "store", "bar", "restaurant", "bakery", "pub") else "")
+            + f" of the {haus} behind the characters")
+
+
+def unterwegs(a: dict, namen: list[str]) -> list[str]:
+    """Figuren, die in dieser Handlung draußen entlanggehen, ohne irgendwo anzukommen."""
+    en = a.get("en") or ""
+    return _wer(en, namen) if re.search(r"\b(?:walk|stroll|wander|jog|run|march)(?:s|ing)?\b(?! (?:out|to|towards?|into|up to|away|over to)\b)", en, re.I) else []
+
+
+def beginn(p: dict, aktionen: list[dict], namen: list[str]) -> tuple[str, str]:
+    """(erstes Bild, Kamera) des äußeren Clips. Ohne das beginnt H3 mit einer gestellten Aufnahme."""
+    wer = unterwegs(aktionen[0], namen) if aktionen else []
+    da = wer or [n for n in namen if any(re.search(r"(?<!\w)" + re.escape(n) + r"(?!\w)", a.get("en") or "") for a in aktionen)]
+    if not da:
+        return "", ""
+    paar = " and ".join(da) + (" side by side" if len(da) > 1 else "")
+    return ("The very first frame already shows " + paar + " on the sidewalk" + (", already walking from left to right" if wer else ""),
+            "The camera moves sideways along with " + " and ".join(wer) + " at the same pace" if wer else "")
+
+
+def platz(p: dict, a: dict, name: str, namen: list[str], bisher: str) -> str:
+    """Neuer Platz einer Figur draußen. Wer geht, geht weiter, bis die Handlung ihn anhält."""
+    wert = (a.get("zustand") or "").strip(" .")
+    if wert.startswith(name + " "):
+        return wert
+    if wer := unterwegs(a, namen):
+        return " and ".join(n for n in namen if n in wer) + (" are still walking side by side" if len(wer) > 1 else " is still walking") + " on the sidewalk"
+    if bisher and not re.search(r"\b(?:stops?|stands?|halts?|waits?|sits?)\b", a.get("en") or "", re.I):
+        return bisher
+    return f"{name} is outside in front of the {gebaeude(p)}"
 
 
 def im_prompt(text: str) -> bool:
-    return MARKE in (text or "")
+    return MARKE in (text or "") or ALT in (text or "")
 
 
 def fenster_noetig() -> str:

@@ -133,7 +133,7 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
                 zustaende[n.casefold(),""]=""
                 for k in [k for k,wer in stand.items() if wer.casefold()==n.casefold()]:
                     del stand[k]
-        elif a.get("abwesend"):
+        elif a.get("abwesend") and not (t["nr"] in draussen and aussen.unterwegs(a,namen)):
             for key in list(zustaende):
                 if key[0]==figur:
                     del zustaende[key]
@@ -145,7 +145,7 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
             for n in namen:
                 if re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",a.get("en") or ""):
                     zustaende.pop((n.casefold(),""),None)
-                    zustaende[n.casefold(),"position"]=wert if wert.startswith(n+" ") else n+" is outside in front of the "+aussen.gebaeude(p)
+                    zustaende[n.casefold(),"position"]=aussen.platz(p,a,n,namen,zustaende.get((n.casefold(),"position"),""))
         elif figur:
             zustaende.pop((figur,""),None)
             if wert:

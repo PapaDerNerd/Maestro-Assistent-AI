@@ -158,6 +158,12 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - qwen3 lieferte für „Onkel_Bernd und Tante_Marie gehen raus“ zwei Sätze und meldete nur Bernd als weg. Marie blieb mit „stands upright“ im Endzustand und im Clip draußen stehen.
 - `aussen.verschwindet`: alle genannten Figuren gelten als weg. `kurzregie.gemeinsam`: zwei gleiche Sätze werden zu „A and B walk … together“.
 
+## B19: kein zweites Paar draußen
+
+- Café mit B18 gerendert: Clip 1 gut (Marie sitzt ab dem ersten Bild). Clip 2 draußen: gestellter Anfang, das Paar geht an der offenen Tür vorbei, dann kommt ein zweites Paar aus der Tür. Auslöser: „entrance door“ und „no part of the interior“ im Ortssatz, dazu feste Kamera bei 8 Sekunden Gehen.
+- Ortssatz ohne Tür und Innenraum. Erstes Bild: schon im Gehen. Kamera fährt mit. Endzustand: „are still walking …“.
+- Neu drehen: Referenzclips haben jetzt einen änderbaren Prompt (`kette._referenz_prompt`). Alte Außen-Prompts werden dabei neu gebaut (`kette._auffrischen`).
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.
