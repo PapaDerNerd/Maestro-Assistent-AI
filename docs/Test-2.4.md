@@ -19,3 +19,5 @@
 
 - Rick-Projekt: „Szenen und Konzept werden geplant“ über 5 Minuten, dann „Ausgabe am Tokenlimit abgeschnitten“. FLUX hielt den Grafikspeicher (7,7 von 8 GB), nach „Unload“ in Maestro lief es. Entladen geht über Agent Access nur mit Admin-Rechten, also bewusst nicht automatisch.
 - `dialogplan.schema(p)` begrenzt die Listen, `dialogplan.entwurf_fragen` versucht es zweimal und macht sonst ohne KI-Antwort weiter.
+
+- Bestätigt mit Test D: Konzept lief mit echtem Ollama durch. Startbild zeigt Rick und die Nashville-Bar. Offen: Die zwei Gäste vom Ortsbild blieben im Bild (Satz dagegen seitdem im Auftrag, noch nicht geprüft), Rick wirkt etwas älter und ernster als auf dem Foto.

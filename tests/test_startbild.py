@@ -34,6 +34,7 @@ class StartbildTest(unittest.TestCase):
         self.assertEqual((b["figuren"], b["spaeter"]), (["Marie"], ["Bernd"]))
         self.assertIn("Marie is the person from the second image", b["prompt"])
         self.assertIn("Marie is already seated at the table", b["prompt"])
+        self.assertIn("Remove every person who appears in the first image", b["prompt"])
         for wort in ("steps", "Bernd", "camera stays", "Hallo", "Final"):
             self.assertNotIn(wort, b["prompt"])
 

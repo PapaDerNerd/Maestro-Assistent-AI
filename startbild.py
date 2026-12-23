@@ -85,6 +85,8 @@ def bauen(p: dict) -> dict:
     wer = " and ".join(wie)
     teile.append(f"Exactly {len(wie)} {'person' if len(wie) == 1 else 'people'} in the picture: {wer}, shown once"
                  + (" each" if len(wie) > 1 else "") + ", at a natural size in the scene, touching the ground or their seat")
+    if ort:   # Auf dem Foto der Bar saßen zwei Gäste. "Exactly 1 person" allein ließ sie im Bild (23.12.2026)
+        teile.append("Remove every person who appears in the first image and show the empty place behind them instead")
     look = next((m[1] for m in [re.search(re.escape(stil.MARKE_STIL) + r"\s*(.*?)\.\s", voll + " ")] if m), "")
     teile.append((look[:1].upper() + look[1:]) if look else "One single film still")
     teile.append("One single continuous picture, no collage, no text")
