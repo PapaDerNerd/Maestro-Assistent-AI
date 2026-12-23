@@ -79,6 +79,11 @@ class CafeTest(unittest.TestCase):
             "Bernd steps into the frame from the right side", "Bernd walks toward the table"])
         self.assertIn("Bernd steps into the frame from the left", requisiten.auftritt_klaeren(["Bernd steps into the frame from the left"], {"Bernd"}, []))
 
+    def test_sitzt_schon(self):
+        self.assertEqual(requisiten.sitzt_schon(["Marie sits at the table", "Tom is seated", "Bernd sits down on the sofa", "Bernd sits on the chair", "Marie looks up"],
+                                                ["Bernd sits on the chair"]),
+                         ["Marie is already seated at the table", "Tom is already seated", "Bernd sits down on the sofa", "Bernd sits on the chair", "Marie looks up"])
+
     def test_ausschnitt(self):
         self.assertTrue(requisiten.sitzt_und_steht(["Marie sits at the table", "Bernd stands at the window"]))
         self.assertFalse(requisiten.sitzt_und_steht(["Marie sits at the table", "Bernd sits opposite Marie"]))

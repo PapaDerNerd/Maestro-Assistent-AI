@@ -56,7 +56,7 @@ class HybridTest(unittest.TestCase):
                 (BAR,"Bar","red-and-white striped candy cane","Tom is at the bar","Mallemaus is at the bar"),
                 (BECHER,"Weihnachtsmarkt","red mug","Bernd stands behind the counter","Dino stands in front of the counter"),
                 (MARKT,"Weihnachtsmarkt draußen","gingerbread heart","Bernd stands behind the counter","Dino stands in front of the counter"),
-                (SOFA,"Wohnzimmer","book","Lisa sits on the sofa","Jan stands beside the sofa")]:
+                (SOFA,"Wohnzimmer","book","Lisa is already seated on the sofa","Jan stands beside the sofa")]:
             for fmt in ("9:16","16:9"):
                 with self.subTest(ding=ding,format=fmt):
                     p=projekt(s,fmt)

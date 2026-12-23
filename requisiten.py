@@ -202,6 +202,13 @@ def auftritt_klaeren(vor,draussen,sichtbar):
     return aus
 
 
+def sitzt_schon(vor,aktionen):
+    """'sits at the table' las H3 als Bewegung: Tante Marie stand im ersten Bild und setzte sich erst (23.12.2026).
+    Nur der Ausgangszustand wird umgeschrieben, ein Hinsetzen aus der Handlung bleibt."""
+    aktionen={a.strip(" .") for a in aktionen}
+    return [s if s in aktionen else re.sub(r"^([\w-]+(?: [\w-]+)?) (?:sits|is seated)(?! down\b)\b",r"\1 is already seated",s) for s in vor]
+
+
 def sitzt_und_steht(saetze):
     text=" ".join(saetze)
     return bool(re.search(r"\b(?:sits|is seated)\b",text) and re.search(r"\bstands\b",text))
@@ -719,6 +726,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                     s for s in ende if s.split()[0].casefold() not in regieliste.abwesend(zustand_am_ende)] or ["The scene remains steady"]
         if draussen:
             vor=auftritt_klaeren(vor,draussen,[n for n in figuren if n not in draussen] if i==0 else [])
+        if i==0:
+            vor=sitzt_schon(vor,[a.get("en") or "" for a in p.get("beats") or []])
         beschreibung = ". ".join(vor)+"."
         if schluss:
             beschreibung += " Final state: "+", ".join(schluss)+"."
