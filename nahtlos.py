@@ -146,7 +146,10 @@ def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
     moeglich(projekt, n["clip_index"])
     prompt = pruefe_prompt(projekt, n["clip_index"], prompt)
     e = projekt.get("einstellungen") or {}
+    # 2 = ein Prompt mit Absätzen. Ohne diese Angabe rendert Maestro nur die erste Zeile, also ohne jede Handlung
+    # (Testclip vom 23.12.2026, Seed 940076495). Maestros eigene Oberfläche setzt den Wert selbst.
     body = {"workflow": "video.frames", "brief": prompt, "duration_seconds": n["bilder"] / FPS,
+            "params": {"multi_prompts_gen_type": 2},
             "references": [{"id": "startbild", "type": "image", "role": "first frame",
                             "asset": planer.hochladen(mcp, Path(n["bild"]), melden)}]}
     # Das Gegenstück zum Referenzmodell nutzt bei H3 Fused dieselbe Datei
@@ -167,6 +170,12 @@ def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
         "request_id": planer.neue_request_id("nahtlos-prepare")}, timeout=120)
     if not (fertig or {}).get("prepared_id"):
         raise MaestroFehler("Maestro hat keine prepared_id geliefert.")
+    werte = planer._flach(fertig)
+    art = [str(v) for k, v in werte.items() if k.rsplit(".", 1)[-1] == "multi_prompts_gen_type" and v is not None]
+    text = [str(v) for k, v in werte.items() if k.rsplit(".", 1)[-1] == "prompt" and v]
+    if set(art) - {"2"} or any(t.startswith(ANKER) and len(t) < len(prompt) * .6 for t in text):
+        raise MaestroFehler(handlung.msg("Maestro würde den Prompt nicht vollständig übernehmen. Es wurde nichts gerendert.",
+                                         "Maestro would not use the complete prompt. Nothing was rendered."))
     n.update(prepared_id=fertig["prepared_id"], prompt=prompt)
     # Zeilentitel übersetzt die Oberfläche
     return dict(prepared_id=fertig["prepared_id"], modell=kontext.get("model_type") or "",

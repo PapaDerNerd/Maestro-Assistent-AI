@@ -67,7 +67,8 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 
 ## Offen
 
-- Nahtloser Anschluss über Agent Access und `stimmtext` sind noch nicht mit echtem Maestro und Ollama geprüft.
+- B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Neuer Render steht aus.
+- `stimmtext` ist noch nicht mit echtem Ollama geprüft.
 - Idee: Folgeclips am selben Ort schon beim ersten Render nahtlos drehen.
 - Offizielle Kamerabegriffe gelten bisher nur im Startbild-Prompt.
 

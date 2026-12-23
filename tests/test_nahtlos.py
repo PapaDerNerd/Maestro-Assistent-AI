@@ -109,6 +109,7 @@ class AblaufTest(unittest.TestCase):
         self.assertEqual((body["workflow"], body["model_type"], body["resolution"], body["duration_seconds"]),
                          ("video.frames", "minimax_h3_fused_turbo", "544x960", 8.0))
         self.assertEqual(body["references"][0]["asset"], "asset:1")
+        self.assertEqual(body["params"], {"multi_prompts_gen_type": 2})   # sonst rendert Maestro nur die erste Zeile
         self.assertNotIn("submit_authored_generation", [n for n, _ in m.rufe])   # Prüfen rendert nichts
         for falsch in ("", "v0"):
             with self.assertRaises(ValueError):
@@ -121,6 +122,22 @@ class AblaufTest(unittest.TestCase):
         self.assertIsNone(nachdreh.letzte_fassung(self.p, 2))   # sein Prompt passt nicht zum normalen Nachdreh
         with self.assertRaises(ValueError):   # läuft noch
             nahtlos.moeglich(self.p, 2)
+
+    def test_unvollstaendiger_prompt_wird_nie_freigegeben(self):
+        text = nahtlos.startbild_prompt(self.p, 2)
+        gut = dict(prompt=text, multi_prompts_gen_type=2)
+        for werte, ok in ((gut, True), (dict(prompt="[hidden]", multi_prompts_gen_type=2), True), ({}, True),
+                          (dict(gut, multi_prompts_gen_type=0), False), (dict(gut, prompt=nahtlos.ANKER), False)):
+            with self.subTest(werte=str(werte)[-60:]):
+                m = maestro()
+                m.antworten["prepare_authored_generation"] = dict(prepared_id="v1", prepared=dict(params=werte))
+                self.p["_nahtlos"].pop("prepared_id", None)
+                if ok:
+                    nahtlos.vorbereiten(m, self.p, text)
+                else:
+                    with self.assertRaises(nahtlos.MaestroFehler):
+                        nahtlos.vorbereiten(m, self.p, text)
+                self.assertEqual("prepared_id" in self.p["_nahtlos"], ok)
 
     def test_belegt(self):
         m = maestro()

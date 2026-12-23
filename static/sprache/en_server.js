@@ -517,7 +517,9 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Approval expired. Please check again.": "Approval expired. Please check again.",
 "Maestro is busy. Please wait until the current job has finished.": "Maestro is busy. Please wait until the current job has finished.",
 "Nahtlos an den vorigen Clip angeschlossen": "Continued seamlessly from the previous clip",
-"Continued seamlessly from the previous clip": "Continued seamlessly from the previous clip"
+"Continued seamlessly from the previous clip": "Continued seamlessly from the previous clip",
+"Maestro würde den Prompt nicht vollständig übernehmen. Es wurde nichts gerendert.": "Maestro would not use the complete prompt. Nothing was rendered.",
+"Maestro would not use the complete prompt. Nothing was rendered.": "Maestro would not use the complete prompt. Nothing was rendered."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
