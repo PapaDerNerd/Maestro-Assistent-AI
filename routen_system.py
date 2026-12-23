@@ -4,6 +4,7 @@ Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
 import aktualisieren
+import datenordner
 import protokoll
 
 import aufloesung
@@ -70,6 +71,8 @@ def get(h, url):
                            "whisper_quelle": whisper_quelle(), "gpu_dateien": gpu_dateien_vorhanden(),
                            "ffmpeg": einblendung.ffmpeg_finden(CONFIG) or "",
                            "sprache_aktiv": sprache.aktiv(), "sprache_system": sprache._system_sprache()})
+    if url.path == "/api/datenordner":
+        return h._json(datenordner.stand())
     if url.path == "/api/dateien":
         return h._json(dateien_auflisten())
     if url.path == "/api/aufgabe":
@@ -184,6 +187,20 @@ def post(h, url, body):
             return h._json({"fehler": str(e)}, 400)
         protokoll.eintragen(AKTUELL, "info", f"Update eingespielt: {erg['alt']} → {erg['neu']} (Sicherung {erg['sicherung']})")
         h._json(erg)
+        aktualisieren.neu_starten()
+        return True
+    if url.path == "/api/datenordner":
+        if body.get("bestaetigt") is not True:
+            return h._json({"fehler": "Bitte in den Einstellungen bestätigen."}, 400)
+        if sperre := _update_gesperrt(url):
+            return h._json({"fehler": sperre}, 409)
+        try:
+            if body.get("nachholen") is True:
+                return h._json({"ok": True, "projekte": datenordner.nachholen()})
+            erg = datenordner.einrichten(body.get("ordner"))
+        except datenordner.DatenFehler as e:
+            return h._json({"fehler": str(e)}, 400)
+        h._json({"ok": True, **erg})
         aktualisieren.neu_starten()
         return True
     if url.path == "/api/update_github":   # v1.34.0: Update von GitHub laden, Pruefsumme pruefen, einspielen

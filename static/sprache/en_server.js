@@ -555,7 +555,12 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Die Zeiten müssen aufsteigen und im Film liegen.": "Times must ascend and lie within the film.",
 "Keine sprechende Figur hat eine Stimmprobe. Ordne sie bei der Besetzung zu.": "No speaking character has a voice sample. Assign one in the cast.",
 "Der Stimmentausch ist fertig, aber die Datei fehlt.": "The voice change finished but its file is missing.",
-"Der Film hat sich geändert. Bitte die Seite neu laden.": "The film has changed. Please reload the page."
+"Der Film hat sich geändert. Bitte die Seite neu laden.": "The film has changed. Please reload the page.",
+"Bitte einen vollständigen Pfad angeben, z. B. F:\\Maestro Assistent Daten.": "Please enter a complete path, e.g. F:\\Maestro Assistent Daten.",
+"Der Datenordner muss außerhalb des Programmordners liegen.": "The data folder must be outside the program folder.",
+"Der Ordner ist nicht leer. Bitte einen neuen oder leeren Ordner wählen.": "The folder is not empty. Please choose a new or empty folder.",
+"Auf dem Laufwerk ist zu wenig Platz.": "There is not enough space on the drive.",
+"Bitte in den Einstellungen bestätigen.": "Please confirm in the settings."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -849,6 +854,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Nur (.+?) Woerter gehoert, zweiter Durchgang mit Gesangs\\-Erkennung \\.\\.\\.",
 "Only $1 words heard, second pass with vocal detection ..."
+],
+[
+"Kopieren fehlgeschlagen: (.+?)\\. Deine bisherigen Daten sind unverändert\\.",
+"Copying failed: $1. Your existing data is unchanged."
 ],
 [
 "(.*?)\\) – Maestro kann die Figur dann nicht ihrem Referenzbild zuordnen\\.",
@@ -1205,6 +1214,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Bitte kürzer \\(höchstens (.+?) Zeichen\\)\\.",
 "Please shorter (at most $1 characters)."
+],
+[
+"Der Ordner lässt sich nicht anlegen: (.*)",
+"The folder cannot be created: $1"
 ],
 [
 "C FlashVSR 2× → 1080p \\((.+?) s Video\\): (.*)",

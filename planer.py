@@ -10,9 +10,10 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+import datenordner
 from mcp_client import MaestroFehler
 
-BASIS = Path(__file__).resolve().parent
+BASIS = datenordner.ORDNER
 CACHE_DATEI = BASIS / "daten" / "uploads.json"
 STATS_DATEI = BASIS / "daten" / "renderzeiten.json"
 PROJEKTE = BASIS / "projekte"

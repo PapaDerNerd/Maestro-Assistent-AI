@@ -3,6 +3,7 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import datenordner
 import lernzeit
 
 import protokoll
@@ -24,7 +25,8 @@ import secrets as _secrets
 TOKEN = _secrets.token_urlsafe(24)
 BASIS = Path(__file__).resolve().parent
 STATIC = BASIS / "static"
-CONFIG_DATEI = BASIS / "config.json"
+DATEN = datenordner.ORDNER   # Einstellungen und Projekte, sonst der Programmordner
+CONFIG_DATEI = DATEN / "config.json"
 LOGS = BASIS / "logs"
 LOGS.mkdir(exist_ok=True)
 

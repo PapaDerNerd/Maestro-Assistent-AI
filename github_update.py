@@ -23,11 +23,12 @@ import urllib.request
 from pathlib import Path
 
 import aktualisieren
+import datenordner
 
 REPO = "PapaDerNerd/Maestro-Assistent-AI"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 DOWNLOAD_PRAEFIX = f"https://github.com/{REPO}/releases/download/"
-CACHE = aktualisieren.BASIS / "daten" / "update_check_ai.json"
+CACHE = datenordner.ORDNER / "daten" / "update_check_ai.json"
 TAG_SEKUNDEN = 24 * 3600
 
 

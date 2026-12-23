@@ -33,7 +33,7 @@ from mcp_client import MaestroFehler
 from ollama_client import OllamaFehler
 from pathlib import Path
 from umgebung import whisper_python, whisper_vorhanden
-from zustand import AKTUELL, BASIS, CONFIG, mcp, melden, ollama
+from zustand import AKTUELL, BASIS, CONFIG, DATEN, mcp, melden, ollama
 # ------------------------------------------------------------ Arbeitsschritte
 def kontext_holen(projekt: dict, _neuversuch: bool = False) -> dict:
     m = mcp()
@@ -447,7 +447,7 @@ def ausrichten(projekt: dict) -> None:
     text = "\n".join(z["text"] for z in zeilen)
     schluessel = hashlib.sha256(audio.read_bytes() + text.encode("utf-8")
                                 + CONFIG["whisper_modell"].encode()).hexdigest()[:32]
-    cache = BASIS / "daten" / "ausrichtung" / f"{schluessel}.json"
+    cache = DATEN / "daten" / "ausrichtung" / f"{schluessel}.json"
     if not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
         tmp_text = cache.with_suffix(".txt")
@@ -536,11 +536,11 @@ def plan_erstellen(eingabe: dict) -> None:
         projekt["song_original"] = projekt["song"]
         melden(f"Schneide {len(bereiche)} Song-Bereich(e) aus ({sum(e - a for a, e in bereiche):.1f} s) ...")
         try:
-            projekt["song"] = str(ausschnitt.schneiden(CONFIG, Path(projekt["song_original"]), bereiche, BASIS / "daten" / "ausschnitte"))
+            projekt["song"] = str(ausschnitt.schneiden(CONFIG, Path(projekt["song_original"]), bereiche, DATEN / "daten" / "ausschnitte"))
             if projekt.get("gesang"):
                 projekt["gesang_original"] = projekt["gesang"]
                 projekt["gesang"] = str(ausschnitt.schneiden(CONFIG, Path(projekt["gesang_original"]), bereiche,
-                                                             BASIS / "daten" / "ausschnitte"))
+                                                             DATEN / "daten" / "ausschnitte"))
         except RuntimeError as e:
             raise MaestroFehler(str(e)) from e
         melden("Maestro bekommt nur die gewählten Abschnitte als Song.")
@@ -636,7 +636,7 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
         raise MaestroFehler("Song nicht gefunden.")
     schluessel = hashlib.sha256(pfad.read_bytes()[:2_000_000] + str(pfad.stat().st_size).encode()
                                 + (liedtext or "").encode("utf-8") + (gesang or "").encode()).hexdigest()[:16]
-    cache = BASIS / "daten" / "abschnitte" / f"{schluessel}.json"
+    cache = DATEN / "daten" / "abschnitte" / f"{schluessel}.json"
     if cache.is_file():
         SONG_ANALYSE[song] = json.loads(cache.read_text(encoding="utf-8"))
         melden(f"Abschnitte aus dem Zwischenspeicher: {len(SONG_ANALYSE[song]['abschnitte'])}.")

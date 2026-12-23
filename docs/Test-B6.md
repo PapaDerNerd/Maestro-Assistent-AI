@@ -125,6 +125,13 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - „steps into the frame“ und Ähnliches: Die Figur steht bis dahin nicht mehr mit ihrem Platz aus Schritt 6 im Prompt (`requisiten.noch_draussen`). „walks toward the table“ zählt als Platzwechsel.
 - Der Hinweis „Bildstil unklar“ sagt jetzt, dass er nur zur Info ist.
 
+## B13: fester Datenordner
+
+- `datenordner.py`: Zeigerdatei `%LOCALAPPDATA%/Maestro Assistent AI/datenordner.txt` nennt den Ordner für `projekte`, `presets`, `daten`, `modelle`, `cuda-libs`, `config.json`, `darsteller.json`. Ohne Zeiger bleibt alles im Programmordner. Tests ignorieren den Zeiger immer.
+- Einrichten in den Einstellungen: kopiert, verschiebt nie, passt Verweise auf den Programmordner an, schreibt den Zeiger zuletzt, startet neu. Liegt dort schon ein Datenordner, wird er unverändert benutzt.
+- Ist der Ordner nicht erreichbar, startet das Programm nicht. Sonst entstünden zwei Datenstände.
+- Sicherungen vor Updates enthalten den Datenordner. `logs`, `sicherungen` und `whisper-env` bleiben im Programmordner.
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.

@@ -18,7 +18,9 @@ if not defined PY (
   pause
   exit /b 1
 )
-%PY% -m pip install --upgrade --only-binary=:all: --platform win_amd64 --target "%~dp0cuda-libs" nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*"
+set "ZIEL=%~dp0."
+for /f "delims=" %%i in ('%PY% datenordner.py') do set "ZIEL=%%i"
+%PY% -m pip install --upgrade --only-binary=:all: --platform win_amd64 --target "%ZIEL%\cuda-libs" nvidia-cublas-cu12 "nvidia-cudnn-cu12==9.*"
 if errorlevel 1 (
   echo.
   echo Download fehlgeschlagen. Bitte Screenshot schicken.

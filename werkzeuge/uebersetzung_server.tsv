@@ -907,3 +907,10 @@ Keine sprechende Figur hat eine Stimmprobe. Ordne sie bei der Besetzung zu.	No s
 Der Stimmentausch ist fertig, aber die Datei fehlt.	The voice change finished but its file is missing.
 Der Film hat sich geändert. Bitte die Seite neu laden.	The film has changed. Please reload the page.
 Clip {} wird neu gerendert	Rendering clip {} again
+Bitte einen vollständigen Pfad angeben, z. B. F:\Maestro Assistent Daten.	Please enter a complete path, e.g. F:\Maestro Assistent Daten.
+Der Datenordner muss außerhalb des Programmordners liegen.	The data folder must be outside the program folder.
+Der Ordner ist nicht leer. Bitte einen neuen oder leeren Ordner wählen.	The folder is not empty. Please choose a new or empty folder.
+Auf dem Laufwerk ist zu wenig Platz.	There is not enough space on the drive.
+Der Ordner lässt sich nicht anlegen: {}	The folder cannot be created: {}
+Kopieren fehlgeschlagen: {}. Deine bisherigen Daten sind unverändert.	Copying failed: {}. Your existing data is unchanged.
+Bitte in den Einstellungen bestätigen.	Please confirm in the settings.

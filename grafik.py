@@ -14,7 +14,7 @@ from pathlib import Path
 import einblendung
 import galerie
 import schnitt
-from zustand import BASIS
+from zustand import DATEN
 
 PUNKTE = 720           # Balken der Wellenform (reicht fuer volle Breite)
 ABTAST = 4000          # Hz fuer die Analyse (Lautstaerke-Huelle, nicht fuer den Klang)
@@ -23,7 +23,7 @@ _OHNE_FENSTER = 0x08000000 if sys.platform == "win32" else 0   # kein schwarzes 
 
 
 def _cache_ordner() -> Path:
-    o = BASIS / "daten" / "grafik"
+    o = DATEN / "daten" / "grafik"
     o.mkdir(parents=True, exist_ok=True)
     return o
 

@@ -27,6 +27,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse
 
+import datenordner
 import galerie
 import protokoll
 import routen_galerie
@@ -210,6 +211,12 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
+    if datenordner.FEHLT:
+        print(f"Dein Datenordner ist nicht erreichbar: {datenordner.FEHLT}\n"
+              "Ist das Laufwerk angeschlossen? Der Assistent startet nicht, damit keine zweiten Daten entstehen.\n"
+              f"Willst du ihn nicht mehr benutzen, loesche diese Datei: {datenordner.ZEIGER}\n\n"
+              "Your data folder is not available (see path above). Connect the drive, or delete the file named above.")
+        sys.exit(1)
     port = int(CONFIG.get("port", 8766))
     server = None
     versuche = 40 if "--neustart" in sys.argv else 1   # nach einem Update: warten, bis die alte Version beendet ist
@@ -224,6 +231,7 @@ def main():
         print(f"Port {port} ist belegt - laeuft Maestro Assistent AI schon?")
         sys.exit(1)
     print(f"Maestro Assistent AI {VERSION} laeuft: http://127.0.0.1:{port}  (Fenster offen lassen, Strg+C beendet)")
+    print(f"Daten: {datenordner.ORDNER}")
     if "--kein-browser" not in sys.argv:
         webbrowser.open(f"http://127.0.0.1:{port}")
     try:

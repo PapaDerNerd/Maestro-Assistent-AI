@@ -8,7 +8,7 @@ import os
 import subprocess
 import sys
 from pathlib import Path
-from zustand import BASIS, CONFIG, LOGS
+from zustand import BASIS, CONFIG, DATEN, LOGS
 # ------------------------------------------------------------ Liedtext-Timing (Whisper)
 WHISPER_ENV = BASIS / "whisper-env"
 _MAESTRO_WHISPER: dict = {}
@@ -81,5 +81,5 @@ def whisper_vorhanden() -> bool:
 
 
 def gpu_dateien_vorhanden() -> bool:
-    ordner = BASIS / "cuda-libs" / "nvidia"
-    return ordner.is_dir() and (any(ordner.rglob("cublas*.dll")) or any(ordner.rglob("libcublas*.so*")))
+    return any(o.is_dir() and (any(o.rglob("cublas*.dll")) or any(o.rglob("libcublas*.so*")))
+               for o in {BASIS / "cuda-libs" / "nvidia", DATEN / "cuda-libs" / "nvidia"})

@@ -14,6 +14,7 @@ Bericht zum Kopieren: Hardware und Zeiten, ohne Pfade, Namen oder Projektinhalte
 """
 from __future__ import annotations
 
+import datenordner
 import json
 import platform
 import subprocess
@@ -33,7 +34,7 @@ import zeiten
 from mcp_client import MaestroFehler
 from zustand import CONFIG, VERSION, mcp, melden, ollama
 
-DATEI = Path(__file__).resolve().parent / "daten" / "benchmark.json"
+DATEI = datenordner.ORDNER / "daten" / "benchmark.json"
 MODELL = "minimax_h3_ref2va_fused_turbo"     # H3 Fused 4-Step (Standard des Assistenten)
 AUFLOESUNG = "960x544"
 DAUER = 10.0

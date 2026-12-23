@@ -7,12 +7,13 @@ Solange noch nichts gemessen ist, gilt ein Erfahrungswert (RTX 4060 8 GB, gemess
 """
 from __future__ import annotations
 
+import datenordner
 import json
 import math
 from datetime import datetime
 from pathlib import Path
 
-DATEI = Path(__file__).resolve().parent / "daten" / "zeiten.json"
+DATEI = datenordner.ORDNER / "daten" / "zeiten.json"
 
 # Sekunden Rechenzeit pro Sekunde Video (Erfahrungswerte RTX 4060 8 GB, H3 Fused 4-Step 960x544)
 STANDARD = {

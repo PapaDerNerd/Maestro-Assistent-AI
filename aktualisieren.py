@@ -19,6 +19,8 @@ import time
 import zipfile
 from pathlib import Path
 
+import datenordner
+
 BASIS = Path(__file__).resolve().parent
 SICHERUNGEN = BASIS / "sicherungen"
 MAX_GROESSE = 60 * 1024 * 1024
@@ -85,14 +87,17 @@ def sichern(alte_version: str) -> Path:
     SICHERUNGEN.mkdir(exist_ok=True)
     ziel = SICHERUNGEN / f"sicherung_{time.strftime('%Y-%m-%d_%H-%M-%S')}_v{alte_version}.zip"
     with zipfile.ZipFile(ziel, "w", zipfile.ZIP_DEFLATED) as z:
-        for pfad in BASIS.iterdir():
+        daten = datenordner.ORDNER if datenordner.fest() else BASIS
+        # Mit festem Datenordner werden dessen Daten gesichert, nicht die alten Kopien im Programmordner
+        for pfad in [p for p in BASIS.iterdir() if daten == BASIS or p.name not in DATEN] + (
+                [daten / n for n in DATEN if (daten / n).exists()] if daten != BASIS else []):
             rel = pfad.name
             if pfad.is_file() and (pfad.suffix.lower() in PROGRAMM_ENDUNGEN or rel in DATEN):
                 z.write(pfad, rel)
             elif pfad.is_dir() and (rel in PROGRAMM_ORDNER or rel in DATEN):
                 for datei in pfad.rglob("*"):
                     if datei.is_file() and "__pycache__" not in datei.parts:
-                        z.write(datei, datei.relative_to(BASIS).as_posix())
+                        z.write(datei, datei.relative_to(pfad.parent).as_posix())
     alte = sorted(SICHERUNGEN.glob("sicherung_*.zip"))
     for weg in alte[:-BEHALTEN]:
         weg.unlink(missing_ok=True)

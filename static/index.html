@@ -1254,6 +1254,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     </div>
     <p class="hinweis" id="hwStatus"></p>
   </div>
+  <div class="karte" id="datenKarte">
+    <h2 id="datenTitel"></h2>
+    <p class="hinweis" id="datenText"></p>
+    <div id="datenWahl" hidden><input id="datenPfad"> <button type="button" class="knopf" id="datenKnopf"></button></div>
+    <button type="button" class="knopf zweit" id="datenHolen" hidden></button>
+    <p class="hinweis" id="datenInfo" role="status" aria-live="polite"></p>
+  </div>
   <div class="karte">
     <h2>Verbindung &amp; Programme</h2>
     <div class="chips" id="statusChips"></div>
@@ -1494,6 +1501,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <script src="/static/lernzeit.js"></script>
 <script src="/static/kette.js"></script>
 <script src="/static/stimmen.js"></script>
+<script src="/static/datenordner.js"></script>
 <script src="/static/arbeit.js"></script>
 <script src="/static/bildgruppen.js"></script>
 <script>
@@ -1666,7 +1674,10 @@ function zuSeite(id){
 const CFG_FELDER = ['maestro_app_ordner','client_id','ollama_url','ollama_modell','ollama_bildmodell','medien_ordner','ausgabe_ordner','vram_gb','ram_gb','ffmpeg_pfad','whisper_modell','whisper_geraet','whisper_sprache','sprache','farbschema'];
 let SPRACHE = 'de';   // v1.20: wirksame Sprache (de/en) laut Server
 const CFG_HAKEN = ['externe_chats','whisper_aktiv','konzept_pruefen','update_pruefen_start'];
+$('datenKnopf').onclick = () => datenordner.einrichten();
+$('datenHolen').onclick = () => datenordner.holen();
 async function configLaden(){
+  datenordner.zeigen();
   const c = await api('/api/config');
   $('version').textContent = 'v' + c.version;
   SPRACHE = c.sprache_aktiv || 'de';

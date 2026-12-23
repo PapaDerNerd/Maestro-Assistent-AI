@@ -125,7 +125,7 @@ Auflösung und Clip-Länge vor. Getestet ist die Einstiegsstufe (RTX 4060, 540p)
    „Verbindung testen“. Der **🩺 Einrichtungs-Check** zeigt, was noch fehlt, mit einem Knopf zur Lösung.
 5. Optional: **⏱ Benchmark** laufen lassen, damit die Zeitschätzungen zu deinem Rechner passen.
 
-Deine Einstellungen liegen in `config.json` im Programmordner – diese Datei enthält deine Client-ID, bitte nicht weitergeben.
+Deine Einstellungen liegen in `config.json` im Programmordner oder im festen Datenordner (Einstellungen → Datenordner) – diese Datei enthält deine Client-ID, bitte nicht weitergeben.
 Kurzanleitung: [`ANLEITUNG.txt`](ANLEITUNG.txt) · Änderungen: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Updates

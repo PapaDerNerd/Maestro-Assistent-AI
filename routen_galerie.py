@@ -12,7 +12,7 @@ import werkstatt
 from mcp_client import MaestroFehler
 from ollama_client import OllamaFehler
 from urllib.parse import parse_qs
-from zustand import AKTUELL, BASIS, CONFIG, mcp, melden, ollama
+from zustand import AKTUELL, CONFIG, DATEN, mcp, melden, ollama
 
 
 NICHT = object()   # "Route gehoert nicht zu diesem Modul"
@@ -64,7 +64,7 @@ def post(h, url, body):
             ziel = einblendung.einblenden(CONFIG, quelle, body.get("text", ""), body.get("position", "unten"),
                                           None if start in (None, "") else float(start),
                                           float(body.get("dauer") or 3), body.get("farbe", "weiss"),
-                                          body.get("groesse", "mittel"), BASIS / "daten" / "tmp")
+                                          body.get("groesse", "mittel"), DATEN / "daten" / "tmp")
         except (einblendung.EinblendFehler, ValueError, OSError) as e:
             return h._json({"fehler": str(e)}, 500)
         return h._json({"ok": True, "name": ziel.name})
