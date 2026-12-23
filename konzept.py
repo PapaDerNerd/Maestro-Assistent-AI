@@ -99,6 +99,11 @@ def erstellen(ollama, projekt: dict, infos: list[dict]) -> dict:
         if i.get("dialoge"):
             teil += " | Dialog (steht fest, wird automatisch eingesetzt): " + " / ".join(i["dialoge"])
         zeilen.append(teil)
+    if not film:
+        teile.append("Entwickle aus Liedtext, Abschnitt und vorhandener Energie einen sichtbaren Spannungsbogen. "
+                     "Pro Shot eine konkrete Bewegung und eine passende Kameraführung. Bei wiederkehrendem Refrain "
+                     "das Motiv sichtbar weiterentwickeln. Ruhige Passagen dürfen Pausen enthalten. "
+                     "Keine Beats oder Audioereignisse erfinden. Vorgaben des Nutzers haben Vorrang.")
     teile.append("SHOTS (Reihenfolge und Laenge legt Maestro fest):\n" + "\n".join(zeilen))
     teile.append(f"Gib fuer alle {len(infos)} Shots je eine Idee zurueck (nr 1 bis {len(infos)}).")
     ergebnis = ollama.json_chat(SYSTEM_FILM if film else SYSTEM_MUSIK, "\n\n".join(teile), KONZEPT_SCHEMA,

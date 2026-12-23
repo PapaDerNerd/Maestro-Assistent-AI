@@ -8,7 +8,7 @@ const arbeit = (() => {
   const jobs = {
     plan:'plan', konzept_neu:'konzept', konzept_uebernehmen:'prompts',
     claude_antwort:'prompts', pruefen:'pruefen', song_analyse:'analyse',
-    test_pruefen:'test', 'benchmark/pruefen':'benchmark_pruefen'
+    test_pruefen:'test', 'stimmen/angleichen':'stimmen', 'benchmark/pruefen':'benchmark_pruefen'
   };
   const phasen = new Map(Object.entries({
     kulisse:['Ortsplan und Gegenstände werden vorbereitet','Preparing layout and objects'],
@@ -23,6 +23,7 @@ const arbeit = (() => {
     look:['Bildstil wird angepasst','Updating visual style'],
     duplizieren:['Projekt wird kopiert','Copying project'],
     pruefen:['Änderungen werden geprüft','Checking changes'],
+    stimmen:['Stimmen werden angeglichen','Matching voices'],
     test:['Testclip wird geprüft','Checking test clip'],
     benchmark_pruefen:['Benchmark wird geprüft','Checking benchmark'],
     analyse:['Song wird analysiert','Analysing song'],
@@ -33,6 +34,7 @@ const arbeit = (() => {
     vision:['Bilder und Projekt werden analysiert','Analysing images and project'],
     briefing_vorschlag:['Briefing wird erstellt','Preparing brief'],
     briefing_antwort:['Briefing wird geprüft','Checking brief'],
+    handlung:['Bewegungen werden aus dem Drehbuch vorbereitet','Preparing movements from the script'],
     drehbuch_umschreiben:['Drehbuch wird überarbeitet','Revising screenplay'],
     prompt_fix:['Prompt wird korrigiert','Correcting prompt'],
     prompt_sprache:['Prompt wird übersetzt','Translating prompt'],
@@ -108,6 +110,19 @@ const arbeit = (() => {
     if (daten === undefined || !phasen.has(phase)) return anfrage(pfad,daten);
     const token = globalThis.crypto?.randomUUID?.() || Date.now().toString(36)+Math.random().toString(36).slice(2);
     return mit(phase, async info => {
+      if (key==='handlung' && daten.analyse) {
+        let fertig=false;
+        async function stand(){
+          try {
+            const s=await anfrage('/api/handlung_status',undefined,AbortSignal.timeout(3000));
+            if(!fertig && s.token===token)info(uiText('Schritt '+s.i+' von '+s.n,'Step '+s.i+' of '+s.n));
+          } catch {} // Der Hauptauftrag läuft auch bei fehlender Statusantwort weiter.
+          if(!fertig)setTimeout(stand,850);
+        }
+        stand();
+        try { return await anfrage(pfad,{...daten,fortschritt:token},undefined,token); }
+        finally { fertig=true; }
+      }
       const r = await anfrage(pfad,daten,undefined,token);
       return art ? warten(art,info) : r;
     },token);

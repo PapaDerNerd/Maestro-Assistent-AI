@@ -55,11 +55,11 @@ def _einreichen(prepared_id: str) -> dict:
         return mcp().aufruf("get_submission", {"request_id": request_id})
 
 
-def rendern(bestaetigte_id: str = "") -> None:
+def rendern(bestaetigte_id: str = "",zeit_ok="") -> None:
     projekt = AKTUELL
     if not projekt.get("prepared_id") or projekt.get("status") not in ("wartet_auf_ok", "rendert"):
         raise MaestroFehler("Kein freigegebener, gepruefter Plan vorhanden.")
-    kontinuitaet.pruefe_freigabe(projekt)
+    kontinuitaet.pruefe_freigabe(projekt,zeit_ok=zeit_ok)
     if bestaetigte_id != projekt["prepared_id"]:
         raise MaestroFehler("Die Einstellungen haben sich geändert, seit du sie bestätigt hast (anderer Stand als in der "
                             "Tabelle). Bitte Seite „Prüfen & Freigeben“ neu laden, Tabelle ansehen und erneut bestätigen.")
@@ -80,6 +80,8 @@ def rendern(bestaetigte_id: str = "") -> None:
         erneut_pruefen([])
         raise MaestroFehler("Maestro hatte den geprüften Plan nicht mehr (z. B. nach einem Neustart von Maestro). Er ist jetzt mit "
                             "denselben Prompts und Einstellungen neu geprüft – bitte Häkchen setzen und noch einmal „Rendern starten“.") from None
+    if projekt.pop("kette", None):   # die Clips eines nahtlosen Films gehören nicht in den neuen
+        projekt.update(nachdreh={}, nachdreh_verlauf=[])
     for alt in ("verwaist", "abgebrochen", "job_ende"):   # v1.27.4: neuer Auftrag – Reste des alten nicht mitschleppen
         projekt.pop(alt, None)
     projekt.update(job_id=_job_id(antwort), job_antwort=antwort, job_start=time.time(), status="rendert")
@@ -93,9 +95,29 @@ def rendern(bestaetigte_id: str = "") -> None:
 
 
 FERTIG_WOERTER = ("completed", "complete", "done", "finished", "success", "succeeded")
+def test_abbrechen() -> dict:
+    """Laufenden Testclip stoppen. Projekt und Freigabe bleiben unverändert."""
+    pid = str(TEST.get("job_id") or "")
+    if not pid or TEST.get("status") != "rendert":
+        raise MaestroFehler("Es läuft gerade kein Rendern, das abgebrochen werden könnte.")
+    op = schutz._op_id(mcp(), "api.post_director_pipeline_by_pid_stop")
+    antwort = mcp().aufruf("execute_operation", {"operation_id": op, "path_params": {"pid": pid},
+                                                 "request_id": planer.neue_request_id("stop")}, timeout=120)
+    erg = antwort.get("result", antwort) if isinstance(antwort, dict) else {}
+    if isinstance(erg, dict) and erg.get("cancelled") is False:
+        raise MaestroFehler(f"Maestro hat nicht abgebrochen (Status: {erg.get('status') or 'unbekannt'}).")
+    lernzeit.job(pid, False)
+    TEST.update(status="fehler", fehler="Testclip auf Wunsch abgebrochen.", dauer_sek=round(time.time() - TEST["start"]))
+    protokoll.eintragen(AKTUELL, "test", "Testlauf auf Wunsch abgebrochen", job_id=pid)
+    return erg if isinstance(erg, dict) else {}
+
+
 def abbrechen(projekt: dict) -> dict:
     """v1.27.1: laufendes Rendern in Maestro stoppen (Director-Pipeline 'stop', Scope generate).
     Fertige Clips bleiben in Maestros Ordner; danach kann neu geplant/geprueft und neu gerendert werden."""
+    if projekt.get("kette"):
+        import kette
+        return kette.abbrechen()
     pid = str(projekt.get("job_id") or "")
     if not pid or projekt.get("status") != "rendert":
         raise MaestroFehler("Es läuft gerade kein Rendern, das abgebrochen werden könnte.")
@@ -181,35 +203,28 @@ def prompt_kuerzen(prompt: str, dauer: float) -> tuple[str, list[str]]:
     return ("".join(behalten).rstrip() + " " + schwanz.strip()).strip(), weg
 
 
-def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_refiner=None, seed=None) -> None:
-    if TEST.get("status") == "wartet_auf_ok":
-        TEST.clear()  # Ein fehlgeschlagener neuer Test darf keine alte Freigabe zurücklassen.
-    haupt = AKTUELL
-    prompts, fenster = haupt.get("prompts") or [], haupt.get("fenster") or []
-    if not prompts or not fenster:
-        raise MaestroFehler("Für einen Testlauf zuerst einen Plan erstellen.")
-    idx = max(1, min(int(clip_nr), len(fenster))) - 1
-    kontinuitaet.pruefe_freigabe(haupt,idx+1)
-    f = fenster[idx]
-    voll = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
-    dauer = round(min(voll, 5.0) if kurz else voll, 2)
-    if dauer < voll and "<d>" in prompts[idx].get("video_prompt", "").lower():
-        raise MaestroFehler("Dieser Clip enthält Dialog. Bitte „auf 5 s kürzen“ ausschalten, damit alle Zeilen vollständig bleiben.")
-    aufl = aufl_wahl or aufloesung.test_aufloesung(haupt.get("format", "16:9"))
-    refiner = bool(haupt.get("self_refiner")) if self_refiner is None else bool(self_refiner)
-    seed = None   # Maestro 4.6.0: der Director setzt seed=-1 fest (director_pipeline.py) – ein fester Seed wirkt nicht
-    melden(f"Testlauf: Clip {idx + 1}, {dauer:.1f} s, Auflösung {aufl} ...")
-    schutz.maestro_pruefen(mcp(), melden, modell_warnen=False)
+def einzelclip(haupt: dict, idx: int, dauer: float, aufl: str, refiner: bool, ohne_proben: bool = False) -> dict:
+    """Einen Clip des Films als eigenes kleines Projekt mit Referenzbildern prüfen lassen. Rendert nichts.
+    ohne_proben: keine Stimmproben mitschicken. H3 spricht sonst manchmal den Satz aus der Probe nach."""
     test = {"art": "kurzfilm", "briefing": haupt.get("briefing") or "", "szenen": haupt.get("szenen") or "",
             "bilder": haupt.get("bilder") or [], "modell": haupt.get("modell") or "", "aufloesung": aufl,
-            "dauer": dauer, "format": haupt.get("format", "16:9"), "self_refiner": refiner, "seed": seed}
+            "dauer": dauer, "format": haupt.get("format", "16:9"), "self_refiner": refiner, "seed": None}
     if haupt.get("baukasten"):
         test["baukasten"] = haupt["baukasten"]
+    test["gegenstaende"] = steckbrief.gegenstaende(haupt)   # ihre Bilder sind Referenzen wie im ganzen Film
+    import aussen
+    if aussen.im_prompt(haupt["prompts"][idx].get("video_prompt")):   # sonst zeigt H3 draußen den Innenraum
+        test["bilder"] = [b for b in test["bilder"] if b.get("rolle") != "scene"]
+        test["gegenstaende"] = []
+    if ohne_proben:
+        test["bilder"] = [{**b, "stimme": ""} for b in test["bilder"]]
     kontext = kontext_holen(test)
     tf = planer.fenster_aus_kontext(kontext)
     if len(tf) != 1:
         raise MaestroFehler("Der Testclip braucht genau ein Maestro-Zeitfenster. Bitte eine kleinere Auflösung oder einen kürzeren Clip wählen.")
-    p = dict(prompts[idx])
+    p = dict(haupt["prompts"][idx])
+    if ohne_proben:
+        p["video_prompt"] = re.sub(r" in the voice referenced from <Audio \d+>", "", p["video_prompt"])
     planer.bildfelder_anpassen(p, kontext)
     # v1.21.3: wie beim Nachdreh Steckbriefe, Ort und Nebenfiguren (mit Gruppen-Unschaerfe) frisch einsetzen –
     # sonst testet der Testlauf aeltere Projekte ohne die festen Beschreibungen
@@ -223,17 +238,49 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     vorher = p.get("video_prompt", "")
     p["video_prompt"] = steckbrief.alles_einfuegen(vorher, haupt)
     if idx > 0:   # v1.23.0: Haltungs-Uebergabe vom vorigen Clip
-        p["video_prompt"] = steckbrief.uebergabe_einfuegen(p["video_prompt"], prompts[idx - 1].get("video_prompt", ""), haupt)
+        p["video_prompt"] = steckbrief.uebergabe_einfuegen(p["video_prompt"], haupt["prompts"][idx - 1].get("video_prompt", ""), haupt)
     eingefuegt = p["video_prompt"] != vorher
+    voll = float(haupt["fenster"][idx].get("end_seconds") or 0) - float(haupt["fenster"][idx].get("start_seconds") or 0)
     weg = []
     if dauer < voll - 0.3:
         p["video_prompt"], weg = prompt_kuerzen(p["video_prompt"], dauer)
-    import prompt_sprache, drehbuch
+    import prompt_sprache
     if prompt_sprache.pruefen(ollama(), p, planer.namen(haupt) + list(steckbrief.nebenfiguren(haupt))):
         raise MaestroFehler(prompt_sprache.FEHLER)
     plan = planer.plan_bauen(kontext, tf, [p])
     vorbereitet = mcp().aufruf("prepare_authored_generation", {
         "context_id": kontext["context_id"], "plan": plan, "request_id": planer.neue_request_id("test-prepare")})
+    return {"projekt": test, "kontext": kontext, "fenster": tf, "prompt": p, "plan": plan, "vorbereitet": vorbereitet,
+            "weg": weg, "eingefuegt": eingefuegt}
+
+
+def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_refiner=None, seed=None, zeit_ok="") -> None:
+    if TEST.get("status") == "wartet_auf_ok":
+        TEST.clear()  # Ein fehlgeschlagener neuer Test darf keine alte Freigabe zurücklassen.
+    haupt = AKTUELL
+    prompts, fenster = haupt.get("prompts") or [], haupt.get("fenster") or []
+    if not prompts or not fenster:
+        raise MaestroFehler("Für einen Testlauf zuerst einen Plan erstellen.")
+    idx = max(1, min(int(clip_nr), len(fenster))) - 1
+    kontinuitaet.pruefe_freigabe(haupt,idx+1,zeit_ok)
+    f = fenster[idx]
+    voll = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
+    dauer = round(min(voll, 5.0) if kurz else voll, 2)
+    if dauer < voll and haupt.get("beats"):
+        import handlung
+        raise MaestroFehler(handlung.msg("Bestätigte Handlungen erfordern den vollständigen Clip.",
+                                       "Confirmed actions require the full clip."))
+    if dauer < voll and "<d>" in prompts[idx].get("video_prompt", "").lower():
+        raise MaestroFehler("Dieser Clip enthält Dialog. Bitte „auf 5 s kürzen“ ausschalten, damit alle Zeilen vollständig bleiben.")
+    aufl = aufl_wahl or aufloesung.test_aufloesung(haupt.get("format", "16:9"))
+    refiner = bool(haupt.get("self_refiner")) if self_refiner is None else bool(self_refiner)
+    seed = None   # Maestro 4.6.0: der Director setzt seed=-1 fest (director_pipeline.py) – ein fester Seed wirkt nicht
+    melden(f"Testlauf: Clip {idx + 1}, {dauer:.1f} s, Auflösung {aufl} ...")
+    schutz.maestro_pruefen(mcp(), melden, modell_warnen=False)
+    e = einzelclip(haupt, idx, dauer, aufl, refiner)
+    test, kontext, tf, p, plan, vorbereitet, weg, eingefuegt = (e[k] for k in (
+        "projekt", "kontext", "fenster", "prompt", "plan", "vorbereitet", "weg", "eingefuegt"))
+    import drehbuch, prompt_sprache
     tabelle = [["Testlauf", f"Clip {idx + 1} von {len(fenster)}"], ["Länge", f"{dauer:.1f} s (Original {voll:.1f} s)"],
                ["Auflösung", f"{aufl} (Original {haupt.get('aufloesung') or 'Standard'})"],
                ["Self Refiner", "an" if refiner else "aus"],
@@ -249,7 +296,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     TEST.clear()
     test["plan"]=plan
     test["dialog_plan"]={str(i+1):(haupt.get("dialog_plan") or {}).get(str(idx+1),[])[:p["video_prompt"].count("<d>")] for i in range(len(tf))}
-    TEST.update(status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"), tabelle=tabelle, clip=idx + 1,
+    TEST.update(_zeit_ok=zeit_ok,status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"), tabelle=tabelle, clip=idx + 1,
                 stimmstatus=drehbuch.stimmstatus(test),
                 variante={"aufloesung": aufl, "self_refiner": refiner, "seed": seed, "dauer": dauer},
                 prompt=p["video_prompt"], prompt_de=p["prompt_de"], warnungen=drehbuch.sprachwarnungen(haupt, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], dauer, test["format"], planer.namen(haupt),
@@ -268,6 +315,8 @@ def testlauf_starten(bestaetigte_id: str = "") -> None:
         raise MaestroFehler("Kein geprüfter Testlauf vorhanden.")
     if bestaetigte_id != TEST.get("prepared_id"):
         raise MaestroFehler("Der Testlauf wurde inzwischen neu geprüft. Bitte die angezeigten Einstellungen ansehen und erneut bestätigen.")
+    if TEST.get("_zeit_ok"):
+        kontinuitaet.pruefe_freigabe(AKTUELL,TEST["clip"],TEST["_zeit_ok"])
     schutz.maestro_pruefen(mcp(), melden, modell_warnen=False)
     ollama().entladen()
     antwort = _einreichen(TEST["prepared_id"])
@@ -375,6 +424,9 @@ def _ende(projekt: dict, z: str, fertige: list) -> float:
 
 def job_status() -> dict:
     projekt = AKTUELL
+    if projekt.get("kette"):
+        import kette
+        return kette.stand()
     if not projekt.get("job_id"):
         return {"status": "kein Job"}
     if projekt.get("verwaist"):
@@ -473,7 +525,9 @@ def dateien_auflisten() -> dict:
                 audio.append(str(p))
             elif p.suffix.lower() in planer.BILD_ENDUNGEN:
                 bilder.append(str(p))
-    return {"ordner": str(wurzel), "vorhanden": wurzel.exists(), "audio": audio, "bilder": bilder}
+    import bildgruppen
+    return {"ordner": str(wurzel), "vorhanden": wurzel.exists(), "audio": audio, "bilder": bilder,
+            "gruppen": bildgruppen.medien(wurzel, bilder)}
 
 
 def verbinden() -> dict:

@@ -19,6 +19,10 @@ Agent-Access-Schnittstelle (Local MCP)**, ohne Klick-Automatisierung.
 
 ---
 
+### Grundlage
+
+Der Assistent steuert [Maestro](https://github.com/Blizaine/Maestro) über Local MCP. Maestro nutzt [WanGP](https://github.com/deepbeepmeep/Wan2GP) für die Medienerzeugung. Beide Projekte sind separat lizenziert. [Lizenz im Maestro-Repository](https://github.com/Blizaine/Maestro/blob/main/app/LICENSE.txt)
+
 ## Inhalt
 [Was er kann](#was-er-kann) · [So läuft ein Projekt](#so-läuft-ein-projekt) · [Screenshots](#screenshots) ·
 [Voraussetzungen](#voraussetzungen) · [Installation](#installation) · [Updates](#updates) ·
@@ -53,6 +57,8 @@ Agent-Access-Schnittstelle (Local MCP)**, ohne Klick-Automatisierung.
 
 **Rendern und danach**
 - Rendern, **Nachdreh** einzelner Clips, Zeitleiste, **eigener Schnitt** mit Übergängen.
+- **🔗 Nahtlose Kurzfilme:** Jeder Clip beginnt mit dem letzten Bild des vorigen, einzelne Clips lassen sich neu drehen.
+- **🎙 Stimmen angleichen:** Jede Figur klingt im ganzen Film gleich.
 - **Export** für YouTube und Shorts (FlashVSR 2× auf 1080p, −14 LUFS, Vorschaubild).
 - **Werkstatt:** Bild erzeugen, Bild bearbeiten, Stimme erzeugen.
 - **📥 Import** von Bildern und Songs per Knopf oder Drag & Drop, **Projekt duplizieren** für Varianten (z. B. Stilvergleich).
@@ -121,7 +127,7 @@ Auflösung und Clip-Länge vor. Getestet ist die Einstiegsstufe (RTX 4060, 540p)
    „Verbindung testen“. Der **🩺 Einrichtungs-Check** zeigt, was noch fehlt, mit einem Knopf zur Lösung.
 5. Optional: **⏱ Benchmark** laufen lassen, damit die Zeitschätzungen zu deinem Rechner passen.
 
-Deine Einstellungen liegen in `config.json` im Programmordner – diese Datei enthält deine Client-ID, bitte nicht weitergeben.
+Deine Einstellungen liegen in `config.json` im Programmordner oder im festen Datenordner (Einstellungen → Datenordner) – diese Datei enthält deine Client-ID, bitte nicht weitergeben.
 Kurzanleitung: [`ANLEITUNG.txt`](ANLEITUNG.txt) · Änderungen: [`CHANGELOG.md`](CHANGELOG.md)
 
 ## Updates
@@ -163,6 +169,11 @@ Sie laufen bei jedem Push automatisch unter Windows (Python 3.10 und 3.12). Im P
 <a name="english"></a>
 ## English
 
+### Based on
+
+The assistant controls [Maestro](https://github.com/Blizaine/Maestro) through Local MCP. Maestro uses [WanGP](https://github.com/deepbeepmeep/Wan2GP) for media generation. Both projects are licensed separately. [License in the Maestro repository](https://github.com/Blizaine/Maestro/blob/main/app/LICENSE.txt)
+
+
 **Maestro Assistent AI** is a local AI director's assistant for [Maestro](https://github.com/Blizaine/Maestro)
 (Pinokio, by Blizaine). From your song or script, images and characters it plans a music video or short film, writes
 and checks the prompts and then drives Maestro **exclusively through Maestro's built-in Agent Access interface
@@ -175,6 +186,7 @@ invalidates the approval.
 - AI director with questions and an editable plan – local Ollama or copy bridge to Claude, Gemini or ChatGPT.
 - 🎨 Style selection (genre & mood plus visual look) and a scene kit (time of day, light, weather, camera, transitions, sound).
 - Fixed character and location descriptions, fixed layout plan and objects, **prop history per shot** with visible hand-overs.
+- **Seamless short films** (each clip starts with the last frame of the previous one), single clip retakes and matched voices.
 - **One shot per dialogue line**, dialogue check against the script, only the speaker moves their mouth, selectable
   dialogue language; directions always go to Maestro in English with a German translation alongside.
 - Prompt check with language, prop and transition checks plus auto-fix · optional test clip · re-takes, timeline,

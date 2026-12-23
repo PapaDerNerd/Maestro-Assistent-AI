@@ -25,6 +25,7 @@ KLEIDUNG = re.compile(r"\b(wear(?:s|ing)?|dressed|outfit|clothes|clothing|jacket
 
 
 MARKE_ORT = "Scene (identical in every clip):"
+MARKE_STIMMEN = "Voices (identical in every clip):"   # Klang je Figur ohne Stimmprobe (B6u)
 MARKE_NEBEN = "Other people (identical in every clip):"   # Nebenfiguren/Gruppen ohne Referenzbild (seit v1.17.0)
 # Personen-/Gruppenwoerter: stehen sie im Prompt ohne festes Aussehen, uebernimmt H3 gern das Outfit der Hauptfigur
 GRUPPE = re.compile(r"\b(guests?|friends|crowd|dancers|partygoers|party-goers|audience|spectators|onlookers|bystanders|"
@@ -44,6 +45,8 @@ def voll(b: dict) -> str:
     """Steckbrief einer Figur inklusive Mikrofon-Regel."""
     teile = [planer.eine_zeile(b.get("steckbrief")).rstrip(". ")]
     teile[0] = re.sub(r"(?i)(?:^|[,;]\s*)(?:both\s+)?(?:empty hands|hands (?:are )?empty|leere Hände)(?=\s*[,;]|$)", "", teile[0]).strip(" ,;")
+    if b.get("dabei")=="ja" and b.get("ausruestung"):
+        teile.append(planer.eine_zeile(b["ausruestung"]))
     if MIKRO.get(b.get("mikro") or ""):
         teile.append(MIKRO[b["mikro"]])
     return "; ".join(t for t in teile if t)
@@ -56,6 +59,28 @@ def figuren(projekt: dict) -> list[dict]:
 def steckbriefe(projekt: dict) -> dict[str, str]:
     """{Figurenname: englischer Steckbrief (+ Mikro-Regel)} fuer alle Figuren mit Steckbrief oder Mikro-Wahl."""
     return {b["label"]: voll(b) for b in figuren(projekt) if voll(b)}
+
+
+# Verdeckt die Theke den Unterkörper, darf der feste Look keine Hose und Schuhe verlangen. Sonst zeigt H3 die Figur
+# ganz und stellt sie dafür vor die Theke (Testvideo 22.12.2026, Seed 581385075).
+UNTEN = re.compile(r"\b(?:jeans|pants|trousers|shorts|leggings|chinos|skirt|boots?|shoes?|sneakers|sandals|slippers|socks)\b", re.I)
+VERDECKT = re.compile(r"hides the lower body of (.+?) inside while")
+
+
+def sichtbare_kleidung(prompt: str, briefe: dict[str, str]) -> dict[str, str]:
+    verdeckt = {n for m in VERDECKT.findall(prompt or "") for n in m.split(" and ")}
+    aus = dict(briefe)
+    for name in verdeckt & set(briefe):
+        teile = re.split(r"([,;]\s*)", briefe[name])
+        rest = [(teile[i - 1] if i else "", t) for i, t in enumerate(teile) if i % 2 == 0 and not UNTEN.search(t)]
+        if rest:
+            aus[name] = "".join(("" if k == 0 else trenner) + t for k, (trenner, t) in enumerate(rest)).strip(" ,;")
+    # Beginnt der Clip mit einer Ersatzhand, passen zwei Handschuhe im festen Aussehen nicht mehr.
+    anfang = (prompt or "").split("<d>")[0].split("Final state:")[0]
+    for name in aus:
+        if re.search(r"(?<![\w-])" + re.escape(name) + r" wears the [^.]*\bhand\b", anfang, re.I):
+            aus[name] = re.sub(r"(?<![\w-])(?:(?:a )?pair of )?((?:[\w-]+ )?)gloves\b", r"one \1glove on the other hand", aus[name], count=1, flags=re.I)
+    return aus
 
 
 def mikro(projekt: dict) -> dict[str, str]:
@@ -181,6 +206,11 @@ def _ortsplan_noetig(projekt, text):
 
 def alles_einfuegen(prompt: str, projekt: dict) -> str:
     """Figuren-Steckbriefe, Ort, Mikro-Regel und Nebenfiguren in Shot 1 einsetzen (idempotent)."""
+    import aussen
+    if aussen.im_prompt(prompt):   # draußen gelten Ortsbild, Ortsplan und feste Gegenstände des Innenraums nicht
+        prompt = prompt.replace("Soundscape: " + planer.ortston(projekt), "Soundscape: Quiet street ambience")
+        projekt = {**projekt, "bilder": [b for b in projekt.get("bilder") or [] if b.get("rolle") != "scene"],
+                   "orte_auto": {}, "ortsplan": [], "gegenstaende": [], "kulisse_fest": False}
     dinge = gegenstaende(projekt)
     if dinge:   # v1.29.0: volle Beschreibung im Text -> kurzer Name (genau einmal beschrieben, im festen Satz)
         prompt = dinge_kuerzen(_dinge_weg(prompt or ""), dinge)
@@ -189,7 +219,7 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
         plan = []
     if plan:   # v1.30.0: Seitenangaben im Handlungstext an den Ortsplan angleichen
         prompt = seiten_angleichen(prompt or "", plan)[0]
-    neu = einfuegen(prompt, steckbriefe(projekt))
+    neu = einfuegen(prompt, sichtbare_kleidung(prompt, steckbriefe(projekt)))
     rest = _alten_satz_weg(neu)
     ort_satz = szenen_satz(rest, orte(projekt), ohne_mikro(projekt))
     einzeln = einzelstuecke(rest)
@@ -202,6 +232,7 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
     elif ort_satz and plan:   # v1.30.0: fester Ortsplan – wo jedes feste Element steht
         ort_satz = ort_satz.rstrip()[:-1] + "; " + plan_text(plan) + ". "
     satz = ort_satz + stil.satz(projekt) + neben_satz(rest, nebenfiguren(projekt), list(steckbriefe(projekt))) \
+        + stimmen_satz(rest, projekt) \
         + dinge_satz(rest + " " + _start_text(prompt), dinge, projekt.get("kulisse_fest", False))   # v1.33.0: Stil-Satz hinter dem Ort
     if not satz:
         return neu
@@ -239,7 +270,34 @@ def nebenfiguren_konzept(projekt: dict) -> list[tuple[str, str]]:
         text = str((f or {}).get("beschreibung") if isinstance(f, dict) else str(f).partition(":")[2]).strip()
         if name and name not in haupt:
             aus.append((name, text))
+    # Auftritte aus der Handlungsliste, z. B. "Joker lowers himself". Ohne Aussehen erfindet H3 die Figur.
+    bekannt = {n.casefold() for n in haupt | {n for n, _ in aus} if n}
+    for a in projekt.get("beats") or []:
+        name = gast_name(a)
+        if name and name.casefold() not in bekannt:
+            bekannt.add(name.casefold())
+            aus.append((name, ""))
     return aus
+
+
+def gast_name(a: dict, namen=()) -> str:
+    """Eigenname eines Gasts, z. B. „Joker“. Er steht in beiden Sprachen gleich, Dinge wie Konfetti nicht."""
+    m = re.match(r"([A-ZÄÖÜ][\w-]+)\b \w+", a.get("en") or "") if a.get("gast") else None
+    if not m or str(a.get("typ", "")).casefold() in ("effect", "effekt") or not re.search(
+            r"(?<!\w)" + re.escape(m[1]) + r"(?!\w)", a.get("text") or a["en"]):
+        return ""
+    if m[1].casefold() in {"a", "an", "the", "another", "one", "someone", "both", "they", "he", "she", "it", "confetti", "smoke", "rain",
+                           "snow", "fog", "water", "music", "light", "lights", "fire", "dust", "everyone", "everybody", "people", "nobody",
+                           "his", "her", "their", "its", "suddenly", "then", "two", "three", "glitter", "sparks", "steam", "wind"}:
+        return ""
+    return "" if any(n and n.split()[0].casefold() == m[1].casefold() for n in namen) else m[1]
+
+
+def gaeste_ohne_aussehen(projekt: dict, prompt: str) -> list[str]:
+    """Benannte Gäste im Prompt, deren Aussehen H3 nur raten könnte."""
+    da = {n.casefold() for n in nebenfiguren(projekt)} | {str(b.get("label")).casefold() for b in figuren(projekt)}
+    namen = dict.fromkeys(filter(None, (gast_name(a) for a in projekt.get("beats") or [])))
+    return [n for n in namen if n.casefold() not in da and _kommt_vor(n, prompt)]
 
 
 def nebenfiguren_ohne_steckbrief(projekt: dict) -> list[tuple[str, str]]:
@@ -303,8 +361,7 @@ def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = 
     """(Systemtext, Nutzertext) fuer den Nebenfiguren-Vorschlag – fuer Ollama und fuer die Claude/Gemini-Bruecke.
     v1.27.3: Gruppen bekommen abwechslungsreiche, zum Ort passende Kleidung je Person statt alle Pullover + Jeans."""
     verbot = (" Never give them a costume, uniform, signature outfit, hat or accessory of the main character(s) "
-              + ", ".join(hauptfiguren) + ", and say so explicitly (e.g. 'no Santa hats') when the main outfit is a "
-              "costume.") if hauptfiguren else ""
+              + ", ".join(hauptfiguren) + ". Describe only what is visible, never what is absent.") if hauptfiguren else ""
     zahl = (f" The group has exactly {anzahl} people – use this number." if anzahl else "")
     system = ("You turn a German or English description of a supporting character or a group of people in a "
               f"{art} into ONE concise English line that fixes their look for a video model. For a group: the exact "
@@ -386,6 +443,14 @@ def scharfe_totale(prompt: str, liste: dict[str, str]) -> str:
     return ""
 
 
+def stimmen_satz(prompt: str, projekt: dict) -> str:
+    """'Voices (identical in every clip): Tom has a deep calm male voice. ' – nur wer hier spricht und keine Stimmprobe hat."""
+    teile = [f"{b['label']} has {planer.eine_zeile(b['stimmtext']).rstrip('. ')}" for b in figuren(projekt)
+             if planer.eine_zeile(b.get("stimmtext")) and not b.get("stimme")
+             and re.search(r"(?<![\w-])" + re.escape(b["label"]) + r" \(S\d", prompt, re.I)]
+    return f"{MARKE_STIMMEN} {_satzteile('; '.join(teile))}. " if teile else ""
+
+
 def neben_satz(prompt: str, liste: dict[str, str], hauptfiguren: list[str] | None = None) -> str:
     """'Other people (identical in every clip): Party Friends = …; only Chris wears the outfit …. ' –
     nur Nebenfiguren, deren Name im Prompt vorkommt."""
@@ -453,7 +518,7 @@ def einfuegen(prompt: str, briefe: dict[str, str]) -> str:
 
 def _alten_satz_weg(prompt: str) -> str:
     """Entfernt die eingefuegten Saetze 'Fixed look …', 'Scene …' und 'Other people …' (enden jeweils am ersten '. ')."""
-    for marke in (MARKE, MARKE_ORT, stil.MARKE_STIL, MARKE_NEBEN, MARKE_DINGE, MARKE_MOEBEL, MARKE_GESANG, "Opening state (continues from the previous clip):"):
+    for marke in (MARKE, MARKE_ORT, stil.MARKE_STIL, MARKE_NEBEN, MARKE_STIMMEN, MARKE_DINGE, MARKE_MOEBEL, MARKE_GESANG, "Opening state (continues from the previous clip):"):
         i = prompt.find(marke)
         if i < 0:
             continue
@@ -766,6 +831,8 @@ def uebergabe_satz(vorher: str, jetzt: str, projekt: dict) -> str:
 
 def uebergabe_einfuegen(jetzt: str, vorher: str, projekt: dict) -> str:
     """Endzustand des vorigen Clips hinter 'Inside the …' (sonst hinter die festen Saetze) in Shot 1 setzen (idempotent)."""
+    if projekt.get("beats"):
+        return jetzt
     ohne = _start_weg(jetzt or "")
     satz = uebergabe_satz(vorher, ohne, projekt)
     if not satz:
@@ -921,6 +988,10 @@ def gegenstaende(projekt: dict) -> list[dict]:
         name = planer.eine_zeile(g.get("name")).strip()
         aussehen = planer.eine_zeile(g.get("aussehen")).strip().rstrip(".")
         if name and aussehen:
+            if projekt.get("beats"):
+                import kurzregie
+                if kurzregie.bewegt(name, projekt):
+                    continue   # wird im Drehbuch genommen oder getauscht, also kein fester Gegenstand
             aus.append({"name": name, "aussehen": aussehen, "lage": planer.eine_zeile(g.get("lage")).strip().rstrip("."),
                         "haltung": planer.eine_zeile(g.get("haltung")).strip().rstrip("."), "bild": str(g.get("bild") or "")})
     return aus

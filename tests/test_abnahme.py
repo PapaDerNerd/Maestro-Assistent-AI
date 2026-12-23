@@ -150,9 +150,11 @@ class Abnahme(unittest.TestCase):
         a=antwort(p)
         a["requisiten"][0]["en"]="red wine glass"
         dialogplan.entwurf(p,a)
+        # Die Theke gehört automatisch zur Bude, nicht zum Marktplatz.
+        self.assertEqual(p["ortsbezug"],"inside the mulled wine stall")
         k=formular(p)
         with self.assertRaisesRegex(ValueError,"Barriere|barrier"):
-            dialogplan.pruefen(p,k)
+            dialogplan.pruefen(p,dict(k,ortsbezug=""))
         k.update(ortsbezug="inside the wooden mulled wine stall",motive=["Glühweinbecher = a single red mug"])
         p.update(dialogplan.pruefen(p,k))
         t=planer.kurzfilm_nachbearbeiten({},p,p["fenster"][0])["video_prompt"]

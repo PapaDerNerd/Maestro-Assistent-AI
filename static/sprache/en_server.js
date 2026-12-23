@@ -464,7 +464,106 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Doppelter Figurenname in Schritt 3. Bitte die Besetzung prüfen.": "Duplicate cast name in step 3.",
 "Bitte Ortsplan und Gegenstände vollständig auf Englisch eintragen oder übersetzen.": "Complete the layout and fixed objects in English or translate them.",
 "Unvollständige Antwort von Ollama.": "Incomplete response from Ollama.",
-"Bitte ein Ortsbild im Medienordner wählen.": "Choose a location image in the media folder."
+"Bitte ein Ortsbild im Medienordner wählen.": "Choose a location image in the media folder.",
+"Handlungsbogen und Pointe prüfen": "Analysing story and payoff",
+"Ungültige Szenenliste.": "Invalid scene list.",
+"Szenennummern prüfen.": "Check scene numbers.",
+"KI-Antwort fehlt. Handlung prüfen.": "Missing AI response. Check actions.",
+"Handlungsprüfung nicht verfügbar.": "Action review unavailable.",
+"Text zu lang für einen Durchgang. Handlungsliste manuell anlegen.": "Too long for one pass. Enter actions manually.",
+"Keine Handlungen erkannt.": "No actions detected.",
+"Handlungsliste zum aktuellen Drehbuch bestätigen.": "Confirm actions for this script.",
+"Szene oder Dialogzeile fehlt.": "Missing scene or line.",
+"Reihenfolge der Handlungen prüfen.": "Check action order.",
+"Ungültige Handlung.": "Invalid action.",
+"Handlung und englische Bewegung prüfen.": "Check action and English movement.",
+"Handlungen und Clipzuordnung prüfen.": "Check actions and clip assignment.",
+"Ungültige oder doppelte ID.": "Invalid or duplicate ID.",
+"Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.": "More clips than beats. Split scenes or shorten the film.",
+"Bestätigte Handlungen erfordern den vollständigen Clip.": "Confirmed actions require the full clip.",
+"Ollama hat die Ausgabe am Tokenlimit abgeschnitten.": "Ollama output truncated.",
+"Ungültiges JSON von Ollama.": "Invalid JSON from Ollama.",
+"Bitte die Handlungsliste ergänzen und bestätigen.": "Complete and confirm the action list.",
+"Zeitbedarf prüfen.": "Check action duration.",
+"Konkrete Bewegung fehlt.": "Missing concrete movement.",
+"Ungültige Handlungsliste.": "Invalid action list.",
+"Platzhalter statt Bewegung prüfen.": "Replace the action placeholder.",
+"Clip fehlt.": "Missing clip.",
+"Sprecher und Dialogfolge mit dem Original abgleichen.": "Check speakers and dialogue order against the original.",
+"Übergabe": "Transfer",
+"Figur und kurzen positiven Zustand prüfen.": "Check actor and short positive state.",
+"Requisit, Geber und Ziel prüfen.": "Check prop, giver and destination.",
+"Besitzwechsel prüfen.": "Check ownership change.",
+"Handlungsliste fehlt.": "Missing action list.",
+"Testlauf auf Wunsch abgebrochen": "Test run cancelled on request",
+"Testclip auf Wunsch abgebrochen.": "Test clip cancelled on request.",
+"Das letzte Bild des vorigen Clips ließ sich nicht lesen.": "Could not read the last frame of the previous clip.",
+"Could not read the last frame of the previous clip.": "Could not read the last frame of the previous clip.",
+"Die erste Zeile mit <Picture 1> und die Feldnamen müssen stehen bleiben.": "Keep the first line with <Picture 1> and the field names.",
+"Keep the first line with <Picture 1> and the field names.": "Keep the first line with <Picture 1> and the field names.",
+"Der gesprochene Text muss unverändert bleiben.": "Keep the spoken lines unchanged.",
+"Keep the spoken lines unchanged.": "Keep the spoken lines unchanged.",
+"Nahtlos anschließen geht nur bei Kurzfilmen, denn der Song steuert hier keine Lippen.": "Seamless clips work for short films only, because a song cannot drive the lips here.",
+"Seamless clips work for short films only, because a song cannot drive the lips here.": "Seamless clips work for short films only, because a song cannot drive the lips here.",
+"This project has not been rendered yet.": "This project has not been rendered yet.",
+"Dieser Clip hat keinen Vorgänger.": "This clip has no previous clip.",
+"This clip has no previous clip.": "This clip has no previous clip.",
+"Es läuft schon ein Nachdreh.": "A retake is already running.",
+"A retake is already running.": "A retake is already running.",
+"Der Clip ist zu lang für ein Startbild (höchstens 14 Sekunden).": "The clip is too long for a start image (14 seconds at most).",
+"The clip is too long for a start image (14 seconds at most).": "The clip is too long for a start image (14 seconds at most).",
+"Bitte den Clip zuerst auswählen.": "Please choose the clip first.",
+"Please choose the clip first.": "Please choose the clip first.",
+"Approval expired. Please check again.": "Approval expired. Please check again.",
+"Maestro is busy. Please wait until the current job has finished.": "Maestro is busy. Please wait until the current job has finished.",
+"Nahtlos an den vorigen Clip angeschlossen": "Continued seamlessly from the previous clip",
+"Continued seamlessly from the previous clip": "Continued seamlessly from the previous clip",
+"Maestro würde den Prompt nicht vollständig übernehmen. Es wurde nichts gerendert.": "Maestro would not use the complete prompt. Nothing was rendered.",
+"Maestro would not use the complete prompt. Nothing was rendered.": "Maestro would not use the complete prompt. Nothing was rendered.",
+"Nahtlos rendern geht nur bei Kurzfilmen.": "Seamless rendering works for short films only.",
+"Nahtlos rendern braucht mindestens zwei Clips.": "Seamless rendering needs at least two clips.",
+"Der Film wird zusammengeschnitten …": "Joining the film …",
+"Maestro hat zu deinem Modell kein installiertes Modell für Startbilder. Bitte in Maestro „H3 Fused 4-Step“ laden.": "Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.",
+"Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.": "Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.",
+"Dieser Film wird nicht nahtlos gerendert.": "This film is not rendered seamlessly.",
+"Dieser Clip kann noch nicht gerendert werden.": "This clip cannot be rendered yet.",
+"Alle Clips sind fertig. Ich schneide den Film zusammen …": "All clips are finished. Joining the film …",
+"Film wird nahtlos gerendert": "Rendering the seamless film",
+"Ein Clip ist fehlgeschlagen": "A clip failed",
+"Alle Clips sind fertig": "All clips are finished",
+"Der Prompt lässt sich hier nur bei nahtlosen Clips ändern.": "Only prompts of seamless clips can be edited here.",
+"Rendern abgebrochen. Fertige Clips bleiben erhalten.": "Rendering cancelled. Finished clips are kept.",
+"Der Clip ist länger als 14 Sekunden.": "The clip is longer than 14 seconds.",
+"Maestro meldet den Clip als fertig, nennt aber keine Datei.": "Maestro reports the clip as finished but names no file.",
+"Start mit Referenzbildern …": "starting with reference images …",
+"Start mit dem letzten Bild des vorigen Clips …": "starting with the last frame of the previous clip …",
+"Maestro hat den Clip nicht fertig gerendert.": "Maestro did not finish the clip.",
+"Dieser Film ist nahtlos gerendert. Nutze „Ab hier neu“ beim Clip.": "This film was rendered seamlessly. Use “Redo from here” on the clip.",
+"This film was rendered seamlessly. Use “Redo from here” on the clip.": "This film was rendered seamlessly. Use “Redo from here” on the clip.",
+"Maestro kennt hier nur einzelne Clips. Bitte „Video neu zusammenschneiden“ benutzen.": "Maestro only knows single clips here. Please use “Re-cut video”.",
+"Maestro only knows single clips here. Please use “Re-cut video”.": "Maestro only knows single clips here. Please use “Re-cut video”.",
+"Das geht hier nicht, solange der Film nahtlos gerendert wird.": "This is not available while the film is rendered seamlessly.",
+"Es laeuft schon ein Rendern.": "A render is already running.",
+"Dieser Clip lässt sich wegen seiner Länge nicht einzeln erneuern. Nutze „Ab hier neu“.": "This clip cannot be redone on its own because of its length. Use “Redo from here”.",
+"This clip cannot be redone on its own because of its length. Use “Redo from here”.": "This clip cannot be redone on its own because of its length. Use “Redo from here”.",
+"nur dieser Clip, Anfang und Ende bleiben gleich …": "only this clip, keeping its first and last frame …",
+"Das erste Bild des Clips ließ sich nicht lesen.": "Could not read the first frame of the clip.",
+"Der Stimmentausch dauert zu lange. Bitte in Maestro nachsehen.": "The voice change takes too long. Please check Maestro.",
+"Ton wird zusammengesetzt …": "Assembling the audio …",
+"Der Film hat keinen lesbaren Ton.": "The film has no readable audio.",
+"Es gibt noch keinen fertigen Film.": "There is no finished film yet.",
+"Die Zeiten müssen aufsteigen und im Film liegen.": "Times must ascend and lie within the film.",
+"Keine sprechende Figur hat eine Stimmprobe. Ordne sie bei der Besetzung zu.": "No speaking character has a voice sample. Assign one in the cast.",
+"Der Stimmentausch ist fertig, aber die Datei fehlt.": "The voice change finished but its file is missing.",
+"Der Film hat sich geändert. Bitte die Seite neu laden.": "The film has changed. Please reload the page.",
+"Bitte einen vollständigen Pfad angeben, z. B. F:\\Maestro Assistent Daten.": "Please enter a complete path, e.g. F:\\Maestro Assistent Daten.",
+"Der Datenordner muss außerhalb des Programmordners liegen.": "The data folder must be outside the program folder.",
+"Der Ordner ist nicht leer. Bitte einen neuen oder leeren Ordner wählen.": "The folder is not empty. Please choose a new or empty folder.",
+"Auf dem Laufwerk ist zu wenig Platz.": "There is not enough space on the drive.",
+"Bitte in den Einstellungen bestätigen.": "Please confirm in the settings.",
+"Der Ort wechselt nach draußen. Dafür braucht der Film mindestens zwei Clips. Bitte den Film länger machen, zum Beispiel 24 Sekunden.": "The location changes to the outside. The film needs at least two clips for that. Please make it longer, for example 24 seconds.",
+"Dieser Clip spielt draußen. Bitte beim Freigeben „Nahtlos“ wählen. Sonst schickt Maestro das Ortsbild von drinnen auch hier mit.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.",
+"This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -576,6 +675,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro cannot generate images right now (is an image model such as FLUX.2 Klein installed in Maestro?): $1"
 ],
 [
+"Der Gegenstand „(.+?)“ braucht in der Projektliste einen kurzen englischen Namen, z\\. B\\. (.+?) = a single red cup\\.",
+"Prop “$1” needs a short English name in the project list, e.g. $2 = a single red cup."
+],
+[
 "Steckbrief ist lang \\((.+?) Zeichen\\) – besser unter (.+?), sonst bleibt im Prompt weniger Platz für die Handlung\\.",
 "Character sheet is long ($1 characters) – better under $2, otherwise less room is left in the prompt for the action."
 ],
@@ -586,6 +689,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro skaliert hoch \\((.+?)\\), Auftrag (.+?) – beim ersten Mal lädt Maestro die FlashVSR\\-Gewichte herunter …",
 "Maestro is upscaling ($1), job $2 – the first time Maestro downloads the FlashVSR weights …"
+],
+[
+"(.+?) hat noch kein Aussehen\\. Bitte unter „Nebenfiguren“ eintragen und den Plan erneut prüfen lassen\\.",
+"$1 has no look yet. Please enter it under “Supporting characters” and check the plan again."
 ],
 [
 "Passt nicht zum gewählten Bild\\-Look „(.+?)“: „(.+?)“ – H3 mischt dann zwei Looks\\. 🔧 streicht die Angabe\\.",
@@ -608,6 +715,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "⚠ “$1” is sometimes on the left (clip $2), sometimes on the right (clip $3) – create a layout plan on page 2."
 ],
 [
+"(.+?) has no look yet\\. Please enter it under “Supporting characters” and check the plan again\\.",
+"$1 has no look yet. Please enter it under “Supporting characters” and check the plan again."
+],
+[
 "❌ Clip (.+?) dauert ungewöhnlich lange – die Reihe hört hier auf\\. Bitte in Maestro nachsehen\\.",
 "❌ Clip $1 is taking unusually long – the series stops here. Please check in Maestro."
 ],
@@ -626,6 +737,14 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro liefert den Projektstand nicht \\((.+?)\\) – nehme die Clips aus dem Ausgabeordner\\.",
 "Maestro does not return the project status ($1) – taking the clips from the output folder."
+],
+[
+"Prop “(.+?)” needs a short English name in the project list, e\\.g\\. (.+?) = a single red cup\\.",
+"Prop “$1” needs a short English name in the project list, e.g. $2 = a single red cup."
+],
+[
+"Stimme von (.+?) wird angeglichen\\. Beim ersten Mal lädt Maestro dafür Modelle herunter …",
+"Matching the voice of $1. Maestro downloads models for this the first time …"
 ],
 [
 "Liedtext auf die Auswahl umgerechnet: (.+?) Zeilen liegen in den gewählten Abschnitten\\.",
@@ -688,6 +807,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The release has no $1 – please load the ZIP by hand via “Install update”."
 ],
 [
+"Maestro würde diesen Clip in (.+?) statt (.+?) rendern\\. Es wurde nichts gestartet\\.",
+"Maestro would render this clip at $1 instead of $2. Nothing was started."
+],
+[
 "Prüfsumme stimmt nicht \\(erwartet (.+?)…, erhalten (.+?)…\\) – nichts eingespielt\\.",
 "Checksum does not match (expected $1…, got $2…) – nothing installed."
 ],
@@ -736,6 +859,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Only $1 words heard, second pass with vocal detection ..."
 ],
 [
+"Kopieren fehlgeschlagen: (.+?)\\. Deine bisherigen Daten sind unverändert\\.",
+"Copying failed: $1. Your existing data is unchanged."
+],
+[
 "(.*?)\\) – Maestro kann die Figur dann nicht ihrem Referenzbild zuordnen\\.",
 "$1) – Maestro then cannot match the character to its reference image."
 ],
@@ -766,6 +893,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?) Ein Musikvideo mit Zwischenständen braucht leicht 5–15 GB\\.",
 "$1 A music video with intermediate files easily needs 5–15 GB."
+],
+[
+"Zu lang für ein Startbild \\(höchstens 14 Sekunden\\): Clip\\s*(.*)",
+"Too long for a start image (14 seconds at most): clip $1"
 ],
 [
 "Zu viel Dialog: (.+?) Wörter brauchen ca\\. (.+?) s, der Clip hat (.+?) s\\.",
@@ -812,12 +943,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Style: contradicting look terms removed in clip $1"
 ],
 [
+"Voraussetzung (.+?) fehlt, ist optional oder kommt zu spät\\.",
+"Prerequisite $1 missing, optional or too late."
+],
+[
 "Clip (.+?): (.+?) – das erste gute Bild wird so lange gehalten\\.",
 "Clip $1: $2 – the first good frame is held until then."
 ],
 [
 "Zu viele Bilder für H3 \\(höchstens 9\\) – ohne Bild:\\s*(.*)",
 "Too many images for H3 (at most 9) – without image: $1"
+],
+[
+"Szene (.+?) · (.+?) – Bitte nur englische Handlungen eintragen\\.",
+"Scene $1 · $2 – English actions only."
 ],
 [
 "Nebenfiguren konnten nicht beschrieben werden \\((.+?)\\)\\.",
@@ -830,6 +969,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Version (.+?) ist nicht neuer als die installierte \\((.+?)\\)\\.",
 "Version $1 is not newer than the installed one ($2)."
+],
+[
+"Sprache (.+?) s, gesamt ca\\. (.+?) s bei (.+?) s\\. Vorschlag (.+?) Clips",
+"Speech $1 s, estimated total $2 s in $3 s. Consider $4 clips"
 ],
 [
 "ffmpeg konnte die Abschnitte nicht ausschneiden:\\s*(.*)",
@@ -854,6 +997,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Ollama nicht erreichbar oder Download abgebrochen: (.*)",
 "Ollama not reachable or download aborted: $1"
+],
+[
+"Maestro hat den Stimmentausch nicht angenommen:\\s*(.*)",
+"Maestro did not accept the voice change: $1"
 ],
 [
 "Clip (.+?) s, H3 Fused 4\\-Step, (.+?), ohne Self Refiner – (.*)",
@@ -898,6 +1045,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Fertig, aber die Datei wurde nicht gefunden:\\s*(.*)",
 "Done, but the file was not found: $1"
+],
+[
+"Clip (.+?) läuft noch in Maestro, ich warte weiter …",
+"Clip $1 is still running in Maestro, waiting …"
 ],
 [
 "Fertig: Maestro hat das Video zusammengefügt(.+?)\\.",
@@ -952,6 +1103,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro did not cancel (status: $1)."
 ],
 [
+"Clip (.+?) is still running in Maestro, waiting …",
+"Clip $1 is still running in Maestro, waiting …"
+],
+[
 "Maestro hat keine prepared_id geliefert:\\s*(.*)",
 "Maestro did not return a prepared_id: $1"
 ],
@@ -962,6 +1117,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) ist beschädigt – lese die Sicherung (.+?)\\.bak",
 "$1 is damaged – reading the backup $2.bak"
+],
+[
+"Der Ton ließ sich nicht zusammensetzen:\\s*(.*)",
+"Could not assemble the audio: $1"
 ],
 [
 "Maestro hat das Hochskalieren abgelehnt: (.*)",
@@ -994,6 +1153,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Die Datei ist zu groß \\(höchstens (.+?) MB\\)\\.",
 "The file is too large (at most $1 MB)."
+],
+[
+"Szene (.+?) · Handlung fehlt oder geändert:\\s*(.*)",
+"Scene $1 · Action missing or edited: $2"
 ],
 [
 "derselbe Clip mit Self Refiner – ca\\.\\s*(.*)",
@@ -1048,8 +1211,16 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Shortening with Ollama not possible ($1)."
 ],
 [
+"Clip (.+?) is finished\\. Please review it\\.",
+"Clip $1 is finished. Please review it."
+],
+[
 "Bitte kürzer \\(höchstens (.+?) Zeichen\\)\\.",
 "Please shorter (at most $1 characters)."
+],
+[
+"Der Ordner lässt sich nicht anlegen: (.*)",
+"The folder cannot be created: $1"
 ],
 [
 "C FlashVSR 2× → 1080p \\((.+?) s Video\\): (.*)",
@@ -1072,12 +1243,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Optional framing for $1?"
 ],
 [
+"(.*?) – fehlt, geändert oder verschoben\\.",
+"$1 – missing, changed or moved."
+],
+[
 "Modell: H3 Fused 4\\-Step, (.+?), Clip (.+?) s",
 "Model: H3 Fused 4-Step, $1, clip $2 s"
 ],
 [
 "Unerwartete Antwort von Maestro:\\s*(.*)",
 "Unexpected answer from Maestro: $1"
+],
+[
+"Clip (.+?) is being continued seamlessly",
+"Clip $1 is being continued seamlessly"
 ],
 [
 "maestro_mcp\\.py nicht gefunden in (.*)",
@@ -1102,6 +1281,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?) Grafikspeicher belegt: (.+?) von (.+?) GB\\.",
 "$1 Graphics memory used: $2 of $3 GB."
+],
+[
+"Clip (.+?) ist fertig\\. Bitte ansehen\\.",
+"Clip $1 is finished. Please review it."
 ],
 [
 "Berechne Startbild für Clip (.+?) von (.*)",
@@ -1132,12 +1315,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The release has no update-$1.zip."
 ],
 [
+"Clip (.+?) wird nahtlos angeschlossen",
+"Clip $1 is being continued seamlessly"
+],
+[
 "Neu gedrehte Clips im Video:\\s*(.*)",
 "Reshot clips in the video: $1"
 ],
 [
 "Clip (.+?) soll neu gedreht werden: (.*)",
 "Clip $1 is to be reshot: $2"
+],
+[
+"Szene (.+?) fehlt oder ist doppelt\\.",
+"Scene $1 missing or duplicated."
 ],
 [
 "(.*?) \\(voll – Windows lagert aus\\)",
@@ -1154,6 +1345,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "GitHub nicht erreichbar \\((.+?)\\)\\.",
 "GitHub not reachable ($1)."
+],
+[
+"Stimme von (.+?) wird angeglichen …",
+"Matching the voice of $1 …"
 ],
 [
 "Benchmark (.+?): fertig nach (.+?) \\((.+?)\\)",
@@ -1194,6 +1389,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) Sätze \\(mit Ollama gekürzt\\)",
 "$1 sentences (shortened with Ollama)"
+],
+[
+"Handlungen manuell prüfen:\\s*(.*)",
+"Check actions manually: $1"
 ],
 [
 "Steckbrief aus Bild \\((.+?), (.+?)\\): (.*)",
@@ -1276,6 +1475,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 – Check position."
 ],
 [
+"(.*?) · möglicher Schnitt nach (.*)",
+"$1 · possible cut after $2"
+],
+[
 "Benchmark C: fertig nach (.*)",
 "Benchmark C: done after $1"
 ],
@@ -1298,6 +1501,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Nachdreh Clip (.+?) verworfen",
 "Reshoot clip $1 discarded"
+],
+[
+"Clip (.+?) wird neu gerendert",
+"Rendering clip $1 again"
 ],
 [
 "Unzulässiger Zielpfad: (.*)",
@@ -1360,6 +1567,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Fixed objects: $1"
 ],
 [
+"Handlungsprüfung ·\\s*(.*)",
+"Checking actions · $1"
+],
+[
 "Füge (.+?) Clips zusammen",
 "Joining $1 clips"
 ],
@@ -1404,6 +1615,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro $1 found."
 ],
 [
+"Clip (.+?) is finished\\.",
+"Clip $1 is finished."
+],
+[
 "(.*?) \\((.+?) übersprungen\\)",
 "$1 ($2 skipped)"
 ],
@@ -1420,8 +1635,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 is installed."
 ],
 [
+"Zustand fehlt ·\\s*(.*)",
+"Missing state · $1"
+],
+[
+"Clip (.+?) ist fertig\\.",
+"Clip $1 is finished."
+],
+[
 "(.+?): (.+?) % \\((.+?) von (.+?) GB\\)",
 "$1: $2 % ($3 of $4 GB)"
+],
+[
+"Regie ab Szene\\s*(.*)",
+"Directing scene $1"
 ],
 [
 "Steckbriefe, Ort(.*)",
@@ -1452,8 +1679,28 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 is in the background"
 ],
 [
+"(.+?) rechts im Bild",
+"$1 is on the right side of the frame"
+],
+[
+"Neu im Bild:\\s*(.*)",
+"New in the picture: $1"
+],
+[
+"Clip (.+?) gestartet",
+"Clip $1 started"
+],
+[
 "(.+?) GB übernehmen",
 "Use $1 GB"
+],
+[
+"(.+?) links im Bild",
+"$1 is on the left side of the frame"
+],
+[
+"Clip (.+?) von (.+?):\\s*(.*)",
+"Clip $1 of $2: $3"
 ],
 [
 "(.*?) · noch ca\\. (.*)",
@@ -1466,6 +1713,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "ca\\. (.+?) – (.+?) \\((.+?)\\)",
 "approx. $1 – $2 ($3)"
+],
+[
+"Clip (.+?) of (.+?):\\s*(.*)",
+"Clip $1 of $2: $3"
 ],
 [
 "Clip (.+?): (.+?) – (.+?)\\.",

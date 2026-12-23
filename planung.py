@@ -33,7 +33,7 @@ from mcp_client import MaestroFehler
 from ollama_client import OllamaFehler
 from pathlib import Path
 from umgebung import whisper_python, whisper_vorhanden
-from zustand import AKTUELL, BASIS, CONFIG, mcp, melden, ollama
+from zustand import AKTUELL, BASIS, CONFIG, DATEN, mcp, melden, ollama
 # ------------------------------------------------------------ Arbeitsschritte
 def kontext_holen(projekt: dict, _neuversuch: bool = False) -> dict:
     m = mcp()
@@ -174,6 +174,10 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
         if o.en and sichtbar(o.en) and o.en not in requisiten:
             requisiten[:]=[w for w in requisiten if w!=key and not o.en.endswith(" "+w)]
             requisiten.append(o.en)
+    if projekt.get("beats") and ende:   # Zustände stehen im Startbild als einzelne Sätze
+        flach = " ".join(start.casefold().split())
+        if all(teil.strip().casefold() in flach for teil in ende.strip(" .").split(", ")):
+            start += ende
     vergleich = not vorher or not ende or steckbrief.uebergabe_satz(vorher, text, projekt)
     return {
         "figuren": [n for n in dict.fromkeys(namen) if genannt(n)],
@@ -323,9 +327,10 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
             + (["Stil: " + stil.namen(projekt, sprache.englisch())] if stil.aktiv(projekt) else [])
         melden("Steckbriefe eingefügt – " + "; ".join(teile))
     n = steckbrief.uebergaben_alle(prompts, projekt)   # v1.23.0: Haltung des vorigen Clips am Anfang
-    if orte and any(steckbrief.MARKE_ORT not in p.get("video_prompt", "") or not any(
-            f"{n} = " in p.get("video_prompt", "") for n in orte) for p in prompts):   # v1.27.6
-        ohne = [str(i + 1) for i, p in enumerate(prompts) if not any(f"{n} = " in p.get("video_prompt", "") for n in orte)]
+    import aussen
+    if orte and any(not aussen.im_prompt(p.get("video_prompt")) and (steckbrief.MARKE_ORT not in p.get("video_prompt", "") or not any(
+            f"{n} = " in p.get("video_prompt", "") for n in orte)) for p in prompts):   # v1.27.6
+        ohne = [str(i + 1) for i, p in enumerate(prompts) if not aussen.im_prompt(p.get("video_prompt")) and not any(f"{n} = " in p.get("video_prompt", "") for n in orte)]
         melden(f"⚠ Ortsbeschreibung fehlt in Clip {', '.join(ohne)} – bitte Ort-Steckbrief bzw. Ortsnamen prüfen.")
     gesang = steckbrief.gesang_alle(prompts, fenster, projekt)   # v1.27.3: Lippensync, wo gesungen wird
     if gesang:
@@ -361,6 +366,9 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     clips = _clips_anzeige(fenster, prompts)
     if projekt is not AKTUELL:
         aktualisiere_zustaende(projekt, clips)
+    if projekt.get("dynamik") and projekt.get("planer") not in claude_bruecke.ZIELE:
+        import dynamik
+        dynamik.abgleich(projekt,clips,ollama(),melden)
     konflikt = any(w["stufe"] == "rot" for c in clips for w in c["warnungen"])
     if konflikt or any(p.get("sprachfehler") for p in prompts):
         projekt.update(status="abgelehnt", prepared_id=None, vorbereitet=None, plan=None, tabelle=None,
@@ -440,7 +448,7 @@ def ausrichten(projekt: dict) -> None:
     text = "\n".join(z["text"] for z in zeilen)
     schluessel = hashlib.sha256(audio.read_bytes() + text.encode("utf-8")
                                 + CONFIG["whisper_modell"].encode()).hexdigest()[:32]
-    cache = BASIS / "daten" / "ausrichtung" / f"{schluessel}.json"
+    cache = DATEN / "daten" / "ausrichtung" / f"{schluessel}.json"
     if not cache.exists():
         cache.parent.mkdir(parents=True, exist_ok=True)
         tmp_text = cache.with_suffix(".txt")
@@ -499,7 +507,7 @@ def ausrichten(projekt: dict) -> None:
 def kopierauftraege(projekt,ziel):
     kontext,fenster=projekt["_kontext"],projekt["fenster"]
     if projekt.get("hybrid"):
-        text=dialogplan.auftrag(projekt)
+        text=dialogplan.auftrag(projekt,regie=True)
         auftraege={z:"Hallo "+info["name"]+"!\n"+text for z,info in claude_bruecke.ZIELE.items()}
         projekt.update(konzept_auftraege=auftraege,claude_auftrag=auftraege[ziel],ki_ziel=ziel)
         return
@@ -529,11 +537,11 @@ def plan_erstellen(eingabe: dict) -> None:
         projekt["song_original"] = projekt["song"]
         melden(f"Schneide {len(bereiche)} Song-Bereich(e) aus ({sum(e - a for a, e in bereiche):.1f} s) ...")
         try:
-            projekt["song"] = str(ausschnitt.schneiden(CONFIG, Path(projekt["song_original"]), bereiche, BASIS / "daten" / "ausschnitte"))
+            projekt["song"] = str(ausschnitt.schneiden(CONFIG, Path(projekt["song_original"]), bereiche, DATEN / "daten" / "ausschnitte"))
             if projekt.get("gesang"):
                 projekt["gesang_original"] = projekt["gesang"]
                 projekt["gesang"] = str(ausschnitt.schneiden(CONFIG, Path(projekt["gesang_original"]), bereiche,
-                                                             BASIS / "daten" / "ausschnitte"))
+                                                             DATEN / "daten" / "ausschnitte"))
         except RuntimeError as e:
             raise MaestroFehler(str(e)) from e
         melden("Maestro bekommt nur die gewählten Abschnitte als Song.")
@@ -548,14 +556,26 @@ def plan_erstellen(eingabe: dict) -> None:
     if projekt.get("art") == "kurzfilm" or requisiten.kompakt(projekt):
         projekt["einblendungen"] = drehbuch.texte(projekt.get("szenen", ""))
         struktur = drehbuch.zerlegen(projekt.get("szenen", ""), planer.namen(projekt))
-        verteilung, warnungen = drehbuch.verteilen(struktur, fenster)
+        if projekt.get("beats"):
+            import handlung
+            handlung.pruefen(projekt)
+            verteilung, warnungen = handlung.verteilen(projekt,struktur,fenster), []
+        else:
+            verteilung, warnungen = drehbuch.verteilen(struktur, fenster)
         projekt["dialog_plan"] = {str(k): v for k, v in verteilung.items()}
         anzahl = sum(len(v) for v in verteilung.values())
         if anzahl:
             melden(f"Drehbuch: {len(struktur)} Szenen, {anzahl} Dialogzeilen auf die Clips verteilt.")
         for w in warnungen:
             melden("Achtung: " + w)
-    projekt["hybrid"]=dialogplan.aktiv(projekt)
+    projekt.pop("dynamik",None)
+    import handlung
+    projekt["hybrid"]=dialogplan.aktiv(projekt) or bool(projekt.get("beats"))
+    if projekt.get("beats"):
+        handlung.pruefen(projekt)
+        handlung.budget(projekt)
+        for w in projekt["zeitbudget"]:
+            melden(w["text"])
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
     if projekt.get("planer") in claude_bruecke.ZIELE:
         ziel = projekt["planer"]
@@ -566,7 +586,7 @@ def plan_erstellen(eingabe: dict) -> None:
         melden(f"Auftrag für {name} ist fertig: kopieren, bei {name} einfügen und die Antwort hier wieder einfügen.")
         return
     konzept_entwerfen(projekt)
-    if not CONFIG.get("konzept_pruefen", True):
+    if not projekt["hybrid"] and not CONFIG.get("konzept_pruefen", True):
         prompts_schreiben(None)
 
 
@@ -578,6 +598,23 @@ def konzept_entwerfen(projekt: dict) -> None:
         text=dialogplan.auftrag(projekt)
         antwort=ollama().json_chat("Follow the response schema.",text,dialogplan.schema(),temperatur=0,max_ausgabe=4000)
         dialogplan.entwurf(projekt,antwort)
+        import dynamik, sprache, eingaben_en
+        try:
+            projekt["konzept"]["motive"]=eingaben_en.motive(ollama(),projekt["konzept"]["motive"])
+            projekt["requisit_namen"]={de:en for de,_,en in (z.partition(" = a single ") for z in projekt["konzept"]["motive"]) if en.strip()}
+        except (ValueError, OllamaFehler):
+            pass   # die Prüfung nennt den fehlenden Namen
+        eingaben_en.deutsche_namen(ollama(),projekt)
+        if projekt.get("beats") and all(a.get("quelle") for a in projekt["beats"]):
+            # Automatische Liste: Bewegungen stehen fest. Kamera kommt aus dem Szenenbaukasten.
+            projekt["dynamik"]={}
+            planer.projekt_speichern(projekt)
+            return
+        try:
+            projekt["dynamik"]=dynamik.planen(projekt,ollama(),CONFIG,melden)
+        except (ValueError, KeyError, OllamaFehler) as e:
+            melden(("Check actions manually: " if sprache.englisch() else "Handlungen manuell prüfen: ")+str(e))
+            projekt["dynamik"]=dynamik.lesen(projekt,{})
         planer.projekt_speichern(projekt)
         return
     if not ollama().erreichbar():
@@ -600,7 +637,7 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
         raise MaestroFehler("Song nicht gefunden.")
     schluessel = hashlib.sha256(pfad.read_bytes()[:2_000_000] + str(pfad.stat().st_size).encode()
                                 + (liedtext or "").encode("utf-8") + (gesang or "").encode()).hexdigest()[:16]
-    cache = BASIS / "daten" / "abschnitte" / f"{schluessel}.json"
+    cache = DATEN / "daten" / "abschnitte" / f"{schluessel}.json"
     if cache.is_file():
         SONG_ANALYSE[song] = json.loads(cache.read_text(encoding="utf-8"))
         melden(f"Abschnitte aus dem Zwischenspeicher: {len(SONG_ANALYSE[song]['abschnitte'])}.")
@@ -637,6 +674,8 @@ def claude_uebernehmen(text: str, ziel=None) -> None:
         projekt.update(ki_ziel=ziel, planer=ziel, claude_auftrag=projekt["konzept_auftraege"][ziel])
     if projekt.get("hybrid"):
         dialogplan.entwurf(projekt,claude_bruecke.json_lesen(text))
+        import eingaben_en
+        eingaben_en.deutsche_namen(ollama(),projekt)
         planer.projekt_speichern(projekt)
         return
     daten = claude_bruecke.antwort_lesen(text)
@@ -663,6 +702,13 @@ def prompts_schreiben(konzept_neu_daten) -> None:
         fenster = neu
         projekt.update(_kontext=kontext, fenster=fenster, context_id=kontext["context_id"])
     if projekt.get("hybrid"):
+        import handlung
+        handlung.pruefen(projekt)
+        if projekt.get("beats"):
+            handlung.budget(projekt)
+            for w in projekt["zeitbudget"]:
+                if w.get("hart",w["rot"]):
+                    raise ValueError(w["text"])
         projekt.update(dialogplan.pruefen(projekt,konzept_neu_daten or {}))
         prompts=[planer.kurzfilm_nachbearbeiten({},projekt,f) for f in fenster]
         for f,clip in zip(fenster,prompts):
@@ -737,6 +783,13 @@ def umbenennen(projekt, wahl):
             clip[feld] = "".join(teile)
     if not funde:
         raise ValueError("Requisitenname nicht im Prompt gefunden.")
+    for a in projekt.get("beats",[]):
+        for feld in ("en","ziel","blick","ende"):
+            if a.get(feld):
+                a[feld]=rx.sub(neu,a[feld])
+    for row in (projekt.get("dynamik") or {}).get("regie",[]):
+        for feld in ("vor","nach"):
+            row[feld]=rx.sub(neu,row[feld])
     projekt["requisit_namen"] = {**(projekt.get("requisit_namen") or {}),de:neu}
     k = dict(projekt.get("konzept") or {})
     zeilen = []

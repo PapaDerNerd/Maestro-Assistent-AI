@@ -2,6 +2,23 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.3.0 (23.12.2026)
+
+- Kurzfilme lassen sich nahtlos rendern. Jeder Clip beginnt mit dem letzten Bild des vorigen. Du wählst, ob der Assistent nach jedem Clip auf dich wartet oder alles durchlaufen lässt. Am Ende schneidet er den Film zusammen.
+- Im fertigen nahtlosen Film lässt sich ein einzelner Clip neu drehen, auf Wunsch mit geändertem Prompt. Die anderen Clips bleiben.
+- Stimmen angleichen: Im fertigen Kurzfilm bekommt jede Figur mit Stimmprobe in allen Clips dieselbe Stimme. Figuren ohne Stimmprobe kannst du eine Stimme in Worten geben.
+- Die KI bereitet die Bewegungen aus deinem Drehbuch in Easy selbst vor und fragt nur bei Stellen nach, die sie nicht lesen konnte. Reihenfolge und Dialoge kommen direkt aus dem Drehbuch. Die ausführliche Liste bleibt in der Profi-Ansicht.
+- Figuren erscheinen seltener doppelt. Der Prompt nennt pro Figur genau einen Auftritt. Wer am Anfang sitzt, sitzt schon im ersten Bild. Wer sich setzt oder geht, bleibt auch danach am richtigen Platz.
+- Ortswechsel nach draußen: Verlassen alle Figuren ein Gebäude und geht es draußen weiter, beginnt dort ein eigener Clip. Ein Bild von außen ist nicht nötig. Bitte dafür „Nahtlos“ wählen.
+- Positionen halten von Clip zu Clip: gleiche Bildseite, gleicher Platz hinter der Theke, getauschte Teile bleiben getauscht. In Schritt 6 kannst du links oder rechts wählen.
+- Weitere Figuren aus dem Drehbuch ohne Bild stehen in Schritt 8 bei den Nebenfiguren. Dort legst du ihr Aussehen auf Deutsch fest.
+- Ausrüstung, eigenen Ort, Positionen und Ortsplan kannst du auf Deutsch eintragen. Unter englischen Angaben im Ortsplan steht die deutsche Übersetzung.
+- Der Konzept-Schritt zeigt in Easy nur noch eine kurze Zusammenfassung. Alle Felder stehen unter „Details ändern“. Ein übernommenes Konzept lässt sich wieder öffnen.
+- Galerie und Bildauswahl haben Reiter für Videos, Personen, Orte, Gegenstände und Sonstiges. Neue Bilder werden vorsortiert und erscheinen ohne F5.
+- In der Werkstatt lassen sich auch Ortsbilder bearbeiten, ohne dass eine fremde Figur hineingerät.
+- Beim Rendern von Testclip, Film und Nachdreh erscheint ein Sperrfenster mit Laufzeit und Restzeit. Du kannst es ausblenden und den Render von Testclip oder Film dort abbrechen.
+- Fester Datenordner: einmal in den Einstellungen einrichten, danach findet jede neue Version Projekte und Einstellungen von selbst.
+
 ## 2.2.2 (22.12.2026)
 
 Kurze Dialogzeilen berücksichtigen die Projektsprache. Die Promptprüfung bietet eine Korrektur pro Sprachmarke an.

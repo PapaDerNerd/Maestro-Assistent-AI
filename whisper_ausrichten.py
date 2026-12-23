@@ -10,6 +10,8 @@ import os
 import sys
 import time
 
+import datenordner
+
 GEFUNDENE_CUDA_QUELLE = ""
 
 
@@ -20,9 +22,9 @@ def cuda_bibliotheken_einbinden(maestro_app: str = "") -> str:
     if os.name != "nt":
         return ""
     quellen = []
-    eigene = os.path.join(os.path.dirname(os.path.abspath(__file__)), "cuda-libs", "nvidia")
-    for ordner in glob.glob(os.path.join(eigene, "*", "bin")):
-        quellen.append(("cuda-libs (Maestro Assistent AI)", ordner))
+    for basis in dict.fromkeys((str(datenordner.ORDNER), str(datenordner.APP))):
+        for ordner in glob.glob(os.path.join(basis, "cuda-libs", "nvidia", "*", "bin")):
+            quellen.append(("cuda-libs (Maestro Assistent AI)", ordner))
     for basis in sys.path:
         for ordner in glob.glob(os.path.join(basis, "nvidia", "*", "bin")):
             quellen.append(("pip-Pakete (nvidia-*)", ordner))
@@ -57,7 +59,7 @@ def modell_pfad(modell):
     if os.path.isdir(modell):
         return modell
     from faster_whisper.utils import download_model
-    ziel = os.path.join(os.path.dirname(os.path.abspath(__file__)), "modelle", "whisper", modell)
+    ziel = os.path.join(str(datenordner.ORDNER), "modelle", "whisper", modell)
     fertig = os.path.join(ziel, "model.bin")
     if not os.path.isfile(fertig):
         melden(info=f"Lade Whisper-Modell '{modell}' herunter (einmalig, ca. 1,5 GB) ...")

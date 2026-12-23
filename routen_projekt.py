@@ -73,7 +73,12 @@ def _projekt_rendert() -> bool:
     return AKTUELL.get("status") == "rendert" or (AKTUELL.get("nachdreh") or {}).get("status") == "rendert"
 
 
+_fortschritt = {}
+
+
 def get(h, url):
+    if url.path=="/api/handlung_status":
+        return h._json(_fortschritt.copy())
     if url.path == "/api/gegenstaende":
         return h._json({"liste": gegenstaende_liste(), "abgelehnt": bool(AKTUELL.get("gegenstaende_abgelehnt"))})
     if url.path == "/api/ortsplan":   # v1.30.0
@@ -112,18 +117,50 @@ def get(h, url):
 
 
 def post(h, url, body):
-    if url.path in ("/api/kulisse", "/api/ki_regie"):
+    if url.path == "/api/deutsch":   # deutsche Lesehilfe zu englischen Angaben
+        texte = body.get("texte") if isinstance(body.get("texte"), list) else []
+        # Während eines Renders oder einer Aufgabe gehört der Grafikspeicher Maestro
+        frei = not (_projekt_rendert() or render.TEST.get("status") == "rendert") and ARBEIT.acquire(blocking=False)
+        try:
+            return h._json({"deutsch": kulisse.deutsch(texte, ollama() if frei else None)})
+        except (OllamaFehler, OSError):
+            return h._json({"deutsch": kulisse.deutsch(texte, None)})
+        finally:
+            if frei:
+                ARBEIT.release()
+    if url.path in ("/api/kulisse", "/api/ki_regie") or (url.path=="/api/handlung" and body.get("analyse")):
         if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
             return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
         try:
-            if url.path == "/api/kulisse":
+            if url.path=="/api/handlung":
+                import handlung, kurzregie
+                def melden_aktion(i,n):
+                    _fortschritt.update(i=i,n=n,token=body.get("fortschritt"))
+                try:
+                    if body.get("gruendlich"):
+                        daten=dict(beats=handlung.vorschlag(ollama(),body,melden_aktion))
+                    elif body.get("zeile"):
+                        import requisiten
+                        z=body["zeile"]
+                        sz=handlung.struktur(body)
+                        obj=requisiten.inventar(body)
+                        neu=kurzregie.einzeln(ollama(),z["text"],sz[z["szene"]-1]["text"],z["szene"],body.get("namen") or [],
+                            [handlung.drehbuch._rede_norm(d["text"]) for x in sz for d in x["dialoge"]],
+                            {o.de:o.en for o in obj.values() if o.en and o.genannt(z["text"])})
+                        daten=dict(zeile=dict(neu,id=z["id"],nach=z["nach"],voraus=z.get("voraus",[]),quelle=z.get("quelle") or "hand"))
+                    else:
+                        beats,ruhend=kurzregie.planen(ollama(),body,melden_aktion)
+                        daten=dict(beats=beats,ruhend=ruhend)
+                finally:
+                    _fortschritt.clear()
+            elif url.path == "/api/kulisse":
                 daten = kulisse.vorschlag(body, CONFIG.get("medien_ordner"), ollama, ollama_bild)
             elif body.get("ziel") in claude_bruecke.ZIELE:
                 daten = ki_regie.kopieren(body)
             else:
                 daten = ki_regie.analysieren(body, ollama(), ollama_bild(), CONFIG)
             code = 200
-        except (ValueError, OllamaFehler, OSError) as exc:
+        except (ValueError, OllamaFehler, OSError, TypeError, KeyError) as exc:
             daten, code = {"fehler": str(exc)}, 400
         finally:
             ARBEIT.release()
@@ -319,6 +356,12 @@ def post(h, url, body):
             return h._json({"aussehen": text})
         if len(text) > steckbrief.MAX_LAENGE:
             return h._json({"fehler": f"Bitte kürzer (höchstens {steckbrief.MAX_LAENGE} Zeichen)."}, 400)
+        import eingaben_en
+        if text and (eingaben_en.prompt_sprache.deutsch(text) or re.search("[äöüß]", text, re.I)):
+            try:
+                text = steckbrief._einzeln_sichern(name, eingaben_en.phrase(ollama(), "look", text))
+            except (OllamaFehler, OSError, ValueError) as e:
+                return h._json({"fehler": f"Ollama: {e}"}, 500)
         if text:
             eigen[name] = text
         else:
@@ -365,10 +408,19 @@ def post(h, url, body):
             n = neu.get(str(b.get("pfad")))
             if not n:
                 continue
-            for feld in ("steckbrief", "mikro", "pronomen"):
+            if "stimme" in n and str(n["stimme"] or "") != str(b.get("stimme") or ""):   # für „Stimmen angleichen“ am fertigen Film
+                b["stimme"] = str(n["stimme"] or "")
+                geaendert.append(f"{b.get('label')}: Stimmprobe")
+            for feld in ("steckbrief", "mikro", "pronomen", "ausruestung", "dabei", "stimmtext"):
                 if feld not in n:
                     continue
                 wert_neu = planer.eine_zeile(n.get(feld))
+                if feld in ("ausruestung", "stimmtext") and wert_neu:
+                    import eingaben_en
+                    try:
+                        wert_neu = eingaben_en.phrase(ollama(), "voice" if feld == "stimmtext" else "equipment", wert_neu)
+                    except (ValueError, OllamaFehler):
+                        continue   # beim Tippen nicht stören, spätestens der neue Plan übersetzt
                 if feld == "pronomen" and wert_neu not in ("","his","her","their"):
                     continue
                 if feld == "mikro" and wert_neu not in ("", "kein", "hand", "staender"):
@@ -408,6 +460,23 @@ def post(h, url, body):
             return h._json(briefing.antwort_lesen(body.get("text", "")))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
+    if url.path in ("/api/handlung_auftrag","/api/handlung_antwort"):
+        import handlung_chat
+        try:
+            if url.path.endswith("_auftrag"):
+                return h._json(dict(auftrag=handlung_chat.auftrag(body)))
+            return h._json(dict(beats=handlung_chat.lesen(body)))
+        except (ValueError,TypeError,KeyError,AttributeError) as e:
+            return h._json({"fehler":str(e)},400)
+    if url.path == "/api/handlung":
+        import handlung
+        try:
+            handlung.pruefen(body,entwurf=True)
+            rede=[d for s in handlung.struktur(body) for d in s["dialoge"]]
+            info,rot=handlung.zeit(body["beats"],rede,float(body.get("dauer") or 10))
+            return h._json(dict(info=info,rot=rot,dauer=handlung.schaetzung(body["beats"],rede)))
+        except (ValueError,TypeError,KeyError,OllamaFehler) as e:
+            return h._json({"fehler":str(e)},400)
     if url.path == "/api/drehbuch_umschreiben":
         text = (body.get("text") or "").strip()
         if len(text) < 10:
@@ -421,8 +490,13 @@ def post(h, url, body):
             return h._json({"fehler": str(e)}, 500)
     if url.path == "/api/plan":
         try:
+            import handlung, eingaben_en
+            eingaben_en.besetzung(ollama(), body.get("bilder"))
+            if any(body.get(k) for k in kulisse.FELDER):
+                eingaben_en.ortsplan(ollama(), body)
+            handlung.pruefen(body)
             kulisse.pruefen(body)
-        except ValueError as exc:
+        except (ValueError, OllamaFehler) as exc:
             return h._json({"fehler": str(exc)}, 400)
         import baukasten
         if konflikt := baukasten.konflikt(body):
@@ -454,10 +528,11 @@ def post(h, url, body):
         if AKTUELL.get("status") != "konzept_wartet" and not AKTUELL.get("konzept"):
             return h._json({"fehler": "Kein Konzept vorhanden."}, 400)
         if AKTUELL.get("hybrid"):
-            import dialogplan
+            import dialogplan, eingaben_en
             try:
+                eingaben_en.konzept(ollama(), body.get("konzept") or {})
                 dialogplan.pruefen(AKTUELL,body.get("konzept") or {})
-            except ValueError as e:
+            except (ValueError, OllamaFehler) as e:
                 return h._json({"fehler":str(e)},400)
         ok = im_hintergrund("prompts", prompts_schreiben, body.get("konzept"))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
@@ -469,7 +544,7 @@ def post(h, url, body):
         return h._json(SONG_ANALYSE.get(body.get("song", "")) or {"abschnitte": []})
     if url.path == "/api/test_pruefen":
         ok = im_hintergrund("test", testlauf_vorbereiten, int(body.get("clip") or 1), bool(body.get("kurz")),
-                            str(body.get("aufloesung") or ""), body.get("self_refiner"), body.get("seed"))
+                            str(body.get("aufloesung") or ""), body.get("self_refiner"), body.get("seed"), body.get("zeit_ok",""))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/test_starten":
         try:
@@ -521,13 +596,13 @@ def post(h, url, body):
             return h._json({"fehler": "Abbrechen nur nach Bestätigung."}, 400)
         import render as _render
         try:
-            return h._json({"ok": True, "maestro": _render.abbrechen(AKTUELL)})
+            return h._json({"ok": True, "maestro": _render.test_abbrechen() if body.get("test") else _render.abbrechen(AKTUELL)})
         except MaestroFehler as e:
             return h._json({"fehler": str(e)}, 400)
     if url.path == "/api/rendern":
         if body.get("bestaetigt") is not True:
             return h._json({"fehler": "Rendern nur nach ausdruecklicher Freigabe."}, 400)
-        ok = im_hintergrund("rendern", rendern, str(body.get("prepared_id") or ""))
+        ok = im_hintergrund("rendern", rendern, str(body.get("prepared_id") or ""),body.get("zeit_ok",""))
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/darsteller_speichern":
         try:

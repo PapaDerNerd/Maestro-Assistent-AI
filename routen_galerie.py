@@ -3,6 +3,7 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import bildgruppen
 import einblendung
 import galerie
 import grafik
@@ -11,7 +12,7 @@ import werkstatt
 from mcp_client import MaestroFehler
 from ollama_client import OllamaFehler
 from urllib.parse import parse_qs
-from zustand import AKTUELL, BASIS, CONFIG, mcp, melden, ollama
+from zustand import AKTUELL, CONFIG, DATEN, mcp, melden, ollama
 
 
 NICHT = object()   # "Route gehoert nicht zu diesem Modul"
@@ -29,7 +30,11 @@ def get(h, url):
                 meine[str(p["job_id"])] = p.get("name", name)
                 titel[str(p["job_id"])] = {int(c["nr"]): c.get("label") or c.get("abschnitt") or ""
                                            for c in (p.get("clips_anzeige") or []) if str(c.get("nr", "")).isdigit()}
-        return h._json(galerie.liste(CONFIG, meine, clip_titel=titel))
+            if p.get("kette"):
+                meine.update({str(v["job_id"]): p.get("name", name) for v in p.get("nachdreh_verlauf") or [] if v.get("job_id")})
+        daten = galerie.liste(CONFIG, meine, clip_titel=titel)
+        bildgruppen.ausgabe(daten["dateien"])
+        return h._json(daten)
     if url.path == "/api/zeitleiste":
         return h._json(grafik.zeitleiste(CONFIG, AKTUELL))
     if url.path == "/api/clipbild":
@@ -59,7 +64,7 @@ def post(h, url, body):
             ziel = einblendung.einblenden(CONFIG, quelle, body.get("text", ""), body.get("position", "unten"),
                                           None if start in (None, "") else float(start),
                                           float(body.get("dauer") or 3), body.get("farbe", "weiss"),
-                                          body.get("groesse", "mittel"), BASIS / "daten" / "tmp")
+                                          body.get("groesse", "mittel"), DATEN / "daten" / "tmp")
         except (einblendung.EinblendFehler, ValueError, OSError) as e:
             return h._json({"fehler": str(e)}, 500)
         return h._json({"ok": True, "name": ziel.name})
@@ -69,6 +74,14 @@ def post(h, url, body):
             if aktion in ("stimme", "bild", "neues_bild") and werkstatt.ZUSTAND.get("status") == "laeuft":
                 return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
             return werkstatt_aktion(h, aktion, body)
+    if url.path == "/api/bildgruppe":
+        namen = body.get("namen")
+        try:
+            if body.get("bereich") == "medien" and isinstance(namen, list):
+                namen = [k for k in (bildgruppen.schluessel(CONFIG["medien_ordner"], str(n)) for n in namen) if k]
+            return h._json({"ok": True, "anzahl": bildgruppen.setzen(body.get("bereich"), namen, body.get("gruppe"))})
+        except (ValueError, OSError) as e:
+            return h._json({"fehler": str(e)}, 400)
     if url.path == "/api/galerie_loeschen":
         try:
             return h._json(galerie.loeschen(CONFIG, body.get("name", "")))
@@ -105,7 +118,7 @@ def werkstatt_aktion(h, aktion: str, body: dict):
             return h._json(werkstatt.bild_pruefen(mcp(), ollama(), CONFIG, body.get("quelle", ""),
                                                      body.get("wunsch", ""), body.get("name", ""),
                                                      bool(body.get("referenz", True)), body.get("modell", ""), melden,
-                                                     body.get("anweisung", "")))
+                                                     body.get("anweisung", ""), ort=bool(body.get("ort"))))
         if aktion == "starten":
             return h._json(werkstatt.starten(mcp(), ollama(), body.get("prepared_id")))
         if aktion == "status":

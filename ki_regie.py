@@ -249,7 +249,9 @@ def mit_drehbuch(text, daten, bilder, regel):
     format_["required"].append("kamera")
     format_["properties"]["kamera"].update(minItems=len(szenen), maxItems=len(szenen))
     settings = daten.get("scene_settings")
-    auftrag = regel + """The screenplay in szenen is authoritative. Never rewrite it. Select one camera
+    auftrag = regel + """Check that attempts, physical limitations, payoff, later arrivals and silent reactions survive.
+Flag held accessories that obstruct a scripted gesture and insufficient time for visible actions.
+The screenplay in szenen is authoritative. Never rewrite it. Select one camera
 code per scene in order, respecting explicit directions. Default to medium framing, never wide unless requested. Spoken lines are not separate scenes.
 The kamera array contains one primary code per scene. The shots array follows takte exactly,
 one shot per spoken line. Parentheses after speaker names indicate delivery only. Never include these cues in speech or change them. Keep silent actions in sequence within adjacent dialogue shots.

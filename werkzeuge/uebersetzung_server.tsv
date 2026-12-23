@@ -780,3 +780,140 @@ Bitte Ortsplan und Gegenstände vollständig auf Englisch eintragen oder überse
 Unvollständige Antwort von Ollama.	Incomplete response from Ollama.
 Bitte ein Ortsbild im Medienordner wählen.	Choose a location image in the media folder.
 {} steht {} dem {}	{} stands {} the {}
+Handlungsbogen und Pointe prüfen	Analysing story and payoff
+Ungültige Szenenliste.	Invalid scene list.
+Szenennummern prüfen.	Check scene numbers.
+KI-Antwort fehlt. Handlung prüfen.	Missing AI response. Check actions.
+Regie ab Szene 	Directing scene
+Szene {} · {} – Bitte nur englische Handlungen eintragen.	Scene {} · {} – English actions only.
+Szene {} · Handlung fehlt oder geändert: 	Scene {} · Action missing or edited:
+Handlungen manuell prüfen: 	Check actions manually:
+Handlungsprüfung · 	Checking actions ·
+Handlungsprüfung nicht verfügbar.	Action review unavailable.
+ · möglicher Schnitt nach {}	 · possible cut after {}
+Text zu lang für einen Durchgang. Handlungsliste manuell anlegen.	Too long for one pass. Enter actions manually.
+Keine Handlungen erkannt.	No actions detected.
+Handlungsliste zum aktuellen Drehbuch bestätigen.	Confirm actions for this script.
+Szene oder Dialogzeile fehlt.	Missing scene or line.
+Reihenfolge der Handlungen prüfen.	Check action order.
+Ungültige Handlung.	Invalid action.
+Handlung und englische Bewegung prüfen.	Check action and English movement.
+Sprache {} s, gesamt ca. {} s bei {} s. Vorschlag {} Clips	Speech {} s, estimated total {} s in {} s. Consider {} clips
+Handlungen und Clipzuordnung prüfen.	Check actions and clip assignment.
+Ungültige oder doppelte ID.	Invalid or duplicate ID.
+Voraussetzung {} fehlt, ist optional oder kommt zu spät.	Prerequisite {} missing, optional or too late.
+ – fehlt, geändert oder verschoben.	 – missing, changed or moved.
+Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.	More clips than beats. Split scenes or shorten the film.
+Bestätigte Handlungen erfordern den vollständigen Clip.	Confirmed actions require the full clip.
+Szene {} fehlt oder ist doppelt.	Scene {} missing or duplicated.
+Ollama hat die Ausgabe am Tokenlimit abgeschnitten.	Ollama output truncated.
+Ungültiges JSON von Ollama.	Invalid JSON from Ollama.
+Bitte die Handlungsliste ergänzen und bestätigen.	Complete and confirm the action list.
+Zeitbedarf prüfen.	Check action duration.
+Konkrete Bewegung fehlt.	Missing concrete movement.
+Ungültige Handlungsliste.	Invalid action list.
+Platzhalter statt Bewegung prüfen.	Replace the action placeholder.
+Clip fehlt.	Missing clip.
+Sprecher und Dialogfolge mit dem Original abgleichen.	Check speakers and dialogue order against the original.
+Übergabe	Transfer
+Figur und kurzen positiven Zustand prüfen.	Check actor and short positive state.
+Zustand fehlt · 	Missing state ·
+Requisit, Geber und Ziel prüfen.	Check prop, giver and destination.
+Besitzwechsel prüfen.	Check ownership change.
+Handlungsliste fehlt.	Missing action list.
+Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.	Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.
+Der Gegenstand „{}“ braucht in der Projektliste einen kurzen englischen Namen, z. B. {} = a single red cup.	Prop “{}” needs a short English name in the project list, e.g. {} = a single red cup.
+Testlauf auf Wunsch abgebrochen	Test run cancelled on request
+Testclip auf Wunsch abgebrochen.	Test clip cancelled on request.
+{} hat noch kein Aussehen. Bitte unter „Nebenfiguren“ eintragen und den Plan erneut prüfen lassen.	{} has no look yet. Please enter it under “Supporting characters” and check the plan again.
+{} has no look yet. Please enter it under “Supporting characters” and check the plan again.	{} has no look yet. Please enter it under “Supporting characters” and check the plan again.
+{} links im Bild	{} is on the left side of the frame
+{} rechts im Bild	{} is on the right side of the frame
+Das letzte Bild des vorigen Clips ließ sich nicht lesen.	Could not read the last frame of the previous clip.
+Could not read the last frame of the previous clip.	Could not read the last frame of the previous clip.
+Die erste Zeile mit <Picture 1> und die Feldnamen müssen stehen bleiben.	Keep the first line with <Picture 1> and the field names.
+Keep the first line with <Picture 1> and the field names.	Keep the first line with <Picture 1> and the field names.
+Der gesprochene Text muss unverändert bleiben.	Keep the spoken lines unchanged.
+Keep the spoken lines unchanged.	Keep the spoken lines unchanged.
+Nahtlos anschließen geht nur bei Kurzfilmen, denn der Song steuert hier keine Lippen.	Seamless clips work for short films only, because a song cannot drive the lips here.
+Seamless clips work for short films only, because a song cannot drive the lips here.	Seamless clips work for short films only, because a song cannot drive the lips here.
+This project has not been rendered yet.	This project has not been rendered yet.
+Dieser Clip hat keinen Vorgänger.	This clip has no previous clip.
+This clip has no previous clip.	This clip has no previous clip.
+Es läuft schon ein Nachdreh.	A retake is already running.
+A retake is already running.	A retake is already running.
+Der Clip ist zu lang für ein Startbild (höchstens 14 Sekunden).	The clip is too long for a start image (14 seconds at most).
+The clip is too long for a start image (14 seconds at most).	The clip is too long for a start image (14 seconds at most).
+Bitte den Clip zuerst auswählen.	Please choose the clip first.
+Please choose the clip first.	Please choose the clip first.
+Approval expired. Please check again.	Approval expired. Please check again.
+Maestro is busy. Please wait until the current job has finished.	Maestro is busy. Please wait until the current job has finished.
+Nahtlos an den vorigen Clip angeschlossen	Continued seamlessly from the previous clip
+Continued seamlessly from the previous clip	Continued seamlessly from the previous clip
+Clip {} wird nahtlos angeschlossen	Clip {} is being continued seamlessly
+Clip {} is being continued seamlessly	Clip {} is being continued seamlessly
+Maestro würde den Prompt nicht vollständig übernehmen. Es wurde nichts gerendert.	Maestro would not use the complete prompt. Nothing was rendered.
+Maestro would not use the complete prompt. Nothing was rendered.	Maestro would not use the complete prompt. Nothing was rendered.
+Nahtlos rendern geht nur bei Kurzfilmen.	Seamless rendering works for short films only.
+Nahtlos rendern braucht mindestens zwei Clips.	Seamless rendering needs at least two clips.
+Clip {} ist fertig.	Clip {} is finished.
+Clip {} is finished.	Clip {} is finished.
+Der Film wird zusammengeschnitten …	Joining the film …
+Maestro hat zu deinem Modell kein installiertes Modell für Startbilder. Bitte in Maestro „H3 Fused 4-Step“ laden.	Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.
+Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.	Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.
+Dieser Film wird nicht nahtlos gerendert.	This film is not rendered seamlessly.
+Dieser Clip kann noch nicht gerendert werden.	This clip cannot be rendered yet.
+Maestro würde diesen Clip in {} statt {} rendern. Es wurde nichts gestartet.	Maestro would render this clip at {} instead of {}. Nothing was started.
+Clip {} läuft noch in Maestro, ich warte weiter …	Clip {} is still running in Maestro, waiting …
+Clip {} is still running in Maestro, waiting …	Clip {} is still running in Maestro, waiting …
+Alle Clips sind fertig. Ich schneide den Film zusammen …	All clips are finished. Joining the film …
+Film wird nahtlos gerendert	Rendering the seamless film
+Clip {} ist fertig. Bitte ansehen.	Clip {} is finished. Please review it.
+Clip {} is finished. Please review it.	Clip {} is finished. Please review it.
+Ein Clip ist fehlgeschlagen	A clip failed
+Alle Clips sind fertig	All clips are finished
+Zu lang für ein Startbild (höchstens 14 Sekunden): Clip 	Too long for a start image (14 seconds at most): clip 
+Der Prompt lässt sich hier nur bei nahtlosen Clips ändern.	Only prompts of seamless clips can be edited here.
+Clip {} von {}: 	Clip {} of {}: 
+Clip {} of {}: 	Clip {} of {}: 
+Rendern abgebrochen. Fertige Clips bleiben erhalten.	Rendering cancelled. Finished clips are kept.
+Neu im Bild: 	New in the picture: 
+Der Clip ist länger als 14 Sekunden.	The clip is longer than 14 seconds.
+Maestro meldet den Clip als fertig, nennt aber keine Datei.	Maestro reports the clip as finished but names no file.
+Start mit Referenzbildern …	starting with reference images …
+Start mit dem letzten Bild des vorigen Clips …	starting with the last frame of the previous clip …
+Maestro hat den Clip nicht fertig gerendert.	Maestro did not finish the clip.
+Dieser Film ist nahtlos gerendert. Nutze „Ab hier neu“ beim Clip.	This film was rendered seamlessly. Use “Redo from here” on the clip.
+This film was rendered seamlessly. Use “Redo from here” on the clip.	This film was rendered seamlessly. Use “Redo from here” on the clip.
+Maestro kennt hier nur einzelne Clips. Bitte „Video neu zusammenschneiden“ benutzen.	Maestro only knows single clips here. Please use “Re-cut video”.
+Maestro only knows single clips here. Please use “Re-cut video”.	Maestro only knows single clips here. Please use “Re-cut video”.
+Das geht hier nicht, solange der Film nahtlos gerendert wird.	This is not available while the film is rendered seamlessly.
+Es laeuft schon ein Rendern.	A render is already running.
+Clip {} gestartet	Clip {} started
+Dieser Clip lässt sich wegen seiner Länge nicht einzeln erneuern. Nutze „Ab hier neu“.	This clip cannot be redone on its own because of its length. Use “Redo from here”.
+This clip cannot be redone on its own because of its length. Use “Redo from here”.	This clip cannot be redone on its own because of its length. Use “Redo from here”.
+nur dieser Clip, Anfang und Ende bleiben gleich …	only this clip, keeping its first and last frame …
+Das erste Bild des Clips ließ sich nicht lesen.	Could not read the first frame of the clip.
+Stimme von {} wird angeglichen …	Matching the voice of {} …
+Der Stimmentausch dauert zu lange. Bitte in Maestro nachsehen.	The voice change takes too long. Please check Maestro.
+Ton wird zusammengesetzt …	Assembling the audio …
+Der Film hat keinen lesbaren Ton.	The film has no readable audio.
+Es gibt noch keinen fertigen Film.	There is no finished film yet.
+Die Zeiten müssen aufsteigen und im Film liegen.	Times must ascend and lie within the film.
+Maestro hat den Stimmentausch nicht angenommen: 	Maestro did not accept the voice change: 
+Der Ton ließ sich nicht zusammensetzen: 	Could not assemble the audio: 
+Stimme von {} wird angeglichen. Beim ersten Mal lädt Maestro dafür Modelle herunter …	Matching the voice of {}. Maestro downloads models for this the first time …
+Keine sprechende Figur hat eine Stimmprobe. Ordne sie bei der Besetzung zu.	No speaking character has a voice sample. Assign one in the cast.
+Der Stimmentausch ist fertig, aber die Datei fehlt.	The voice change finished but its file is missing.
+Der Film hat sich geändert. Bitte die Seite neu laden.	The film has changed. Please reload the page.
+Clip {} wird neu gerendert	Rendering clip {} again
+Bitte einen vollständigen Pfad angeben, z. B. F:\Maestro Assistent Daten.	Please enter a complete path, e.g. F:\Maestro Assistent Daten.
+Der Datenordner muss außerhalb des Programmordners liegen.	The data folder must be outside the program folder.
+Der Ordner ist nicht leer. Bitte einen neuen oder leeren Ordner wählen.	The folder is not empty. Please choose a new or empty folder.
+Auf dem Laufwerk ist zu wenig Platz.	There is not enough space on the drive.
+Der Ordner lässt sich nicht anlegen: {}	The folder cannot be created: {}
+Kopieren fehlgeschlagen: {}. Deine bisherigen Daten sind unverändert.	Copying failed: {}. Your existing data is unchanged.
+Bitte in den Einstellungen bestätigen.	Please confirm in the settings.
+Der Ort wechselt nach draußen. Dafür braucht der Film mindestens zwei Clips. Bitte den Film länger machen, zum Beispiel 24 Sekunden.	The location changes to the outside. The film needs at least two clips for that. Please make it longer, for example 24 seconds.
+Dieser Clip spielt draußen. Bitte beim Freigeben „Nahtlos“ wählen. Sonst schickt Maestro das Ortsbild von drinnen auch hier mit.	This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.
+This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.	This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.

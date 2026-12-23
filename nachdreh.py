@@ -71,13 +71,13 @@ def vorlage(projekt: dict, index: int) -> dict:
 def letzte_fassung(projekt: dict, index: int) -> dict | None:
     """Letzter fertiger Nachdreh dieses Clips (auch wenn noch nicht uebernommen)."""
     for v in reversed(projekt.get("nachdreh_verlauf") or []):
-        if v.get("clip_index") == index and v.get("status") in ("fertig", "uebernommen") and v.get("dateien"):
+        if v.get("clip_index") == index and v.get("art") != "startbild" and v.get("status") in ("fertig", "uebernommen") and v.get("dateien"):
             return v
     return None
 
 
 def budget_stand(projekt: dict, index: int) -> dict:
-    verlauf = [v for v in projekt.get("nachdreh_verlauf") or [] if v.get("job_id")]
+    verlauf = [v for v in projekt.get("nachdreh_verlauf") or [] if v.get("job_id") and v.get("art") != "startbild"]
     clip = sum(1 for v in verlauf if v.get("clip_index") == index)
     return {"clip_benutzt": clip, "clip_max": MAX_PRO_CLIP, "gesamt_benutzt": len(verlauf), "gesamt_max": MAX_GESAMT}
 

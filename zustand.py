@@ -3,6 +3,7 @@
 Teil des Maestro Assistenten (aus app.py ausgelagert in v1.9.0)."""
 from __future__ import annotations
 
+import datenordner
 import lernzeit
 
 import protokoll
@@ -16,7 +17,7 @@ from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
 
 # Gemeinsame Versionsangabe für Oberfläche, Updater und MCP-Client.
-VERSION = "2.2.2"
+VERSION = "2.3.0"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor
 # Anfragen fremder Webseiten an 127.0.0.1)
@@ -24,7 +25,8 @@ import secrets as _secrets
 TOKEN = _secrets.token_urlsafe(24)
 BASIS = Path(__file__).resolve().parent
 STATIC = BASIS / "static"
-CONFIG_DATEI = BASIS / "config.json"
+DATEN = datenordner.ORDNER   # Einstellungen und Projekte, sonst der Programmordner
+CONFIG_DATEI = DATEN / "config.json"
 LOGS = BASIS / "logs"
 LOGS.mkdir(exist_ok=True)
 
@@ -156,4 +158,5 @@ def oeffentliches_projekt() -> dict:
     namen = requisiten.promptnamen(AKTUELL) if AKTUELL.get("prompts") else {}
     kompakt = (AKTUELL.get("status") == "claude_wartet" and requisiten.kompakt(AKTUELL)
                and any(requisiten.ablauf(AKTUELL,f["index"]) for f in AKTUELL.get("fenster") or []))
-    return {"stimmstatus":drehbuch.stimmstatus(AKTUELL), "kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}
+    import handlung
+    return {"zeitstand":handlung.stand(AKTUELL) if AKTUELL.get("beats") else "", "stimmstatus":drehbuch.stimmstatus(AKTUELL), "kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}

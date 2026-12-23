@@ -210,6 +210,17 @@ input[type=color]{height:38px;padding:3px 4px;cursor:pointer}
 .kiknoepfe .knopf{margin:0;padding:5px 12px;font-size:13px}
 .stilknoepfe{display:flex;gap:6px;flex-wrap:wrap}
 #bilder.ziehen{outline:2px dashed var(--akzent);outline-offset:4px}
+.gruppenreiter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.gruppenreiter button{border:1px solid var(--rand);border-radius:20px;background:var(--feld);color:var(--text);padding:7px 14px;font-size:14px;cursor:pointer}
+.gruppenreiter button span{color:var(--leise);font-size:12px;margin-left:4px}
+.gruppenreiter button[aria-pressed="true"]{border-color:var(--akzent);box-shadow:0 0 0 1px var(--akzent);font-weight:600}
+.gruppenreiter button.ziel{background:var(--akzent);color:#000}
+.gruppenleiste{position:sticky;top:0;z-index:5;padding:8px 12px;border:1px solid var(--akzent);border-radius:8px;background:var(--panel);margin:6px 0}
+.markieren{position:absolute;left:8px;top:8px;z-index:2;width:22px!important;height:22px;margin:0!important;cursor:pointer}
+.bild{padding-bottom:40px}.bild select[data-bildgruppe]{position:absolute;left:6px;bottom:6px;width:calc(100% - 42px);margin:0}
+.bild .markieren{top:auto;left:auto;right:6px;bottom:8px}
+.medium.markiert,.bild.markiert{outline:3px solid var(--akzent);outline-offset:1px}
+.galabschnitt{grid-column:1/-1;display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:17px}
 .bild.neu-import{box-shadow:0 0 0 2px var(--ok)}
 .bild.neu-import>div::before{content:"🆕 "}
 .stilknoepfe button{background:var(--feld);color:var(--text);border:1px solid var(--rand2);border-radius:999px;padding:6px 12px;font-size:13px;cursor:pointer;min-height:34px}
@@ -354,21 +365,43 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 .wsStern{color:var(--akzent)}
 #wsFunktionen{overflow-x:auto}
 #wsFunktionen td{vertical-align:top;overflow-wrap:anywhere;min-width:120px}
-html:has(#arbeitDialog[open]){overflow:hidden}
-#arbeitDialog{box-sizing:border-box;width:min(440px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006;cursor:progress}
-#arbeitDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px);cursor:progress}
-#arbeitTitel{margin:14px 0 8px;font-size:1.35rem}
-#arbeitPhase{font-weight:bold;color:var(--akzent)}
-#arbeitInfo,#arbeitDetail{font-size:.94rem;color:var(--leise);line-height:1.5;margin:12px 0 0}
+html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
+#nahtDialog{box-sizing:border-box;width:min(820px,94vw);max-height:92vh;overflow:auto;padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 20px 70px #0006}
+#nahtTitel,#nahtInfo{text-align:center}
+#ketteWahl{margin:12px 0;padding:12px 16px;border:1px solid var(--akzent);border-radius:12px}
+#ketteWahl legend{font-weight:700;padding:0 6px}
+.ketteZeile{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.ketteZeile input{width:auto;margin-top:4px;flex-shrink:0}
+
+#ketteVideo{display:block;max-width:100%;max-height:60vh;margin:10px 0;border-radius:8px}
+#filmKarte[hidden]{display:none}
+#filmKarte:not([hidden]){border-color:var(--akzent)}
+#stimmenBox:not([hidden])+#ketteKarte:not([hidden]){margin-top:18px;padding-top:14px;border-top:1px solid var(--rand)}
+#ketteVideo[hidden],#stimmenVideo[hidden]{display:none}
+
+#stimmenVideo{display:block;max-width:100%;max-height:60vh;margin:10px 0;border-radius:8px}
+.stimmZeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.stimmZeile input{width:90px}
+#nahtBild{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:8px}
+#arbeitDialog,#renderDialog{box-sizing:border-box;width:min(440px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006}
+#arbeitDialog{cursor:progress}
+#arbeitDialog::backdrop,#renderDialog::backdrop,#nahtDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px)}
+#arbeitDialog::backdrop{cursor:progress}
+#arbeitTitel,#renderTitel,#nahtTitel{margin:14px 0 8px;font-size:1.35rem}
+#arbeitPhase,#renderPhase{font-weight:bold;color:var(--akzent)}
+#arbeitInfo,#arbeitDetail,#renderText{font-size:.94rem;color:var(--leise);line-height:1.5;margin:12px 0 0}
 #arbeitDetail{overflow-wrap:anywhere;max-height:22vh;overflow:auto}
 #arbeitDetail:empty{display:none}
-#arbeitZeit{font:600 1rem monospace;display:inline-flex;align-items:center;gap:12px}
-#arbeitZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}
+#arbeitZeit,#renderZeit{font:600 1rem monospace;display:inline-flex;align-items:center;gap:12px}
+#arbeitZeit::before,#renderZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}
 @keyframes arbeiten{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#arbeitZeit::before{animation:none}}
+@media(prefers-reduced-motion:reduce){#arbeitZeit::before,#renderZeit::before{animation:none}}
 .lookHinweis{border-left:4px solid var(--warn);padding:10px 14px;background:var(--feld);color:var(--text);line-height:1.55}
 #arbeitPrognose:not(:empty){font-size:1.05rem;font-weight:bold;margin:16px 0 6px}
-#arbeitBalken{width:100%;height:12px;accent-color:var(--akzent)}
+#arbeitBalken,#renderFortschritt{width:100%;height:12px;accent-color:var(--akzent)}
+#renderRest:not(:empty){margin:12px 0 0;color:var(--text)}
+#renderFortschritt{margin-top:14px}
+#renderTasten,#renderFrage{margin-top:16px}
 #arbeitBasis,#arbeitProzent{font-size:.87rem;line-height:1.5}
 #arbeitBasis:not(:empty){margin-top:8px}
 #zeitListe{max-height:340px;overflow:auto;overflow-wrap:anywhere}
@@ -387,7 +420,11 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 .kulZeile,.kulBar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
 .kulZeile label,.kulBar select{flex:1 1 155px;min-width:0}
 .kulZeile input{display:block;width:100%;margin-top:5px}
+.kulZeile{align-items:start}
+.kulZeile>button.knopf{margin-top:34px}
+.kulDe{display:block;min-height:1.3em;margin-top:4px;font-size:.9em;color:var(--text)}
 #kulKorrektur>summary{cursor:pointer;color:var(--akzent);padding:12px}
+.beat-kurz{display:flex;gap:.4em;align-items:center;margin:.25em 0}.beat-kurz>span,.beat-kurz>input{flex:1}.beat-kurz .knopf{margin:0;padding:.2em .6em}
 </style>
 </head>
 <body>
@@ -413,6 +450,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 </nav>
 <main>
 
+<dialog id="zuschnittDialog" class="karte" style="max-width:min(92vw,520px)">
+  <h2 id="zuschnittTitel"></h2><p class="hinweis" id="zuschnittText"></p>
+  <canvas id="zuschnittBild" style="display:block;max-width:100%;max-height:50vh;margin:auto;border-radius:8px"></canvas>
+  <input type="range" id="zuschnittHoehe" aria-labelledby="zuschnittTitel">
+  <p class="hinweis" id="zuschnittFehler" role="status"></p>
+  <button type="button" class="knopf" id="zuschnittOk"></button> <button type="button" class="knopf zweit" id="zuschnittZu"></button>
+</dialog>
 <!-- EASY (v1.18.0): geführter Modus. Er baut keine eigenen Felder, sondern holt die vorhandenen Karten
      Schritt für Schritt hierher und legt sie beim Verlassen wieder an ihren Platz zurück. -->
 <section class="seite" id="easy">
@@ -424,6 +468,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   </div>
   <p class="hinweis" id="easyText"></p>
   <div class="easy-hinweis" id="easyLeer" style="display:none"></div>
+  <button type="button" class="knopf zweit" id="konzeptWieder" hidden></button>
   <p class="hinweis" id="easyHw" style="display:none"></p>
   <div id="easyInhalt"></div>
   <div class="easy-nav"><span id="easyDirty" class="ungespeichert"></span>
@@ -508,6 +553,32 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
         <button class="knopf zweit" style="margin:0;display:none" id="rueckKnopf">↶ Rückgängig</button>
       </div>
       <p class="hinweis" id="umschreibInfo" role="status" aria-live="polite"></p>
+      <section id="beatPanel">
+        <div id="beatEinfach" hidden>
+          <h3 id="beatEinfachTitel"></h3>
+          <p id="beatEinfachInfo" class="hinweis"></p>
+          <details id="beatKlapp"><summary id="beatKlappText"></summary><div id="beatKarten"></div></details>
+          <button type="button" id="beatAnsehen" class="knopf zweit"></button>
+        </div>
+        <div id="beatProfi">
+        <h3 id="beatTitel"></h3><details id="beatQuelle"><summary></summary><p id="beatOriginal" style="white-space:pre-wrap"></p></details>
+        <p id="beatHilfe" class="hinweis"></p><div id="beatRows"></div>
+        <select id="beatZiel" aria-label="KI" style="width:auto"><option value="ollama">Ollama</option><option value="claude">Claude</option><option value="gemini">Gemini</option><option value="chatgpt">ChatGPT</option></select>
+        <section id="beatChat" class="karte" hidden>
+          <p id="beatChatInfo" class="hinweis"></p>
+          <button type="button" class="knopf zweit" id="beatKopie"></button>
+          <details><summary id="beatVorschau"></summary><textarea id="beatAuftrag" readonly rows="6"></textarea></details>
+          <textarea id="beatAntwort" rows="5"></textarea>
+          <button type="button" class="knopf" id="beatImport"></button>
+          <p role="status" id="beatMeldung"></p>
+        </section>
+        <button id="beatAnalyse" class="knopf zweit"></button>
+        <button id="beatPlus" class="knopf zweit"></button>
+        <button id="beatOk" class="knopf"></button>
+        </div>
+        <button id="beatDauer" class="knopf zweit" hidden></button>
+        <p id="beatStatus" role="status" class="hinweis"></p>
+      </section>
       <div id="emotionListe"></div>
       <p class="w-rot" role="alert" id="emotionFehler"></p>
       <div id="sprecherText" role="status"></div>
@@ -534,10 +605,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     </div>
     <p class="hinweis" style="margin:4px 0">Über ein Bild fahren: 🔍 große Vorschau (oder Doppelklick), 🗑 Bild löschen (geht in den Papierkorb). Die Liste lässt sich unten rechts in der Höhe ziehen.</p>
     <div class="zeile" style="gap:10px;align-items:center;margin:4px 0"><!-- v1.34.0 -->
+      <button type="button" class="knopf zweit" style="margin:0" id="bilderNeu"></button><span class="hinweis" id="bilderNeuInfo" role="status"></span>
       <button class="knopf zweit" style="margin:0" id="importKnopf" title="Bilder und Songs in den Medienordner (Unterordner „Import“) kopieren">📥 Bilder &amp; Songs importieren</button>
       <span class="hinweis" id="importInfo" role="status" aria-live="polite">Oder Dateien einfach auf die Bilder ziehen. Sie landen im Medienordner unter „Import“, die Originale bleiben, wo sie sind.</span>
       <input type="file" id="importDatei" multiple accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp,audio/*,.mp3,.wav,.flac,.m4a,.ogg" style="display:none">
     </div>
+    <div class="gruppenreiter" id="bildTabs"></div>
+    <div class="gruppenleiste" id="bildLeiste" hidden></div>
     <div class="bilder" id="bilder"></div>
   </div>
   <div class="karte" id="kKulisse">
@@ -664,7 +738,11 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <h2>Regie-Konzept</h2>
     <p class="w-gelb" role="status">Konzept noch nicht übernommen</p>
     <p class="hinweis">Das ist der Plan für das ganze Video. Ändere, was dir nicht gefällt. Erst danach schreibt die KI die einzelnen Shot-Prompts.</p>
+    <div id="konzeptKurz" hidden></div>
+    <button type="button" id="konzeptDetails" class="knopf zweit" hidden></button>
+    <div id="konzeptAlles">
     <section id="dialogFelder" hidden>
+      <div id="bewegungen"></div>
       <h3 id="dialogTitel"></h3>
       <p class="hinweis" id="dialogHilfe"></p>
       <label id="ortBezugLabel" for="ortBezug"></label><div class="regieAuswahl"><select id="ortWahl"></select><input id="ortBezug"></div>
@@ -682,6 +760,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <label>Idee je Shot</label>
     <p class="hinweis">🎤 = von Whisper gehört · 🎤≈ = Zeitpunkt aus dem Gesangstempo geschätzt</p>
     <table id="k_shots"></table>
+    </div>
     <button class="knopf" id="konzeptOk">Konzept übernehmen &amp; Prompts schreiben</button>
     <button class="knopf zweit" id="konzeptNeu">Neues Konzept vorschlagen</button>
   </div>
@@ -819,6 +898,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <div id="planInfo" style="display:none">
       <div id="stimmeFreigabe" role="status" hidden></div>
     <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
+      <fieldset id="ketteWahl" hidden></fieldset>
       <p>VRAM-Risiko: <span class="ampel" id="ampel"></span> <span class="hinweis" id="ampelText"></span></p>
       <p>Renderzeit: <b id="renderzeit"></b></p>
       <details id="technikBox"><summary>Technische Details für Maestro</summary>
@@ -845,6 +925,35 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <select id="projektListe" style="width:auto;min-width:240px"></select>
     <button class="knopf zweit" style="margin:0" id="ladenKnopf">Laden</button>
     <span class="hinweis">holt Plan, Clips und Fortschritt eines gespeicherten Auftrags zurück</span>
+  </div>
+  <div class="karte" id="filmKarte" hidden>
+    <div id="stimmenBox" hidden>
+      <h2 id="stimmenTitel"></h2>
+      <p id="stimmenText"></p>
+      <div id="stimmenInhalt">
+        <button type="button" class="knopf gross" id="stimmenStart"></button>
+        <p class="fehler" id="stimmenFehler" role="alert"></p>
+        <p id="stimmenFertig"></p>
+        <video id="stimmenVideo" controls hidden></video>
+        <details><summary id="stimmenDetails"></summary>
+          <p class="hinweis" id="stimmenHinweis"></p>
+          <div id="stimmenListe"></div>
+          <audio id="stimmenTon" hidden></audio>
+        </details>
+      </div>
+    </div>
+    <div id="ketteKarte" hidden>
+      <h2 id="ketteTitel"></h2>
+      <p id="ketteText"></p>
+      <select id="ketteClip" hidden></select>
+      <video id="ketteVideo" controls loop hidden></video>
+      <div id="ketteKnoepfe"></div>
+      <p class="fehler" id="ketteFehler" role="alert"></p>
+      <details id="kettePromptBox"><summary id="kettePromptTitel"></summary>
+        <select id="kettePromptClip" aria-labelledby="kettePromptTitel"></select>
+        <textarea id="kettePrompt" aria-labelledby="kettePromptTitel" style="min-height:190px"></textarea>
+      </details>
+    </div>
   </div>
   <div class="unterreiter" id="unterreiter">
     <button data-reiter="live" class="aktiv">● Live</button>
@@ -1050,17 +1159,18 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <section class="seite" id="galerie">
   <div class="karte">
     <h2>Galerie</h2>
-    <div class="zeile3">
+    <div class="zeile3" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
       <div><label>Anzeigen</label><select id="galFilter">
         <option value="alle">Alles aus Maestro</option>
         <option value="meine">Nur meine Projekte (Maestro Assistent AI)</option>
-        <option value="komplett">Nur komplette Videos</option>
-        <option value="video">Nur Videos</option>
-        <option value="bild">Nur Bilder</option></select></div>
+        <option value="komplett">Nur komplette Videos</option></select></div>
+      <div><label id="galSortText"></label><select id="galSort"></select></div>
       <div><label>Suche im Dateinamen</label><input id="galSuche"></div>
       <div><label>&nbsp;</label><button class="knopf zweit" id="galNeu" style="margin-top:0">Aktualisieren</button></div>
     </div>
+    <div class="gruppenreiter" id="galTabs"></div>
     <p class="hinweis" id="galInfo" role="status" aria-live="polite"></p>
+    <div class="gruppenleiste" id="galLeiste" hidden></div>
     <div class="galerie" id="galListe"></div>
     <button class="knopf zweit" id="galMehr" style="display:none">Mehr anzeigen</button>
   </div>
@@ -1091,9 +1201,10 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <p class="hinweis">Ändert ein Referenzbild, z. B. anderes Outfit oder neutraler Hintergrund. Das Original bleibt erhalten, das neue Bild liegt daneben.</p>
       <label>Ausgangsbild</label><select id="wsBildQuelle"></select>
       <div id="wsBildVorschau" style="margin:6px 0"></div>
+      <label id="wsBildArtLabel" for="wsBildArt"></label><select id="wsBildArt"></select>
       <label>Was soll anders sein?</label><textarea id="wsBildWunsch" style="min-height:60px" placeholder="z. B. Sie trägt einen roten Weihnachtspullover und Jeans statt Fell und Leder"></textarea>
       <label>Name des neuen Bildes</label><input id="wsBildName" placeholder="z. B. Anna_Weihnachten">
-      <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wsBildRef" checked style="width:auto"> als gutes Referenzbild (Ganzkörper, aufrecht, neutraler Hintergrund, gleiches Gesicht)</label>
+      <label id="wsBildRefZeile" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="wsBildRef" checked style="width:auto"> als gutes Referenzbild (Ganzkörper, aufrecht, neutraler Hintergrund, gleiches Gesicht)</label>
       <button class="knopf" id="wsBildKnopf">Prüfen lassen</button>
       <p class="fehler" id="wsBildFehler" role="alert"></p>
       <div id="wsBildAnwBox" style="display:none;margin-top:10px">
@@ -1145,6 +1256,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <button class="knopf zweit" id="hwNeu">Neu erkennen</button>
     </div>
     <p class="hinweis" id="hwStatus"></p>
+  </div>
+  <div class="karte" id="datenKarte">
+    <h2 id="datenTitel"></h2>
+    <p class="hinweis" id="datenText"></p>
+    <div id="datenWahl" hidden><input id="datenPfad"> <button type="button" class="knopf" id="datenKnopf"></button></div>
+    <button type="button" class="knopf zweit" id="datenHolen" hidden></button>
+    <p class="hinweis" id="datenInfo" role="status" aria-live="polite"></p>
   </div>
   <div class="karte">
     <h2>Verbindung &amp; Programme</h2>
@@ -1263,6 +1381,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <div class="inhalt"><a href="#hEinrichtung">🛠 Einrichtung</a><a href="#hAblauf">🎬 Ablauf &amp; Funktionen</a><a href="#hProbleme">🩺 Wenn etwas nicht klappt</a><a href="#hVersionen">🆕 Neu in dieser Version</a></div>
   </div>
   <div class="karte">
+    <h2 id="hGrundlage">Grundlage</h2>
+    <p>Der Assistent steuert Maestro über Local MCP. Maestro nutzt WanGP für die Medienerzeugung. Beide Projekte sind separat lizenziert.</p>
+    <p><a href="https://github.com/Blizaine/Maestro" target="_blank" rel="noopener noreferrer">Maestro</a> ·
+    <a href="https://github.com/deepbeepmeep/Wan2GP" target="_blank" rel="noopener noreferrer">WanGP</a> ·
+    <a href="https://github.com/Blizaine/Maestro/blob/main/app/LICENSE.txt" target="_blank" rel="noopener noreferrer">Lizenz im Maestro-Repository</a></p>
+  </div>
+  <div class="karte">
     <h2 id="hEinrichtung">Einrichtung (einmalig)</h2>
     <ol class="liste">
       <li>Maestro in Pinokio starten und die Web-UI über <b>localhost</b> öffnen.</li>
@@ -1345,6 +1470,31 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   <div id="arbeitBasis"></div>
   <p id="arbeitInfo"></p>
 </dialog>
+<dialog id="nahtDialog" aria-labelledby="nahtTitel">
+  <h2 id="nahtTitel"></h2>
+  <p class="hinweis" id="nahtInfo"></p>
+  <div id="nahtInhalt" hidden>
+    <img id="nahtBild" alt="">
+    <label for="nahtPrompt" id="nahtPromptText"></label>
+    <textarea id="nahtPrompt" style="min-height:190px"></textarea>
+    <p class="w-gelb" id="nahtWarnung" hidden></p>
+    <table id="nahtTab"></table>
+  </div>
+  <p class="fehler" id="nahtFehler" role="alert"></p>
+  <button type="button" class="knopf" id="nahtPruefen"></button>
+  <button type="button" class="knopf gross" id="nahtStart" hidden></button>
+  <button type="button" class="knopf zweit" id="nahtZu"></button>
+</dialog>
+<dialog id="renderDialog" aria-labelledby="renderTitel">
+  <span id="renderZeit" role="timer"></span>
+  <h2 id="renderTitel"></h2>
+  <div id="renderPhase" role="status"></div>
+  <div id="renderRest" class="hinweis"></div>
+  <progress id="renderFortschritt" max="100"></progress>
+  <p id="renderText" class="hinweis"></p>
+  <div id="renderTasten"><button type="button" class="knopf zweit" id="renderZu"></button> <button type="button" class="knopf zweit" id="renderStopp"></button></div>
+  <div id="renderFrage" hidden><p id="renderFrageText"></p><button type="button" class="knopf" id="renderJa"></button> <button type="button" class="knopf zweit" id="renderNein"></button></div>
+</dialog>
 <script src="/static/versionen.js"></script>
 <script src="/static/sprache/en_seite.js"></script>
 <script src="/static/sprache/en_skript.js"></script>
@@ -1352,7 +1502,11 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <script src="/static/baukasten.js"></script>
 <script src="/static/sprache.js"></script>
 <script src="/static/lernzeit.js"></script>
+<script src="/static/kette.js"></script>
+<script src="/static/stimmen.js"></script>
+<script src="/static/datenordner.js"></script>
 <script src="/static/arbeit.js"></script>
+<script src="/static/bildgruppen.js"></script>
 <script>
 let bau=null;
 const $ = id => document.getElementById(id);
@@ -1376,7 +1530,8 @@ const api = arbeit.api;
 const anfrage = async (pfad, daten, signal, arbeitId) => {
   const r = await fetch(pfad, daten === undefined ? {signal} : {method:'POST', headers:{'Content-Type':'application/json',...(arbeitId?{'X-Arbeit':arbeitId}:{})}, body:JSON.stringify(daten)});
   const j = await r.json().catch(()=>({fehler:'Ungültige Antwort'}));
-  const status = pfad === '/api/aufgabe' && typeof j.laeuft === 'boolean';
+  // Diese Antworten beschreiben einen gescheiterten Lauf. Die Abfrage selbst hat geklappt.
+  const status = r.ok && (pfad === '/api/aufgabe' && typeof j.laeuft === 'boolean' || ['/api/test_status','/api/job','/api/nachdreh/status'].includes(pfad) && ('status' in j || 'projekt_status' in j));
   if (!r.ok || (j.fehler && !status)) throw new Error(j.fehler || r.statusText);
   return j;
 };
@@ -1522,7 +1677,10 @@ function zuSeite(id){
 const CFG_FELDER = ['maestro_app_ordner','client_id','ollama_url','ollama_modell','ollama_bildmodell','medien_ordner','ausgabe_ordner','vram_gb','ram_gb','ffmpeg_pfad','whisper_modell','whisper_geraet','whisper_sprache','sprache','farbschema'];
 let SPRACHE = 'de';   // v1.20: wirksame Sprache (de/en) laut Server
 const CFG_HAKEN = ['externe_chats','whisper_aktiv','konzept_pruefen','update_pruefen_start'];
+$('datenKnopf').onclick = () => datenordner.einrichten();
+$('datenHolen').onclick = () => datenordner.holen();
 async function configLaden(){
+  datenordner.zeigen();
   const c = await api('/api/config');
   $('version').textContent = 'v' + c.version;
   SPRACHE = c.sprache_aktiv || 'de';
@@ -1621,13 +1779,35 @@ $('aufloesung').onchange = aufAmpelZeigen;
 
 // --- Dateien
 let BILDER = [], GEWAEHLT = {}, AUDIOS = [], MEDIEN_ORDNER = '';
-async function dateienLaden(){
-  const d = await api('/api/dateien');
+// Neue Dateien ohne F5 übernehmen. Auswahl, Song und Eingaben bleiben stehen.
+let BILD_STAND = '', dateienPruefung = 0;
+async function dateienAktualisieren(still=false){
+  const info=$('bilderNeuInfo');
+  if(still&&(Date.now()-dateienPruefung<4000||document.activeElement?.matches('input,textarea,select')))return;
+  dateienPruefung=Date.now();
+  try{
+    const d=await api('/api/dateien');
+    const neu=d.bilder.filter(p=>!BILDER.includes(p)), weg=BILDER.filter(p=>!d.bilder.includes(p));
+    const audio=d.audio.join('|')!==AUDIOS.join('|');
+    if(still&&!neu.length&&!weg.length&&!audio)return;
+    const song=$('song').value, gesang=$('gesang').value;
+    neu.forEach(p=>IMPORT_NEU.add(p));
+    if(!still)BILD_STAND='&v='+Date.now();   // auch überschriebene Bilder neu laden
+    await dateienLaden(d);
+    for(const [id,wert] of [['song',song],['gesang',gesang]])if([...$(id).options].some(o=>o.value===wert))$(id).value=wert;
+    info.textContent=neu.length?uiText('✅ '+neu.length+' neu','✅ '+neu.length+' new'):weg.length?uiText(weg.length+' entfernt',weg.length+' removed'):still?'':uiText('Alles aktuell','Up to date');
+  }catch(e){if(!still)info.textContent='❌ '+e.message;}
+}
+$('bilderNeu').onclick=()=>dateienAktualisieren();
+window.addEventListener('focus',()=>dateienAktualisieren(true));
+async function dateienLaden(liste){
+  $('bilderNeu').textContent=uiText('🔄 Bilder aktualisieren','🔄 Refresh images');
+  const d = liste?.bilder ? liste : await api('/api/dateien');
   const ohneStimmen = d.audio.filter(p => !istStimme(p, d.ordner));
   $('gesang').innerHTML = '<option value="">– keine, ganzen Song verwenden –</option>' + ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('');
   $('song').innerHTML = ohneStimmen.length ? ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('') : '<option value="">(keine Audiodateien gefunden)</option>';
   AUDIOS = d.audio; MEDIEN_ORDNER = d.ordner;
-  BILDER = d.bilder; bilderZeigen(); wsBilderListe();
+  BILDER = d.bilder; BILD_GRUPPE = d.gruppen || {}; bilderZeigen(); wsBilderListe();
 }
 const ROLLEN = {character:'Figur', scene:'Ort/Szene', object:'Gegenstand', style:'Stil'};   // v1.29.0: Gegenstand = Maestro-Objektreferenz
 function nummern(){
@@ -1635,15 +1815,40 @@ function nummern(){
   Object.entries(GEWAEHLT).forEach(([p,g]) => { z[g.rolle] = (z[g.rolle]||0) + 1; aus[p] = `${ROLLEN[g.rolle]} ${z[g.rolle]}`; });
   return aus;
 }
+let BILD_GRUPPE={}, BILD_TAB='alle';
+const BILD_MARKIERT=new Set(), GRUPPE_ROLLE={person:'character',ort:'scene',ding:'object',offen:'character'};
+const bildGruppeVon=p=>BILD_GRUPPE[p]||'offen';
+async function bildGruppieren(pfade,gruppe){
+  pfade=pfade&&!BILD_MARKIERT.has(pfade[0])?pfade:BILD_MARKIERT.size?[...BILD_MARKIERT]:pfade;
+  if(!pfade?.length)return;
+  try{
+    await bildGruppen.speichern('medien',pfade,gruppe);
+    pfade.forEach(p=>BILD_GRUPPE[p]=gruppe);BILD_MARKIERT.clear();bilderZeigen();
+  }catch(e){$('bilderNeuInfo').textContent='❌ '+e.message;}
+}
+function bildLeiste(){bildGruppen.leiste($('bildLeiste'),BILD_MARKIERT.size,bildGruppieren,()=>{BILD_MARKIERT.clear();bilderZeigen();});}
+$('bilder').addEventListener('change',e=>{
+  const feld=e.target.closest('[data-bildgruppe]'),haken=e.target.closest('[data-bildmark]'),p=e.target.closest('.bild')?.dataset.p;
+  if(feld)bildGruppieren([p],feld.value);
+  if(haken){BILD_MARKIERT[haken.checked?'add':'delete'](p);haken.closest('.bild').classList.toggle('markiert',haken.checked);bildLeiste();}
+});
+$('bilder').addEventListener('dragstart',e=>{const k=e.target.closest('.bild');if(k){e.dataTransfer.clearData();e.dataTransfer.setData('text/bildgruppe',k.dataset.p);e.dataTransfer.effectAllowed='move';}});
+bildGruppen.ziehbar($('bildTabs'),bildGruppieren);
 function bilderZeigen(){
   const f = $('bildfilter').value.toLowerCase(), nr = nummern();
-  $('bilder').innerHTML = BILDER.filter(p => p.toLowerCase().includes(f)).slice(0,300).map(p => {
+  const treffer = BILDER.filter(p => p.toLowerCase().includes(f));
+  for(const p of BILD_MARKIERT)if(!BILDER.includes(p))BILD_MARKIERT.delete(p);
+  bildGruppen.reiter($('bildTabs'),[['alle',uiText('Alle','All'),treffer.length],...Object.entries(bildGruppen.NAMEN).map(([id,n])=>
+    [id,n[0]+' '+bildGruppen.titel(id),treffer.filter(p=>bildGruppeVon(p)===id).length])],BILD_TAB,id=>{BILD_TAB=id;bilderZeigen();$('bilder').scrollTop=0;});
+  bildLeiste();
+  $('bilder').innerHTML = sichtbareBilder().map(p => {
     const g = GEWAEHLT[p];
-    return `<div class="bild ${g?'gewaehlt':''} ${IMPORT_NEU.has(p)?'neu-import':''}" data-p="${esc(p)}">
+    return `<div class="bild ${g?'gewaehlt':''} ${IMPORT_NEU.has(p)?'neu-import':''} ${BILD_MARKIERT.has(p)?'markiert':''}" data-p="${esc(p)}">
       ${g ? `<span class="etikett gruen" style="position:absolute;margin:4px">${esc(nr[p])}: ${esc(g.label)}</span>` : ''}
       <span class="bildknoepfe"><button data-gross="1" title="Große Vorschau">🔍</button><button data-weg="1" title="Bild löschen (Papierkorb)">🗑</button></span>
-      <img src="/api/vorschau?pfad=${encodeURIComponent(p)}" loading="lazy" title="${esc(p)}">
-      <div>${esc(name(p))}</div></div>`;}).join('');
+      <img src="/api/vorschau?pfad=${encodeURIComponent(p)}${BILD_STAND}" loading="lazy" title="${esc(p)}">
+      <div>${esc(name(p))}</div>${bildGruppen.auswahl(bildGruppeVon(p),'data-bildgruppe')}
+      <input type="checkbox" class="markieren" data-bildmark ${BILD_MARKIERT.has(p)?'checked':''} aria-label="${uiText('Markieren','Select')}"></div>`;}).join('');
   document.querySelectorAll('#bilder .bild img').forEach(img => {
     img.onclick = () => bildUmschalten(img.parentElement.dataset.p);
     img.ondblclick = e => { e.preventDefault(); grossbildOeffnen(img.parentElement.dataset.p); };
@@ -1682,13 +1887,13 @@ $('songImport').onclick = () => { const f = document.createElement('input'); f.t
 $('bilder').addEventListener('drop', async e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); await importieren(e.dataTransfer.files, $('importInfo')); });
 function bildUmschalten(p){
   if (GEWAEHLT[p]) delete GEWAEHLT[p];
-  else { const n = Object.values(GEWAEHLT).filter(g => g.rolle === 'character').length + 1;
-         GEWAEHLT[p] = {label: `${t('Figur')} ${n}`, rolle:'character', beschreibung:''}; }   // v1.21.5: im Englisch-Modus „Character 1“
+  else { const rolle = GRUPPE_ROLLE[bildGruppeVon(p)], n = Object.values(GEWAEHLT).filter(g => g.rolle === rolle).length + 1;
+         GEWAEHLT[p] = {label: `${rolle==='scene'?uiText('Ort','Place'):rolle==='object'?uiText('Gegenstand','Object'):t('Figur')} ${n}`, rolle, beschreibung:''}; }   // v1.21.5: im Englisch-Modus „Character 1“
   bilderZeigen();
 }
 function sichtbareBilder(){
   const f = $('bildfilter').value.toLowerCase();
-  return BILDER.filter(p => p.toLowerCase().includes(f)).slice(0,300);
+  return BILDER.filter(p => p.toLowerCase().includes(f) && (BILD_TAB==='alle' || bildGruppeVon(p)===BILD_TAB)).slice(0,300);
 }
 let GROSS = '';
 function grossbildOeffnen(p){
@@ -1739,10 +1944,70 @@ function stimmepruefen(tr){
     info.querySelector('[data-hoeren]').onclick = ev => { ev.preventDefault(); a.paused ? a.play() : a.pause(); }; };
   a.onerror = () => { if(sel.value===pfad) {info.style.color='var(--rot)';info.textContent = '⚠️ Datei kann nicht gelesen werden';} };
 }
+function ausruestungTrennen(g){
+  if(g.rolle!=='character'||!g.steckbrief||projektArt()!=='kurzfilm')return;
+  const teile=g.steckbrief.split(/;\s*/);
+  const getragen=teile.filter(x=>/^(?:(?:holding|carrying|holds|carries)\s+|(?:[\w-]+\s+){0,4}(?:bat|racket|sword|umbrella|suitcase|guitar|baseballschläger)(?:$| with | in ))/i.test(x.trim())&&!/^(?:no |never |without )/i.test(x.trim()));
+  if(!getragen.length||getragen.length===teile.length)return;
+  g.ausruestung=[...new Set([g.ausruestung,...getragen].filter(Boolean))].join('; ');
+  g.steckbrief=teile.filter(x=>!getragen.includes(x)).join('; ');
+  g.dabei='';
+}
+// Hinter einer Theke darf das Referenzbild keine Beine zeigen (bestätigt: Testvideo 22.12.2026).
+function zuschnittNoetig(p,g){
+  if(g.rolle!=='character'||projektArt()!=='kurzfilm'||/Oberk(ö|oe)rper/i.test(p)||!g.label)return false;
+  const n=g.label.trim().split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  return new RegExp('(?<![\\p{L}\\d])'+n+'(?![\\p{L}\\d])[^.!?\\n]*\\b(?:hinter (?:der|dem|einer|einem|seiner|ihrer) (?:\\p{L}+ )?\\p{L}*(?:theke|tresen|bar|pult|schalter)|behind (?:the|a|an|his|her) (?:\\w+ )?(?:counter|bar|desk))(?!\\p{L})','iu').test($('szenen').value);
+}
+let ZUSCHNITT=null;
+$('zuschnittOk').onclick=()=>zuschnittSpeichern();
+$('zuschnittZu').onclick=()=>$('zuschnittDialog').close();
+async function zuschnittOeffnen(p){
+  const img=new Image();img.src='/api/vorschau?pfad='+encodeURIComponent(p)+'&gross=1';
+  await img.decode();
+  const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;
+  const x=c.getContext('2d',{willReadFrequently:true});x.drawImage(img,0,0);
+  const d=x.getImageData(0,0,w,h).data, ecke=[0,1,2].map(k=>(d[k]+d[(w-1)*4+k])/2);
+  const fremd=(i)=>Math.abs(d[i]-ecke[0])+Math.abs(d[i+1]-ecke[1])+Math.abs(d[i+2]-ecke[2])>60;
+  // Bei einfarbigem Hintergrund die erste Ansicht (von vorn) finden
+  const spalten=Array.from({length:w},(_,s)=>{let n=0;for(let y=0;y<h;y+=4)if(fremd((y*w+s)*4))n++;return n>h/4*.04;});
+  let von=spalten.indexOf(true),bis=von;
+  if(von>=0){while(bis<w&&spalten.slice(bis,bis+Math.max(4,w*.01|0)).some(Boolean))bis++;}
+  let oben=0,unten=Math.round(h*.55);
+  if(von<0||bis-von<w*.08||bis-von>w*.97){von=0;bis=w;}
+  else{
+    aussen:for(let y=0;y<h;y+=2)for(let s=von;s<bis;s+=3)if(fremd((y*w+s)*4)){oben=y;break aussen;}
+    const rand=Math.round((bis-von)*.06);unten=Math.min(h,Math.round(oben+(bis-von)*1.13));
+    von=Math.max(0,von-rand);bis=Math.min(w,bis+rand);oben=Math.max(0,oben-rand);
+  }
+  ZUSCHNITT={p,img,von,bis,oben,h};
+  $('zuschnittTitel').textContent=uiText('Oberkörper zuschneiden','Crop to upper body');
+  $('zuschnittText').textContent=uiText('Schiebe die Unterkante bis knapp über den Gürtel. Schürze, Hose und Beine sollen nicht zu sehen sein. Das Original bleibt erhalten.','Move the lower edge to just above the belt. Apron, trousers and legs should be out of view. The original is kept.');
+  $('zuschnittOk').textContent=uiText('Zuschnitt verwenden','Use crop');$('zuschnittZu').textContent=uiText('Abbrechen','Cancel');
+  $('zuschnittFehler').textContent='';
+  const r=$('zuschnittHoehe');r.min=Math.round(oben+(h-oben)*.15);r.max=h;r.value=unten;r.oninput=zuschnittMalen;
+  zuschnittMalen();$('zuschnittDialog').showModal();
+}
+function zuschnittMalen(){
+  const z=ZUSCHNITT,c=$('zuschnittBild'),hoch=+$('zuschnittHoehe').value-z.oben,breit=z.bis-z.von;
+  c.width=breit;c.height=hoch;c.getContext('2d').drawImage(z.img,z.von,z.oben,breit,hoch,0,0,breit,hoch);
+}
+async function zuschnittSpeichern(){
+  const z=ZUSCHNITT;$('zuschnittOk').disabled=true;
+  try{
+    const blob=await new Promise(r=>$('zuschnittBild').toBlob(r,'image/png'));
+    const neu=await importieren([new File([blob],name(z.p).replace(/\.[^.]+$/,'')+'_Oberkoerper.png',{type:'image/png'})],$('zuschnittFehler'));
+    if(!neu.length)return;
+    GEWAEHLT=Object.fromEntries(Object.entries(GEWAEHLT).map(([p,g])=>[p===z.p?neu[0]:p,g]));   // Name, Steckbrief und Reihenfolge bleiben
+    $('zuschnittDialog').close();bilderZeigen();besetzungSync();projGeaendert();
+  }catch(e){$('zuschnittFehler').textContent=e.message;}
+  finally{$('zuschnittOk').disabled=false;}
+}
 function besetzungZeigen(){
   kulQuellen();
   bau?.zeigen();
   const eintraege = Object.entries(GEWAEHLT), nr = nummern();
+  eintraege.forEach(([,g])=>ausruestungTrennen(g));
   if (!eintraege.length) { $('besetzung').innerHTML = ''; return; }
   $('besetzung').innerHTML = `<table style="margin-bottom:12px"><tr><th></th><th>Nr.</th><th>Name (so heißt die Figur im Video)</th><th>Art</th><th>Wer ist das? (optional)</th><th class="nur-film">Stimme (Kurzfilm, optional)</th><th></th></tr>` +
     eintraege.map(([p,g], i) => `<tr data-p="${esc(p)}">
@@ -1751,7 +2016,7 @@ function besetzungZeigen(){
       <td><input data-feld="label" value="${esc(g.label)}" placeholder="z. B. Tom"></td>
       <td><select data-feld="rolle">${Object.entries(ROLLEN).map(([k,v]) => `<option value="${k}" ${g.rolle===k?'selected':''}>${v}</option>`).join('')}</select></td>
       <td><input data-feld="beschreibung" value="${esc(g.beschreibung||'')}" placeholder="z. B. Anführer, Sänger, Gegner"></td>
-      <td class="nur-film">${g.rolle === 'character' ? stimmenAuswahl(g.stimme) + `<div class="hinweis" data-stimminfo style="font-size:11px"></div>` : ''}</td>
+      <td class="nur-film">${g.rolle === 'character' ? stimmenAuswahl(g.stimme) + `<div class="hinweis" data-stimminfo style="font-size:11px"></div><input data-feld="stimmtext" value="${esc(g.stimmtext||'')}" aria-label="${uiText('Stimme in Worten','Voice in words')}" placeholder="${uiText('oder in Worten: jung, hell, frech','or in words: young, bright, cheeky')}">` : ''}</td>
       <td style="white-space:nowrap"><button class="knopf zweit" style="margin:0;padding:4px 8px" data-schiebe="-1" ${i===0?'disabled':''}>▲</button>
           <button class="knopf zweit" style="margin:0;padding:4px 8px" data-schiebe="1" ${i===eintraege.length-1?'disabled':''}>▼</button>
           <button class="knopf zweit" style="margin:0;padding:4px 8px" data-merken="1" title="In der Darsteller-Bibliothek speichern">★</button>
@@ -1761,6 +2026,10 @@ function besetzungZeigen(){
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
           <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${uiText(({'':'Automatisch',his:'er / sein',her:'sie / ihr',their:'geschlechtsneutral'})[v],v||'Auto')}</option>`).join('')}</select></label>
           <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
+        ${g.rolle==='character'&&projektArt()==='kurzfilm'?`<div class="zeile3"><label>${uiText('Ausrüstung (optional)','Equipment (optional)')}<input data-feld="ausruestung" placeholder="${uiText('z. B. roter Umhang, Rucksack','e.g. red cape, backpack')}" value="${esc(g.ausruestung||'')}"></label>
+          <label>${uiText('Im Film','In film')}<select data-feld="dabei"><option value="">${uiText('Abgelegt','Set aside')}</option><option value="ja" ${g.dabei==='ja'?'selected':''}>${uiText('Dabei','Included')}</option></select></label>
+          <span class="hinweis">${g.ausruestung?uiText('Zuordnung prüfen. Für Gesten und Übergaben Hände frei halten.','Check equipment. Keep hands free for gestures and transfers.'):''}</span></div>`:''}
+        ${zuschnittNoetig(p,g)?`<p class="w-gelb" style="margin:4px 0">${uiText('Steht laut Drehbuch hinter einer Theke. Zeigt das Bild Beine, stellt H3 die Figur oft davor.','Stands behind a counter in the script. If the image shows legs, H3 often places the character in front of it.')} <button type="button" class="knopf zweit" style="margin:2px 0;padding:4px 10px;font-size:12px" data-zuschnitt="1">✂ ${uiText('Auf Oberkörper zuschneiden','Crop to upper body')}</button></p>`:''}
         <details ${g.steckbrief ? '' : 'open'}><summary class="hinweis">${g.rolle === 'scene' ? '🏭 Ort-Steckbrief – so sieht der Ort in jedem Clip aus' : '👕 Steckbrief – festes Aussehen'} ${g.steckbrief ? '✓ <span style="color:var(--leise)">' + esc(g.steckbrief.slice(0, 90)) + (g.steckbrief.length > 90 ? '…' : '') + '</span>' : '(empfohlen)'}</summary>
         <textarea data-feld="steckbrief" style="min-height:54px" placeholder="${g.rolle === 'scene' ? 'Art des Ortes, Wände, Decke, Boden, Licht, Nebel … – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt.' : `Haare, Brille, Oberteil, Hose, Schuhe, Accessoires – gern auf Deutsch, dann „übersetzen“. Wird wortgleich in jeden Clip eingefügt, in dem ${esc(g.label)} vorkommt.`}">${esc(g.steckbrief || '')}</textarea>
         <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
@@ -1778,10 +2047,14 @@ function besetzungZeigen(){
         </div>
         <span class="hinweis" data-sbinfo></span></details></td></tr>` : '')).join('') + '</table>';
   $('besetzung').querySelectorAll('[data-feld]').forEach(el => {
-    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
+    if (el.dataset.feld==='ausruestung') el.onchange = () => {   // Wer etwas einträgt, will es im Film sehen
+      const g=GEWAEHLT[el.closest('tr').dataset.p], sel=el.closest('tr').querySelector('[data-feld=dabei]');
+      if(el.value.trim()&&!el.defaultValue.trim()&&sel&&!sel.value){sel.value='ja';g.dabei='ja';besetzungSync();projGeaendert();}
+    };
+    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen','ausruestung','dabei','stimmtext'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
     if (el.dataset.feld === 'mikro') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].mikro = el.value; besetzungSync(); };
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
-    if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); };
+    if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); besetzungSync(); };
   });
   $('besetzung').querySelectorAll('[data-schiebe]').forEach(b => b.onclick = () => {
     const liste = Object.entries(GEWAEHLT), i = liste.findIndex(([p]) => p === b.closest('tr').dataset.p), j = i + (+b.dataset.schiebe);
@@ -1791,18 +2064,28 @@ function besetzungZeigen(){
   $('besetzung').querySelectorAll('[data-merken]').forEach(b => b.onclick = async () => {
     const p = b.closest('tr').dataset.p, g = GEWAEHLT[p];
     const n = (g.label || '').trim() || name(p).replace(/\.[^.]+$/, '');
-    try { DARSTELLER = await api('/api/darsteller_speichern', {name: n, bild: p, rolle: g.rolle, beschreibung: g.beschreibung || '', stimme: g.stimme || '', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''});
+    try { DARSTELLER = await api('/api/darsteller_speichern', {name: n, bild: p, rolle: g.rolle, beschreibung: g.beschreibung || '', stimme: g.stimme || '', stimmtext:g.stimmtext||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''});
       darstellerZeigen(n); $('darstellerInfo').textContent = `★ „${n}“ in der Bibliothek gespeichert.`; } catch(e) { $('darstellerInfo').textContent = '❌ ' + e.message; }
   });
   $('besetzung').querySelectorAll('[data-weg]').forEach(b => b.onclick = () => { delete GEWAEHLT[b.closest('tr').dataset.p]; bilderZeigen(); });
-  const sbErgebnis = (tr, r) => {
-    const g = GEWAEHLT[tr.dataset.p], feld = tr.querySelector('[data-feld="steckbrief"]'), info = tr.querySelector('[data-sbinfo]');
-    feld.value = r.look; g.steckbrief = r.look; besetzungSync();
+  const lookSetzen = (tr, r) => {
+    const g = GEWAEHLT[tr.dataset.p], feld = tr.querySelector('[data-feld="steckbrief"]');
+    g.steckbrief = r.look; ausruestungTrennen(g); feld.value=g.steckbrief;
+    if(tr.querySelector('[data-feld=ausruestung]')){
+      tr.querySelector('[data-feld=ausruestung]').value=g.ausruestung||'';
+      tr.querySelector('[data-feld=dabei]').value=g.dabei||'';
+    }
+    besetzungSync();
+  };
+  const sbErgebnis = (tr,r) => {
+    lookSetzen(tr,r);
+    const info = tr.querySelector('[data-sbinfo]');
     const teile = [];
     if (r.unsicher) teile.push('🔎 Schwer zu erkennen: ' + r.unsicher);
     if ((r.hinweise || []).length) teile.push('⚠️ ' + r.hinweise.join(' '));
     info.textContent = (teile.length ? teile.join(' – ') + ' – ' : '✅ ') + 'Bitte kurz mit dem Bild vergleichen, dann mit ★ in der Bibliothek speichern.';
   };
+  $('besetzung').querySelectorAll('[data-zuschnitt]').forEach(b => b.onclick = () => zuschnittOeffnen(b.closest('tr').dataset.p).catch(e => alert(e.message)));
   $('besetzung').querySelectorAll('[data-sbbild]').forEach(b => b.onclick = async () => {
     const tr = b.closest('tr'), p = tr.dataset.p, g = GEWAEHLT[p], feld = tr.querySelector('[data-feld="steckbrief"]'),
           info = tr.querySelector('[data-sbinfo]'), ziel = b.dataset.sbbild, br = tr.querySelector('[data-sbbruecke]');
@@ -1837,7 +2120,7 @@ function besetzungZeigen(){
     if (!feld.value.trim()) { info.textContent = 'Bitte zuerst das Aussehen beschreiben.'; return; }
     b.disabled = true; info.textContent = '🤖 Ollama übersetzt …';
     try { const r = await api('/api/steckbrief_uebersetzen', {text: feld.value, ort: g.rolle === 'scene', name: g.label || ''});
-      feld.value = r.look; g.steckbrief = r.look; besetzungSync();
+      lookSetzen(tr,r);
       info.textContent = r.hinweise.length ? '⚠️ ' + r.hinweise.join(' ') : '✅ Fertig – bitte kurz prüfen. Mit ★ in der Bibliothek speichern.';
     } catch(e) { info.textContent = '❌ ' + e.message; }
     b.disabled = false;
@@ -1847,7 +2130,7 @@ let SYNC_UHR = null;
 function besetzungSync(){   // Steckbrief/Mikro sofort ins geöffnete Projekt (für den Nachdreh)
   clearTimeout(SYNC_UHR);
   SYNC_UHR = setTimeout(() => api('/api/besetzung_aktualisieren', {bilder: Object.entries(GEWAEHLT).map(([pfad, g]) =>
-    ({pfad, steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
+    ({pfad, stimme:g.rolle==='character'?(g.stimme||''):'', stimmtext:g.stimmtext||'', ausruestung:g.ausruestung||'',dabei:g.dabei||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
 }
 function bilderMarken(){
   const nr = nummern();
@@ -1884,7 +2167,7 @@ function claudeZeigen(p){
   hinweis.textContent=uiText(
     'Bei Dialogen und Übergaben baut der Assistent die Shots aus dem Drehbuch. Dafür reicht Ollama. Eine externe KI kann das Konzept, Requisitennamen und einzelne Bewegungen ergänzen. Die Video-Prompts können bei allen Anbietern gleich sein.',
     'For dialogue and handovers, the assistant builds shots from the script. Ollama is enough for this. An external AI can contribute to the concept, prop names and individual actions. All providers may produce identical video prompts.');
-  if(p.hybrid) hinweis.textContent=uiText('Die KI übersetzt Requisitennamen und Ortsangaben. Nach dem Einfügen prüfst du die Liste. Der Assistent baut die Shots selbst.','AI translates prop names and landmarks. Review the list after pasting. The assistant builds the shots.');
+  if(p.hybrid) hinweis.textContent=uiText('Die KI schlägt Bewegungen und Kamera vor und übersetzt Requisiten und Ortsangaben. Nach dem Einfügen prüfst du die Liste. Der Assistent baut die Shots selbst.','AI suggests action and camera cues and translates props and landmarks. Review the list after pasting. The assistant builds the shots.');
   $('konzeptKarte').dataset.hybrid=p.hybrid?'1':'0';
   const start = KI[p.ki_ziel] ? p.ki_ziel : 'claude';
   if(!$('claudeAntwort').dataset.original) $('claudeAntwort').dataset.original=$('claudeAntwort').placeholder;
@@ -1910,7 +2193,7 @@ function claudeZeigen(p){
   KI_ZIEL=ziel;
   for(const b of leiste.children)b.setAttribute('aria-pressed',String(b.dataset.ziel===ziel));
   const k = KI[KI_ZIEL];
-  $('kiTitel').textContent = p.hybrid ? uiText('Requisiten und Positionen mit ','Props and positions with ')+k.name : `✨ Prompts mit ${k.name} schreiben`;
+  $('kiTitel').textContent = p.hybrid ? uiText('Regie und Positionen mit ','Direction and positions with ')+k.name : `✨ Prompts mit ${k.name} schreiben`;
   document.querySelectorAll('.kiName').forEach(e => e.textContent = k.name);
   $('claudeKopieren').textContent = `📋 Auftrag kopieren & ${k.seite} öffnen`;
   $('claudeKarte').style.display = 'block'; $('konzeptKarte').style.display = 'none';
@@ -1948,7 +2231,7 @@ function darstellerEinsetzen(liste){
   const fehlt = [];
   liste.forEach(d => {
     if (!BILDER.includes(d.bild)) { fehlt.push(d.name); return; }
-    GEWAEHLT[d.bild] = {label: d.name, rolle: d.rolle, beschreibung: d.beschreibung || '', stimme: d.stimme || '', steckbrief: d.steckbrief || '', pronomen:d.pronomen||'', mikro: d.mikro || ''};
+    GEWAEHLT[d.bild] = {label: d.name, rolle: d.rolle, beschreibung: d.beschreibung || '', stimme: d.stimme || '', stimmtext:d.stimmtext||'', steckbrief: d.steckbrief || '', pronomen:d.pronomen||'', mikro: d.mikro || ''};
   });
   bilderZeigen(); szenenInfo();
   $('darstellerInfo').textContent = (liste.length - fehlt.length ? `＋ ${liste.length - fehlt.length} eingesetzt. ` : '') + (fehlt.length ? `⚠️ Bild nicht mehr im Medienordner: ${fehlt.join(', ')}` : '');
@@ -2034,7 +2317,9 @@ function kulZeile(k,e={}){
   for(const x of kulFelder[k]){
     const label=document.createElement('label'), input=document.createElement('input');
     label.textContent=labels[x]+(kulFelder[k].indexOf(x)<2?' *':'');
-    input.name=x;input.value=e[x]||'';label.append(input);row.append(label);
+    const de=document.createElement('span');de.className='kulDe';
+    input.name=x;input.value=e[x]||'';label.append(input,de);row.append(label);
+    input.addEventListener('input',()=>{de.textContent='';});input.addEventListener('change',kulDeutsch);
   }
   const b=document.createElement('button');b.className='knopf zweit klein';b.textContent='✕';
   b.title=uiText('Zeile entfernen','Remove row');
@@ -2052,6 +2337,17 @@ function kulLaden(d){
   $('kulInfo').textContent='';
   kulQuellen();
 }
+// Deutsche Lesehilfe unter den englischen Angaben. Maestro bekommt weiter das Feld selbst.
+async function kulDeutsch(){
+  if(SPRACHE==='en')return;
+  const felder=[...document.querySelectorAll('.kulZeile input')].filter(i=>i.value.trim()&&!i.nextElementSibling.textContent);
+  if(!felder.length)return;
+  try{
+    const {deutsch}=await api('/api/deutsch',{texte:felder.map(i=>i.value.trim())});
+    for(const i of felder){const de=deutsch[i.value.trim()];if(de)i.nextElementSibling.textContent='Deutsch: '+de;}
+  }catch{}
+}
+new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))kulDeutsch();}).observe($('kulortsplan'));
 function kulQuellen(){
   const bilder=Object.keys(GEWAEHLT).filter(p=>GEWAEHLT[p].rolle==='scene');
   const sel=$('kulBildwahl'), vorher=sel.value;
@@ -2094,13 +2390,13 @@ async function kulAktion(aktion){
       if(!neu)throw Error(uiText('Keine neuen festen Elemente gefunden.','No new fixed elements found.'));
       if(!kulBild)kulBild=aktion==='image'?bild:r.ortsplan_bild||'';
     }
-    kulQuellen();projGeaendert();
+    kulQuellen();projGeaendert();kulDeutsch();
     info.textContent=uiText('Bitte die Einträge prüfen.','Please review the entries.');
   }catch(e){info.textContent=e.message;}
 }
 function kulStart(){
   $('kulTitel').textContent=uiText('Ortsplan & feste Gegenstände','Layout & fixed objects');
-  $('kulText').textContent=uiText('Optional für alle Clips. Trage feste Elemente auf Englisch ein oder übersetze deine deutschen Angaben vor dem Weitergehen. Bewegliche Requisiten bleiben im Drehbuch.','Optional for all clips. Enter fixed details in English or translate German entries before continuing. Keep movable props in the script.');
+  $('kulText').textContent=uiText('Optional für alle Clips. Deutsche Angaben übersetzt die KI vor dem Konzept. Bewegliche Requisiten bleiben im Drehbuch.','Optional for all clips. The AI translates German entries before planning. Keep movable props in the script.');
   $('kulSpaeter').textContent=uiText('Ortsplan und feste Gegenstände nachträglich korrigieren','Correct layout and fixed objects');
   for(const [id,aktion,de,en] of [['kulBildBtn','image','Aus Ortsbild','From location image'],['kulTextBtn','script','Aus Drehbuch & Briefing','From script & brief'],['kulEng','translate','Ins Englische übersetzen','Translate to English'],['kulKopie','copy','Einträge ergänzen','Add entries']]){
     $(id).textContent=uiText(de,en)+(aktion!=='copy'?' · Ollama':'');
@@ -2119,7 +2415,7 @@ function kulKorrektur(d){
 }
 
 function formularDaten(){
-  const d = {...kulDaten(), ...bau?.daten(), art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
+  const d = {...beatDaten(), ...kulDaten(), ...bau?.daten(), art: projektArt(), aufloesung: $('aufloesung').value, besetzung: GEWAEHLT, abschnitte: ABSCHNITTE, auswahl: [...AUSWAHL]};
   FELDER.forEach(f => { const el = $(f); if (el) d[f] = el.type === 'checkbox' ? el.checked : el.value; });
   return d;
 }
@@ -2133,6 +2429,7 @@ async function formularSetzen(d){
   if (art) { art.checked = true; artUmschalten(); }
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
     if (el.type === 'checkbox') el.checked = !!d[f]; else el.value = d[f]; });
+  beatLaden(d);
   await aufloesungenLaden();
   if (d.aufloesung) $('aufloesung').value = d.aufloesung;
   GEWAEHLT = {}; Object.entries(d.besetzung || {}).forEach(([p, g]) => GEWAEHLT[p] = {...g});
@@ -2147,14 +2444,14 @@ async function formularSetzen(d){
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
   const tk = p.titelkarten || {};
   Object.entries({vorspann:'tk_vorspann', vorspann_unter:'tk_vorspann_unter', abspann:'tk_abspann', abspann_unter:'tk_abspann_unter',
     stil:'tk_stil', hintergrund:'tk_hintergrund', textfarbe:'tk_textfarbe', dauer:'tk_dauer'}).forEach(([k, f]) => { if (tk[k] !== undefined) d[f] = tk[k]; });
-  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', steckbrief: b.steckbrief || '', pronomen:b.pronomen||'', mikro: b.mikro || ''});
+  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', stimmtext:b.stimmtext||'', steckbrief: b.steckbrief || '', ausruestung:b.ausruestung||'',dabei:b.dabei||'',pronomen:b.pronomen||'', mikro: b.mikro || ''});
   return d;
 }
 async function eingabenListe(auswahl){
@@ -2187,6 +2484,7 @@ $('oeffnenKnopf').onclick = async () => {
     if (!d) { $('speicherInfo').textContent = '❌ Projekt nicht gefunden.'; return; }
     if(!d.kulisse_leer && !d.kulisse_fest && r.projekt && (r.projekt.ortsplan?.length||r.projekt.gegenstaende?.length))
       Object.assign(d,{ortsplan:r.projekt.ortsplan,gegenstaende:r.projekt.gegenstaende,ortsplan_bild:r.projekt.ortsplan_bild});
+    d.beatProps=r.projekt?.requisit_namen||d.beatProps||{};
     const fehlen = await formularSetzen(d);
     $('speicherInfo').textContent = `📂 „${n}“ geöffnet` + (d.gespeichert ? ` (Stand ${d.gespeichert})` : ' (aus dem letzten Plan übernommen)') +
       (fehlen.length ? ` ⚠️ ${fehlen.length} Bild(er) nicht mehr im Medienordner: ` + fehlen.map(name).join(', ') : '');
@@ -2209,7 +2507,7 @@ $('neuKnopf').onclick = async () => {
 // --- Briefing-Vorschlag aus dem Songtext (Ollama / Claude / Gemini)
 function briefingDaten(){
   const film = projektArt() === 'kurzfilm';
-  const bilder = Object.entries(GEWAEHLT).map(([pfad,g]) => ({label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim()}));
+  const bilder = Object.entries(GEWAEHLT).map(([pfad,g]) => ({label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), ...(g.rolle==='scene'?{steckbrief:(g.steckbrief||'').trim()}:{})}));
   return { art: projektArt(), format:$('format').value, briefing:$('briefing').value,
     name: $('name').value || (film ? '' : name($('song').value || '').replace(/\.[^.]+$/,'')),
     liedtext: film ? '' : $('liedtext').value, style: film ? '' : $('style').value, szenen: film ? $('szenen').value : '',
@@ -2481,6 +2779,25 @@ $('briefingAntwortNehmen').onclick = async () => {
 $('briefingBrueckeZu').onclick = () => { $('briefingBruecke').style.display = 'none'; };
 
 $('planKnopf').onclick = async () => {
+  if(EASY.aktiv && projektArt()==='kurzfilm' && !nurLook()){
+    $('fehler').textContent='';
+    let bereit=false;
+    try{bereit=await beatAutomatik();}
+    catch(e){
+      if(beatRows.length||!/ollama/i.test(e.message)){$('fehler').textContent=e.message;return;}
+      beatRequired=false;bereit=true;   // ohne Ollama plant der gewählte Chat direkt aus dem Drehbuch
+    }
+    if(!bereit){
+      const grund=beatRows.some(a=>!a.en)?uiText('Eine Stelle im Ablauf braucht dich kurz.','One action needs your input.'):$('beatStatus').textContent;
+      easyZeigen(2);$('fehler').textContent=grund;$('beatPanel').scrollIntoView();return;
+    }
+  }
+  if(projektArt()==='kurzfilm' && (beatRequired || beatRows.length) && (!beatRows.length || !beatScript||beatScript!==$('szenen').value)){
+    $('fehler').textContent=uiText('Bitte Handlungsliste im Drehbuch bestätigen.','Confirm the action list in the script.');
+    if(EASY.aktiv)easyZeigen(2);
+    $('beatStatus').textContent=$('fehler').textContent;
+    $('beatPanel').scrollIntoView();return;
+  }
   if(projektArt()==='kurzfilm' && $('emotionFehler').textContent){
     $('fehler').textContent=$('emotionFehler').textContent;return;
   }
@@ -2494,11 +2811,11 @@ $('planKnopf').onclick = async () => {
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},
-    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
+    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', stimmtext:g.rolle==='character'?(g.stimmtext||'').trim():'', ausruestung:g.ausruestung||'',dabei:projektArt()==='kurzfilm'?(g.dabei||''):'',steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
-    Object.assign(daten, {dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
+    Object.assign(daten, {...beatDaten(),dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
     if (!daten.briefing.trim() && !daten.szenen.trim()) { $('fehler').textContent = 'Bitte Story oder Szenen beschreiben.'; return; }
   } else {
     Object.assign(daten, {song:$('song').value, name:$('name').value || name($('song').value).replace(/\.[^.]+$/,''),
@@ -2640,7 +2957,14 @@ function stimmStatusZeigen(id, daten){
     box.append(zeile);
   }
 }
+let zeitPlan;
+function zeitFreigabe(clip){
+  const warn=(zeitPlan?.zeitbudget||[]).filter(w=>w.rot&&!w.hart&&(!clip||clip===w.clip));
+  if(!warn.length)return '';
+  return confirm(warn.map(w=>'Clip '+w.clip+' · '+w.text).join('\n')+'\n'+uiText('Bewusst trotzdem rendern? Nur für diesen geprüften Stand.','Render anyway? Only for this reviewed version.'))?zeitPlan.zeitstand:null;
+}
 function planZeigen(p){
+  zeitPlan=p;
   for(const id of ['stimmeDialog','stimmeFreigabe','stimmeTest'])stimmStatusZeigen(id,p?.stimmstatus);
   objektListe(p);
   const liste=$('listeNachPlan');
@@ -2656,6 +2980,7 @@ function planZeigen(p){
       b.type='button'; b.onclick=()=>pruefenStart({projekt:p.name,de,alt,neu:input.value});
     }
   }
+  if(p?.requisit_namen && p.name===$('name').value)beatProps=p.requisit_namen;
   if(p?.requisit_namen && p.konzept?.motive) $('k_motive').value=p.konzept.motive.join('\n');
   lookInfo();
   if (planBasis === null) planBasis = entwurf();
@@ -2760,9 +3085,52 @@ function planZeigen(p){
     : summe.rot + summe.gelb ? `Prompt-Check: ${summe.rot ? `<span class="w-rot">${summe.rot} × rot</span> ` : ''}${summe.gelb ? `<span class="w-gelb">${summe.gelb} × gelb</span>` : ''} · ${uiText('Details unter den Prompts.','See details below the prompts.')}` : '✅ Prompt-Check: keine bekannten Risiken gefunden.';
   $('okHaken').checked = false;
   if ((p.prepared_id || '') !== (window.PREPARED_ID || '')) $('okHaken').checked = false; // neue Fassung = neu bestätigen
-  window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen();
+  window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen(); kette.wahlZeigen(p);
 }
 // --- Testlauf
+// Sperrfenster beim Rendern: Testclip, ganzer Film und Nachdreh. Ausblenden bleibt möglich, der Render läuft weiter.
+const RENDER={art:'',zu:new Set(),basis:0,start:0,timer:null};
+function renderSperre(art,laeuft,d={}){
+  const dlg=$('renderDialog');
+  if(!laeuft){
+    RENDER.zu.delete(art);
+    if(RENDER.art===art){RENDER.art='';clearInterval(RENDER.timer);if(dlg.open)dlg.close();}
+    return;
+  }
+  if(RENDER.zu.has(art)||(RENDER.art&&RENDER.art!==art))return;
+  const t=uiText, neu=RENDER.art!==art;
+  RENDER.art=art;
+  if(d.sek!=null){RENDER.basis=d.sek;RENDER.start=performance.now();}
+  else if(neu){RENDER.basis=0;RENDER.start=performance.now();}
+  $('renderTitel').textContent=d.titel?d.titel:art==='test'?t('Testclip wird gerendert','Rendering test clip'):art==='nd'?t('Clip wird neu gedreht','Rendering retake'):t('Dein Film wird gerendert','Rendering your film');
+  $('renderPhase').textContent=d.phase||'';$('renderRest').textContent=d.rest||'';
+  $('renderFortschritt').hidden=d.prozent==null;if(d.prozent!=null)$('renderFortschritt').value=d.prozent;
+  $('renderText').textContent=t('Die Grafikkarte ist voll ausgelastet. Bitte so lange nichts anderes starten. Das Fenster schließt sich von selbst.','The graphics card is fully in use. Please do not start anything else. This window closes by itself.');
+  $('renderZu').textContent=t('Fenster ausblenden','Hide window');$('renderStopp').textContent=t('Rendern abbrechen','Cancel rendering');
+  $('renderFrageText').textContent=art==='film'?t('Wirklich abbrechen? Fertige Clips bleiben erhalten.','Really cancel? Finished clips are kept.'):t('Wirklich abbrechen?','Really cancel?');
+  $('renderJa').textContent=t('Ja, abbrechen','Yes, cancel');$('renderNein').textContent=t('Weiter rendern','Keep rendering');
+  $('renderStopp').hidden=art==='nd';
+  if(neu){
+    $('renderFrage').hidden=true;$('renderTasten').hidden=false;
+    clearInterval(RENDER.timer);
+    const uhr=()=>{const s=Math.floor(RENDER.basis+(performance.now()-RENDER.start)/1000);$('renderZeit').textContent=(s>=3600?Math.floor(s/3600)+':':'')+[Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':');};
+    uhr();RENDER.timer=setInterval(uhr,1000);
+  }
+  if(!dlg.open)dlg.showModal();
+}
+$('renderDialog').addEventListener('cancel',e=>e.preventDefault());
+$('renderZu').onclick=()=>{RENDER.zu.add(RENDER.art);RENDER.art='';clearInterval(RENDER.timer);$('renderDialog').close();};
+$('renderStopp').onclick=()=>{$('renderFrage').hidden=false;$('renderTasten').hidden=true;};
+$('renderNein').onclick=()=>{$('renderFrage').hidden=true;$('renderTasten').hidden=false;};
+$('renderJa').onclick=async()=>{
+  const art=RENDER.art;$('renderJa').disabled=true;
+  try{
+    await api('/api/abbrechen',{bestaetigt:true,test:art==='test'});
+    renderSperre(art,false);
+    if(art==='test')testZeigen(await api('/api/test_status',{}));else{jobVerfolgen();standHolen();}
+  }catch(e){$('renderText').textContent='❌ '+e.message;$('renderNein').onclick();}
+  finally{$('renderJa').disabled=false;}
+};
 let TEST_TIMER = null;
 async function testAuflFuellen(p){
   const alt = $('testAufl').value;
@@ -2798,6 +3166,8 @@ function testZeigen(t){
   if (t?.status === 'fertig') EASY.testBesucht = true;
   if (t && t.verlauf) testVerlaufZeigen(t.verlauf);
   if (!t || !t.status) return;
+  renderSperre('test',t.status==='rendert',{sek:t.laeuft_sek,phase:(t.clip?'Clip '+t.clip:'')+(t.schritt?' · '+uiText('Schritt ','Step ')+t.schritt:''),
+    rest:t.eta_maestro!=null?'Maestro ≈ '+laufzeitUI.dauer(t.eta_maestro):t.zeitprognose?.n!=null?laufzeitUI.zeile(t.zeitprognose):''});
   if (t.status === 'wartet_auf_ok') window.TEST_PREPARED_ID = t.prepared_id || '';
   $('testBereich').style.display = 'block';
   $('testTabelle').innerHTML = (t.tabelle || []).map(r => `<tr><td>${esc(r[0])}</td><td>${esc(typeof r[1] === 'object' ? JSON.stringify(r[1]) : r[1])}</td></tr>`).join('');
@@ -2821,24 +3191,31 @@ $('testPruefen').onclick = async () => {
   testBasis = testStand(); window.TEST_PREPARED_ID = ''; $('testOk').style.display = 'none';
   $('testFehler').textContent = ''; $('testVideo').innerHTML = ''; delete $('testVideo').dataset.v; clearInterval(TEST_TIMER);
   try {
-    const a = await api('/api/test_pruefen', {clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
+    const zeit_ok=zeitFreigabe(+$('testClip').value);
+    if(zeit_ok===null)return;
+    const a = await api('/api/test_pruefen', {zeit_ok,clip: +$('testClip').value, kurz: $('testKurz').checked, aufloesung: $('testAufl').value,
       self_refiner: $('testRefiner').checked});
     $('testStatus').textContent = '⏳ Maestro prüft den Testlauf …'; $('testBereich').style.display = 'block'; $('testTabelle').innerHTML = '';
     if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
     testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
+function testVerfolgen(){
+  clearInterval(TEST_TIMER);let fehler=0;
+  TEST_TIMER = setInterval(async () => {
+    try { const t = await api('/api/test_status', {}); fehler=0; testZeigen(t); if (t.status !== 'rendert') clearInterval(TEST_TIMER); }
+    catch(e) { if(++fehler<4)return; $('testFehler').textContent = '❌ ' + e.message; clearInterval(TEST_TIMER); renderSperre('test',false); }
+  }, 4000);
+}
+// Nach F5 einen laufenden Testclip wieder anzeigen
+setTimeout(async()=>{try{const t=await api('/api/test_status',{});if(t.status==='rendert'){testZeigen(t);testVerfolgen();}}catch(e){}},2500);
 $('testOk').onclick = async () => {
   renderKnopfPruefen();
   if (!window.TEST_PREPARED_ID || testStand() !== testBasis) return;
   $('testFehler').textContent = '';
   try {
     testZeigen(await api('/api/test_starten', {prepared_id: window.TEST_PREPARED_ID || ''}));
-    clearInterval(TEST_TIMER);
-    TEST_TIMER = setInterval(async () => {
-      try { const t = await api('/api/test_status', {}); testZeigen(t); if (t.status !== 'rendert') clearInterval(TEST_TIMER); }
-      catch(e) { $('testFehler').textContent = '❌ ' + e.message; clearInterval(TEST_TIMER); }
-    }, 4000);
+    testVerfolgen();
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
 
@@ -3052,10 +3429,11 @@ $('abbruchJa').onclick = async () => {   // v1.27.1: laufendes Rendern in Maestr
 };
 $('renderKnopf').onclick = async () => {
   renderKnopfPruefen(); if ($('renderKnopf').disabled) return;
+  const zeit_ok=zeitFreigabe();if(zeit_ok===null)return;
   renderStartLaeuft = true;
   $('okHaken').checked = false;  // Freigabe mit dem Start verbrauchen, auch bei Doppelklick.
   $('renderInfo').innerHTML = '⏳ <span>' + t('Rendern wird gestartet …') + '</span>'; $('renderKnopf').disabled = true;   // v1.22.2: sichtbare Rückmeldung (auch im Easy-Modus)
-  try { await api('/api/rendern', {bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); }
+  try { if (kette.modus()) await kette.starten(zeit_ok); else { await api('/api/rendern', {zeit_ok,bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); } }
   catch(e) { $('fehler2').textContent = e.message; $('renderInfo').innerHTML = '❌ <span>' + esc(e.message) + '</span>'; renderKnopfPruefen(); }
   finally { renderStartLaeuft = false; renderKnopfPruefen(); }
 };
@@ -3063,7 +3441,7 @@ $('renderKnopf').onclick = async () => {
 // --- Job
 let jobTimer = null, zeitTimer=null, jobAnfrage=0;
 function jobFortschritt(j,plus=0){
-  const fertig=j.projekt_status==='fertig', aktiv=j.projekt_status==='rendert';
+  const fertig=j.projekt_status==='fertig' && !(j.kette && j.kette.fertig<j.kette.gesamt), aktiv=j.projekt_status==='rendert';
   const zeit=Number(j.vergangen_sek??j.zeitprognose?.laufzeit)||0;
   const gesamt=j.rest_sek>0?zeit+Number(j.rest_sek):j.zeitprognose?.sek;
   let wert=j.prozent, grob=false;
@@ -3083,6 +3461,7 @@ function jobFortschritt(j,plus=0){
   $('jobProzent').textContent=anzeige;
 }
 function zustandClip(nr, j){
+  if (j.kette) return j.kette.status === 'laeuft' && nr === j.kette.clip ? 'aktiv' : nr <= j.kette.fertig ? 'fertig' : 'offen';
   if (j.projekt_status === 'fertig' || j.status === 'completed') return 'fertig';
   if (!j.aktueller_clip) return 'offen';
   return nr < j.aktueller_clip ? 'fertig' : nr === j.aktueller_clip ? 'aktiv' : 'offen';
@@ -3134,26 +3513,34 @@ function zeitleisteZeigen(j){
       const anzahl = (window.ND_STAND && window.ND_STAND.neu_gedreht || {})[c.nr] || 0;
       let stand = ndStandText(c) || (text[zustandClip(c.nr,j)] + (anzahl ? `<div class="ndinfo">🎬 ${anzahl}× neu gedreht</div>` : ''));
       const fass = (j.fassungen || {})[c.nr] || [];
-      if (fass.length && !nd) {
+      if (fass.length > (j.kette ? 1 : 0) && !nd) {
         const imVideo = fass.find(f => f.status === 'uebernommen');
-        stand += `<div class="ndinfo">${imVideo ? '✅ im Video: Nachdreh-Fassung' : '🎞 im Video: Original'}</div>` +
+        stand += `<div class="ndinfo">${j.kette ? '' : imVideo ? '✅ im Video: Nachdreh-Fassung' : '🎞 im Video: Original'}</div>` +
           fass.map((f, i) => `<div class="ndinfo">Fassung ${i + 1}${f.zeit ? ' (' + esc(f.zeit) + ')' : ''}:
             <a href="${medienUrl(f.datei)}" target="_blank">▶ ansehen</a>
             ${f.status === 'uebernommen' ? '· <b>gewählt</b>' : `· <a href="#" data-fassung="${esc(f.job_id)}">✔ fürs Video nehmen</a>`}</div>`).join('') +
-          (imVideo ? `<div class="ndinfo"><a href="#" data-original="${c.nr - 1}">↩ wieder das Original nehmen</a></div>` : '');
+          (imVideo && !j.kette ? `<div class="ndinfo"><a href="#" data-original="${c.nr - 1}">↩ wieder das Original nehmen</a></div>` : '');
       }
       let knoepfe = '';
-      if (fertig) {
+      if (j.kette) {
+        if (c.nr <= j.kette.fertig) knoepfe = `<button ${knopf} data-ansehen="${c.nr}">▶ Ansehen</button>` +
+          (j.kette.status === 'laeuft' ? '' : (j.kette.nur.includes(c.nr) && c.nr < j.kette.gesamt ? `<button ${knopf} data-nurclip="${c.nr}">↻ ${uiText('Nur diesen Clip neu','Redo only this clip')}</button>` : '') +
+            `<button ${knopf} data-abhier="${c.nr}">↻ ${uiText('Ab hier neu','Redo from here')}</button>`);
+      } else if (fertig) {
         knoepfe = `<button ${knopf} data-ansehen="${c.nr}">▶ Ansehen</button>`;
         if (nd) knoepfe += `<button ${knopf} data-zumnd="1">⬇ Zum Nachdreh</button>`;
         if (nd !== 'nachdreh') knoepfe += j.verwaist
           ? `<button ${knopf} disabled title="Stammt aus einer früheren Maestro-Verbindung – Maestro erlaubt hier keinen Nachdreh mehr.">🎬 Neu drehen</button>`
           : `<button ${knopf} data-nd="${c.nr - 1}" ${ndLaeuft ? 'disabled title="Es läuft schon ein Nachdreh – erst wenn er fertig ist, geht der nächste."' : ''}>🎬 Neu drehen</button>`;
+        if (nd !== 'nachdreh' && c.nr > 1 && projektArt()==='kurzfilm') knoepfe += `<button ${knopf} data-naht="${c.nr - 1}" ${ndLaeuft ? 'disabled' : ''}>🔗 ${uiText('Nahtlos an Clip '+(c.nr-1),'Seamless after clip '+(c.nr-1))}</button>`;
       }
       return `<tr${nd ? ' style="background:#a78bfa14"' : ''}><td>${c.nr}</td><td>${esc(c.zeit)}</td><td>${esc(c.label)}</td><td>${stand}</td><td>${knoepfe}</td></tr>`;
     }).join('');
-  document.querySelectorAll('[data-ansehen]').forEach(b => b.onclick = () => clipZeigen(+b.dataset.ansehen));
+  document.querySelectorAll('[data-ansehen]').forEach(b => b.onclick = () => j.kette ? window.open(medienUrl(j.ausgaben[b.dataset.ansehen - 1])) : clipZeigen(+b.dataset.ansehen));
+  document.querySelectorAll('[data-abhier]').forEach(b => b.onclick = () => kette.abHier(+b.dataset.abhier));
+  document.querySelectorAll('[data-nurclip]').forEach(b => b.onclick = () => kette.neuDrehen(+b.dataset.nurclip));
   document.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => nachdrehPruefen(+b.dataset.nd));
+  document.querySelectorAll('[data-naht]').forEach(b => b.onclick = () => nahtOeffnen(+b.dataset.naht));
   document.querySelectorAll('[data-zumnd]').forEach(b => b.onclick = () => $('ndKarte').scrollIntoView({behavior:'smooth', block:'center'}));
   const fassungSetzen = async (daten) => {
     try { const r = await api('/api/nachdreh/fassung', daten); window.LETZTE_ZL.fassungen = r.fassungen; zeitleisteZeigen();
@@ -3229,6 +3616,14 @@ function clipZeigen(nr){
   karte.classList.add('leuchten'); setTimeout(() => karte.classList.remove('leuchten'), 2500);
   const v = karte.querySelector('video'); if (v) { v.currentTime = 0; v.play().catch(() => {}); }
 }
+// "12:34", "1:02:03" oder "5 Min 3 s" in Sekunden
+function sekunden(s){
+  if(typeof s==='number')return s;
+  const uhr=/^(?:(\d+):)?(\d+):(\d\d)\b/.exec(s||'');
+  if(uhr)return (+uhr[1]||0)*3600+ +uhr[2]*60+ +uhr[3];
+  const w=/(?:(\d+)\s*(?:h|Std)\S*\s*)?(?:(\d+)\s*min\S*\s*)?(?:(\d+)\s*s)?/i.exec(s||'');
+  return w&&w[0]?(+w[1]||0)*3600+(+w[2]||0)*60+(+w[3]||0):null;
+}
 function jobVerfolgen(){
   clearInterval(jobTimer);clearInterval(zeitTimer);
   const anfrage=++jobAnfrage;
@@ -3245,16 +3640,20 @@ function jobVerfolgen(){
       $('jobRestGesamt').textContent = j.rest_gesamt ? 'ca. ' + j.rest_gesamt : laufzeitUI.rest(j.zeitprognose) || '–';
       clearInterval(zeitTimer);
       jobFortschritt(j);
+      kette.zeigen(j);
+      stimmen.zeigen(j);
       if(j.projekt_status==='rendert'){
         const start=performance.now();
         zeitTimer=setInterval(()=>jobFortschritt(j,(performance.now()-start)/1000),1000);
       }
+      renderSperre('film',j.projekt_status==='rendert',{titel:j.kette?.einer?j.phase_titel:'',phase:j.kette?.einer?uiText('Die anderen Clips werden jetzt nicht gerendert','The other clips are not rendered now'):[j.phase_titel||j.status_de,j.aktueller_clip?'Clip '+j.aktueller_clip+' / '+j.clips_gesamt:''].filter(Boolean).join(' · '),
+        sek:j.vergangen_sek??j.zeitprognose?.laufzeit,prozent:j.prozent>0?j.prozent:null,rest:j.rest_gesamt?uiText('Noch ca. ','About ')+j.rest_gesamt:laufzeitUI.rest(j.zeitprognose)});
       $('jobFehler').textContent = j.fehler ? 'Fehler: ' + j.fehler : '';
       $('jobRoh').textContent = JSON.stringify(j.roh, null, 2);
       zeitleisteZeigen(j);
       ergebnisZeigen(j.ausgaben || []);
-      if (['fertig','fehler'].includes(j.projekt_status)) clearInterval(jobTimer);
-    } catch(e) { if(anfrage!==jobAnfrage)return;clearInterval(zeitTimer);$('jobBalken').classList.remove('suche');$('jobTitel').textContent = 'Status nicht abrufbar'; $('jobFehler').textContent = e.message; }
+      if (['fertig','fehler'].includes(j.projekt_status) && !j.kette?.schneidet) clearInterval(jobTimer);
+    } catch(e) { if(anfrage!==jobAnfrage)return;clearInterval(zeitTimer);$('jobBalken').classList.remove('suche');$('jobTitel').textContent = 'Status nicht abrufbar';if(RENDER.art==='film')$('renderPhase').textContent=uiText('Verbindung unterbrochen, ich versuche es weiter …','Connection lost, still trying …'); $('jobFehler').textContent = e.message; }
   };
   holen(); jobTimer = setInterval(holen, 10000);
 }
@@ -3370,10 +3769,20 @@ $('wsStKnopf').onclick = () => wsAnfrage('/api/werkstatt/stimme', {name:$('wsStN
 let WS_QUELLE = '';
 function wsBildDaten(anweisung){ WS_QUELLE = $('wsBildQuelle').value;
   return {quelle:$('wsBildQuelle').value, wunsch:$('wsBildWunsch').value, name:$('wsBildName').value,
-          referenz:$('wsBildRef').checked, anweisung: anweisung || ''}; }
+          referenz:$('wsBildRef').checked, ort:$('wsBildArt').value==='ort', anweisung: anweisung || ''}; }
 $('wsBildKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten(''), $('wsBildKnopf'));
 $('wsBildAnwKnopf').onclick = () => wsAnfrage('/api/werkstatt/bild', wsBildDaten($('wsBildAnw').value), $('wsBildAnwKnopf'));
-$('wsBildQuelle').onchange = () => { $('wsBildVorschau').innerHTML = $('wsBildQuelle').value ? `<img src="/api/vorschau?pfad=${encodeURIComponent($('wsBildQuelle').value)}" style="max-height:140px;border-radius:6px">` : ''; };
+function wsBildArtZeigen(){
+  const sel=$('wsBildArt'), wert=sel.value||'person';
+  $('wsBildArtLabel').textContent=uiText('Was zeigt das Bild?','What does the image show?');
+  sel.replaceChildren(new Option(uiText('Eine Person oder Figur','A person or character'),'person'),new Option(uiText('Einen Ort oder Gegenstand','A place or object'),'ort'));
+  sel.value=wert;
+  $('wsBildRefZeile').style.display=wert==='ort'?'none':'flex';
+}
+$('wsBildArt').onchange=wsBildArtZeigen;wsBildArtZeigen();
+$('wsBildQuelle').onchange = () => {
+  $('wsBildArt').value=GEWAEHLT[$('wsBildQuelle').value]?.rolle==='scene'?'ort':'person';wsBildArtZeigen();
+  $('wsBildVorschau').innerHTML = $('wsBildQuelle').value ? `<img src="/api/vorschau?pfad=${encodeURIComponent($('wsBildQuelle').value)}" style="max-height:140px;border-radius:6px">` : ''; };
 async function wsVerfolgen(z){
   if(WS_TIMER)return;
   WS_TIMER=true;
@@ -3443,19 +3852,33 @@ $('ebLos').onclick = async () => {
 
 // --- Galerie
 let GAL = [], GAL_ZEIGEN = 24;
-const galGruppen = {ort:['Orte','Locations'],person:['Personen','People'],ding:['Gegenstände','Objects'],offen:['Nicht zugeordnet','Unassigned']};
-for(const [id,paar] of Object.entries(galGruppen))$('galFilter').add(new Option(uiText(...paar),id));
-let galOrdner='';
-function galKey(name){return JSON.stringify(['maestro-galerie',galOrdner,name]);}
-function galGruppe(name){
-  try{return localStorage.getItem(galKey(name))||'offen';}catch{return 'offen';}
+let galOrdner='', GAL_TAB='alle';
+const GAL_MARKIERT=new Set();
+async function galGruppieren(namen,gruppe){
+  namen=namen&&!GAL_MARKIERT.has(namen[0])?namen:GAL_MARKIERT.size?[...GAL_MARKIERT]:namen;
+  if(!namen?.length)return;
+  try{
+    await bildGruppen.speichern('ausgabe',namen,gruppe);
+    GAL.forEach(d=>{if(namen.includes(d.name)){d.gruppe=gruppe;d.gruppe_fest=true;}});
+    GAL_MARKIERT.clear();galerieZeigen();
+  }catch(e){$('galInfo').textContent='❌ '+e.message;}
+}
+// Zuordnungen aus älteren Versionen lagen nur im Browser. Einmal übernehmen.
+async function galAlteGruppen(){
+  for(const d of GAL)if(d.typ==='bild'&&!d.gruppe_fest)try{
+    const k=JSON.stringify(['maestro-galerie',galOrdner,d.name]),g=localStorage.getItem(k);
+    if(g&&bildGruppen.NAMEN[g]){await bildGruppen.speichern('ausgabe',[d.name],g);d.gruppe=g;d.gruppe_fest=true;}
+    if(g)localStorage.removeItem(k);
+  }catch{return;}
 }
 $('galListe').addEventListener('change',ev=>{
-  const feld=ev.target.closest('[data-galgruppe]');
-  if(!feld)return;
-  try{localStorage.setItem(galKey(feld.dataset.galgruppe),feld.value);galerieZeigen();}
-  catch{$('galInfo').textContent=uiText('Browser konnte die Zuordnung nicht speichern.','Browser could not save category.');}
+  const feld=ev.target.closest('[data-galgruppe]'),haken=ev.target.closest('[data-galmark]');
+  if(feld)galGruppieren([feld.dataset.galgruppe],feld.value);
+  if(haken){GAL_MARKIERT[haken.checked?'add':'delete'](haken.dataset.galmark);haken.closest('.medium').classList.toggle('markiert',haken.checked);galLeiste();}
 });
+$('galListe').addEventListener('dragstart',ev=>{const k=ev.target.closest('[data-galbild]');if(k){ev.dataTransfer.setData('text/bildgruppe',k.dataset.galbild);ev.dataTransfer.effectAllowed='move';}});
+bildGruppen.ziehbar($('galTabs'),galGruppieren);
+function galLeiste(){bildGruppen.leiste($('galLeiste'),GAL_MARKIERT.size,galGruppieren,()=>{GAL_MARKIERT.clear();galerieZeigen();});}
 function mediumKarte(d,galerie=false){
   const url = '/api/medien?name=' + encodeURIComponent(d.name);
   const medium = d.typ === 'video'
@@ -3465,10 +3888,9 @@ function mediumKarte(d,galerie=false){
   const titel = d.clip_nr ? `<div class="cliptitel">Clip ${d.clip_nr}${d.clip_titel ? ' · ' + esc(d.clip_titel) : ''}${d.aeltere_fassung ? ' <span class="hinweis" style="font-weight:400">(ältere Fassung)</span>' : ''}${d.nachgedreht ? ' <span class="fassung-neu">(nachgedreht)</span>' : ''}</div>` : '';
   const etiketten = [d.komplett ? '<span class="etikett gruen">Komplettes Video</span>' : (d.art ? `<span class="etikett">${esc(d.art)}</span>` : ''),
     d.projekt ? `<span class="etikett">${esc(d.projekt)}</span>` : ''].join(' ');
-  return `<div class="medium ${d.komplett?'komplett':''} ${d.nachgedreht?'karte-neu':''} ${d.aeltere_fassung?'karte-alt':''}" ${d.clip_nr && !d.aeltere_fassung ? `data-clip="${d.clip_nr}"` : ''}><div class="bildrahmen">${nr}${medium}</div>
+  return `<div class="medium ${d.komplett?'komplett':''} ${d.nachgedreht?'karte-neu':''} ${d.aeltere_fassung?'karte-alt':''}" ${d.clip_nr && !d.aeltere_fassung ? `data-clip="${d.clip_nr}"` : ''} ${galerie===true&&d.typ==='bild'?`data-galbild="${esc(d.name)}" draggable="true"`:''}><div class="bildrahmen">${nr}${galerie===true&&d.typ==='bild'?`<input type="checkbox" class="markieren" data-galmark="${esc(d.name)}" aria-label="${uiText('Markieren','Select')}">`:''}${medium}</div>
     ${titel}<div class="name">${esc(d.name)}</div>
-    ${galerie===true && d.typ==='bild'? `<select data-galgruppe="${esc(d.name)}" aria-label="${uiText('Bildgruppe','Image category')}">
-      ${Object.entries(galGruppen).map(([id,paar])=>`<option value="${id}" ${galGruppe(d.name)===id?'selected':''}>${uiText(...paar)}</option>`).join('')}</select>`:''}
+    ${galerie===true && d.typ==='bild'? bildGruppen.auswahl(d.gruppe,`data-galgruppe="${esc(d.name)}"`):''}
     <div class="zeile2">${etiketten}<span class="hinweis" style="font-size:11px">${esc(d.datum)} · ${d.groesse_mb} MB</span></div>
     ${d.typ==='video' && /\.mp4$/i.test(d.name) ? `<details data-mp4="${esc(d.name)}"><summary>${uiText('Originalprompt der MP4','Original MP4 prompt')}</summary>
       <select hidden aria-label="${uiText('Promptfassung','Prompt version')}"></select>
@@ -3536,25 +3958,49 @@ function ordnerKnoepfe(el){
     try {
       const v = b.closest('.medium').querySelector('video'); if (v) { v.pause(); v.removeAttribute('src'); v.load(); }
       await api('/api/galerie_loeschen', {name: b.dataset.loeschen});
-      b.closest('.medium').remove();
+      GAL=GAL.filter(d=>d.name!==b.dataset.loeschen);GAL_MARKIERT.delete(b.dataset.loeschen);
+      b.closest('.medium').remove();galLeiste();
     } catch(e) { alert(e.message); }
   });
   el.querySelectorAll('[data-ordner]').forEach(b => b.onclick = () => api('/api/im_ordner', {name:b.dataset.ordner}).catch(e => alert(e.message)));
 }
 function galerieZeigen(){
-  const f = $('galFilter').value, q = $('galSuche').value.toLowerCase();
-  const liste = GAL.filter(d => (f==='alle') || (f==='meine' && d.projekt) || (f==='komplett' && d.komplett) || (f===d.typ) || (d.typ==='bild' && galGruppe(d.name)===f))
-                   .filter(d => (d.name + ' ' + (d.clip_nr ? 'clip ' + d.clip_nr + ' ' + (d.clip_titel||'') : '')).toLowerCase().includes(q));
-  $('galListe').innerHTML = liste.slice(0, GAL_ZEIGEN).map(d=>mediumKarte(d,true)).join('') || '<p class="hinweis">Nichts gefunden.</p>';
-  $('galMehr').style.display = liste.length > GAL_ZEIGEN ? 'inline-block' : 'none';
+  const f = $('galFilter').value, q = $('galSuche').value.toLowerCase(), sort=$('galSort').value;
+  const basis = GAL.filter(d => f==='alle' || (f==='meine' && d.projekt) || (f==='komplett' && d.komplett))
+                   .filter(d => (d.name + ' ' + (d.projekt||'') + ' ' + (d.clip_nr ? 'clip ' + d.clip_nr + ' ' + (d.clip_titel||'') : '')).toLowerCase().includes(q));
+  if(sort==='alt')basis.reverse();
+  if(sort==='name')basis.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const wo=d=>d.typ==='video'?'video':d.gruppe||'offen';
+  const arten=[['video','🎬 '+uiText('Videos','Videos')],...Object.entries(bildGruppen.NAMEN).map(([id,n])=>[id,n[0]+' '+bildGruppen.titel(id)])]
+    .map(([id,text])=>[id,text,basis.filter(d=>wo(d)===id)]);
+  bildGruppen.reiter($('galTabs'),[['alle',uiText('Übersicht','Overview'),basis.length],...arten.map(([id,text,l])=>[id,text,l.length])],GAL_TAB,
+    id=>{GAL_TAB=id;GAL_ZEIGEN=24;GAL_MARKIERT.clear();galerieZeigen();});
+  let html,mehr=false;
+  if(GAL_TAB==='alle'){
+    // Übersicht: je Gruppe nur die ersten Karten, der Rest liegt hinter dem Reiter.
+    html=arten.filter(([,,l])=>l.length).map(([id,text,l])=>`<h3 class="galabschnitt">${text} ${l.length>4?`<button type="button" class="knopf zweit klein" data-galalle="${id}">${uiText('Alle','Show all')} ${l.length}</button>`:''}</h3>`
+      +l.slice(0,4).map(d=>mediumKarte(d,true)).join('')).join('');
+  }else{
+    const liste=arten.find(([id])=>id===GAL_TAB)[2];
+    html=liste.slice(0,GAL_ZEIGEN).map(d=>mediumKarte(d,true)).join('');mehr=liste.length>GAL_ZEIGEN;
+  }
+  $('galListe').innerHTML = html || `<p class="hinweis">${uiText('Nichts gefunden.','Nothing found.')}</p>`;
+  $('galListe').querySelectorAll('[data-galalle]').forEach(b=>b.onclick=()=>$('galTabs').querySelector(`[data-gruppe="${b.dataset.galalle}"]`).click());
+  $('galListe').querySelectorAll('[data-galmark]').forEach(h=>{h.checked=GAL_MARKIERT.has(h.dataset.galmark);h.closest('.medium').classList.toggle('markiert',h.checked);});
+  $('galMehr').style.display = mehr ? 'inline-block' : 'none';
+  galLeiste();
   ordnerKnoepfe($('galListe'));
 }
 async function galerieLaden(){
-  try { const g = await api('/api/galerie'); galOrdner=g.ordner; GAL = g.dateien; GAL_ZEIGEN = 24;
+  try { const g = await api('/api/galerie'); galOrdner=g.ordner; GAL = g.dateien; GAL_ZEIGEN = 24; GAL_MARKIERT.clear();
+    if(!$('galSort').options.length){$('galSortText').textContent=uiText('Sortieren','Sort');
+      for(const [w,t] of [['neu',uiText('Neueste zuerst','Newest first')],['alt',uiText('Älteste zuerst','Oldest first')],['name','Name A–Z']])$('galSort').add(new Option(t,w));}
     $('galInfo').textContent = g.vorhanden ? `${g.dateien.length} Dateien in ${g.ordner} (neueste zuerst)` : `Ordner nicht gefunden: ${g.ordner}`;
+    await galAlteGruppen();
     galerieZeigen();
   } catch(e) { $('galInfo').textContent = e.message; }
 }
+$('galSort').onchange = galerieZeigen;
 $('galFilter').onchange = galerieZeigen; $('galSuche').oninput = galerieZeigen;
 $('galNeu').onclick = galerieLaden; $('galMehr').onclick = () => { GAL_ZEIGEN += 24; galerieZeigen(); };
 document.querySelector('nav button[data-seite="galerie"]').addEventListener('click', galerieLaden);
@@ -3565,7 +4011,7 @@ async function ergebnisZeigen(namen){
   if (!namen.length || stand === ERGEBNIS_STAND) return;
   ERGEBNIS_STAND = stand;
   const g = await api('/api/galerie');
-  const treffer = g.dateien.filter(d => namen.includes(d.name)).sort((a,b) => (b.komplett?1:0) - (a.komplett?1:0) || (a.clip_nr||999) - (b.clip_nr||999) || (a.aeltere_fassung?1:0) - (b.aeltere_fassung?1:0));
+  const treffer = g.dateien.filter(d => namen.includes(d.name)).sort((a,b) => (b.komplett?1:0) - (a.komplett?1:0) || (a.clip_nr||999) - (b.clip_nr||999) || (a.aeltere_fassung?1:0) - (b.aeltere_fassung?1:0) || namen.indexOf(a.name) - namen.indexOf(b.name));
   if (!treffer.length) return;
   $('ergebnisKarte').style.display = 'block';
   $('ergebnis').innerHTML = treffer.map(mediumKarte).join('');
@@ -3627,7 +4073,344 @@ const VORLAGEN = {
   action: "1. Totale: Ort, Wetter, Stimmung, {A} läuft auf die Kamera zu\n2. Nahaufnahme: {A} bleibt stehen und blickt sich um\n3. Etwas passiert: eine Tür fliegt auf, ein Verfolger taucht auf\n4. {A} rennt los, die Kamera folgt von der Seite\n5. Schlussbild: {A} in Sicherheit, atmet durch",
   werbung: "1. Problem: {A} ärgert sich über etwas Alltägliches\n2. Das Produkt erscheint groß im Bild\n3. {A} benutzt es und lächelt\n{A}: Kurzer Werbesatz!\n4. Produkt in der Mitte, ruhiger Hintergrund"
 };
+let beatProps={},beatKontext="";
+let beatNamen=null, beatRuhend=[], beatEdit='';
+let beatRequired=false, beatOriginal='', beatScript='', beatRows=[], beatNext=1;
+function beatDaten(){
+  if(projektArt()!=='kurzfilm')return {};
+  return {beat_namen:beatNamen,beat_required:beatRequired,idee_original:beatOriginal,beats:beatRows,beat_script:beatScript,beat_next:beatNext};
+}
+function beatLaden(p){
+  beatProps=p.beatProps||p.requisit_namen||{};
+  $('beatZiel').value='ollama';beatWahl();
+  beatRequired=!!p.beat_required;
+  beatNamen=p.beat_namen??null;beatRuhend=[];beatEdit='';
+  beatOriginal=p.idee_original||'';
+  beatRows=structuredClone(p.beats||[]);
+  beatScript=p.beat_script||'';
+  beatNext=Math.max(p.beat_next||1,...beatRows.map(a=>1+Number(a.id.slice(1))));
+  beatZeigen();
+}
+function beatAendern(){
+  beatScript='';
+  $('beatDauer').hidden=true;
+  $('beatStatus').textContent=beatRows.length&&!EASY?.aktiv?uiText('Liste erneut bestätigen.','Confirm the list again.'):'';
+  beatEinfachInfo();
+  projGeaendert();
+}
+// Easy: Die KI erstellt die Liste, der Assistent prüft sie. Gefragt wird nur bei einer Zeile, die keiner lesen konnte.
+const beatAktuell=()=>beatRows.length&&beatScript&&beatScript===$('szenen').value&&(beatNamen===null||beatNamen===echteNamen().join('|'));
+function beatEinfachInfo(){
+  const t=uiText, offen=beatRows.filter(a=>!a.en).length;
+  $('beatEinfachTitel').textContent=t('Was im Video passiert','What happens in the video');
+  $('beatAnsehen').textContent=beatAktuell()?t('Neu erstellen','Create again'):beatRows.length?t('Aktualisieren','Update'):t('Jetzt schon ansehen','Preview now');
+  $('beatKlapp').hidden=!beatRows.length;
+  $('beatKlappText').textContent=beatRows.length+t(' Bewegungen ansehen oder ändern',' movements – view or edit');
+  if(offen)$('beatKlapp').open=true;
+  $('beatEinfachInfo').textContent=offen?t('Bitte die markierte Stelle mit einfachen Worten neu beschreiben.','Please describe the marked action again in simple words.'):
+    beatAktuell()?t('✓ Fertig und geprüft. Du musst nichts weiter tun.','✓ Ready and checked. Nothing else to do.'):
+    beatRows.length?t('Das Drehbuch oder die Besetzung hat sich geändert. Die KI gleicht das vor dem Konzept selbst ab.','The script or cast has changed. The AI updates this before planning.'):
+    t('Du musst hier nichts ausfüllen. Die KI erledigt das vor dem Konzept.','Nothing to fill in. The AI does this before planning.');
+}
+function beatEinfachZeigen(){
+  const easy=!!EASY?.aktiv, t=uiText, area=$('beatKarten');
+  $('beatEinfach').hidden=!easy;$('beatProfi').hidden=easy;
+  beatEinfachInfo();
+  area.replaceChildren();
+  if(!easy)return;
+  let szene=0;
+  for(const a of beatRows){
+    if(a.szene!==szene){
+      szene=a.szene;
+      const h=document.createElement('strong');h.textContent=t('Szene ','Scene ')+szene;h.style.display='block';h.style.marginTop='.6em';area.append(h);
+    }
+    const row=document.createElement('div');row.className='beat-kurz'+(a.en?'':' w-gelb');row.dataset.id=a.id;
+    if(!a.en||beatEdit===a.id){
+      const ein=document.createElement('input');ein.type='text';ein.value=a.text;ein.setAttribute('aria-label',t('Was passiert?','What happens?'));
+      const ok=document.createElement('button');ok.type='button';ok.className='knopf zweit';ok.textContent=t('Übernehmen','Apply');
+      ok.onclick=()=>beatZeileNeu(a,ein.value.trim());
+      ein.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ok.click();}};
+      row.append(ein,ok);
+    }else{
+      const text=document.createElement('span');text.textContent=a.text;text.title=a.en;
+      const edit=document.createElement('button');edit.type='button';edit.className='knopf zweit';edit.textContent='✎';edit.setAttribute('aria-label',t('Ändern','Edit'));
+      edit.onclick=()=>{beatEdit=a.id;beatZeigen();$('beatKarten').querySelector('input')?.focus();};
+      row.append(text,edit);
+    }
+    const weg=document.createElement('button');weg.type='button';weg.className='knopf zweit';weg.textContent='✕';weg.setAttribute('aria-label',t('Entfernen','Remove'));
+    weg.onclick=async()=>{
+      beatRows=beatRows.filter(x=>x!==a);
+      for(const x of beatRows)x.voraus=x.voraus.filter(v=>v!==a.id);
+      if(!beatRows.length)beatRequired=false;
+      beatAendern();beatZeigen();await beatLeisePruefen();
+    };
+    row.append(weg);area.append(row);
+  }
+  if(beatRuhend.length){
+    const p=document.createElement('p');p.className='hinweis';
+    p.textContent=t('Als Ort oder Ausgangslage gelesen · ','Read as place or starting position · ')+beatRuhend.join(' · ');area.append(p);
+  }
+}
+async function beatZeileNeu(a,text){
+  if(!text)return;
+  try{
+    const r=await api('/api/handlung',{analyse:true,zeile:{...a,text},szenen:$('szenen').value,namen:echteNamen(),requisit_namen:beatProps});
+    const i=beatRows.indexOf(a);if(i<0)return;
+    beatRows[i]=r.zeile;beatEdit='';
+    beatAendern();beatZeigen();
+    if(r.zeile.en)await beatLeisePruefen();
+  }catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
+}
+// Prüft die Liste und übernimmt sie ohne weiteren Klick, wenn alles stimmt.
+async function beatLeisePruefen(){
+  const script=$('szenen').value, namen=echteNamen();
+  if(!beatRows.length||beatRows.some(a=>!a.en))return false;
+  try{
+    const r=await api('/api/handlung',{...beatDaten(),analyse:false,szenen:script,namen,dauer:+$('dauer').value});
+    if(script!==$('szenen').value)return false;
+    beatScript=script;beatNamen=namen.join('|');projGeaendert();beatZeigen();
+    beatZeitHinweis(r);
+    return true;
+  }catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';return false;}
+}
+function beatZeitHinweis(r){
+  const dauer=Math.ceil(r.dauer), zuKurz=r.info&&dauer>+$('dauer').value;
+  $('beatDauer').hidden=!zuKurz||dauer>300;
+  $('beatDauer').textContent=uiText('Filmlänge auf '+dauer+' s setzen','Set film length to '+dauer+' s');
+  $('beatDauer').onclick=()=>{
+    $('dauer').value=dauer;$('dauer').dispatchEvent(new Event('input',{bubbles:true}));
+    $('beatDauer').hidden=true;$('beatStatus').textContent='';
+  };
+  $('beatStatus').className=r.rot?'w-rot':'w-gelb';
+  $('beatStatus').textContent=zuKurz?uiText('Für alles, was passiert, sind etwa '+dauer+' s nötig. Eingestellt sind '+$('dauer').value+' s.',
+    'Everything that happens needs about '+dauer+' s. The film is set to '+$('dauer').value+' s.'):'';
+}
+// true = es kann geplant werden. false = eine Zeile braucht den Nutzer.
+async function beatAutomatik(neu=false){
+  const script=$('szenen').value, namen=echteNamen();
+  if(projektArt()!=='kurzfilm'||!script.trim()||(!neu&&beatAktuell()))return true;
+  if(!neu&&beatRows.some(a=>!a.quelle)&&!confirm(uiText('Das Drehbuch hat sich geändert. Von Hand erstellte Liste durch eine neue ersetzen?','The script has changed. Replace the manual list with a new one?')))return false;
+  const r=await api('/api/handlung',{...beatDaten(),analyse:true,neu,szenen:script,namen,pronomen:pronomenListe(),requisit_namen:beatProps,dauer:+$('dauer').value});
+  if(script!==$('szenen').value)return false;
+  beatRows=r.beats;beatRuhend=r.ruhend||[];beatNext=beatRows.length+1;beatEdit='';
+  if(!beatRows.length){   // reiner Dialog: der Planer braucht keine Liste
+    beatRequired=false;beatOriginal='';beatScript='';beatZeigen();return true;
+  }
+  beatRequired=true;
+  beatAendern();beatZeigen();
+  return beatLeisePruefen();
+}
+function beatZeigen(){
+  const area=$('beatRows'), t=uiText;
+  $('beatDauer').hidden=true;
+  $('beatTitel').textContent=t('Handlung und Reihenfolge','Actions and sequence');
+  $('beatAnalyse').textContent=t('Mit Ollama vorschlagen','Suggest with Ollama');
+  $('beatPlus').textContent=t('+ Handlung','+ Action');
+  $('beatOk').textContent=t('Liste prüfen und bestätigen','Review and confirm');
+  $('beatOk').hidden=!beatRows.length;
+  $('beatOriginal').textContent=beatOriginal;
+  $('beatQuelle').hidden=!beatOriginal;
+  $('beatQuelle').querySelector('summary').textContent=t('Originalidee ansehen','View original idea');
+  $('beatHilfe').textContent=t('Die erste Analyse sichert den Originaltext. 0 bedeutet vor dem Dialog oder stumm. 2 bedeutet nach der zweiten Zeile dieser Szene. Voraussetzungen mit Komma trennen.','The first analysis saves the source. 0 means before speech or silent. 2 means after line two of this scene. Separate prerequisites with commas.');
+  area.replaceChildren();
+  beatEinfachZeigen();
+  $('beatStatus').className='hinweis';
+  $('beatStatus').textContent=EASY?.aktiv?'':beatRows.length?(beatScript=== $('szenen').value && beatScript?t('✓ Bestätigt','✓ Confirmed'):t('Bitte Liste bestätigen.','Please confirm.')):'';
+  let scriptBeiAnzeige, counts;
+  function grenzen(){
+    const script=$('szenen').value;
+    if(scriptBeiAnzeige===script)return;
+    scriptBeiAnzeige=script;
+    const reden=new Set(drehbuchZerlegen(script).dialoge.map(d=>d.nr));
+    counts=[];
+    for(const [index,raw] of script.split('\n').entries()){
+      if(reden.has(index)){
+        if(!counts.length)counts.push(0);
+        counts[counts.length-1]++;
+      }else if(raw.trim()&&!/^(text|einblendung|titel|schrift)\s*:/i.test(raw.trim()))counts.push(0);
+    }
+  }
+  beatRows.forEach((a,i)=>{
+    const row=document.createElement('div');
+    row.className='karte';
+    const field=(k,label,type='text')=>`<label>${label}<input name="${k}" type="${type}" ${type==='number'?'min="0" step="1"':''}></label>`;
+    row.innerHTML=`<strong>${esc(a.id)}</strong>
+      <label style="display:inline"><input type="checkbox" name="pflicht" style="width:auto"> ${t('Pflicht','Required')}</label>
+      <button type="button" class="knopf zweit" data-dir="-1" aria-label="${t('Nach oben','Up')}">↑</button>
+      <button type="button" class="knopf zweit" data-dir="1" aria-label="${t('Nach unten','Down')}">↓</button>
+      <button type="button" class="knopf zweit" data-dir="0">${t('Entfernen','Remove')}</button>
+      <div class="zeile3">${field('text',t('Handlung','Action'))}${field('en',t('Sichtbare Aktion · Englisch','Visible action · English'))}${field('typ',t('Bedeutung','Purpose'))}</div>
+      <div class="zeile3">${field('szene',t('Szene','Scene'),'number')}${field('nach',t('Nach Dialogzeile','After line'),'number')}${field('voraus',t('Benötigt z. B. B1, B2','Requires e.g. B1, B2'))}</div>
+      <details ${a.zustand||a.abwesend||a.objekt?'open':''}><summary>${t('Besitz und bleibender Zustand','Ownership and lasting state')}</summary>
+      <div class="zeile3">${field('objekt',t('Requisit laut Projektliste','Project prop'))}${field('von',t('Handelnde Figur','Actor'))}${field('zu',t('Empfänger oder Ablageort (on the …)','Recipient or location (on the …)'))}</div>
+      <label>${t('Vorgang','Action')}<select name="vorgang"><option value="">${t('Aus Bewegung','From movement')}</option>${[['lift','Anheben'],['pass','Übergeben'],['hold','Halten'],['drop','Fallen lassen'],['place','Ablegen']].map(([v,de])=>`<option value="${v}">${t(de,v)}</option>`).join('')}</select></label>
+      <div class="zeile3">${field('figur',t('Figur','Character'))}${field('merkmal',t('Merkmal, z. B. Hand','Feature, e.g. hand'))}${field('zustand',t('Bleibender Zustand · Englisch','Lasting state · English'))}</div>
+      <p class="hinweis">${t('Gleiche Figur und gleiches Merkmal ersetzen den Zustand. Leer lassen, um ihn zu beenden.','Use the same character and feature to replace the state. Leave state blank to clear it.')}</p>
+      <label><input name="abwesend" type="checkbox" style="width:auto"> ${t('Figur verlässt das Bild','Character leaves the frame')}</label></details>
+      <details ${a.blick||a.ziel||a.ende||a.gast||a.sekunden?'open':''}><summary>${t('Bewegungsregie · optional','Movement direction · optional')}</summary>
+      <p class="hinweis">${t('Oben Figur, Körperteil und Bewegung angeben. Hier bei Bedarf je einen kurzen englischen Satz ergänzen.','Specify actor, body part and movement above. Add one short English sentence per field if needed.')}</p>
+      <div class="zeile3">${field('ziel',t('Richtung und Ziel','Direction and target'))}${field('blick',t('Blickrichtung','Gaze'))}${field('ende',t('Sichtbares Ergebnis','Visible outcome'))}</div>
+      <label><input type="checkbox" name="ortwechsel" style="width:auto"> ${t('Ortswechsel','Location change')}</label>
+      <label><input type="checkbox" name="gast" style="width:auto"> ${t('Weitere Person tritt auf','Another person enters')}</label>
+      <label>${t('Eigene Zeitreserve in Sekunden · leer für Automatik','Custom time reserve in seconds · blank for automatic')}<input type="number" min="0.1" max="300" step="0.1" name="sekunden"></label></details>
+      <label>${t('Zeitbedarf','Timing')}<select name="zeit"></select></label>`;
+    if(a.abgleich_fehlt||a.offen?.length){
+      const note=document.createElement('p');note.className='w-gelb';
+      note.textContent=(a.abgleich_fehlt?t('Vollständigkeitsprüfung ausgefallen. Bitte mit der Originalidee vergleichen. ','Completeness check unavailable. Compare with the original idea. '):'')+
+        (a.offen?.length?t('Bitte prüfen · ','Please check · ')+a.offen.map(k=>({en:t('Aktion','Action'),ziel:t('Ziel','Target'),blick:t('Blick','Gaze'),ende:t('Ergebnis','Outcome')})[k]).join(', '):'');
+      row.prepend(note);
+    }
+    const scene=row.querySelector('[name=szene]'), line=row.querySelector('[name=nach]');
+    const limits=()=>{
+      grenzen();
+      scene.max=counts.length;
+      const count=counts[a.szene-1];
+      line.max=count??0;
+      line.disabled=count===undefined;
+      scene.style.borderColor=count===undefined?'var(--rot,red)':'';
+      line.style.borderColor=a.nach>Number(line.max)?'var(--rot,red)':'';
+    };
+    scene.onfocus=line.onfocus=limits;
+    limits();
+    const sel=row.querySelector('[name=zeit]');
+    [['parallel','Gleichzeitig','Simultaneous'],['teil','Teilweise gleichzeitig','Overlap'],['solo','Eigene Zeit','Separate'],['wechsel','Übergabe oder Tausch','Transfer or swap']].forEach(([v,de,en])=>sel.add(new Option(t(de,en),v)));
+    for(const el of row.querySelectorAll('[name]')){
+      const k=el.name;
+      if(el.type==='checkbox')el.checked=!!a[k];else el.value=k==='voraus'?a[k].join(', '):(a[k]??'');
+      if(k==='typ'){
+        const de={attempt:'Versuch',discovery:'Erkenntnis',payoff:'Pointe',action:'Handlung',failure:'Scheitern',obstacle:'Hindernis',reaction:'Reaktion',swap:'Austausch',transfer:'Übergabe',arrival:'Auftritt',resolution:'Auflösung',search:'Suche',setup:'Vorbereitung',rescue:'Rettung',effect:'Effekt'};
+        el.value=t(de[el.value.toLowerCase()]||el.value,el.value);
+      }
+      el.oninput=()=>{
+        if(k==='sekunden'&&!el.value)delete a[k];else a[k]=el.type==='checkbox'?el.checked:k==='voraus'?el.value.toUpperCase().split(/[,\s]+/).filter(Boolean):el.type==='number'?Number(el.value):el.value;
+        if(k==='szene'||k==='nach')limits();
+        if(a.offen?.includes(k))a.offen=a.offen.filter(x=>x!==k);
+        beatAendern();
+      };
+    }
+    for(const b of row.querySelectorAll('button')){
+      const dir=Number(b.dataset.dir);
+      b.disabled=i+dir<0||i+dir>=beatRows.length;
+      b.onclick=()=>{
+        if(!dir && !confirm(t('Diese Handlung entfernen?','Remove this action?')))return;
+        beatRows.splice(i,1);
+        if(dir)beatRows.splice(i+dir,0,a);
+        beatAendern();beatZeigen();
+      };
+    }
+    const frage=document.createElement('p');frage.className='w-gelb';
+    function zustandFrage(){
+      const tausch=/^(austausch|swap|tausch)$/i.test(a.typ?.trim())||/\b(swaps|replaces|exchanges)\b/i.test(a.en);
+      const ort=a.gast||a.ortwechsel||/^(auftritt|arrival|rettung|rescue|ortswechsel|relocation)$/i.test(a.typ?.trim());
+      frage.hidden=!!((a.figur?.trim()&&(a.abwesend||a.zustand?.trim()))||!(tausch||ort));
+      frage.textContent=tausch?t('Was ist nach dem Austausch anders? Figur und bleibenden Zustand prüfen.','What changes after the swap? Review the character and lasting state.'):t('Wer ist danach wo zu sehen? Position oder Verlassen des Bildes prüfen.','Who is visible where afterwards? Check the new position or exit.');
+    }
+    row.append(frage);row.addEventListener('input',zustandFrage);zustandFrage();
+    area.append(row);
+  });
+}
+function beatWahl(){
+  const ziel=$('beatZiel').value;
+  $('beatChat').hidden=ziel==='ollama';
+  $('beatAnalyse').hidden=ziel!=='ollama';
+  beatKontext='';
+  for(const id of ['beatAntwort','beatAuftrag'])$(id).value='';
+  $('beatMeldung').textContent='';
+  $('beatChatInfo').textContent=uiText('Der Auftrag enthält Originalidee, Drehbuch, Namen und Requisiten. Im Chat einfügen und die komplette JSON-Antwort hier prüfen.','The request includes the original idea, script, names and props. Paste it in chat and check the full JSON response here.');
+  $('beatKopie').textContent=uiText('Auftrag kopieren und ','Copy request and open ')+(KI[ziel]?.name||'')+uiText(' öffnen','');
+  $('beatVorschau').textContent=uiText('Auftrag ansehen','View request');
+  $('beatAntwort').placeholder=uiText('JSON-Antwort einfügen','Paste JSON response');
+  $('beatImport').textContent=uiText('Antwort prüfen und als Entwurf übernehmen','Check response and use as draft');
+}
+function beatQuelleDaten(){
+  return {szenen:$('szenen').value,idee_original:beatOriginal||$('szenen').value,namen:echteNamen(),requisit_namen:beatProps,dauer:+$('dauer').value};
+}
+$('beatZiel').onchange=beatWahl;
+beatWahl();
+async function beatChatAktion(importieren){
+  const ziel=$('beatZiel').value, daten=beatQuelleDaten(),stand=JSON.stringify(daten),info=$('beatMeldung');
+  const vorher=JSON.stringify(beatRows);
+  info.className='hinweis';info.textContent='';
+  if(!daten.szenen.trim())return info.textContent=uiText('Erst Drehbuch eintragen.','Enter a script first.');
+  if(importieren&&beatKontext!==stand)return info.textContent=uiText('Auftrag bitte für den aktuellen Stand kopieren.','Copy the request for the current script.');
+  try{
+    const r=await api(importieren?'/api/handlung_antwort':'/api/handlung_auftrag',{...daten,antwort:importieren?$('beatAntwort').value:''});
+    if(ziel!==$('beatZiel').value||stand!==JSON.stringify(beatQuelleDaten())||vorher!==JSON.stringify(beatRows))return;
+    if(importieren){
+      if(beatRows.length&&!confirm(uiText('Liste durch neue Vorschläge ersetzen?','Replace list with new suggestions?')))return;
+      beatOriginal ||= daten.idee_original;
+      beatRows=r.beats;beatNext=1+Math.max(...beatRows.map(a=>Number(a.id.slice(1))));
+      beatAendern();beatZeigen();info.textContent=uiText('Entwurf übernommen. Liste prüfen und bestätigen.','Draft imported. Review and confirm the list.');
+    }else{
+      if(beatKontext!==stand)$('beatAntwort').value='';
+      beatKontext=stand;$('beatAuftrag').value=r.auftrag;
+      try{await navigator.clipboard.writeText(r.auftrag);}
+      catch{ $('beatAuftrag').parentElement.open=true;$('beatAuftrag').select();info.textContent=uiText('Bitte selbst kopieren.','Copy manually.');return;}
+      info.textContent=uiText('Kopiert. Im Chat einfügen.','Copied. Paste in chat.');
+      window.open(KI[ziel].url,'_blank','noopener');
+    }
+  }catch(e){info.className='w-rot';info.textContent=e.message;}
+}
+$('beatKopie').onclick=()=>beatChatAktion(false);
+$('beatImport').onclick=()=>beatChatAktion(true);
+async function beatPruefen(analyse){
+  const script=$('szenen').value;
+  if(!script.trim())return $('beatStatus').textContent=uiText('Erst Drehbuch eintragen.','Enter a script first.');
+  if(analyse&&beatRows.length&&!confirm(uiText('Liste durch neue Vorschläge ersetzen?','Replace list with new suggestions?')))return;
+  beatOriginal ||= script;
+  const before=JSON.stringify(beatRows);
+  try{
+    const r=await api('/api/handlung',{...beatDaten(),analyse,neu:analyse,szenen:script,namen:echteNamen(),pronomen:pronomenListe(),requisit_namen:beatProps,dauer:+$('dauer').value});
+    if(script!==$('szenen').value||before!==JSON.stringify(beatRows))return;
+    if(analyse&&!r.beats.length)throw Error(uiText('Im Drehbuch steht keine sichtbare Handlung.','The script contains no visible action.'));
+    if(analyse){
+      beatRows=r.beats;beatNext=beatRows.length+1;beatAendern();beatZeigen();
+      if(beatRows.some(a=>!a.en)){
+        $('beatStatus').className='w-rot';
+        $('beatStatus').textContent=uiText('Konkrete Bewegung fehlt bei ','Missing movement for ')+beatRows.filter(a=>!a.en).map(a=>a.id).join(', ');
+      }else if(beatRows.some(a=>a.szene===0)){
+        $('beatStatus').className='w-rot';
+        $('beatStatus').textContent=uiText('Szene 0 bedeutet, dass die Handlung fehlt oder abweicht. Drehbuch prüfen und zuordnen.','Scene 0 means missing or changed action. Review the script and assign a scene.');
+      }
+    }else{
+      beatScript=script;beatNamen=echteNamen().join('|');projGeaendert();
+      const dauer=Math.ceil(r.dauer);
+      $('beatDauer').hidden=!r.info||dauer>300;
+      $('beatDauer').textContent=uiText('Für Neuplanung übernehmen · ','Use for replanning · ')+dauer+' s';
+      $('beatDauer').onclick=()=>{
+        $('dauer').value=dauer;$('dauer').dispatchEvent(new Event('input',{bubbles:true}));
+        $('beatDauer').hidden=true;beatPruefen(false);
+      };
+      $('beatStatus').textContent=uiText('✓ Bestätigt. ','✓ Confirmed. ')+(r.info||uiText('Geschätzte Gesamtdauer · ','Estimated duration · ')+r.dauer.toFixed(1)+' s');
+      $('beatStatus').className=r.rot?'w-rot':r.info?'w-gelb':'hinweis';
+    }
+  }catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
+}
+$('beatAnsehen').onclick=async()=>{
+  const neu=!!beatAktuell();
+  if(neu&&!confirm(uiText('Bewegungen neu erstellen? Eigene Änderungen gehen verloren.','Create the movements again? Your edits will be lost.')))return;
+  try{await beatAutomatik(neu);$('beatKlapp').open=true;}catch(e){$('beatStatus').textContent=e.message;$('beatStatus').className='w-rot';}
+};
+$('beatAnalyse').onclick=()=>beatPruefen(true);
+$('beatOk').onclick=()=>beatPruefen(false);
+$('beatPlus').onclick=()=>{
+  beatOriginal ||= $('szenen').value;
+  const last=beatRows.at(-1);
+  beatRows.push({id:'B'+beatNext++,text:'',en:'',typ:'',pflicht:true,szene:last?.szene||1,nach:last?.nach||0,voraus:[],zeit:'solo'});
+  beatAendern();beatZeigen();
+};
+$('szenen').addEventListener('input',e=>{
+  if(EASY.aktiv&&e.isTrusted)beatOriginal='';   // eigene Änderungen am Drehbuch gelten
+  if(beatRows.length)beatAendern();else beatEinfachInfo();});
+beatZeigen();
+
+function pronomenListe(){return Object.fromEntries(Object.values(GEWAEHLT).filter(g=>g.rolle==='character'&&g.label&&g.pronomen).map(g=>[g.label.trim(),g.pronomen]));}
 function echteNamen(){ return Object.values(GEWAEHLT).filter(g => g.rolle === 'character').map(g => (g.label||'').trim()).filter(Boolean); }
+// Nummerierte Szenen, darunter nur Dialogzeilen „Name: Text“
+function drehbuchFertig(text){
+  const z=text.split('\n').map(x=>x.trim()).filter(Boolean), szene=/^(szene\s*)?\d+\s*[:.)-]/i;
+  return szene.test(z[0]||'')&&z.every(x=>szene.test(x)||/^[^\s:][^:]{0,40}:\s*\S/.test(x));
+}
 let DREHBUCH_VORHER = null;
 $('vorlage').onchange = () => {
   const v = VORLAGEN[$('vorlage').value]; $('vorlage').value = ''; if (!v) return;
@@ -3641,12 +4424,22 @@ $('vorlage').onchange = () => {
 $('umschreibKnopf').onclick = async () => {
   const text = $('szenen').value.trim() || $('briefing').value.trim();
   if (!text) { $('umschreibInfo').textContent = 'Schreib zuerst deine Geschichte (frei formuliert) ins Drehbuch- oder Story-Feld.'; return; }
+  if(!$('erfinden').checked && drehbuchFertig(text)){
+    $('umschreibInfo').textContent = uiText('✅ Dein Drehbuch hat schon das richtige Format. Es bleibt, wie es ist.','✅ Your script already uses the right format. It stays as it is.');
+    if(EASY.aktiv&&!beatAktuell()) $('beatAnsehen').onclick();
+    return;
+  }
   const k = $('umschreibKnopf'); k.disabled = true; k.textContent = '⏳ Ollama schreibt um …';
   $('umschreibInfo').textContent = 'Das dauert meist 20–60 Sekunden (länger, wenn Ollama auf dem Prozessor läuft).';
   try {
     const d = await api('/api/drehbuch_umschreiben', {text, namen: echteNamen(), dauer: +$('dauer').value || 30, erfinden: $('erfinden').checked});
     DREHBUCH_VORHER = $('szenen').value; $('rueckKnopf').style.display = '';
+    beatOriginal ||= $('szenen').value.trim()?$('szenen').value:$('briefing').value;
+    beatRequired=true;
     $('szenen').value = d.text;
+    beatAendern();beatZeigen();
+    if(EASY.aktiv)await beatAutomatik();
+    else if(!beatRows.length&&$('beatZiel').value==='ollama') await beatPruefen(true);
     $('umschreibInfo').textContent = '✅ Umgeschrieben. Bitte durchlesen und anpassen. ' + (d.hinweis ? 'KI: ' + d.hinweis + ' ' : '') + (d.warnungen || []).map(w => '⚠️ ' + w).join(' ');
     szenenInfo();
   } catch (e) { $('umschreibInfo').textContent = '❌ ' + e; }
@@ -3676,7 +4469,11 @@ function drehbuchZerlegen(text, namen = figurenNamen()){
       fehler.push(nr+1); continue;
     }
     if (!nummer && m) {
-      const name = m[1].trim(), bekannt = namen.includes(name.toLowerCase());
+      const name = m[1].trim(), key=name.toLowerCase(), first=key.split(/\s+/)[0];
+      const cast=namen.filter(n=>n.toLowerCase().split(/\s+/)[0]===first);
+      const voices=new Set(text.split('\n').map(z=>z.trim().match(SPRECHER_ZEILE)?.[1]?.trim().toLowerCase())
+        .filter(n=>n&&n.split(/\s+/)[0]===first));
+      const bekannt = namen.includes(key)||(cast.length===1&&voices.size===1&&(key===first||cast[0].toLowerCase()===first));
       const imText = /^\p{Lu}/u.test(name) && name.split(/\s+/).length <= 2 &&
         !/^(kamera|ort|szene|ton|licht|musik|zeit|aktion|regie|stimmung|dialog|beschreibung|camera|sound|scene)$/i.test(name) &&
         (' '+(szenen[szenen.length-1]||'').replace(/[^\p{L}\p{N}_'-]+/gu,' ')+' ').includes(' '+name+' ');
@@ -3772,6 +4569,7 @@ function emotionZeilen(db){
   }
 }
 function szenenInfo(){
+  if($('beatRows').children.length && beatScript && beatScript!==$('szenen').value)beatAendern();
   const db = drehbuchZerlegen($('szenen').value);
   const n = db.szenen.length || (db.dialoge.length ? 1 : 0);
   const d = +$('dauer').value || 0;
@@ -3802,12 +4600,12 @@ artUmschalten();
 function ortAuswahlZeigen(p){
   const de=SPR.aktiv!=='en', zeilen=p.positionsliste||[];
   $('dialogHilfe').textContent=uiText(
-    'Ohne Ortsbild kannst du eine Bildebene wählen. Prüfe die Vorschläge und ändere sie bei Bedarf. Der englische Text für Maestro ist bearbeitbar. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
+    'Ohne Ortsbild kannst du eine Bildebene wählen. Prüfe die Vorschläge und ändere sie bei Bedarf. Eigene Angaben kannst du auf Deutsch schreiben, die KI übersetzt sie. Die Auswahl gilt auch für leere Folgefelder derselben Figur. Feste Richtungen kommen aus dem Drehbuch.',
     'Without a location image you can choose a depth or edit the English suggestion. Empty later positions for this character are filled in. Script directions are preserved.');
   $('ortBezugLabel').textContent=uiText('Ort der festen Elemente · optional ohne Ortsbild','Setting of fixed elements · optional without location image');
   const ort=$('ortBezug'), wahl=$('ortWahl');
   ort.value=p.konzept?.ortsbezug ?? p.ortsbezug ?? '';
-  ort.placeholder=uiText('Eigener Ort auf Englisch','Custom setting in English');
+  ort.placeholder=uiText('Eigener Ort, z. B. Glühweinstand','Custom setting, e.g. mulled wine stall');
   ort.setAttribute('aria-label',ort.placeholder);
   wahl.setAttribute('aria-label',$('ortBezugLabel').textContent);
   wahl.replaceChildren(new Option(uiText('Ort wählen oder rechts eintragen','Choose or enter setting'),''));
@@ -3817,13 +4615,18 @@ function ortAuswahlZeigen(p){
   function abgleich(select,input){
     const val=input.value.trim();
     const bekannt=Array.from(select.options).some(o=>o.value===val);
-    select.options[0].textContent=val&&!bekannt?uiText('Eigene Angabe · Englisch','Custom entry'):select.dataset.leer;
+    select.options[0].textContent=val&&!bekannt?uiText('Eigene Angabe','Custom entry'):select.dataset.leer;
     select.value=bekannt?val:'';
   }
   wahl.dataset.leer=wahl.options[0].textContent;
   ort.oninput=()=>abgleich(wahl,ort);
   wahl.onchange=()=>{ort.value=wahl.value;ort.oninput();};
   ort.oninput();
+  // Nur zeigen, wenn eine Figur an einem festen Element steht. Vorder- und Hintergrund brauchen keinen Ort.
+  const ortNoetig=()=>{
+    const noetig=!!ort.value.trim()||[...$('positionFelder').querySelectorAll('input')].some(e=>e.value.trim()&&!/ the (foreground|background|middle ground|(left|right) side of the frame)$/.test(e.value.trim())&&!/^(im (vorder|hinter|mittel)grund|links|rechts)$/i.test(e.value.trim()));
+    $('ortBezugLabel').hidden=!noetig;ort.parentNode.style.display=noetig?'':'none';
+  };
   const ebenen=[['foreground','Vordergrund'],['middle ground','Mittelgrund'],['background','Hintergrund'],
     ['left side of the frame','Linker Bildrand'],['right side of the frame','Rechter Bildrand']];
   const relationen=[['in front of','Vor'],['behind','Hinter'],['beside','Neben'],['at','An'],['on','Auf'],['by','Bei'],['in','In'],['to the left of','Links von'],['to the right of','Rechts von']];
@@ -3860,7 +4663,7 @@ function ortAuswahlZeigen(p){
       if(sel.selectedIndex<0)sel.value='';
       sel.disabled=!!z.relation||!ding.value;
     }
-    e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position auf Englisch','Position in English');
+    e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position, z. B. hinter der Theke','Position, e.g. behind the counter');
     e.setAttribute('aria-label',l.textContent+' · Maestro English');
     const sync=()=>{
       const [rel,ort]=e.value.trim().split(' the ');
@@ -3896,8 +4699,81 @@ function ortAuswahlZeigen(p){
     felder.push(f);sync();
     gruppe.append(ding,sel,e);root.append(l,gruppe);
   }
+  root.onchange=ortNoetig;ortNoetig();
+}
+function regieZeigen(plan,mitListe){
+  const block=$('bewegungen');
+  block.replaceChildren();
+  if(!plan?.regie?.length) return;
+  const titel=document.createElement('h3');
+  titel.textContent=uiText('Handlung und Kamera','Action and camera');
+  const bogen=document.createElement('p');
+  bogen.textContent=plan.bogen;
+  const hilfe=document.createElement('p');
+  hilfe.className='hinweis';
+  hilfe.textContent=uiText('Prüfe die Ergänzungen am Original. Feste Positionen und Übergaben setzt der Assistent ein. Kameravorgaben aus dem Baukasten haben Vorrang.','Compare additions with the script. Positions and handovers are automatic. Scene settings take priority.');
+  block.append(titel,bogen,hilfe);
+  const kameras=['','static camera','slow pan','tracking shot','slow pullback','slow zoom'];
+  const labels=SPR.aktiv==='en'?['Automatic','Static','Slow pan','Tracking','Slow pullback','Slow zoom']:['Automatisch','Fest','Langsamer Schwenk','Mitfahren','Langsame Rückfahrt','Langsamer Zoom'];
+  for(const z of plan.regie){
+    const row=document.createElement('div');
+    row.dataset.scene=z.nr;
+    row.className='karte';
+    row.innerHTML=`<strong>${uiText('Szene','Scene')} ${Number(z.nr)}</strong> · ${esc(z.szene)}
+      <p class="hinweis">${esc(z.dialog.join(' / ')||uiText('Stumme Szene','Silent scene'))}</p>
+      <p class="w-gelb">${mitListe?'':esc(z.hinweis)}</p>
+      <label>${uiText(z.dialog.length?'Vor der ersten Zeile · Englisch':'Handlung · Englisch',z.dialog.length?'Before first line · English':'Action · English')}<input name="vor" maxlength="400"></label>
+      <label>${uiText(z.dialog.length?'Nach der ersten Zeile · Englisch':'Danach · Englisch',z.dialog.length?'After first line · English':'Then · English')}<input name="nach" maxlength="400"></label>
+      <label>${uiText('Kamera','Camera')}<select name="kamera"></select></label>
+      <label><input type="checkbox" style="width:auto" name="gast"> ${uiText('Weitere Person tritt auf','Additional person appears')}</label>`;
+    if(mitListe){
+      for(const field of row.querySelectorAll('[name=vor],[name=nach],[name=gast]'))field.parentNode.hidden=true;
+    }
+    row.querySelector('[name=vor]').value=z.vor;
+    row.querySelector('[name=nach]').value=z.nach;
+    row.querySelector('[name=gast]').checked=z.gast;
+    const select=row.querySelector('select');
+    const accept=document.createElement('label');
+    accept.innerHTML='<input name="angenommen" type="checkbox" style="width:auto"> '+uiText('Kameravorschlag übernehmen','Accept camera suggestion');
+    const check=accept.firstChild;
+    check.checked=!!z.angenommen;
+    select.onchange=()=>{check.checked=!!select.value;accept.hidden=!select.value;};
+    accept.hidden=!z.kamera;
+    select.parentNode.after(accept);
+    kameras.forEach((v,i)=>select.add(new Option(labels[i],v,false,z.kamera===v)));
+    block.append(row);
+  }
+}
+function regieLesen(){
+  return [...$('bewegungen').children].filter(e=>e.dataset.scene).map(row=>{
+    const feld=k=>row.querySelector('[name='+k+']');
+    return {nr:Number(row.dataset.scene),vor:feld('vor').value,nach:feld('nach').value,
+      kamera:feld('kamera').value,angenommen:feld('angenommen').checked,gast:feld('gast').checked,hinweis:row.querySelector('.w-gelb').textContent};
+  });
 }
 function konzeptZeigen(p){
+  regieZeigen(p.hybrid && p.dynamik,!!p.beats?.length);
+  if(p.beat_plan?.length){
+    const summary=document.createElement('div');
+    summary.className='karte';
+    for(const slot of p.beat_plan){
+      const a=p.beats.find(x=>x.id===slot.id);
+      if(!a)continue;
+      const line=document.createElement('p');
+      line.textContent=a.id+' · Clip '+slot.clip+uiText(' · Takt ',' · Beat ')+slot.takt+' · '+a.text+' → '+[a.en,a.ziel,a.blick,a.ende,a.zustand].filter(Boolean).join('. ');
+      summary.append(line);
+      if(a.gast){
+        const note=document.createElement('p');note.className='w-gelb';
+        note.textContent=uiText('Weitere Person im Bild. Im Szenenbaukasten einen weiteren Bildausschnitt prüfen.','Another person enters. Consider wider framing in scene settings.');
+        summary.append(note);
+      }
+    }
+    $('bewegungen').prepend(summary);
+  }
+  for(const w of p.zeitbudget||[]){
+    const info=document.createElement('p');info.className=w.rot?'w-rot':'w-gelb';
+    info.textContent='Clip '+w.clip+' · '+w.text;$('bewegungen').prepend(info);
+  }
   const hybrid=!!p.hybrid;
   $('konzeptKarte').dataset.hybrid=hybrid?'1':'0';
   $('konzeptKarte').querySelector('p.hinweis').hidden=hybrid;
@@ -3932,12 +4808,53 @@ function konzeptZeigen(p){
       <td class="de">${i.zeilen && i.zeilen.length ? (i.zeilen_geschaetzt ? '🎤≈ ' : '🎤 ') + esc(i.zeilen.join(' / ')) : (i.szene ? '🎬 ' + esc(i.szene) : '–')}${i.dialoge && i.dialoge.length ? '<br>💬 ' + i.dialoge.map(esc).join('<br>💬 ') : ''}</td>
       <td><textarea data-nr="${sh.nr}">${esc(sh.idee)}</textarea></td></tr>`; }).join('');
   $('konzeptOffen').hidden = false;
+  konzeptEasy(p);
   $('konzeptKarte').style.display = 'block';
   $('konzeptKarte').scrollIntoView({behavior:'smooth'});
 }
+// Easy: kurze Zusammenfassung statt Formular. Alle Felder bleiben unter „Details ändern“.
+const REL_DE={'in front of':'vor','behind':'hinter','beside':'neben','at':'an','on':'auf','by':'bei','in':'in','to the left of':'links von','to the right of':'rechts von'};
+function konzeptAuf(auf=true){
+  $('konzeptAlles').hidden=!auf;
+  $('konzeptDetails').textContent=auf?uiText('Details ausblenden','Hide details'):uiText('Details ändern','Edit details');
+}
+function konzeptEasy(p){
+  const box=$('konzeptKurz'), t=uiText, kurz=!!(EASY?.aktiv&&p?.hybrid);
+  box.hidden=$('konzeptDetails').hidden=!kurz;box.replaceChildren();
+  if(!kurz){konzeptAuf(true);return;}
+  const neu=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;box.append(e);return e;};
+  const offen=(p.positionsliste||[]).some(z=>!(z.wert||'').trim());
+  neu('p',offen?t('Bitte unten den Platz der markierten Figur wählen. Alles andere ist fertig.','Choose the missing position below. Everything else is ready.')
+    :t('✓ Die KI hat alles vorbereitet. Wenn der Ablauf passt, klicke unten auf „Konzept übernehmen“.','✓ The AI has prepared everything. If the sequence looks right, accept the concept below.'));
+  const ebenen={foreground:'im Vordergrund',background:'im Hintergrund','middle ground':'im Mittelgrund','left side of the frame':'am linken Bildrand','right side of the frame':'am rechten Bildrand'};
+  const clips=[...new Set((p.positionsliste||[]).map(z=>z.clip))];
+  for(const nr of clips){
+    if(clips.length>1)neu('h3','Clip '+nr);
+    const ids=(p.beat_plan||[]).filter(b=>b.clip===nr).map(b=>b.id);
+    const was=(p.beats||[]).filter(a=>ids.includes(a.id)).map(a=>a.text);
+    if(was.length){neu('strong',t('Das passiert','What happens'));const ol=neu('ol','');for(const w of was){const li=document.createElement('li');li.textContent=w;ol.append(li);}}
+    const rede=(p.dialog_plan||{})[nr]||[];
+    if(rede.length){neu('strong',t('Gesprochen wird','Dialogue'));for(const d of rede)neu('p',d.name+' · „'+d.text+'“').style.margin='2px 0';}
+    const orte=[];
+    for(const z of p.positionsliste.filter(z=>z.clip===nr)){
+      if(orte.some(o=>o.figur===z.figur)||!z.wert)continue;
+      const i=z.wert.indexOf(' the '), rel=z.wert.slice(0,i), en=z.wert.slice(i+5);
+      const de=ebenen[en]||(REL_DE[rel]||rel)+' · '+((z.auswahl||[]).find(o=>o.en===en)?.de||en);
+      orte.push({figur:z.figur,text:z.figur+' '+t(de,z.wert)});
+    }
+    if(orte.length)neu('p',t('Plätze zu Beginn · ','Starting positions · ')+orte.map(o=>o.text).join(', '),'hinweis');
+  }
+  for(const w of p.zeitbudget||[])neu('p',w.hart?w.text:t('Clip '+w.clip+' ist recht voll. Es kann gehetzt wirken. Mehr Ruhe gibt eine längere Filmlänge in Schritt 2.','Clip '+w.clip+' is quite full and may feel rushed. A longer film in step 2 gives it more room.'),w.hart?'w-rot':'w-gelb');
+  konzeptAuf(offen);
+}
+$('konzeptWieder').onclick=async()=>{   // übernommenes Konzept ändern, ohne neu zu planen
+  try{const a=await api('/api/aufgabe');if(a.projekt){konzeptZeigen(a.projekt);konzeptAuf();easySpiegeln();}}
+  catch(e){easyFehlerText(e.message);}
+};
+$('konzeptDetails').onclick=()=>konzeptAuf($('konzeptAlles').hidden);
 function konzeptLesen(){
   const zeilen = id => $(id).value.split('\n').map(z => z.trim()).filter(Boolean);
-  return { grundidee:$('k_grundidee').value, story_bogen:$('k_story_bogen').value, look:$('k_look').value,
+  return { regie:regieLesen(), grundidee:$('k_grundidee').value, story_bogen:$('k_story_bogen').value, look:$('k_look').value,
     orte:zeilen('k_orte'), motive:zeilen('k_motive'), ortsbezug:$('ortBezug').value.trim(), positionen:[...$('positionFelder').querySelectorAll('input')].map(e=>e.value.trim()),
     figuren:zeilen('k_figuren').map(z => { const i = z.indexOf(':'); return i > 0 ? {name:z.slice(0,i).trim(), beschreibung:z.slice(i+1).trim()} : {name:z, beschreibung:''}; }),
     shots:[...document.querySelectorAll('#k_shots textarea')].map(t => ({nr:+t.dataset.nr, idee:t.value})) };
@@ -3945,11 +4862,11 @@ function konzeptLesen(){
 $('konzeptOk').onclick = async () => { if (basisAnders()) return $('fehler').textContent = pruefHinweis();
   for(const feld of $('positionFelder').querySelectorAll('input')){
     if(!feld.value.trim()){
-      feld.focus();feld.setCustomValidity(uiText('Bitte Position wählen.','Choose a position.'));
+      konzeptAuf();feld.focus();feld.setCustomValidity(uiText('Bitte Position wählen.','Choose a position.'));
       feld.reportValidity();feld.setCustomValidity('');return;
     }
   }
-  try { const a = await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgStand(a); } catch(e) { $('dialogFehler').textContent = $('fehler').textContent = e.message; } };
+  try { const a = await api('/api/konzept_uebernehmen', {konzept: konzeptLesen()}); verfolgStand(a); } catch(e) { konzeptAuf(); $('dialogFehler').textContent = $('fehler').textContent = e.message; } };
 $('konzeptNeu').onclick = async () => { try { const a = await api('/api/konzept_neu', {}); verfolgStand(a); } catch(e) { $('fehler').textContent = e.message; } };
 
 // --- Suno-Text Vorschau
@@ -4074,6 +4991,7 @@ function nachdrehVerfolgen(){
       const de = {rendert:'wird gerendert …', fertig:'fertig – bitte vergleichen', fehler:'fehlgeschlagen', uebernommen:'übernommen, Video neu geschnitten', verworfen:'verworfen – im Video bleibt die bisherige Fassung'};
       $('ndStatus').textContent = (de[r.phase] || r.status) + (r.phase === 'rendert' && ndSchritt(r.fortschritt) ? ' (' + ndSchritt(r.fortschritt) + ')' : ''); $('ndZeit').textContent = r.laufzeit || '–';
       $('ndZeitText').textContent = r.phase === 'rendert' ? t('läuft seit') : t('Renderzeit');
+      renderSperre('nd',r.phase==='rendert',{phase:'Clip '+r.clip+(ndSchritt(r.fortschritt)?' · '+ndSchritt(r.fortschritt):''),sek:sekunden(r.laufzeit)});
       $('ndFehler').textContent = r.fehler ? 'Fehler: ' + r.fehler : '';
       if (r.phase === 'fertig' && r.dateien && r.dateien.length) {
         $('ndVergleich').style.display = 'grid'; $('ndEntscheidung').style.display = 'block';
@@ -4086,6 +5004,46 @@ function nachdrehVerfolgen(){
   };
   holen(); ndTimer = setInterval(holen, 5000);
 }
+// --- Clip nahtlos anschließen: letztes Bild des vorigen Clips als Startbild
+let NAHT_ID='';
+function nahtFreigabeWeg(){NAHT_ID='';$('nahtStart').hidden=true;$('nahtPruefen').hidden=false;$('nahtTab').innerHTML='';}
+async function nahtOeffnen(ci){
+  const T=uiText, dlg=$('nahtDialog');
+  nahtFreigabeWeg();$('nahtInhalt').hidden=true;$('nahtFehler').textContent='';$('nahtPruefen').disabled=true;
+  $('nahtTitel').textContent=T(`Clip ${ci+1} nahtlos an Clip ${ci} anschließen`,`Continue clip ${ci+1} seamlessly from clip ${ci}`);
+  $('nahtInfo').textContent=T('Hole das letzte Bild des vorigen Clips …','Getting the last frame of the previous clip …');
+  $('nahtPromptText').textContent=T('Prompt für Maestro (Englisch, bearbeitbar)','Prompt for Maestro (editable)');
+  $('nahtPruefen').textContent=T('Einstellungen prüfen','Check settings');$('nahtStart').textContent=T('OK, Clip rendern','OK, render clip');$('nahtZu').textContent=T('Schließen','Close');
+  if(!dlg.open)dlg.showModal();
+  try{
+    const r=await api('/api/nahtlos/vorschlag',{clip_index:ci});
+    $('nahtBild').src=r.bild;$('nahtPrompt').value=r.prompt;
+    $('nahtInfo').textContent=T('Der neue Clip beginnt genau mit diesem Bild. Referenzbilder nutzt Maestro dabei nicht. Dein bisheriger Clip bleibt, bis du den neuen übernimmst.','The new clip starts with exactly this frame. Maestro does not use reference images here. Your current clip stays until you accept the new one.');
+    const w=[r.stimmproben.length?T('Stimmproben wirken hier nicht: ','Voice samples do not apply here: ')+r.stimmproben.join(', ')+'.':'',
+      r.lang?T('Der Prompt ist sehr lang. H3 übersieht dann eventuell das Ende.','The prompt is very long. H3 may miss the end.'):''].filter(Boolean).join(' ');
+    $('nahtWarnung').hidden=!w;$('nahtWarnung').textContent=w;
+    $('nahtInhalt').hidden=false;$('nahtPruefen').disabled=false;
+  }catch(e){$('nahtInfo').textContent='';$('nahtFehler').textContent='❌ '+e.message;}
+}
+$('nahtPrompt').oninput=nahtFreigabeWeg;
+$('nahtZu').onclick=()=>$('nahtDialog').close();
+$('nahtPruefen').onclick=async()=>{
+  $('nahtFehler').textContent='';$('nahtPruefen').disabled=true;
+  const text=$('nahtPrompt').value;
+  try{
+    const r=await api('/api/nahtlos/pruefen',{prompt:text});
+    if($('nahtPrompt').value!==text)return;
+    $('nahtTab').innerHTML=r.tabelle.map(([k,v])=>`<tr><td>${esc(k==='Startbild'?uiText('Startbild aus','Start image from'):k)}</td><td>${esc(v)}</td></tr>`).join('');
+    NAHT_ID=r.prepared_id;$('nahtStart').hidden=false;$('nahtPruefen').hidden=true;$('nahtStart').scrollIntoView({block:'nearest'});
+  }catch(e){$('nahtFehler').textContent='❌ '+e.message;}
+  finally{$('nahtPruefen').disabled=false;}
+};
+$('nahtStart').onclick=async()=>{
+  $('nahtStart').disabled=true;$('nahtFehler').textContent='';
+  try{await api('/api/nahtlos/starten',{bestaetigt:NAHT_ID});$('nahtDialog').close();nachdrehVerfolgen();}
+  catch(e){$('nahtFehler').textContent='❌ '+e.message;nahtFreigabeWeg();}
+  finally{$('nahtStart').disabled=false;}
+};
 $('ndUebernehmen').onclick = async () => {
   $('ndStatus').textContent = 'schneide das Video neu zusammen …'; $('ndEntscheidung').style.display = 'none';
   $('ndFehler').textContent = '';
@@ -4227,7 +5185,7 @@ async function nebenLaden(){
 function nebenZeigen(liste){
   $('nebenKarte').style.display = (liste && liste.length) ? 'block' : 'none';
   if (!liste || !liste.length) return;
-  $('nebenTab').innerHTML = '<tr><th>Name</th><th>im Konzept</th><th>Aussehen (Englisch, kommt so in jeden Clip)</th><th></th></tr>' +
+  $('nebenTab').innerHTML = '<tr><th>Name</th><th>im Konzept</th><th>Aussehen (gern auf Deutsch, kommt so in jeden Clip)</th><th></th></tr>' +
     liste.map(n => `<tr data-name="${esc(n.name)}"><td><b>${esc(n.name)}</b><br><span class="hinweis">${n.clips.length ? 'Clips ' + esc(n.clips.join(', ')) : 'in keinem Prompt'}</span></td>
       <td class="de">${esc(n.konzept)}</td>
       <td><textarea data-neben="aussehen" style="min-height:54px" placeholder="wird beim nächsten Prüfen automatisch vorgeschlagen">${esc(n.aussehen)}</textarea>
@@ -4581,7 +5539,7 @@ $('ladenKnopf').onclick = async () => {
   if (p.nachdreh && ['rendert','fertig'].includes(p.nachdreh.status)) nachdrehVerfolgen();
   else if (p.nachdreh_verlauf && p.nachdreh_verlauf.length) api('/api/nachdreh/status').then(r => { window.ND_STAND = r; zeitleisteZeigen(); }).catch(() => {});
   planZeigen(p); if (p.status === 'konzept_wartet') { zuSeite('projekt'); konzeptZeigen(p); }
-  if (p.status === 'claude_wartet') { zuSeite('projekt'); claudeZeigen(p); } if (p.job_id) jobVerfolgen();
+  if (p.status === 'claude_wartet') { zuSeite('projekt'); claudeZeigen(p); } if (p.job_id || p.kette) jobVerfolgen();
 };
 
 // --- v1.16.0: Ablaufgrafik (Hilfe)
@@ -4634,11 +5592,15 @@ async function standHolen(){
   schrittSetzen('st3', s === 'fehler' ? 'rot' : s === 'fertig' ? 'ok' : s === 'rendert' ? 'jetzt' : '',
     s === 'fehler' ? 'Fehler' : s === 'rendert' ? 'läuft' : s === 'fertig' ? (st.exporte ? '✓ exportiert' : (st.schnitte || st.rejoins) ? '✓ geschnitten' : '✓ fertig') : '');
   $('abbruchBox').style.display = s === 'rendert' ? '' : 'none';   // v1.27.1
+  if (s === 'rendert' && !jobTimer) jobVerfolgen();   // auch nach F5 wieder anzeigen
   if (s === 'rendert' && vorher !== undefined && vorher !== 'rendert') { RENDER_REITER_GEWAEHLT = false; reiterZeigen('live'); }
 }
 $('projektKopf').onclick = () => { const s = STAND.status || '';
   zuSeite(['rendert','fertig','fehler'].includes(s) ? 'render' : s === 'wartet_auf_ok' ? 'pruefung' : 'projekt'); };
 
+// Karte über den Unterreitern: Sie muss in jedem Reiter sichtbar sein, Profi öffnet bei fertigen Filmen „Clips“
+new MutationObserver(() => { const leer = $('ketteKarte').hidden && $('stimmenBox').hidden; if ($('filmKarte').hidden !== leer) $('filmKarte').hidden = leer; })
+  .observe($('filmKarte'), {subtree:true, attributes:true, attributeFilter:['hidden']});
 // Unterreiter auf "4 · Rendern & Export"
 function reiterZeigen(r){
   document.querySelectorAll('#unterreiter button').forEach(b => b.classList.toggle('aktiv', b.dataset.reiter === r));
@@ -4710,7 +5672,7 @@ function projGespeichert(){ PROJ_GEAENDERT = false; $('ungespeichert').textConte
   });
 });
 $('planerWahl').addEventListener('change', projGeaendert);
-$('bilder').addEventListener('click', e => { if (e.target.closest('.bild') && !e.target.closest('.bildknoepfe')) projGeaendert(); });
+$('bilder').addEventListener('click', e => { if (e.target.closest('.bild') && !e.target.closest('.bildknoepfe,select,.markieren')) projGeaendert(); });
 $('besetzung').addEventListener('click', e => { if (e.target.closest('[data-weg],[data-schiebe]')) projGeaendert(); });
 eingabenSpeichern = (alt => async function(still){ const speichern = alt(still), stand = entwurf(); const r = await speichern; if (stand === entwurf()) projGespeichert(); return r; })(eingabenSpeichern);
 formularSetzen = (alt => async function(...a){ const r = await alt(...a); projGespeichert(); return r; })(formularSetzen);
@@ -4821,7 +5783,7 @@ function chatOptionen(db){
   const kompakt=projektArt()==='kurzfilm' && (db.dialoge.length ||
     db.szenen.some(z=>/(?:^|[^\p{L}])(gibt|übergibt|reicht|hands|passes|gives|übernimmt|receives|accepts)(?!\p{L})/iu.test(z)));
   const auto=easy && !offline && !!kompakt;
-  for(const id of ['planerWahl','regieZiel']){
+  for(const id of ['planerWahl','regieZiel','beatZiel']){
     const sel=$(id), sperre=lokal||(id==='planerWahl'&&auto);
     for(const o of sel.options)if(o.value!=='ollama')o.hidden=o.disabled=sperre;
     const vorher=sel.value;
@@ -4830,6 +5792,7 @@ function chatOptionen(db){
     }else if(!sperre && sel.dataset.vorher){
       sel.value=sel.dataset.vorher;delete sel.dataset.vorher;
     }
+    if(id==='beatZiel'&&sel.value!==vorher)beatWahl();
     if(id==='regieZiel'&&sel.value!==vorher)sel.onchange(null,true);
     if(id==='planerWahl')sel.disabled=sperre;
   }
@@ -4880,7 +5843,7 @@ const EASY_SCHRITTE = [
       easyZeigen(7);
     } },
   { titel:'Konzept', frage:'Passt die Idee fürs ganze Video?',
-    text:'Die KI schlägt Grundidee, Story-Bogen, Look, Orte, Figuren und eine Idee je Shot vor. Ändere, was dir nicht gefällt – dann schreibt sie daraus die Prompts für Maestro. „Neues Konzept vorschlagen“ würfelt neu.',
+    text:()=>!easyMusik()?uiText('Kurz durchlesen und übernehmen. Danach schreibt der Assistent die Prompts für Maestro.','Read it through and accept. The assistant then writes the prompts for Maestro.'):'Die KI schlägt Grundidee, Story-Bogen, Look, Orte, Figuren und eine Idee je Shot vor. Ändere, was dir nicht gefällt – dann schreibt sie daraus die Prompts für Maestro. „Neues Konzept vorschlagen“ würfelt neu.',
     teile:['konzeptKarte','claudeKarte','listeNachPlan'], weiterText:'Konzept übernehmen & Prompts schreiben →',
     leer: () => ($('listeNachPlan').hidden && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none')
       ? ($('planKnopf').disabled ? '⏳ Die KI arbeitet am Konzept – das dauert je nach Rechner ein bis wenige Minuten. Unten siehst du den Fortschritt.'
@@ -4900,7 +5863,7 @@ const EASY_SCHRITTE = [
     leer: () => !pruefHinweis() ? '' : (['rendert','fertig','fehler'].includes(STAND.status) ? 'Dieses Projekt ist schon gerendert – weiter bei „Ergebnis“.' : 'Noch kein fertiger Plan.') },
   { titel:'Ergebnis', frage:'Fortschritt und fertiges Video',
     text:'Hier siehst du, was Maestro gerade rechnet, und danach das fertige Video. Zum Schluss für YouTube oder Shorts exportieren. Einzelne Clips verbessern oder neu drehen geht in der Profi-Ansicht unter „Clips & Schnitt“.',
-    teile:['liveKarte','ergebnisKarte','exportKarte'], ohneWeiter:true,
+    teile:['filmKarte','liveKarte','ergebnisKarte','exportKarte'], ohneWeiter:true,
     beimZeigen: () => { try { jobVerfolgen(); exportInfo(); } catch(e) {} } },
 ];
 function easyErreichbar(){
@@ -4967,8 +5930,8 @@ function easyZeigen(n){
   $('easyTitel').textContent = easyWert(st.frage); $('easyNr').textContent = uiText('Schritt '+n+' von 11','Step '+n+' of 11')+' · '+t(easyWert(st.titel));
   $('easyText').textContent = easyWert(st.text);
   if(n===7 && $('konzeptKarte').dataset.hybrid==='1'){
-    $('easyTitel').textContent=uiText('Stimmen Requisiten und Positionen?','Are props and positions correct?');
-    $('easyText').textContent=uiText('Prüfe die Namen und die Position jeder Figur. Der Assistent setzt Dialoge, Zeiten und Übergaben ein.','Review names and character positions. The assistant inserts speech, timing and handovers.');
+    $('easyTitel').textContent=uiText('Passt der Ablauf?','Does the sequence look right?');
+    $('easyText').textContent=uiText('Kurz durchlesen und übernehmen. Danach schreibt der Assistent die Prompts für Maestro.','Read it through and accept. The assistant then writes the prompts for Maestro.');
   }
   EASY.status = ''; easyStatus();
   const aktiv = $('easySchritte').querySelector('.jetzt');
@@ -4987,8 +5950,10 @@ function easySpiegeln(){
   const uebernommen = EASY.schritt===7 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none';
   if (EASY.schritt===7) $('easyWeiter').textContent = $('claudeKarte').style.display!=='none' ?
     uiText('Antwort übernehmen →','Accept response →') : uebernommen ? uiText('Zur Promptprüfung →','Check prompts →') : st.weiterText;
-  const leer = uebernommen ? uiText('Konzept bereits übernommen. Für einen neuen Entwurf zurück zur KI-Regie.','Concept accepted. Return to AI director for a new draft.') : st.leer ? st.leer() : '';
+  const leer = uebernommen ? uiText('Konzept bereits übernommen. Du kannst es zum Ändern wieder öffnen.','Concept accepted. Open it again to make changes.') : st.leer ? st.leer() : '';
   $('easyLeer').style.display = leer ? 'block' : 'none'; $('easyLeer').textContent = leer;
+  $('konzeptWieder').hidden = !uebernommen || !zeitPlan?.hybrid || !['wartet_auf_ok','abgelehnt','ungeprueft'].includes(STAND.status);
+  $('konzeptWieder').textContent = uiText('Konzept noch einmal öffnen','Open the concept again');
   const log = ($('log').textContent || '').trim();
   $('easyLog').textContent = log && log !== '–' ? log.split('\n').slice(-4).join('\n') : '';
   const info = ($('speicherInfo').textContent || '').trim();
@@ -5002,7 +5967,7 @@ for (const ev of ['input','change','click']) document.addEventListener(ev, () =>
   if (EASY.aktiv) queueMicrotask(easyStatus);
 });
 function easyBetreten(n){
-  EASY.aktiv = true; try { localStorage.setItem('uiModus', 'easy'); } catch(e) {}
+  EASY.aktiv = true; beatZeigen(); try { localStorage.setItem('uiModus', 'easy'); } catch(e) {}
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('aktiv', x.dataset.seite === 'easy'));
   document.querySelectorAll('.seite').forEach(s => s.classList.toggle('aktiv', s.id === 'easy'));
   easyZeigen(n || easyStartSchritt());
@@ -5010,7 +5975,7 @@ function easyBetreten(n){
 }
 function easyVerlassen(){
   if (!EASY.aktiv) return;
-  EASY.aktiv = false; clearInterval(EASY.timer); easyZurueckLegen(); szenenInfo();
+  EASY.aktiv = false; clearInterval(EASY.timer); easyZurueckLegen(); szenenInfo(); beatZeigen();
 }
 function easyNach(seite){
   if (seite === 'pruefung') return easyZeigen(8);
@@ -5109,8 +6074,9 @@ function lookInfo(bilder=[]){
     '⚠ Selected style is '+titel(ziel)+'. Possible style mismatch for ')+anders.join(', ')+
     uiText('. Referenzbilder können den Stil stärker prägen als der Prompt. Bitte Bilder oder Look prüfen.',
            '. Reference images can outweigh the prompt. Please check the images or style.'));
-  if (offen.length) zeilen.push(uiText('Bildstil unklar bei ','Style unknown for ')+offen.join(', ')+
-    uiText('. Bei Bedarf unter KI-Regie die lokale Bildanalyse aktivieren.','. Optional: run local image analysis under AI director.'));
+  if (offen.length) zeilen.push(uiText('ℹ Nur zur Info: Ob diese Bilder zum gewählten Look „'+titel(ziel)+'“ passen, konnte ich nicht erkennen: ',
+    'ℹ For information: I could not tell whether these images match the selected style “'+titel(ziel)+'”: ')+offen.join(', ')+
+    uiText('. Passen sie für dein Auge, kannst du weitermachen.','. If they look right to you, carry on.'));
   for (const el of document.querySelectorAll('#lookWarn,.lookHinweis')){
     el.textContent=zeilen.join(' '); el.hidden=!zeilen.length;
   }

@@ -10,9 +10,10 @@ import uuid
 from datetime import datetime
 from pathlib import Path
 
+import datenordner
 from mcp_client import MaestroFehler
 
-BASIS = Path(__file__).resolve().parent
+BASIS = datenordner.ORDNER
 CACHE_DATEI = BASIS / "daten" / "uploads.json"
 STATS_DATEI = BASIS / "daten" / "renderzeiten.json"
 PROJEKTE = BASIS / "projekte"
@@ -261,6 +262,8 @@ PROMPT_SCHEMA = {
     "required": ["label", "shots", "image_prompt", "prompt_de"],
 }
 
+# Gekürzte Promptregeln, abgeleitet aus der Maestro-Anleitung für MiniMax H3.
+# https://github.com/Blizaine/Maestro/blob/main/app/services/llm_guides/enhance/minimax_h3_video.md
 H3_REGELN = """How MiniMax H3 prompts work (official Maestro guide, condensed):
 - Characters with a FIXED LOOK: the assistant inserts their exact look into every clip. Do NOT describe their
   clothing, hair or accessories yourself (no "wearing …", no colours of their outfit) – only actions and positions.
@@ -480,7 +483,7 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
     if format_ in HOCHFORMAT and teile and not kurz:
         teile[0] = EIGENE_MARKE.sub(lambda m: m[0]+" Upright vertical portrait shot.", teile[0], count=1)
     figuren = [n for n in (antwort.get("_figuren") or []) if n and re.search(rf"\b{re.escape(n)}\b", " ".join(teile))]
-    if figuren:
+    if figuren and not antwort.get("_gast"):
         teile[-1] += (f" {figuren[0]} appears exactly once; no other person joins in the foreground." if len(figuren) == 1 else
                       f" {', '.join(figuren[:-1])} and {figuren[-1]} each appear exactly once; no other person joins them in the foreground.")
         if kurz and not antwort.get("_nebenrollen"):
@@ -495,10 +498,12 @@ def h3_prompt_bauen(antwort: dict, dauer: float, mit_ton: bool, format_: str = "
         if klang:
             prompt += " Soundscape: " + klang.rstrip(".") + "."
         if kurz and hat_dialog:
-            if "look at each other in three-quarter profile" not in prompt:
+            if not antwort.get("_blickwechsel") and "look at each other in three-quarter profile" not in prompt:
                 prompt += " Speakers maintain eye contact, not looking at the camera."
             # Maestro erkennt diesen Präfix und hängt keine zweite Schweigeregel an.
             prompt += " Only the tagged lines are spoken, once each, with silence otherwise."
+        elif antwort.get("_kurzfilm") and hat_dialog and antwort.get("_blickwechsel"):
+            prompt += " Only the written dialogue lines are spoken; everyone else stays quiet."
         elif antwort.get("_kurzfilm"):
             prompt += (" While talking, the characters look at each other and keep eye contact, never into the camera."
                        " Only the written dialogue lines are spoken; everyone else stays quiet." if hat_dialog
@@ -882,6 +887,9 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     ergebnis["_pronomen"] = {n:requisiten.pronomen(projekt,n) for n in ergebnis["_figuren"]}
     geruest = requisiten.ablauf(projekt,fenster["index"])
     if geruest:
+        import dynamik, handlung
+        ergebnis["_blickwechsel"]=handlung.blickwechsel(projekt,fenster["index"])
+        ergebnis["_gast"]=any(a.get("gast") for a in handlung.clipaktionen(projekt,fenster["index"])) or any(dynamik.takt(projekt,x).get("gast") for x in requisiten.ablauf(projekt,fenster["index"],einzeln=True))
         shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster),ergebnis.get("aktionen"))
         ergebnis["_dialogtakt"] = True
     elif projekt.get("hybrid"):
@@ -1050,6 +1058,7 @@ def darsteller_speichern(eintrag: dict) -> list[dict]:
         raise ValueError("Name und Bild werden gebraucht.")
     neu = {"name": name, "bild": str(eintrag["bild"]), "rolle": eintrag.get("rolle") or "character",
            "beschreibung": str(eintrag.get("beschreibung") or "")[:300], "stimme": str(eintrag.get("stimme") or ""),
+           "stimmtext": eine_zeile(eintrag.get("stimmtext"))[:300],
            "steckbrief": eine_zeile(eintrag.get("steckbrief"))[:1200],
            "pronomen": eintrag.get("pronomen") if eintrag.get("pronomen") in ("his","her","their") else "",
            "mikro": eintrag.get("mikro") if eintrag.get("mikro") in ("kein", "hand", "staender") else "",

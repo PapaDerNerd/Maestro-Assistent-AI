@@ -12,9 +12,9 @@ Die Entwürfe beschreiben kommende Versionen. Für jede Version ist ein eigener 
 
 **Abnahme** · Alte Projekte und Videos bleiben auffindbar. Das Bild eines Dinos erscheint bei Figuren, der Glühweinstand bei Orten und ein einzelner Becher bei Gegenständen. Umkategorisieren, erneutes Öffnen, deutsche und englische Ansicht sowie unbekannte Bildrollen prüfen. Keine Dateien verschieben oder löschen.
 
-## 2.3.0 · Audio und Dialogregie
+## 2.3.0 · Nahtlose Kurzfilme und Dialogregie
 
-Getrennte Sprachspuren und Hörproben prüfen. Für die Abnahme sind ein Vergleich der Lippenbewegungen mit der Sprache und ein Test der Tonmischung erforderlich.
+Fertig. Nahtloses Rendern, Stimmen angleichen, automatische Bewegungen und Ortswechsel nach draußen. Details im [CHANGELOG](CHANGELOG.md).
 
 ## 2.4.0 · Editor und Nachbearbeitung
 

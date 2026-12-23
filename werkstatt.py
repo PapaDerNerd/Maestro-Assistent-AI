@@ -11,6 +11,7 @@ erst nach OK submit_authored_generation -> get_job -> Datei in den Medienordner 
 """
 from __future__ import annotations
 
+import bildgruppen
 import lernzeit
 import sprache
 from ollama_client import OllamaFehler
@@ -210,7 +211,7 @@ def _darsteller_zu(pfad: Path) -> dict | None:
 
 
 def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, als_referenz: bool,
-                 modell: str = "", melden=print, anweisung_eigen: str = "") -> dict:
+                 modell: str = "", melden=print, anweisung_eigen: str = "", ort: bool = False) -> dict:
     pfad = Path(quelle)
     if not pfad.is_file():
         raise MaestroFehler("Bild nicht gefunden.")
@@ -220,6 +221,12 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
     mehrfach = bool(groesse and groesse[0] / max(1, groesse[1]) >= 1.35)   # breites Bild: oft Turnaround mit mehreren Ansichten
     if anweisung_eigen.strip():
         anweisung = " ".join(anweisung_eigen.split())
+    elif ort:   # Ort oder Gegenstand: keine Person erwähnen, sonst malt FLUX eine hinein
+        neu = _englisch(ollama, wunsch, "Translate this image-edit instruction to English. Keep every detail, add nothing.")
+        anweisung = (f"Edit this image: {neu.rstrip('. ')}. Keep the composition, camera angle, framing, architecture, signs, "
+                     "decoration, lighting and everything not mentioned exactly as they are.")
+        if not re.search(r"\bno (?:other )?people\b", anweisung, re.I):
+            anweisung += " No people."
     else:
         a = _aenderung_verstehen(ollama, wunsch)
         darsteller = _darsteller_zu(pfad)
@@ -259,12 +266,13 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
         body["model_type"] = modell
     zeilen = [["Ausgangsbild", str(pfad) + (f" ({groesse[0]}×{groesse[1]})" if groesse else "")],
               ["Änderung (an Maestro)", anweisung], ["Deutsch", check["prompt_de"] or prompt_sprache.KEIN_DE], ["Speichern als", str(ziel)]]
-    if mehrfach:
+    if mehrfach and not ort:
         zeilen.append(["Hinweis", "Breites Bild (vermutlich mehrere Ansichten) – das Layout bleibt erhalten. "
                                   "Für ein einzelnes Ganzkörper-Referenzbild danach in einem zweiten Schritt "
                                   "„nur die Vorderansicht als Ganzkörperbild“ wünschen."])
     erg = _vorbereiten(mcp, "Bild bearbeiten", body, anweisung, ziel, zeilen)
     erg["anweisung"] = anweisung
+    ZUSTAND["_gruppe"] = "ort" if ort else bildgruppen.medien(cfg.get("medien_ordner") or "", [str(pfad)])[str(pfad)]
     return erg
 
 
@@ -440,6 +448,12 @@ def status(mcp, cfg: dict) -> dict:
                 n += 1
             shutil.copy2(quelle, ziel)
             ZUSTAND.update(status="fertig", datei=str(ziel))
+            if gruppe := ZUSTAND.pop("_gruppe", ""):
+                try:
+                    bildgruppen.setzen("medien", [k for k in [bildgruppen.schluessel(cfg.get("medien_ordner") or "", ziel)] if k], gruppe)
+                    bildgruppen.setzen("ausgabe", [quelle.name], gruppe)
+                except OSError:
+                    pass   # Die Gruppe ist nur Ordnung, das Bild ist fertig
     return oeffentlich()
 
 
