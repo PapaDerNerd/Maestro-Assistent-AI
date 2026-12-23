@@ -6047,8 +6047,9 @@ function lookInfo(bilder=[]){
     '⚠ Selected style is '+titel(ziel)+'. Possible style mismatch for ')+anders.join(', ')+
     uiText('. Referenzbilder können den Stil stärker prägen als der Prompt. Bitte Bilder oder Look prüfen.',
            '. Reference images can outweigh the prompt. Please check the images or style.'));
-  if (offen.length) zeilen.push(uiText('Bildstil unklar bei ','Style unknown for ')+offen.join(', ')+
-    uiText('. Bei Bedarf unter KI-Regie die lokale Bildanalyse aktivieren.','. Optional: run local image analysis under AI director.'));
+  if (offen.length) zeilen.push(uiText('ℹ Nur zur Info: Ob diese Bilder zum gewählten Look „'+titel(ziel)+'“ passen, konnte ich nicht erkennen: ',
+    'ℹ For information: I could not tell whether these images match the selected style “'+titel(ziel)+'”: ')+offen.join(', ')+
+    uiText('. Passen sie für dein Auge, kannst du weitermachen.','. If they look right to you, carry on.'));
   for (const el of document.querySelectorAll('#lookWarn,.lookHinweis')){
     el.textContent=zeilen.join(' '); el.hidden=!zeilen.length;
   }

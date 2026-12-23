@@ -61,6 +61,17 @@ class CafeTest(unittest.TestCase):
                          ("Tom stands up", "Tom stands upright"), ("Tom looks at the table", ""), ("Mia approaches the table", "")):
             self.assertEqual(k.neuer_platz(en, "Tom"), soll)
 
+    def test_auftritt(self):
+        p = dict(bilder=[dict(label=n, rolle="character") for n in N],
+                 beats=[dict(id="B1", en="Tante_Marie looks at her mug"), dict(id="B2", en="Onkel_Bernd steps into the frame"),
+                        dict(id="B3", en="Onkel_Bernd walks toward the table")],
+                 beat_plan=[dict(id="B1", clip=1, takt=1), dict(id="B2", clip=2, takt=1), dict(id="B3", clip=2, takt=1)])
+        self.assertEqual([requisiten.noch_draussen(p, *x) for x in ((1, 1), (2, 1), (2, 2), (3, 1))], [{"Onkel_Bernd"}, {"Onkel_Bernd"}, set(), set()])
+        p["beats"].insert(0, dict(id="B0", en="Onkel_Bernd waves"))   # war schon zu sehen
+        p["beat_plan"].insert(0, dict(id="B0", clip=1, takt=1))
+        self.assertEqual(requisiten.noch_draussen(p, 1, 1), set())
+        self.assertEqual(k.neuer_platz("Tom walks toward the table", "Tom"), "Tom stands at the table")
+
     def test_ausschnitt(self):
         self.assertTrue(requisiten.sitzt_und_steht(["Marie sits at the table", "Bernd stands at the window"]))
         self.assertFalse(requisiten.sitzt_und_steht(["Marie sits at the table", "Bernd sits opposite Marie"]))

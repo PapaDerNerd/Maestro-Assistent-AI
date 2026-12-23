@@ -167,7 +167,7 @@ PLATZ = (
     (re.compile(r"sits (on|at|beside|opposite|next to) ((?:the|an?) [\w -]+)$"), r"sits \1 \2"),
     (re.compile(r"sits down$"), "is seated"),
     (re.compile(r"(?:stands|gets) up$"), "stands upright"),
-    (re.compile(r"(?:approaches|(?:walks|comes|steps|goes|runs|hurries|returns|moves) (?:over |up |back |closer )?to) (the [\w-]+(?: [\w-]+)?)$"),
+    (re.compile(r"(?:approaches|(?:walks|comes|steps|goes|runs|hurries|returns|moves) (?:over |up |back |closer )?(?:to|towards?)) (the [\w-]+(?: [\w-]+)?)$"),
      r"stands at \1"),
 )
 

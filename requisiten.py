@@ -164,6 +164,27 @@ def kompakt(p):
 SEITE=r"\b(?:(links|linke[nr]?|left)|(rechts|rechte[nr]?|right))\b(?! (?:hand|arm|ärmchen|hände|hands|arms|bein|fuß|leg|foot|auge|eye)\b)"
 
 
+AUFTRITT=re.compile(r"(?:enters|(?:steps|walks|comes|runs|strolls|hurries|moves|rides|rushes)\b[^.]*\b(?:in|into (?:the )?(?:frame|picture|image|shot|view|scene|room|caf[eé]|bar)))\b",re.I)
+
+
+def noch_draussen(p,nr,takt):
+    """Figuren, die laut Handlungsliste erst in diesem oder einem späteren Takt ins Bild kommen.
+    Ihr Platz aus Schritt 6 gilt nicht, sonst stehen sie schon im ersten Bild."""
+    import planer
+    aus,gesehen=set(),set()
+    plan={b["id"]:(b["clip"],b["takt"]) for b in p.get("beat_plan",[])}
+    namen=planer.namen(p)
+    for a in p.get("beats") or []:
+        en=a.get("en") or ""
+        for n in namen:
+            if n in gesehen or not re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",en):
+                continue
+            gesehen.add(n)
+            if en.startswith(n+" ") and AUFTRITT.match(en[len(n)+1:].split(". ")[0]) and plan.get(a["id"],(0,0))>=(nr,takt):
+                aus.add(n)
+    return aus
+
+
 def sitzt_und_steht(saetze):
     text=" ".join(saetze)
     return bool(re.search(r"\b(?:sits|is seated)\b",text) and re.search(r"\bstands\b",text))
@@ -425,6 +446,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             weg=regieliste.abwesend(x["anfang"])|regieliste.verlagert(x["anfang"])
             figuren=[n for n in dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)) if n.casefold() not in weg]
             x["position"]={n:v for n,v in x["position"].items() if n.casefold() not in weg}
+            draussen=noch_draussen(p,nr,i+1)
+            x["position"]={n:v for n,v in x["position"].items() if n not in draussen}
         verortet,barrieren=dialogplan.verankern(p,x["position"])
         position=[n+" "+v for n,v in verortet.items()]
         stille_vor_rede=False
