@@ -519,7 +519,31 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Nahtlos an den vorigen Clip angeschlossen": "Continued seamlessly from the previous clip",
 "Continued seamlessly from the previous clip": "Continued seamlessly from the previous clip",
 "Maestro würde den Prompt nicht vollständig übernehmen. Es wurde nichts gerendert.": "Maestro would not use the complete prompt. Nothing was rendered.",
-"Maestro would not use the complete prompt. Nothing was rendered.": "Maestro would not use the complete prompt. Nothing was rendered."
+"Maestro would not use the complete prompt. Nothing was rendered.": "Maestro would not use the complete prompt. Nothing was rendered.",
+"Nahtlos rendern geht nur bei Kurzfilmen.": "Seamless rendering works for short films only.",
+"Nahtlos rendern braucht mindestens zwei Clips.": "Seamless rendering needs at least two clips.",
+"Der Film wird zusammengeschnitten …": "Joining the film …",
+"Maestro hat zu deinem Modell kein installiertes Modell für Startbilder. Bitte in Maestro „H3 Fused 4-Step“ laden.": "Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.",
+"Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.": "Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.",
+"Dieser Film wird nicht nahtlos gerendert.": "This film is not rendered seamlessly.",
+"Dieser Clip kann noch nicht gerendert werden.": "This clip cannot be rendered yet.",
+"Alle Clips sind fertig. Ich schneide den Film zusammen …": "All clips are finished. Joining the film …",
+"Film wird nahtlos gerendert": "Rendering the seamless film",
+"Ein Clip ist fehlgeschlagen": "A clip failed",
+"Alle Clips sind fertig": "All clips are finished",
+"Der Prompt lässt sich hier nur bei nahtlosen Clips ändern.": "Only prompts of seamless clips can be edited here.",
+"Rendern abgebrochen. Fertige Clips bleiben erhalten.": "Rendering cancelled. Finished clips are kept.",
+"Der Clip ist länger als 14 Sekunden.": "The clip is longer than 14 seconds.",
+"Maestro meldet den Clip als fertig, nennt aber keine Datei.": "Maestro reports the clip as finished but names no file.",
+"Start mit Referenzbildern …": "starting with reference images …",
+"Start mit dem letzten Bild des vorigen Clips …": "starting with the last frame of the previous clip …",
+"Maestro hat den Clip nicht fertig gerendert.": "Maestro did not finish the clip.",
+"Dieser Film ist nahtlos gerendert. Nutze „Ab hier neu“ beim Clip.": "This film was rendered seamlessly. Use “Redo from here” on the clip.",
+"This film was rendered seamlessly. Use “Redo from here” on the clip.": "This film was rendered seamlessly. Use “Redo from here” on the clip.",
+"Maestro kennt hier nur einzelne Clips. Bitte „Video neu zusammenschneiden“ benutzen.": "Maestro only knows single clips here. Please use “Re-cut video”.",
+"Maestro only knows single clips here. Please use “Re-cut video”.": "Maestro only knows single clips here. Please use “Re-cut video”.",
+"Das geht hier nicht, solange der Film nahtlos gerendert wird.": "This is not available while the film is rendered seamlessly.",
+"Es laeuft schon ein Rendern.": "A render is already running."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -759,6 +783,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The release has no $1 – please load the ZIP by hand via “Install update”."
 ],
 [
+"Maestro würde diesen Clip in (.+?) statt (.+?) rendern\\. Es wurde nichts gestartet\\.",
+"Maestro would render this clip at $1 instead of $2. Nothing was started."
+],
+[
 "Prüfsumme stimmt nicht \\(erwartet (.+?)…, erhalten (.+?)…\\) – nichts eingespielt\\.",
 "Checksum does not match (expected $1…, got $2…) – nothing installed."
 ],
@@ -837,6 +865,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?) Ein Musikvideo mit Zwischenständen braucht leicht 5–15 GB\\.",
 "$1 A music video with intermediate files easily needs 5–15 GB."
+],
+[
+"Zu lang für ein Startbild \\(höchstens 14 Sekunden\\): Clip\\s*(.*)",
+"Too long for a start image (14 seconds at most): clip $1"
 ],
 [
 "Zu viel Dialog: (.+?) Wörter brauchen ca\\. (.+?) s, der Clip hat (.+?) s\\.",
@@ -983,6 +1015,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Done, but the file was not found: $1"
 ],
 [
+"Clip (.+?) läuft noch in Maestro, ich warte weiter …",
+"Clip $1 is still running in Maestro, waiting …"
+],
+[
 "Fertig: Maestro hat das Video zusammengefügt(.+?)\\.",
 "Done: Maestro has joined the video$1."
 ],
@@ -1033,6 +1069,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro hat nicht abgebrochen \\(Status: (.+?)\\)\\.",
 "Maestro did not cancel (status: $1)."
+],
+[
+"Clip (.+?) is still running in Maestro, waiting …",
+"Clip $1 is still running in Maestro, waiting …"
 ],
 [
 "Maestro hat keine prepared_id geliefert:\\s*(.*)",
@@ -1135,6 +1175,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Shortening with Ollama not possible ($1)."
 ],
 [
+"Clip (.+?) is finished\\. Please review it\\.",
+"Clip $1 is finished. Please review it."
+],
+[
 "Bitte kürzer \\(höchstens (.+?) Zeichen\\)\\.",
 "Please shorter (at most $1 characters)."
 ],
@@ -1197,6 +1241,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?) Grafikspeicher belegt: (.+?) von (.+?) GB\\.",
 "$1 Graphics memory used: $2 of $3 GB."
+],
+[
+"Clip (.+?) ist fertig\\. Bitte ansehen\\.",
+"Clip $1 is finished. Please review it."
 ],
 [
 "Berechne Startbild für Clip (.+?) von (.*)",
@@ -1519,6 +1567,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro $1 found."
 ],
 [
+"Clip (.+?) is finished\\.",
+"Clip $1 is finished."
+],
+[
 "(.*?) \\((.+?) übersprungen\\)",
 "$1 ($2 skipped)"
 ],
@@ -1537,6 +1589,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Zustand fehlt ·\\s*(.*)",
 "Missing state · $1"
+],
+[
+"Clip (.+?) ist fertig\\.",
+"Clip $1 is finished."
 ],
 [
 "(.+?): (.+?) % \\((.+?) von (.+?) GB\\)",
@@ -1579,12 +1635,24 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 is on the right side of the frame"
 ],
 [
+"Neu im Bild:\\s*(.*)",
+"New in the picture: $1"
+],
+[
+"Clip (.+?) gestartet",
+"Clip $1 started"
+],
+[
 "(.+?) GB übernehmen",
 "Use $1 GB"
 ],
 [
 "(.+?) links im Bild",
 "$1 is on the left side of the frame"
+],
+[
+"Clip (.+?) von (.+?):\\s*(.*)",
+"Clip $1 of $2: $3"
 ],
 [
 "(.*?) · noch ca\\. (.*)",
@@ -1597,6 +1665,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "ca\\. (.+?) – (.+?) \\((.+?)\\)",
 "approx. $1 – $2 ($3)"
+],
+[
+"Clip (.+?) of (.+?):\\s*(.*)",
+"Clip $1 of $2: $3"
 ],
 [
 "Clip (.+?): (.+?) – (.+?)\\.",

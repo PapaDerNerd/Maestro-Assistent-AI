@@ -70,12 +70,19 @@ def startbild_prompt(projekt: dict, ci: int) -> str:
     geraeusch = re.search(r"\s*Soundscape:\s*([^;]*?);?\s*no music\.", text)
     text = re.sub(r"\s*Soundscape:.*?no music\.(?:\s*Only the tagged lines[^.]*\.)?", "", text)
     text = WEG.sub("", text)
+    # Ohne ausdrückliches Ende wanderte ein stehender Gast mit nach oben (Batman-Test, 23.12.2026)
+    for n in steckbrief.nebenfiguren(projekt):
+        if (m := re.search(rf"(?<![\w-]){re.escape(n)} stands ([^.]+)\.", text)) and "Final state:" in text:
+            text = text.replace("Final state:", f"{n} stays {m[1]} until the last frame. Final state:", 1)
     text = re.sub(r"At \d\d:\d\d\.\d{3}, without a cut,\s*(\w)", lambda m: m[1].upper(), text)   # Zeitmarken stehen hier nur für Schnitte
     text = re.sub(r" in the voice referenced from <Audio \d+>", "", text)
     text = re.sub(r"<Subject \d+>\s*", "", text)
     for alt, neu in KAMERA:
         text = text.replace(alt, neu)
-    figuren = [n for n in planer.namen(projekt) if steckbrief._kommt_vor(n, text)]
+    vorher = steckbrief._alten_satz_weg(steckbrief._start_weg(projekt["prompts"][ci - 1]["video_prompt"])) if ci else ""
+    alle = [n for n in planer.namen(projekt) if steckbrief._kommt_vor(n, text)]
+    figuren = [n for n in alle if not vorher or steckbrief._kommt_vor(n, vorher)]
+    spaeter = [f"{n} = {aussehen[n]}" for n in alle if n not in figuren and aussehen.get(n)]   # im Startbild noch nicht zu sehen
     # Name und die auffälligsten Merkmale, den Rest zeigt das Startbild
     wer = "; ".join(f"{n} is the {', '.join(t.strip() for t in re.split(r'[,;]', aussehen[n])[:3])}" if aussehen.get(n) else n
                     for n in figuren)
@@ -84,8 +91,9 @@ def startbild_prompt(projekt: dict, ci: int) -> str:
     if wer:
         kopf.append(f"In <Picture 1>, {wer}.")
     if neben:
-        neben = "; ".join(t for t in neben.split("; ") if not t.startswith("only "))
-        kopf.append(f"Appearing later: {neben}.")
+        spaeter += [t for t in neben.split("; ") if not t.startswith("only ")]
+    if spaeter:
+        kopf.append(f"Appearing later: {'; '.join(spaeter)}.")
     if stimmen:
         kopf.append(f"{steckbrief.MARKE_STIMMEN.split(' (')[0]}: {stimmen}.")
     koerper = " ".join(t for t in kopf if t) + " " + text.strip()
@@ -139,6 +147,15 @@ def vorschlag(projekt: dict, ci: int, clips: list[dict], ffmpeg: str, dauer: flo
                 sekunden=round(n / FPS, 1), stimmproben=ohne_probe, lang=len(prompt.split()) > MAX_WOERTER)
 
 
+def modell_fuer(mcp, projekt: dict) -> str:
+    """Installiertes Modell für Startbilder, passend zum Modell des Films. Leer, wenn keines da ist."""
+    modell = str((projekt.get("einstellungen") or {}).get("model_type") or projekt.get("modell") or "")
+    frei = {m.get("model_type") for m in (mcp.aufruf("get_creation_defaults", timeout=60) or {}).get("models") or []
+            if m.get("is_downloaded") and "video.frames" in (m.get("workflows") or [])}
+    # Das Gegenstück zum Referenzmodell nutzt bei H3 Fused dieselbe Datei
+    return next((m for m in (modell.replace("_ref2va", "", 1), modell) if m and m in frei), "")
+
+
 def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
     n = projekt.get("_nahtlos")
     if not n:
@@ -152,14 +169,8 @@ def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
             "params": {"multi_prompts_gen_type": 2},
             "references": [{"id": "startbild", "type": "image", "role": "first frame",
                             "asset": planer.hochladen(mcp, Path(n["bild"]), melden)}]}
-    # Das Gegenstück zum Referenzmodell nutzt bei H3 Fused dieselbe Datei
-    modell = str(e.get("model_type") or projekt.get("modell") or "")
-    if modell.startswith("minimax_h3_ref2va"):
-        gegen = modell.replace("_ref2va", "", 1)
-        frei = {m.get("model_type") for m in (mcp.aufruf("get_creation_defaults", timeout=60) or {}).get("models") or []
-                if m.get("is_downloaded") and "video.frames" in (m.get("workflows") or [])}
-        if gegen in frei:
-            body["model_type"] = gegen
+    if modell := modell_fuer(mcp, projekt):
+        body["model_type"] = modell
     if re.fullmatch(r"\d{3,4}x\d{3,4}", str(e.get("resolution") or "")):
         body["resolution"] = e["resolution"]
     kontext = mcp.aufruf("get_creation_context", {"body": body}, timeout=120)

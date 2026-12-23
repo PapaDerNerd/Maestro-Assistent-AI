@@ -854,3 +854,39 @@ Clip {} wird nahtlos angeschlossen	Clip {} is being continued seamlessly
 Clip {} is being continued seamlessly	Clip {} is being continued seamlessly
 Maestro würde den Prompt nicht vollständig übernehmen. Es wurde nichts gerendert.	Maestro would not use the complete prompt. Nothing was rendered.
 Maestro would not use the complete prompt. Nothing was rendered.	Maestro would not use the complete prompt. Nothing was rendered.
+Nahtlos rendern geht nur bei Kurzfilmen.	Seamless rendering works for short films only.
+Nahtlos rendern braucht mindestens zwei Clips.	Seamless rendering needs at least two clips.
+Clip {} ist fertig.	Clip {} is finished.
+Clip {} is finished.	Clip {} is finished.
+Der Film wird zusammengeschnitten …	Joining the film …
+Maestro hat zu deinem Modell kein installiertes Modell für Startbilder. Bitte in Maestro „H3 Fused 4-Step“ laden.	Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.
+Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.	Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro.
+Dieser Film wird nicht nahtlos gerendert.	This film is not rendered seamlessly.
+Dieser Clip kann noch nicht gerendert werden.	This clip cannot be rendered yet.
+Maestro würde diesen Clip in {} statt {} rendern. Es wurde nichts gestartet.	Maestro would render this clip at {} instead of {}. Nothing was started.
+Clip {} läuft noch in Maestro, ich warte weiter …	Clip {} is still running in Maestro, waiting …
+Clip {} is still running in Maestro, waiting …	Clip {} is still running in Maestro, waiting …
+Alle Clips sind fertig. Ich schneide den Film zusammen …	All clips are finished. Joining the film …
+Film wird nahtlos gerendert	Rendering the seamless film
+Clip {} ist fertig. Bitte ansehen.	Clip {} is finished. Please review it.
+Clip {} is finished. Please review it.	Clip {} is finished. Please review it.
+Ein Clip ist fehlgeschlagen	A clip failed
+Alle Clips sind fertig	All clips are finished
+Zu lang für ein Startbild (höchstens 14 Sekunden): Clip 	Too long for a start image (14 seconds at most): clip 
+Der Prompt lässt sich hier nur bei nahtlosen Clips ändern.	Only prompts of seamless clips can be edited here.
+Clip {} von {}: 	Clip {} of {}: 
+Clip {} of {}: 	Clip {} of {}: 
+Rendern abgebrochen. Fertige Clips bleiben erhalten.	Rendering cancelled. Finished clips are kept.
+Neu im Bild: 	New in the picture: 
+Der Clip ist länger als 14 Sekunden.	The clip is longer than 14 seconds.
+Maestro meldet den Clip als fertig, nennt aber keine Datei.	Maestro reports the clip as finished but names no file.
+Start mit Referenzbildern …	starting with reference images …
+Start mit dem letzten Bild des vorigen Clips …	starting with the last frame of the previous clip …
+Maestro hat den Clip nicht fertig gerendert.	Maestro did not finish the clip.
+Dieser Film ist nahtlos gerendert. Nutze „Ab hier neu“ beim Clip.	This film was rendered seamlessly. Use “Redo from here” on the clip.
+This film was rendered seamlessly. Use “Redo from here” on the clip.	This film was rendered seamlessly. Use “Redo from here” on the clip.
+Maestro kennt hier nur einzelne Clips. Bitte „Video neu zusammenschneiden“ benutzen.	Maestro only knows single clips here. Please use “Re-cut video”.
+Maestro only knows single clips here. Please use “Re-cut video”.	Maestro only knows single clips here. Please use “Re-cut video”.
+Das geht hier nicht, solange der Film nahtlos gerendert wird.	This is not available while the film is rendered seamlessly.
+Es laeuft schon ein Rendern.	A render is already running.
+Clip {} gestartet	Clip {} started

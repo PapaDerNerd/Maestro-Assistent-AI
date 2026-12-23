@@ -368,6 +368,13 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #renderDialog{box-sizing:border-box;width:min(460px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006}
 #nahtDialog{box-sizing:border-box;width:min(820px,94vw);max-height:92vh;overflow:auto;padding:22px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text)}
+#ketteWahl{margin:12px 0;padding:12px 16px;border:1px solid var(--akzent);border-radius:12px}
+#ketteWahl legend{font-weight:700;padding:0 6px}
+.ketteZeile{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
+.ketteZeile input{width:auto;margin-top:4px;flex-shrink:0}
+#ketteKarte{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--akzent)}
+#ketteVideo{display:block;max-width:100%;max-height:60vh;margin:10px 0;border-radius:8px}
+#ketteVideo[hidden]{display:none}
 #nahtDialog::backdrop{background:#020b16b8}
 #nahtBild{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:8px}
 #renderDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px)}
@@ -880,6 +887,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <div id="planInfo" style="display:none">
       <div id="stimmeFreigabe" role="status" hidden></div>
     <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
+      <fieldset id="ketteWahl" hidden></fieldset>
       <p>VRAM-Risiko: <span class="ampel" id="ampel"></span> <span class="hinweis" id="ampelText"></span></p>
       <p>Renderzeit: <b id="renderzeit"></b></p>
       <details id="technikBox"><summary>Technische Details für Maestro</summary>
@@ -915,6 +923,17 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   </div>
   <div class="reiter aktiv" id="r_live">
   <div class="karte leer" id="liveKarte">
+    <div id="ketteKarte" hidden>
+      <h2 id="ketteTitel"></h2>
+      <p id="ketteText"></p>
+      <video id="ketteVideo" controls loop hidden></video>
+      <div id="ketteKnoepfe"></div>
+      <p class="fehler" id="ketteFehler" role="alert"></p>
+      <details id="kettePromptBox"><summary id="kettePromptTitel"></summary>
+        <select id="kettePromptClip" aria-labelledby="kettePromptTitel"></select>
+        <textarea id="kettePrompt" aria-labelledby="kettePromptTitel" style="min-height:190px"></textarea>
+      </details>
+    </div>
     <h2>Was passiert gerade?</h2>
     <p class="leer-meldung">Gerade läuft kein Auftrag. Gestartet wird auf „3 · Freigabe“. Einen früheren Auftrag holst du oben über „Gerenderter Auftrag“ zurück.</p>
     <p class="gross" id="jobTitel">–</p>
@@ -1447,6 +1466,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <script src="/static/baukasten.js"></script>
 <script src="/static/sprache.js"></script>
 <script src="/static/lernzeit.js"></script>
+<script src="/static/kette.js"></script>
 <script src="/static/arbeit.js"></script>
 <script src="/static/bildgruppen.js"></script>
 <script>
@@ -3011,7 +3031,7 @@ function planZeigen(p){
     : summe.rot + summe.gelb ? `Prompt-Check: ${summe.rot ? `<span class="w-rot">${summe.rot} × rot</span> ` : ''}${summe.gelb ? `<span class="w-gelb">${summe.gelb} × gelb</span>` : ''} · ${uiText('Details unter den Prompts.','See details below the prompts.')}` : '✅ Prompt-Check: keine bekannten Risiken gefunden.';
   $('okHaken').checked = false;
   if ((p.prepared_id || '') !== (window.PREPARED_ID || '')) $('okHaken').checked = false; // neue Fassung = neu bestätigen
-  window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen();
+  window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen(); kette.wahlZeigen(p);
 }
 // --- Testlauf
 // Sperrfenster beim Rendern: Testclip, ganzer Film und Nachdreh. Ausblenden bleibt möglich, der Render läuft weiter.
@@ -3359,7 +3379,7 @@ $('renderKnopf').onclick = async () => {
   renderStartLaeuft = true;
   $('okHaken').checked = false;  // Freigabe mit dem Start verbrauchen, auch bei Doppelklick.
   $('renderInfo').innerHTML = '⏳ <span>' + t('Rendern wird gestartet …') + '</span>'; $('renderKnopf').disabled = true;   // v1.22.2: sichtbare Rückmeldung (auch im Easy-Modus)
-  try { await api('/api/rendern', {zeit_ok,bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); }
+  try { if (kette.modus()) await kette.starten(zeit_ok); else { await api('/api/rendern', {zeit_ok,bestaetigt:true, prepared_id: window.PREPARED_ID || ''}); zuSeite('projekt'); verfolgen(); } }
   catch(e) { $('fehler2').textContent = e.message; $('renderInfo').innerHTML = '❌ <span>' + esc(e.message) + '</span>'; renderKnopfPruefen(); }
   finally { renderStartLaeuft = false; renderKnopfPruefen(); }
 };
@@ -3367,7 +3387,7 @@ $('renderKnopf').onclick = async () => {
 // --- Job
 let jobTimer = null, zeitTimer=null, jobAnfrage=0;
 function jobFortschritt(j,plus=0){
-  const fertig=j.projekt_status==='fertig', aktiv=j.projekt_status==='rendert';
+  const fertig=j.projekt_status==='fertig' && !(j.kette && j.kette.fertig<j.kette.gesamt), aktiv=j.projekt_status==='rendert';
   const zeit=Number(j.vergangen_sek??j.zeitprognose?.laufzeit)||0;
   const gesamt=j.rest_sek>0?zeit+Number(j.rest_sek):j.zeitprognose?.sek;
   let wert=j.prozent, grob=false;
@@ -3387,6 +3407,7 @@ function jobFortschritt(j,plus=0){
   $('jobProzent').textContent=anzeige;
 }
 function zustandClip(nr, j){
+  if (j.kette) return j.kette.status === 'laeuft' && nr === j.kette.clip ? 'aktiv' : nr <= j.kette.fertig ? 'fertig' : 'offen';
   if (j.projekt_status === 'fertig' || j.status === 'completed') return 'fertig';
   if (!j.aktueller_clip) return 'offen';
   return nr < j.aktueller_clip ? 'fertig' : nr === j.aktueller_clip ? 'aktiv' : 'offen';
@@ -3438,16 +3459,19 @@ function zeitleisteZeigen(j){
       const anzahl = (window.ND_STAND && window.ND_STAND.neu_gedreht || {})[c.nr] || 0;
       let stand = ndStandText(c) || (text[zustandClip(c.nr,j)] + (anzahl ? `<div class="ndinfo">🎬 ${anzahl}× neu gedreht</div>` : ''));
       const fass = (j.fassungen || {})[c.nr] || [];
-      if (fass.length && !nd) {
+      if (fass.length > (j.kette ? 1 : 0) && !nd) {
         const imVideo = fass.find(f => f.status === 'uebernommen');
-        stand += `<div class="ndinfo">${imVideo ? '✅ im Video: Nachdreh-Fassung' : '🎞 im Video: Original'}</div>` +
+        stand += `<div class="ndinfo">${j.kette ? '' : imVideo ? '✅ im Video: Nachdreh-Fassung' : '🎞 im Video: Original'}</div>` +
           fass.map((f, i) => `<div class="ndinfo">Fassung ${i + 1}${f.zeit ? ' (' + esc(f.zeit) + ')' : ''}:
             <a href="${medienUrl(f.datei)}" target="_blank">▶ ansehen</a>
             ${f.status === 'uebernommen' ? '· <b>gewählt</b>' : `· <a href="#" data-fassung="${esc(f.job_id)}">✔ fürs Video nehmen</a>`}</div>`).join('') +
-          (imVideo ? `<div class="ndinfo"><a href="#" data-original="${c.nr - 1}">↩ wieder das Original nehmen</a></div>` : '');
+          (imVideo && !j.kette ? `<div class="ndinfo"><a href="#" data-original="${c.nr - 1}">↩ wieder das Original nehmen</a></div>` : '');
       }
       let knoepfe = '';
-      if (fertig) {
+      if (j.kette) {
+        if (c.nr <= j.kette.fertig) knoepfe = `<button ${knopf} data-ansehen="${c.nr}">▶ Ansehen</button>` +
+          (j.kette.status === 'laeuft' ? '' : `<button ${knopf} data-abhier="${c.nr}">↻ ${uiText('Ab hier neu','Redo from here')}</button>`);
+      } else if (fertig) {
         knoepfe = `<button ${knopf} data-ansehen="${c.nr}">▶ Ansehen</button>`;
         if (nd) knoepfe += `<button ${knopf} data-zumnd="1">⬇ Zum Nachdreh</button>`;
         if (nd !== 'nachdreh') knoepfe += j.verwaist
@@ -3457,7 +3481,8 @@ function zeitleisteZeigen(j){
       }
       return `<tr${nd ? ' style="background:#a78bfa14"' : ''}><td>${c.nr}</td><td>${esc(c.zeit)}</td><td>${esc(c.label)}</td><td>${stand}</td><td>${knoepfe}</td></tr>`;
     }).join('');
-  document.querySelectorAll('[data-ansehen]').forEach(b => b.onclick = () => clipZeigen(+b.dataset.ansehen));
+  document.querySelectorAll('[data-ansehen]').forEach(b => b.onclick = () => j.kette ? window.open(medienUrl(j.ausgaben[b.dataset.ansehen - 1])) : clipZeigen(+b.dataset.ansehen));
+  document.querySelectorAll('[data-abhier]').forEach(b => b.onclick = () => kette.abHier(+b.dataset.abhier));
   document.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => nachdrehPruefen(+b.dataset.nd));
   document.querySelectorAll('[data-naht]').forEach(b => b.onclick = () => nahtOeffnen(+b.dataset.naht));
   document.querySelectorAll('[data-zumnd]').forEach(b => b.onclick = () => $('ndKarte').scrollIntoView({behavior:'smooth', block:'center'}));
@@ -3559,6 +3584,7 @@ function jobVerfolgen(){
       $('jobRestGesamt').textContent = j.rest_gesamt ? 'ca. ' + j.rest_gesamt : laufzeitUI.rest(j.zeitprognose) || '–';
       clearInterval(zeitTimer);
       jobFortschritt(j);
+      kette.zeigen(j);
       if(j.projekt_status==='rendert'){
         const start=performance.now();
         zeitTimer=setInterval(()=>jobFortschritt(j,(performance.now()-start)/1000),1000);
@@ -3569,7 +3595,7 @@ function jobVerfolgen(){
       $('jobRoh').textContent = JSON.stringify(j.roh, null, 2);
       zeitleisteZeigen(j);
       ergebnisZeigen(j.ausgaben || []);
-      if (['fertig','fehler'].includes(j.projekt_status)) clearInterval(jobTimer);
+      if (['fertig','fehler'].includes(j.projekt_status) && !j.kette?.schneidet) clearInterval(jobTimer);
     } catch(e) { if(anfrage!==jobAnfrage)return;clearInterval(zeitTimer);$('jobBalken').classList.remove('suche');$('jobTitel').textContent = 'Status nicht abrufbar';if(RENDER.art==='film')$('renderPhase').textContent=uiText('Verbindung unterbrochen, ich versuche es weiter …','Connection lost, still trying …'); $('jobFehler').textContent = e.message; }
   };
   holen(); jobTimer = setInterval(holen, 10000);
@@ -3928,7 +3954,7 @@ async function ergebnisZeigen(namen){
   if (!namen.length || stand === ERGEBNIS_STAND) return;
   ERGEBNIS_STAND = stand;
   const g = await api('/api/galerie');
-  const treffer = g.dateien.filter(d => namen.includes(d.name)).sort((a,b) => (b.komplett?1:0) - (a.komplett?1:0) || (a.clip_nr||999) - (b.clip_nr||999) || (a.aeltere_fassung?1:0) - (b.aeltere_fassung?1:0));
+  const treffer = g.dateien.filter(d => namen.includes(d.name)).sort((a,b) => (b.komplett?1:0) - (a.komplett?1:0) || (a.clip_nr||999) - (b.clip_nr||999) || (a.aeltere_fassung?1:0) - (b.aeltere_fassung?1:0) || namen.indexOf(a.name) - namen.indexOf(b.name));
   if (!treffer.length) return;
   $('ergebnisKarte').style.display = 'block';
   $('ergebnis').innerHTML = treffer.map(mediumKarte).join('');
@@ -5456,7 +5482,7 @@ $('ladenKnopf').onclick = async () => {
   if (p.nachdreh && ['rendert','fertig'].includes(p.nachdreh.status)) nachdrehVerfolgen();
   else if (p.nachdreh_verlauf && p.nachdreh_verlauf.length) api('/api/nachdreh/status').then(r => { window.ND_STAND = r; zeitleisteZeigen(); }).catch(() => {});
   planZeigen(p); if (p.status === 'konzept_wartet') { zuSeite('projekt'); konzeptZeigen(p); }
-  if (p.status === 'claude_wartet') { zuSeite('projekt'); claudeZeigen(p); } if (p.job_id) jobVerfolgen();
+  if (p.status === 'claude_wartet') { zuSeite('projekt'); claudeZeigen(p); } if (p.job_id || p.kette) jobVerfolgen();
 };
 
 // --- v1.16.0: Ablaufgrafik (Hilfe)

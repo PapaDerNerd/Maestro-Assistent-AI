@@ -30,6 +30,8 @@ def get(h, url):
                 meine[str(p["job_id"])] = p.get("name", name)
                 titel[str(p["job_id"])] = {int(c["nr"]): c.get("label") or c.get("abschnitt") or ""
                                            for c in (p.get("clips_anzeige") or []) if str(c.get("nr", "")).isdigit()}
+            if p.get("kette"):
+                meine.update({str(v["job_id"]): p.get("name", name) for v in p.get("nachdreh_verlauf") or [] if v.get("job_id")})
         daten = galerie.liste(CONFIG, meine, clip_titel=titel)
         bildgruppen.ausgabe(daten["dateien"])
         return h._json(daten)

@@ -65,11 +65,20 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Nur Kurzfilm. Stimmproben wirken im Startbild-Modus nicht.
 - Neues Feld `stimmtext` je Figur (Schritt 3), Satz `steckbrief.MARKE_STIMMEN` in jedem Clip, in dem die Figur ohne Stimmprobe spricht.
 
+## B6w: Film von Anfang an nahtlos
+
+- `kette.py`, `static/kette.js`, Routen `/api/kette/vorschlag|prompt|starten|weiter`. Auswahl auf der Freigabeseite, nur Kurzfilm ab zwei Clips. Voreinstellung bleibt der normale Render.
+- Clip 1 läuft als eigener Director-Auftrag mit Referenzbildern (`render.einzelclip`, gemeinsam mit dem Testclip). Folgeclips laufen über `nahtlos.py`. Vorschlag für einen neuen Einstieg mit Referenzbildern: anderer Ort, neue Figur mit Bild, Clip über 14 s.
+- Modus `pause`: Karte `#ketteKarte` nach jedem Clip (weiter, noch mal, Rest ohne Pause, Prompt ändern). Modus `durch`: eine Freigabe für alle Clips.
+- Jeder Clip steht als `art: "startbild"` im `nachdreh_verlauf`, `uebernommen` heißt im Film. `kette.anschluss()` nimmt Folgeclips aus dem Film, wenn sie an einer anderen Fassung hängen.
+- Vor jedem Start wird die Auflösung mit der bestätigten Tabelle verglichen. Fehlt das Startbild-Modell, startet auch Clip 1 nicht.
+- Stehende Gäste bekommen im Startbild-Prompt „stays … until the last frame“. Figuren, die im vorigen Clip fehlen, stehen unter „Appearing later“ statt als Teil des Startbilds.
+
 ## Offen
 
-- B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Neuer Render steht aus.
+- B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.
 - `stimmtext` ist noch nicht mit echtem Ollama geprüft.
-- Idee: Folgeclips am selben Ort schon beim ersten Render nahtlos drehen.
+- B6w (`kette.py`) ist nur mit nachgestelltem Maestro geprüft. Offen: erster echter Film, Abbruch eines Startbild-Clips (`api.post_cancel_by_job_id`), Wirkung von `weiter` nach Neustart des Assistenten.
 - Offizielle Kamerabegriffe gelten bisher nur im Startbild-Prompt.
 
 - Abbruch eines Testclips gegen echtes Maestro (bisher nur nachgestellt).

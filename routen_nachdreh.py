@@ -9,6 +9,7 @@ import protokoll
 
 import claude_bruecke
 import deutsch
+import handlung
 import nachdreh
 import planer
 import time
@@ -34,11 +35,46 @@ def get(h, url):
                         "exporte": exporte[-5:][::-1], "formate": export.FORMATE, "shorts_modi": export.SHORTS_MODI,
                         "hochskalieren": export.HOCHSKALIEREN})
     if url.path == "/api/nachdreh/status":
+        import kette
+        if kette.laeuft(AKTUELL):   # Den Fortschritt zeigt die Filmansicht
+            return h._json({"status": "keiner", "neu_gedreht": {}})
         return h._json(nachbearbeitung.nachdreh_stand())
     return NICHT
 
 
+def kette_post(h, aktion, body):
+    """Film von Anfang an nahtlos rendern. Gerendert wird nur mit „bestaetigt“."""
+    import kette
+    try:
+        if aktion == "vorschlag":
+            return h._json(kette.vorschlag(AKTUELL))
+        if aktion == "prompt":
+            return h._json({"prompt": kette.prompt_fuer(int(body.get("clip") or 0) - 1)})
+        if aktion not in ("starten", "weiter"):
+            return h._json({"fehler": "Unbekannte Aktion."}, 404)
+        if body.get("bestaetigt") is not True:
+            return h._json({"fehler": "Rendern nur nach ausdruecklicher Freigabe."}, 400)
+        if aktion == "starten":
+            vorher, ci = kette.anlegen(str(body.get("prepared_id") or ""), str(body.get("modus") or "pause"),
+                                       body.get("neu") or [], body.get("zeit_ok", "")), 0
+            planer.preset_speichern(AKTUELL)
+        else:
+            vorher = {"kette": dict(AKTUELL.get("kette") or {}), "status": AKTUELL.get("status")}
+            ci = kette.weiter(body.get("ab"), str(body.get("prompt") or ""), str(body.get("modus") or ""))
+        if not im_hintergrund("kette", kette.laufen, ci):
+            AKTUELL.update(vorher)
+            return h._json({"fehler": "Es laeuft schon eine Aufgabe."}, 409)
+        return h._json({"ok": True})
+    except (ValueError, MaestroFehler) as e:
+        return h._json({"fehler": str(e)}, 400)
+
+
 def post(h, url, body):
+    if url.path.startswith("/api/kette/"):
+        return kette_post(h, url.path[len("/api/kette/"):], body)
+    if AKTUELL.get("kette") and url.path in ("/api/nachdreh/pruefen", "/api/nachdreh/reihe", "/api/nachdreh/starten"):
+        return h._json({"fehler": handlung.msg("Dieser Film ist nahtlos gerendert. Nutze „Ab hier neu“ beim Clip.",
+                                               "This film was rendered seamlessly. Use “Redo from here” on the clip.")}, 409)
     if url.path == "/api/nachdreh/pruefen":
         if not AKTUELL.get("job_id"):
             return h._json({"fehler": "Dieses Projekt wurde noch nicht gerendert."}, 400)
@@ -76,6 +112,9 @@ def post(h, url, body):
                            "gruppe": steckbrief.gruppe_im_prompt(pruefung.get("prompt", ""), steckbrief.nebenfiguren(AKTUELL))})
     if url.path in ("/api/nahtlos/vorschlag", "/api/nahtlos/pruefen", "/api/nahtlos/starten"):
         import nahtlos
+        if AKTUELL.get("kette"):
+            return h._json({"fehler": handlung.msg("Dieser Film ist nahtlos gerendert. Nutze „Ab hier neu“ beim Clip.",
+                                                   "This film was rendered seamlessly. Use “Redo from here” on the clip.")}, 409)
         try:
             if url.path.endswith("vorschlag"):
                 import einblendung
@@ -226,6 +265,9 @@ def post(h, url, body):
         # Fertige Nachdreh-Fassung fuers Video waehlen (oder zurueck zum Original) – ohne Maestro
         verlauf = AKTUELL.get("nachdreh_verlauf") or []
         aktion = body.get("aktion")
+        if (AKTUELL.get("kette") or {}).get("status") == "laeuft" or aktion == "original" and AKTUELL.get("kette"):
+            return h._json({"fehler": handlung.msg("Das geht hier nicht, solange der Film nahtlos gerendert wird.",
+                                                   "This is not available while the film is rendered seamlessly.")}, 409)
         if aktion == "uebernehmen":
             try:
                 ci = nachbearbeitung.fassung_waehlen(str(body.get("job_id") or ""))
@@ -242,9 +284,15 @@ def post(h, url, body):
             return h._json({"fehler": "Unbekannte Aktion."}, 400)
         if text:
             protokoll.eintragen(AKTUELL, "nachdreh", text)
+        if AKTUELL.get("kette"):
+            import kette
+            kette.anschluss(AKTUELL)
         planer.projekt_speichern(AKTUELL)
         import render
         return h._json({"ok": True, "fassungen": render.fassungen(AKTUELL)})
+    if url.path == "/api/maestro_rejoin" and AKTUELL.get("kette"):
+        return h._json({"fehler": handlung.msg("Maestro kennt hier nur einzelne Clips. Bitte „Video neu zusammenschneiden“ benutzen.",
+                                               "Maestro only knows single clips here. Please use “Re-cut video”.")}, 409)
     if url.path == "/api/maestro_rejoin":
         ok = im_hintergrund("schnitt", maestro_rejoin)
         return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)

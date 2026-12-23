@@ -264,6 +264,8 @@ def aktuelle_clips(projekt: dict, melden=melden) -> list[dict]:
     if not projekt.get("job_id"):
         raise MaestroFehler("Das Projekt wurde noch nicht gerendert.")
     ordner = galerie.ordner(CONFIG)
+    if projekt.get("kette"):   # jeder Clip war ein eigener Auftrag, es zählt nur die gewählte Fassung
+        return schnitt.clip_liste(projekt, [{} for _ in projekt["prompts"]], ordner)
     pipeline_clips = None
     if not projekt.get("verwaist"):
         melden("Hole die aktuelle Clip-Liste von Maestro …")
@@ -326,7 +328,7 @@ def video_neu_schneiden(uebergang: str = "", blende: float = 0) -> None:
                 melden(f"Clip {c['nr']}: {anfang.text(befunde[c['nr']])} – {anfang.art_text(befunde[c['nr']])}.")
     einschuebe_setzen(projekt, clips, melden)
     neu = [str(c["nr"]) for c in clips if c["nachdreh"]]
-    if neu:
+    if neu and not projekt.get("kette"):
         melden("Neu gedrehte Clips im Video: " + ", ".join(neu))
     if uebergang in schnitt.UEBERGAENGE:
         projekt["uebergang"] = {"art": uebergang, "dauer": float(blende or 0.3)}
