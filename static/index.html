@@ -367,6 +367,9 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #wsFunktionen td{vertical-align:top;overflow-wrap:anywhere;min-width:120px}
 html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #renderDialog{box-sizing:border-box;width:min(460px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006}
+#nahtDialog{box-sizing:border-box;width:min(820px,94vw);max-height:92vh;overflow:auto;padding:22px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text)}
+#nahtDialog::backdrop{background:#020b16b8}
+#nahtBild{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:8px}
 #renderDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px)}
 #renderDialog progress{width:100%;margin:12px 0}
 #renderZeit{font-size:34px;font-variant-numeric:tabular-nums}
@@ -1412,6 +1415,21 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   <div id="arbeitBasis"></div>
   <p id="arbeitInfo"></p>
 </dialog>
+<dialog id="nahtDialog" aria-labelledby="nahtTitel">
+  <h2 id="nahtTitel"></h2>
+  <p class="hinweis" id="nahtInfo"></p>
+  <div id="nahtInhalt" hidden>
+    <img id="nahtBild" alt="">
+    <label for="nahtPrompt" id="nahtPromptText"></label>
+    <textarea id="nahtPrompt" style="min-height:190px"></textarea>
+    <p class="w-gelb" id="nahtWarnung" hidden></p>
+    <table id="nahtTab"></table>
+  </div>
+  <p class="fehler" id="nahtFehler" role="alert"></p>
+  <button type="button" class="knopf" id="nahtPruefen"></button>
+  <button type="button" class="knopf gross" id="nahtStart" hidden></button>
+  <button type="button" class="knopf zweit" id="nahtZu"></button>
+</dialog>
 <dialog id="renderDialog" aria-labelledby="renderTitel">
   <span id="renderZeit" role="timer"></span>
   <h2 id="renderTitel"></h2>
@@ -1937,7 +1955,7 @@ function besetzungZeigen(){
       <td><input data-feld="label" value="${esc(g.label)}" placeholder="z. B. Tom"></td>
       <td><select data-feld="rolle">${Object.entries(ROLLEN).map(([k,v]) => `<option value="${k}" ${g.rolle===k?'selected':''}>${v}</option>`).join('')}</select></td>
       <td><input data-feld="beschreibung" value="${esc(g.beschreibung||'')}" placeholder="z. B. Anführer, Sänger, Gegner"></td>
-      <td class="nur-film">${g.rolle === 'character' ? stimmenAuswahl(g.stimme) + `<div class="hinweis" data-stimminfo style="font-size:11px"></div>` : ''}</td>
+      <td class="nur-film">${g.rolle === 'character' ? stimmenAuswahl(g.stimme) + `<div class="hinweis" data-stimminfo style="font-size:11px"></div><input data-feld="stimmtext" value="${esc(g.stimmtext||'')}" aria-label="${uiText('Stimme in Worten','Voice in words')}" placeholder="${uiText('oder in Worten: jung, hell, frech','or in words: young, bright, cheeky')}">` : ''}</td>
       <td style="white-space:nowrap"><button class="knopf zweit" style="margin:0;padding:4px 8px" data-schiebe="-1" ${i===0?'disabled':''}>▲</button>
           <button class="knopf zweit" style="margin:0;padding:4px 8px" data-schiebe="1" ${i===eintraege.length-1?'disabled':''}>▼</button>
           <button class="knopf zweit" style="margin:0;padding:4px 8px" data-merken="1" title="In der Darsteller-Bibliothek speichern">★</button>
@@ -1972,7 +1990,7 @@ function besetzungZeigen(){
       const g=GEWAEHLT[el.closest('tr').dataset.p], sel=el.closest('tr').querySelector('[data-feld=dabei]');
       if(el.value.trim()&&!el.defaultValue.trim()&&sel&&!sel.value){sel.value='ja';g.dabei='ja';besetzungSync();projGeaendert();}
     };
-    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen','ausruestung','dabei'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
+    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen','ausruestung','dabei','stimmtext'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
     if (el.dataset.feld === 'mikro') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].mikro = el.value; besetzungSync(); };
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
     if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); };
@@ -1985,7 +2003,7 @@ function besetzungZeigen(){
   $('besetzung').querySelectorAll('[data-merken]').forEach(b => b.onclick = async () => {
     const p = b.closest('tr').dataset.p, g = GEWAEHLT[p];
     const n = (g.label || '').trim() || name(p).replace(/\.[^.]+$/, '');
-    try { DARSTELLER = await api('/api/darsteller_speichern', {name: n, bild: p, rolle: g.rolle, beschreibung: g.beschreibung || '', stimme: g.stimme || '', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''});
+    try { DARSTELLER = await api('/api/darsteller_speichern', {name: n, bild: p, rolle: g.rolle, beschreibung: g.beschreibung || '', stimme: g.stimme || '', stimmtext:g.stimmtext||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''});
       darstellerZeigen(n); $('darstellerInfo').textContent = `★ „${n}“ in der Bibliothek gespeichert.`; } catch(e) { $('darstellerInfo').textContent = '❌ ' + e.message; }
   });
   $('besetzung').querySelectorAll('[data-weg]').forEach(b => b.onclick = () => { delete GEWAEHLT[b.closest('tr').dataset.p]; bilderZeigen(); });
@@ -2051,7 +2069,7 @@ let SYNC_UHR = null;
 function besetzungSync(){   // Steckbrief/Mikro sofort ins geöffnete Projekt (für den Nachdreh)
   clearTimeout(SYNC_UHR);
   SYNC_UHR = setTimeout(() => api('/api/besetzung_aktualisieren', {bilder: Object.entries(GEWAEHLT).map(([pfad, g]) =>
-    ({pfad, ausruestung:g.ausruestung||'',dabei:g.dabei||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
+    ({pfad, stimmtext:g.stimmtext||'', ausruestung:g.ausruestung||'',dabei:g.dabei||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
 }
 function bilderMarken(){
   const nr = nummern();
@@ -2152,7 +2170,7 @@ function darstellerEinsetzen(liste){
   const fehlt = [];
   liste.forEach(d => {
     if (!BILDER.includes(d.bild)) { fehlt.push(d.name); return; }
-    GEWAEHLT[d.bild] = {label: d.name, rolle: d.rolle, beschreibung: d.beschreibung || '', stimme: d.stimme || '', steckbrief: d.steckbrief || '', pronomen:d.pronomen||'', mikro: d.mikro || ''};
+    GEWAEHLT[d.bild] = {label: d.name, rolle: d.rolle, beschreibung: d.beschreibung || '', stimme: d.stimme || '', stimmtext:d.stimmtext||'', steckbrief: d.steckbrief || '', pronomen:d.pronomen||'', mikro: d.mikro || ''};
   });
   bilderZeigen(); szenenInfo();
   $('darstellerInfo').textContent = (liste.length - fehlt.length ? `＋ ${liste.length - fehlt.length} eingesetzt. ` : '') + (fehlt.length ? `⚠️ Bild nicht mehr im Medienordner: ${fehlt.join(', ')}` : '');
@@ -2359,7 +2377,7 @@ function ausAltemProjekt(p){
   const tk = p.titelkarten || {};
   Object.entries({vorspann:'tk_vorspann', vorspann_unter:'tk_vorspann_unter', abspann:'tk_abspann', abspann_unter:'tk_abspann_unter',
     stil:'tk_stil', hintergrund:'tk_hintergrund', textfarbe:'tk_textfarbe', dauer:'tk_dauer'}).forEach(([k, f]) => { if (tk[k] !== undefined) d[f] = tk[k]; });
-  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', steckbrief: b.steckbrief || '', ausruestung:b.ausruestung||'',dabei:b.dabei||'',pronomen:b.pronomen||'', mikro: b.mikro || ''});
+  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', stimmtext:b.stimmtext||'', steckbrief: b.steckbrief || '', ausruestung:b.ausruestung||'',dabei:b.dabei||'',pronomen:b.pronomen||'', mikro: b.mikro || ''});
   return d;
 }
 async function eingabenListe(auswahl){
@@ -2719,7 +2737,7 @@ $('planKnopf').onclick = async () => {
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},
-    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', ausruestung:g.ausruestung||'',dabei:projektArt()==='kurzfilm'?(g.dabei||''):'',steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
+    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', stimmtext:g.rolle==='character'?(g.stimmtext||'').trim():'', ausruestung:g.ausruestung||'',dabei:projektArt()==='kurzfilm'?(g.dabei||''):'',steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
@@ -3435,11 +3453,13 @@ function zeitleisteZeigen(j){
         if (nd !== 'nachdreh') knoepfe += j.verwaist
           ? `<button ${knopf} disabled title="Stammt aus einer früheren Maestro-Verbindung – Maestro erlaubt hier keinen Nachdreh mehr.">🎬 Neu drehen</button>`
           : `<button ${knopf} data-nd="${c.nr - 1}" ${ndLaeuft ? 'disabled title="Es läuft schon ein Nachdreh – erst wenn er fertig ist, geht der nächste."' : ''}>🎬 Neu drehen</button>`;
+        if (nd !== 'nachdreh' && c.nr > 1 && projektArt()==='kurzfilm') knoepfe += `<button ${knopf} data-naht="${c.nr - 1}" ${ndLaeuft ? 'disabled' : ''}>🔗 ${uiText('Nahtlos an Clip '+(c.nr-1),'Seamless after clip '+(c.nr-1))}</button>`;
       }
       return `<tr${nd ? ' style="background:#a78bfa14"' : ''}><td>${c.nr}</td><td>${esc(c.zeit)}</td><td>${esc(c.label)}</td><td>${stand}</td><td>${knoepfe}</td></tr>`;
     }).join('');
   document.querySelectorAll('[data-ansehen]').forEach(b => b.onclick = () => clipZeigen(+b.dataset.ansehen));
   document.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => nachdrehPruefen(+b.dataset.nd));
+  document.querySelectorAll('[data-naht]').forEach(b => b.onclick = () => nahtOeffnen(+b.dataset.naht));
   document.querySelectorAll('[data-zumnd]').forEach(b => b.onclick = () => $('ndKarte').scrollIntoView({behavior:'smooth', block:'center'}));
   const fassungSetzen = async (daten) => {
     try { const r = await api('/api/nachdreh/fassung', daten); window.LETZTE_ZL.fassungen = r.fassungen; zeitleisteZeigen();
@@ -4901,6 +4921,46 @@ function nachdrehVerfolgen(){
   };
   holen(); ndTimer = setInterval(holen, 5000);
 }
+// --- Clip nahtlos anschließen: letztes Bild des vorigen Clips als Startbild
+let NAHT_ID='';
+function nahtFreigabeWeg(){NAHT_ID='';$('nahtStart').hidden=true;$('nahtPruefen').hidden=false;$('nahtTab').innerHTML='';}
+async function nahtOeffnen(ci){
+  const T=uiText, dlg=$('nahtDialog');
+  nahtFreigabeWeg();$('nahtInhalt').hidden=true;$('nahtFehler').textContent='';$('nahtPruefen').disabled=true;
+  $('nahtTitel').textContent=T(`Clip ${ci+1} nahtlos an Clip ${ci} anschließen`,`Continue clip ${ci+1} seamlessly from clip ${ci}`);
+  $('nahtInfo').textContent=T('Hole das letzte Bild des vorigen Clips …','Getting the last frame of the previous clip …');
+  $('nahtPromptText').textContent=T('Prompt für Maestro (Englisch, bearbeitbar)','Prompt for Maestro (editable)');
+  $('nahtPruefen').textContent=T('Einstellungen prüfen','Check settings');$('nahtStart').textContent=T('OK, Clip rendern','OK, render clip');$('nahtZu').textContent=T('Schließen','Close');
+  if(!dlg.open)dlg.showModal();
+  try{
+    const r=await api('/api/nahtlos/vorschlag',{clip_index:ci});
+    $('nahtBild').src=r.bild;$('nahtPrompt').value=r.prompt;
+    $('nahtInfo').textContent=T('Der neue Clip beginnt genau mit diesem Bild. Referenzbilder nutzt Maestro dabei nicht. Dein bisheriger Clip bleibt, bis du den neuen übernimmst.','The new clip starts with exactly this frame. Maestro does not use reference images here. Your current clip stays until you accept the new one.');
+    const w=[r.stimmproben.length?T('Stimmproben wirken hier nicht: ','Voice samples do not apply here: ')+r.stimmproben.join(', ')+'.':'',
+      r.lang?T('Der Prompt ist sehr lang. H3 übersieht dann eventuell das Ende.','The prompt is very long. H3 may miss the end.'):''].filter(Boolean).join(' ');
+    $('nahtWarnung').hidden=!w;$('nahtWarnung').textContent=w;
+    $('nahtInhalt').hidden=false;$('nahtPruefen').disabled=false;
+  }catch(e){$('nahtInfo').textContent='';$('nahtFehler').textContent='❌ '+e.message;}
+}
+$('nahtPrompt').oninput=nahtFreigabeWeg;
+$('nahtZu').onclick=()=>$('nahtDialog').close();
+$('nahtPruefen').onclick=async()=>{
+  $('nahtFehler').textContent='';$('nahtPruefen').disabled=true;
+  const text=$('nahtPrompt').value;
+  try{
+    const r=await api('/api/nahtlos/pruefen',{prompt:text});
+    if($('nahtPrompt').value!==text)return;
+    $('nahtTab').innerHTML=r.tabelle.map(([k,v])=>`<tr><td>${esc(k==='Startbild'?uiText('Startbild aus','Start image from'):k)}</td><td>${esc(v)}</td></tr>`).join('');
+    NAHT_ID=r.prepared_id;$('nahtStart').hidden=false;$('nahtPruefen').hidden=true;$('nahtStart').scrollIntoView({block:'nearest'});
+  }catch(e){$('nahtFehler').textContent='❌ '+e.message;}
+  finally{$('nahtPruefen').disabled=false;}
+};
+$('nahtStart').onclick=async()=>{
+  $('nahtStart').disabled=true;$('nahtFehler').textContent='';
+  try{await api('/api/nahtlos/starten',{bestaetigt:NAHT_ID});$('nahtDialog').close();nachdrehVerfolgen();}
+  catch(e){$('nahtFehler').textContent='❌ '+e.message;nahtFreigabeWeg();}
+  finally{$('nahtStart').disabled=false;}
+};
 $('ndUebernehmen').onclick = async () => {
   $('ndStatus').textContent = 'schneide das Video neu zusammen …'; $('ndEntscheidung').style.display = 'none';
   $('ndFehler').textContent = '';

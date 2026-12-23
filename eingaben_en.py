@@ -11,6 +11,7 @@ BASIS = ("You are a German to English translator. Translate every German word of
 ART = dict(
     equipment="The phrase names worn or carried items.",
     stand="The phrase is a sentence about where a character stands or sits. Keep the character name and every place detail.",
+    voice="The phrase describes how one character's voice sounds. Answer as a noun phrase such as: a deep, calm male voice.",
     look="The phrase describes how one character looks.",
     position='The phrase says where someone is, e.g. "hinter der Theke" is "behind the counter". Use only: behind, in front of, '
              'at, beside, on, by, in, to the left of, to the right of, followed by "the" and the object.')
@@ -64,7 +65,7 @@ def phrase(client, art, text):
             en = en[0].lower() + en[1:]
         if deutsch(en) and not deutsch(text):
             en = text
-        if not en or len(en) > (600 if art == "look" else 160) or deutsch(en) or (art == "position" and not POSITION.fullmatch(en)):
+        if not en or len(en) > (600 if art == "look" else 300 if art == "voice" else 160) or deutsch(en) or (art == "position" and not POSITION.fullmatch(en)):
             raise ValueError(f"Could not translate “{text}”. Please describe it differently." if sprache.englisch()
                              else f"„{text}“ ließ sich nicht übersetzen. Bitte anders beschreiben.")
         _CACHE[key] = en
@@ -99,6 +100,8 @@ def besetzung(client, bilder):
     for b in bilder or []:
         if b.get("ausruestung"):
             b["ausruestung"] = phrase(client, "equipment", b["ausruestung"])
+        if b.get("stimmtext"):
+            b["stimmtext"] = phrase(client, "voice", b["stimmtext"])
 
 
 def motive(client, zeilen):

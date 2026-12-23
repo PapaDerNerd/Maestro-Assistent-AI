@@ -496,7 +496,28 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Besitzwechsel prüfen.": "Check ownership change.",
 "Handlungsliste fehlt.": "Missing action list.",
 "Testlauf auf Wunsch abgebrochen": "Test run cancelled on request",
-"Testclip auf Wunsch abgebrochen.": "Test clip cancelled on request."
+"Testclip auf Wunsch abgebrochen.": "Test clip cancelled on request.",
+"Das letzte Bild des vorigen Clips ließ sich nicht lesen.": "Could not read the last frame of the previous clip.",
+"Could not read the last frame of the previous clip.": "Could not read the last frame of the previous clip.",
+"Die erste Zeile mit <Picture 1> und die Feldnamen müssen stehen bleiben.": "Keep the first line with <Picture 1> and the field names.",
+"Keep the first line with <Picture 1> and the field names.": "Keep the first line with <Picture 1> and the field names.",
+"Der gesprochene Text muss unverändert bleiben.": "Keep the spoken lines unchanged.",
+"Keep the spoken lines unchanged.": "Keep the spoken lines unchanged.",
+"Nahtlos anschließen geht nur bei Kurzfilmen, denn der Song steuert hier keine Lippen.": "Seamless clips work for short films only, because a song cannot drive the lips here.",
+"Seamless clips work for short films only, because a song cannot drive the lips here.": "Seamless clips work for short films only, because a song cannot drive the lips here.",
+"This project has not been rendered yet.": "This project has not been rendered yet.",
+"Dieser Clip hat keinen Vorgänger.": "This clip has no previous clip.",
+"This clip has no previous clip.": "This clip has no previous clip.",
+"Es läuft schon ein Nachdreh.": "A retake is already running.",
+"A retake is already running.": "A retake is already running.",
+"Der Clip ist zu lang für ein Startbild (höchstens 14 Sekunden).": "The clip is too long for a start image (14 seconds at most).",
+"The clip is too long for a start image (14 seconds at most).": "The clip is too long for a start image (14 seconds at most).",
+"Bitte den Clip zuerst auswählen.": "Please choose the clip first.",
+"Please choose the clip first.": "Please choose the clip first.",
+"Approval expired. Please check again.": "Approval expired. Please check again.",
+"Maestro is busy. Please wait until the current job has finished.": "Maestro is busy. Please wait until the current job has finished.",
+"Nahtlos an den vorigen Clip angeschlossen": "Continued seamlessly from the previous clip",
+"Continued seamlessly from the previous clip": "Continued seamlessly from the previous clip"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -1148,6 +1169,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Unexpected answer from Maestro: $1"
 ],
 [
+"Clip (.+?) is being continued seamlessly",
+"Clip $1 is being continued seamlessly"
+],
+[
 "maestro_mcp\\.py nicht gefunden in (.*)",
 "maestro_mcp.py not found in $1"
 ],
@@ -1198,6 +1223,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Im Release fehlt update\\-(.+?)\\.zip\\.",
 "The release has no update-$1.zip."
+],
+[
+"Clip (.+?) wird nahtlos angeschlossen",
+"Clip $1 is being continued seamlessly"
 ],
 [
 "Neu gedrehte Clips im Video:\\s*(.*)",

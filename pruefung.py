@@ -679,7 +679,7 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
     def merken(m):
         stuecke.append(m.group(0))
         return f"\u27e6S{len(stuecke) - 1}\u27e7"
-    marken = [re.escape(m) for m in (sb.MARKE, sb.MARKE_ORT, sb.MARKE_NEBEN, sb.MARKE_DINGE, sb.MARKE_MOEBEL, sb.MARKE_GESANG,
+    marken = [re.escape(m) for m in (sb.MARKE, sb.MARKE_ORT, sb.MARKE_NEBEN, sb.MARKE_STIMMEN, sb.MARKE_DINGE, sb.MARKE_MOEBEL, sb.MARKE_GESANG,
                                      "Opening state (continues from the previous clip):")]
     import stil as _stil
     marken.append(re.escape(_stil.MARKE_STIL))

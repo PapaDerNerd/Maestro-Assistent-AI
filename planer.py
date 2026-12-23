@@ -1057,6 +1057,7 @@ def darsteller_speichern(eintrag: dict) -> list[dict]:
         raise ValueError("Name und Bild werden gebraucht.")
     neu = {"name": name, "bild": str(eintrag["bild"]), "rolle": eintrag.get("rolle") or "character",
            "beschreibung": str(eintrag.get("beschreibung") or "")[:300], "stimme": str(eintrag.get("stimme") or ""),
+           "stimmtext": eine_zeile(eintrag.get("stimmtext"))[:300],
            "steckbrief": eine_zeile(eintrag.get("steckbrief"))[:1200],
            "pronomen": eintrag.get("pronomen") if eintrag.get("pronomen") in ("his","her","their") else "",
            "mikro": eintrag.get("mikro") if eintrag.get("mikro") in ("kein", "hand", "staender") else "",

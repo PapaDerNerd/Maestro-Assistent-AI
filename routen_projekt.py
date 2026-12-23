@@ -397,14 +397,14 @@ def post(h, url, body):
             n = neu.get(str(b.get("pfad")))
             if not n:
                 continue
-            for feld in ("steckbrief", "mikro", "pronomen", "ausruestung", "dabei"):
+            for feld in ("steckbrief", "mikro", "pronomen", "ausruestung", "dabei", "stimmtext"):
                 if feld not in n:
                     continue
                 wert_neu = planer.eine_zeile(n.get(feld))
-                if feld == "ausruestung" and wert_neu:
+                if feld in ("ausruestung", "stimmtext") and wert_neu:
                     import eingaben_en
                     try:
-                        wert_neu = eingaben_en.phrase(ollama(), "equipment", wert_neu)
+                        wert_neu = eingaben_en.phrase(ollama(), "voice" if feld == "stimmtext" else "equipment", wert_neu)
                     except (ValueError, OllamaFehler):
                         continue   # beim Tippen nicht stören, spätestens der neue Plan übersetzt
                 if feld == "pronomen" and wert_neu not in ("","his","her","their"):

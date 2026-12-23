@@ -25,6 +25,7 @@ KLEIDUNG = re.compile(r"\b(wear(?:s|ing)?|dressed|outfit|clothes|clothing|jacket
 
 
 MARKE_ORT = "Scene (identical in every clip):"
+MARKE_STIMMEN = "Voices (identical in every clip):"   # Klang je Figur ohne Stimmprobe (B6u)
 MARKE_NEBEN = "Other people (identical in every clip):"   # Nebenfiguren/Gruppen ohne Referenzbild (seit v1.17.0)
 # Personen-/Gruppenwoerter: stehen sie im Prompt ohne festes Aussehen, uebernimmt H3 gern das Outfit der Hauptfigur
 GRUPPE = re.compile(r"\b(guests?|friends|crowd|dancers|partygoers|party-goers|audience|spectators|onlookers|bystanders|"
@@ -226,6 +227,7 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
     elif ort_satz and plan:   # v1.30.0: fester Ortsplan – wo jedes feste Element steht
         ort_satz = ort_satz.rstrip()[:-1] + "; " + plan_text(plan) + ". "
     satz = ort_satz + stil.satz(projekt) + neben_satz(rest, nebenfiguren(projekt), list(steckbriefe(projekt))) \
+        + stimmen_satz(rest, projekt) \
         + dinge_satz(rest + " " + _start_text(prompt), dinge, projekt.get("kulisse_fest", False))   # v1.33.0: Stil-Satz hinter dem Ort
     if not satz:
         return neu
@@ -436,6 +438,14 @@ def scharfe_totale(prompt: str, liste: dict[str, str]) -> str:
     return ""
 
 
+def stimmen_satz(prompt: str, projekt: dict) -> str:
+    """'Voices (identical in every clip): Tom has a deep calm male voice. ' – nur wer hier spricht und keine Stimmprobe hat."""
+    teile = [f"{b['label']} has {planer.eine_zeile(b['stimmtext']).rstrip('. ')}" for b in figuren(projekt)
+             if planer.eine_zeile(b.get("stimmtext")) and not b.get("stimme")
+             and re.search(r"(?<![\w-])" + re.escape(b["label"]) + r" \(S\d", prompt, re.I)]
+    return f"{MARKE_STIMMEN} {_satzteile('; '.join(teile))}. " if teile else ""
+
+
 def neben_satz(prompt: str, liste: dict[str, str], hauptfiguren: list[str] | None = None) -> str:
     """'Other people (identical in every clip): Party Friends = …; only Chris wears the outfit …. ' –
     nur Nebenfiguren, deren Name im Prompt vorkommt."""
@@ -503,7 +513,7 @@ def einfuegen(prompt: str, briefe: dict[str, str]) -> str:
 
 def _alten_satz_weg(prompt: str) -> str:
     """Entfernt die eingefuegten Saetze 'Fixed look …', 'Scene …' und 'Other people …' (enden jeweils am ersten '. ')."""
-    for marke in (MARKE, MARKE_ORT, stil.MARKE_STIL, MARKE_NEBEN, MARKE_DINGE, MARKE_MOEBEL, MARKE_GESANG, "Opening state (continues from the previous clip):"):
+    for marke in (MARKE, MARKE_ORT, stil.MARKE_STIL, MARKE_NEBEN, MARKE_STIMMEN, MARKE_DINGE, MARKE_MOEBEL, MARKE_GESANG, "Opening state (continues from the previous clip):"):
         i = prompt.find(marke)
         if i < 0:
             continue

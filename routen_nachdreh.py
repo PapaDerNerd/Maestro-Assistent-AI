@@ -74,6 +74,28 @@ def post(h, url, body):
                            "dauer": zeiten.text("nachdreh", nachbearbeitung.clip_dauer(AKTUELL, ci)),
                            "ohne_refiner": bool(AKTUELL.get("self_refiner")),
                            "gruppe": steckbrief.gruppe_im_prompt(pruefung.get("prompt", ""), steckbrief.nebenfiguren(AKTUELL))})
+    if url.path in ("/api/nahtlos/vorschlag", "/api/nahtlos/pruefen", "/api/nahtlos/starten"):
+        import nahtlos
+        try:
+            if url.path.endswith("vorschlag"):
+                import einblendung
+                from zustand import CONFIG
+                ci = int(body.get("clip_index", 0))
+                nahtlos.moeglich(AKTUELL, ci)
+                ffmpeg = einblendung.ffmpeg_finden(CONFIG)
+                if not ffmpeg:
+                    return h._json({"fehler": "ffmpeg nicht gefunden (Einstellungen → ffmpeg-Pfad)."}, 400)
+                return h._json(nahtlos.vorschlag(AKTUELL, ci, nachbearbeitung.aktuelle_clips(AKTUELL), ffmpeg,
+                                                 nachbearbeitung.clip_dauer(AKTUELL, ci)))
+            if url.path.endswith("pruefen"):
+                return h._json(nahtlos.vorbereiten(mcp(), AKTUELL, body.get("prompt", "")))
+            nd = nahtlos.starten(mcp(), AKTUELL, str(body.get("bestaetigt") or ""), ollama().entladen)
+            planer.projekt_speichern(AKTUELL)
+            protokoll.eintragen(AKTUELL, "nachdreh", f"Clip {nd['clip_index'] + 1} wird nahtlos angeschlossen",
+                                prompt=nd["prompt"], job_id=nd["job_id"])
+            return h._json({"ok": True})
+        except (ValueError, MaestroFehler) as e:
+            return h._json({"fehler": str(e)}, 400)
     if url.path == "/api/anfang_pruefen":   # v1.24.0: leere/graue Clip-Anfaenge
         import anfang
         if "reparieren" in body:

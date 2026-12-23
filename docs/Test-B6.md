@@ -57,7 +57,19 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Referenzen gelten weiterhin für jeden Clip, eine Auswahl je Clip lehnt Maestro ab (`_ordered_reference_ids`). Der Director rendert weiter mit Seed −1.
 - `finish_film` (Scope manage) kann Musik und Stimmen auf eigenen Spuren unter fertige Clips legen. Idee für später.
 
+## B6u: Clip nahtlos anschließen
+
+- Befund vom 23.12.2026: Clip 3 von Hand in Maestro mit Startbild gerendert (H3 Fused 4-Step, Frames, Seed 344724248, 8 s). Ersatzhand, Bildseiten und Teile am Boden bleiben, der Übergang zu Clip 2 ist nicht zu sehen. Schwach: Joker schwebt am Ende mit nach oben.
+- `nahtlos.py`, Routen `/api/nahtlos/vorschlag|pruefen|starten`, Dialog `#nahtDialog`: letztes sichtbares Bild des vorigen Clips wird Startbild (`video.frames`), der Clip-Prompt wird in MiniMax' Startbild-Format umgeschrieben. Render erst nach Freigabe.
+- Die Fassung steht mit `art: "startbild"` im Nachdreh-Verlauf. Maestros Nachdreh-Budget bleibt unberührt, übernommen wird wie beim Nachdreh.
+- Nur Kurzfilm. Stimmproben wirken im Startbild-Modus nicht.
+- Neues Feld `stimmtext` je Figur (Schritt 3), Satz `steckbrief.MARKE_STIMMEN` in jedem Clip, in dem die Figur ohne Stimmprobe spricht.
+
 ## Offen
+
+- Nahtloser Anschluss über Agent Access und `stimmtext` sind noch nicht mit echtem Maestro und Ollama geprüft.
+- Idee: Folgeclips am selben Ort schon beim ersten Render nahtlos drehen.
+- Offizielle Kamerabegriffe gelten bisher nur im Startbild-Prompt.
 
 - Abbruch eines Testclips gegen echtes Maestro (bisher nur nachgestellt).
 

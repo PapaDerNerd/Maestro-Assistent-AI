@@ -78,7 +78,7 @@ def nachdreh_stand() -> dict:
         protokoll.eintragen(AKTUELL, "nachdreh", f"Nachdreh Clip {nr} fertig nach " + deutsch.dauer(dauer),
                             dateien=st["dateien"])
         if dauer > 60:
-            zeiten.merken("nachdreh", clip_dauer(AKTUELL, nr - 1), dauer)
+            zeiten.merken("startbild" if nd.get("art") == "startbild" else "nachdreh", clip_dauer(AKTUELL, nr - 1), dauer)
         planer.projekt_speichern(AKTUELL)
     elif st["status"] in ("failed", "error", "cancelled") and nd.get("status") == "rendert":
         nd["status"] = "fehler"
@@ -170,7 +170,7 @@ def reihe_pruefen(clips: list[int]) -> dict:
     clips = sorted({int(c) for c in clips if 1 <= int(c) <= len(AKTUELL.get("prompts") or [])})
     if not clips:
         raise ValueError("Bitte mindestens einen Clip wählen.")
-    verlauf = [v for v in AKTUELL.get("nachdreh_verlauf") or [] if v.get("job_id")]
+    verlauf = [v for v in AKTUELL.get("nachdreh_verlauf") or [] if v.get("job_id") and v.get("art") != "startbild"]
     frei_gesamt = nachdreh.MAX_GESAMT - len(verlauf)
     zeilen, gehen = [], []
     for nr in clips:
