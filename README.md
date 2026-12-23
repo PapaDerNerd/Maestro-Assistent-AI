@@ -57,6 +57,8 @@ Der Assistent steuert [Maestro](https://github.com/Blizaine/Maestro) über Local
 
 **Rendern und danach**
 - Rendern, **Nachdreh** einzelner Clips, Zeitleiste, **eigener Schnitt** mit Übergängen.
+- **🔗 Nahtlose Kurzfilme:** Jeder Clip beginnt mit dem letzten Bild des vorigen, einzelne Clips lassen sich neu drehen.
+- **🎙 Stimmen angleichen:** Jede Figur klingt im ganzen Film gleich.
 - **Export** für YouTube und Shorts (FlashVSR 2× auf 1080p, −14 LUFS, Vorschaubild).
 - **Werkstatt:** Bild erzeugen, Bild bearbeiten, Stimme erzeugen.
 - **📥 Import** von Bildern und Songs per Knopf oder Drag & Drop, **Projekt duplizieren** für Varianten (z. B. Stilvergleich).
@@ -184,6 +186,7 @@ invalidates the approval.
 - AI director with questions and an editable plan – local Ollama or copy bridge to Claude, Gemini or ChatGPT.
 - 🎨 Style selection (genre & mood plus visual look) and a scene kit (time of day, light, weather, camera, transitions, sound).
 - Fixed character and location descriptions, fixed layout plan and objects, **prop history per shot** with visible hand-overs.
+- **Seamless short films** (each clip starts with the last frame of the previous one), single clip retakes and matched voices.
 - **One shot per dialogue line**, dialogue check against the script, only the speaker moves their mouth, selectable
   dialogue language; directions always go to Maestro in English with a German translation alongside.
 - Prompt check with language, prop and transition checks plus auto-fix · optional test clip · re-takes, timeline,
