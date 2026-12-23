@@ -255,10 +255,7 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
     ziel = pfad.parent / f"{name}.png"
     body = {"workflow": "image.edit", "brief": anweisung,
             "references": [{"id": "bild-1", "type": "image", "role": "image to edit", "asset": ref}],
-            # "KI" = das erste Bild ist das Hauptmotiv, das bearbeitet wird. Maestro setzt sonst nur einen
-            # Standardwert, falls keiner gespeichert ist – ein leerer gespeicherter Wert ("") schaltet die
-            # Bildvorlage ganz ab, dann malt FLUX nur nach Text (fremde Person!). Daher ausdruecklich setzen.
-            "params": {"image_prompt_type": "KI"}}
+            "params": planer.bildvorlagen()}
     aufloesung = zielaufloesung(groesse)
     if aufloesung:
         body["resolution"] = aufloesung

@@ -9,3 +9,8 @@
 - `zufall.py`, `/api/zufall`, `static/zufall.js`: 24 Begebenheiten (Deutsch und Englisch), ohne KI. Beginnt immer ein neues Projekt mit eigenem Namen. Gewählte Figuren und Orte bleiben, sonst Darsteller-Bibliothek.
 - Profi-Seiten 2 bis 4: Speichern-Knopf und Strg+S. Gehört die Seite zu einem anderen Projekt als das Formular, wird nichts gespeichert.
 - `kurzregie.teilsaetze`: „Ort, A und B …“ trennt den Ort ab. „bleibt plötzlich stehen“ ist eine Bewegung, „bleibt allein in der Gasse stehen“ nicht.
+
+## Test C
+
+- Startbild mit Rick und Nashville-Bar: Wohnzimmer und fremder Mann. Ursache: `native_creative.py` setzt bei Bildern `image_prompt_type`, `wgp.py` liest `image_refs` aber nur, wenn `video_prompt_type` ein „I“ enthält. `planer.bildvorlagen` setzt es jetzt für Startbild, Werkstatt und Gegenstand im Ortsbild. Betrifft auch 2.3.0 und älter. Mit echtem Maestro noch nicht geprüft.
+- Easy Schritt 1: ohne Namen wird einer vorgeschlagen.

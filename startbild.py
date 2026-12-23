@@ -107,7 +107,7 @@ def pruefen(mcp, cfg: dict, p: dict, melden=print) -> dict:
     refs = [{"id": f"bild-{i}", "type": "image", "role": "location" if i == 1 and b["ort"] else "character",
              "asset": planer.hochladen(mcp, Path(pfad), melden)} for i, pfad in enumerate(b["bilder"], 1)]
     body = {"workflow": "image.edit", "brief": b["prompt"], "references": refs, "resolution": groesse(p),
-            "params": {"image_prompt_type": "KI" if b["ort"] else "I"}}
+            "params": planer.bildvorlagen(b["ort"])}
     ziel = Path(cfg["medien_ordner"]) / "Startbilder" / f"{planer.sicherer_name(p.get('name') or 'Film')}_Startbild.png"
     erg = werkstatt._vorbereiten(mcp, "Startbild", body, b["prompt"], ziel, [["Vorlagen", ", ".join(Path(x).name for x in b["bilder"])]])
     werkstatt.ZUSTAND["_gruppe"] = "offen"

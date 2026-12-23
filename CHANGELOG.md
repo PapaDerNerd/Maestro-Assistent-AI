@@ -8,6 +8,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Zufalls-Drehbuch für Tests von 10 Sekunden mit Figuren und Orten aus der Darsteller-Bibliothek.
 - Speichern-Knopf in der Profi-Ansicht auch auf den Seiten 2 bis 4.
 - „Ort, Tom und Mia tanzen“ und „bleibt plötzlich stehen“ werden richtig gelesen.
+- Fehler behoben: „Bild bearbeiten“ und Startbild übergaben die Vorlagenbilder so, dass Maestro sie nicht benutzte.
+- Easy geht auch ohne Projektnamen weiter.
 
 ## 2.3.0 (23.12.2026)
 

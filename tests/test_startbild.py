@@ -56,7 +56,7 @@ class StartbildTest(unittest.TestCase):
             e = startbild.pruefen(m, dict(medien_ordner=str(self.o)), self.p)
         body = m.aufruf.call_args_list[0][0][1]["body"]
         self.assertEqual([(r["asset"], r["role"]) for r in body["references"]], [("cafe.png", "location"), ("marie.png", "character")])
-        self.assertEqual((body["workflow"], body["params"], body["resolution"]), ("image.edit", {"image_prompt_type": "KI"}, "1024x576"))
+        self.assertEqual((body["workflow"], body["params"], body["resolution"]), ("image.edit", {"video_prompt_type": "KI", "image_prompt_type": ""}, "1024x576"))
         self.assertNotIn("submit_authored_generation", [c[0][0] for c in m.aufruf.call_args_list])
         self.assertEqual((e["prepared_id"], self.p["prepared_id"], self.p["status"]), ("bild1", "film", "wartet_auf_ok"))
 

@@ -5831,7 +5831,12 @@ const EASY_SCHRITTE = [
   { titel:'Projekt', frage:'Neues Video – wie heißt es, und was wird es?',
     text:'Ein vorhandenes Projekt öffnest du oben, ein neues legst du mit „✚ Neu“ an. Querformat 16:9 für YouTube, Hochformat 9:16 für TikTok, Reels und Shorts.',
     teile:['kProjektwahl','kArt'],
-    pruefen: () => (!$('name').value.trim() && !(easyMusik() && $('song').value)) ? 'Bitte einen Projektnamen eingeben.' : '' },
+    pruefen: () => (!$('name').value.trim() && !(easyMusik() && $('song').value)) ? 'Bitte einen Projektnamen eingeben.' : '',
+    vorschlagen: () => {   // Erst bei „Weiter“: ohne Namen geht es mit einem Vorschlag weiter, z. B. „Kurzfilm 23.12. 22-05“
+      const d = new Date(), z = n => String(n).padStart(2,'0');
+      $('name').value = `${easyMusik()?uiText('Musikvideo','Music video'):uiText('Kurzfilm','Short film')} ${z(d.getDate())}.${z(d.getMonth()+1)}. ${z(d.getHours())}-${z(d.getMinutes())}`;
+      projGeaendert();
+    } },
   { titel:()=>easyMusik()?'Song':uiText('Drehbuch','Script'), frage: () => easyMusik() ? 'Welcher Song?' : 'Wie lang wird der Film, und was passiert?',
     text: () => easyMusik() ? 'Den Song wählst du aus deinem Medienordner. Den Suno-Text kannst du komplett einfügen (mit [Verse], [Chorus] …) – dann passen die Bilder genauer zu den Zeilen. Ohne Text geht es auch.'
                             : 'Länge in Sekunden und die Szenen als nummerierte Liste. Dialoge als „Name: Text“ darunter.',
@@ -6024,6 +6029,7 @@ $('easyWeiter').onclick = async () => {
     return $('claudeUebernehmen').click();
   }
   if (EASY.schritt === 7 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none') return easyZeigen(8);
+  if (st.vorschlagen && st.pruefen()) st.vorschlagen();
   if (easyFehlerText(st.pruefen ? st.pruefen() : '')) return;
   if (st.weiter) { await st.weiter(); return; }
   const von = EASY.schritt;
