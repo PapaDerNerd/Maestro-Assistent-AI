@@ -397,6 +397,9 @@ def post(h, url, body):
             n = neu.get(str(b.get("pfad")))
             if not n:
                 continue
+            if "stimme" in n and str(n["stimme"] or "") != str(b.get("stimme") or ""):   # für „Stimmen angleichen“ am fertigen Film
+                b["stimme"] = str(n["stimme"] or "")
+                geaendert.append(f"{b.get('label')}: Stimmprobe")
             for feld in ("steckbrief", "mikro", "pronomen", "ausruestung", "dabei", "stimmtext"):
                 if feld not in n:
                     continue

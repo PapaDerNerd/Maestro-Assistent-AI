@@ -894,3 +894,15 @@ Dieser Clip lässt sich wegen seiner Länge nicht einzeln erneuern. Nutze „Ab 
 This clip cannot be redone on its own because of its length. Use “Redo from here”.	This clip cannot be redone on its own because of its length. Use “Redo from here”.
 nur dieser Clip, Anfang und Ende bleiben gleich …	only this clip, keeping its first and last frame …
 Das erste Bild des Clips ließ sich nicht lesen.	Could not read the first frame of the clip.
+Stimme von {} wird angeglichen …	Matching the voice of {} …
+Der Stimmentausch dauert zu lange. Bitte in Maestro nachsehen.	The voice change takes too long. Please check Maestro.
+Ton wird zusammengesetzt …	Assembling the audio …
+Der Film hat keinen lesbaren Ton.	The film has no readable audio.
+Es gibt noch keinen fertigen Film.	There is no finished film yet.
+Die Zeiten müssen aufsteigen und im Film liegen.	Times must ascend and lie within the film.
+Maestro hat den Stimmentausch nicht angenommen: 	Maestro did not accept the voice change: 
+Der Ton ließ sich nicht zusammensetzen: 	Could not assemble the audio: 
+Stimme von {} wird angeglichen. Beim ersten Mal lädt Maestro dafür Modelle herunter …	Matching the voice of {}. Maestro downloads models for this the first time …
+Keine sprechende Figur hat eine Stimmprobe. Ordne sie bei der Besetzung zu.	No speaking character has a voice sample. Assign one in the cast.
+Der Stimmentausch ist fertig, aber die Datei fehlt.	The voice change finished but its file is missing.
+Der Film hat sich geändert. Bitte die Seite neu laden.	The film has changed. Please reload the page.

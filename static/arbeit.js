@@ -8,7 +8,7 @@ const arbeit = (() => {
   const jobs = {
     plan:'plan', konzept_neu:'konzept', konzept_uebernehmen:'prompts',
     claude_antwort:'prompts', pruefen:'pruefen', song_analyse:'analyse',
-    test_pruefen:'test', 'benchmark/pruefen':'benchmark_pruefen'
+    test_pruefen:'test', 'stimmen/angleichen':'stimmen', 'benchmark/pruefen':'benchmark_pruefen'
   };
   const phasen = new Map(Object.entries({
     kulisse:['Ortsplan und Gegenstände werden vorbereitet','Preparing layout and objects'],
@@ -23,6 +23,7 @@ const arbeit = (() => {
     look:['Bildstil wird angepasst','Updating visual style'],
     duplizieren:['Projekt wird kopiert','Copying project'],
     pruefen:['Änderungen werden geprüft','Checking changes'],
+    stimmen:['Stimmen werden angeglichen','Matching voices'],
     test:['Testclip wird geprüft','Checking test clip'],
     benchmark_pruefen:['Benchmark wird geprüft','Checking benchmark'],
     analyse:['Song wird analysiert','Analysing song'],

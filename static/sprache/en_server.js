@@ -547,7 +547,15 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Dieser Clip lässt sich wegen seiner Länge nicht einzeln erneuern. Nutze „Ab hier neu“.": "This clip cannot be redone on its own because of its length. Use “Redo from here”.",
 "This clip cannot be redone on its own because of its length. Use “Redo from here”.": "This clip cannot be redone on its own because of its length. Use “Redo from here”.",
 "nur dieser Clip, Anfang und Ende bleiben gleich …": "only this clip, keeping its first and last frame …",
-"Das erste Bild des Clips ließ sich nicht lesen.": "Could not read the first frame of the clip."
+"Das erste Bild des Clips ließ sich nicht lesen.": "Could not read the first frame of the clip.",
+"Der Stimmentausch dauert zu lange. Bitte in Maestro nachsehen.": "The voice change takes too long. Please check Maestro.",
+"Ton wird zusammengesetzt …": "Assembling the audio …",
+"Der Film hat keinen lesbaren Ton.": "The film has no readable audio.",
+"Es gibt noch keinen fertigen Film.": "There is no finished film yet.",
+"Die Zeiten müssen aufsteigen und im Film liegen.": "Times must ascend and lie within the film.",
+"Keine sprechende Figur hat eine Stimmprobe. Ordne sie bei der Besetzung zu.": "No speaking character has a voice sample. Assign one in the cast.",
+"Der Stimmentausch ist fertig, aber die Datei fehlt.": "The voice change finished but its file is missing.",
+"Der Film hat sich geändert. Bitte die Seite neu laden.": "The film has changed. Please reload the page."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -725,6 +733,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Prop “(.+?)” needs a short English name in the project list, e\\.g\\. (.+?) = a single red cup\\.",
 "Prop “$1” needs a short English name in the project list, e.g. $2 = a single red cup."
+],
+[
+"Stimme von (.+?) wird angeglichen\\. Beim ersten Mal lädt Maestro dafür Modelle herunter …",
+"Matching the voice of $1. Maestro downloads models for this the first time …"
 ],
 [
 "Liedtext auf die Auswahl umgerechnet: (.+?) Zeilen liegen in den gewählten Abschnitten\\.",
@@ -975,6 +987,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Ollama not reachable or download aborted: $1"
 ],
 [
+"Maestro hat den Stimmentausch nicht angenommen:\\s*(.*)",
+"Maestro did not accept the voice change: $1"
+],
+[
 "Clip (.+?) s, H3 Fused 4\\-Step, (.+?), ohne Self Refiner – (.*)",
 "Clip $1 s, H3 Fused 4-Step, $2, without Self Refiner – $3"
 ],
@@ -1089,6 +1105,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) ist beschädigt – lese die Sicherung (.+?)\\.bak",
 "$1 is damaged – reading the backup $2.bak"
+],
+[
+"Der Ton ließ sich nicht zusammensetzen:\\s*(.*)",
+"Could not assemble the audio: $1"
 ],
 [
 "Maestro hat das Hochskalieren abgelehnt: (.*)",
@@ -1309,6 +1329,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "GitHub nicht erreichbar \\((.+?)\\)\\.",
 "GitHub not reachable ($1)."
+],
+[
+"Stimme von (.+?) wird angeglichen …",
+"Matching the voice of $1 …"
 ],
 [
 "Benchmark (.+?): fertig nach (.+?) \\((.+?)\\)",

@@ -71,6 +71,21 @@ def kette_post(h, aktion, body):
 
 
 def post(h, url, body):
+    if url.path in ("/api/stimmen/vorschlag", "/api/stimmen/angleichen"):
+        import stimmen
+        try:
+            if url.path.endswith("vorschlag"):
+                return h._json(stimmen.vorschlag(AKTUELL))
+            if body.get("bestaetigt") is not True:
+                return h._json({"fehler": "Rendern nur nach ausdruecklicher Freigabe."}, 400)
+            v = stimmen.pruefen(AKTUELL, body.get("von") or [])
+            if v["quelle"] != body.get("quelle"):
+                return h._json({"fehler": handlung.msg("Der Film hat sich geändert. Bitte die Seite neu laden.",
+                                                       "The film has changed. Please reload the page.")}, 409)
+        except MaestroFehler as e:
+            return h._json({"fehler": str(e)}, 400)
+        ok = im_hintergrund("stimmen", stimmen.angleichen, v)
+        return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path.startswith("/api/kette/"):
         return kette_post(h, url.path[len("/api/kette/"):], body)
     if AKTUELL.get("kette") and url.path in ("/api/nachdreh/pruefen", "/api/nachdreh/reihe", "/api/nachdreh/starten"):

@@ -17,7 +17,7 @@ const kette = (() => {
       wahl.map(([w,titel,text],i) => `<label class="ketteZeile"><input type="radio" name="ketteModus" value="${w}" ${i?'':'checked'}> <span><b>${titel}</b><br><span class="hinweis">${text}</span></span></label>`).join('') +
       '<div id="ketteClips" hidden>' + clips.map(c => `<label class="ketteZeile"><input type="checkbox" data-neu="${c.nr}" ${c.neu?'checked':''}> <span>${T('Clip '+c.nr+' neu mit Referenzbildern beginnen','Start clip '+c.nr+' afresh with reference images')}${c.grund?' <span class="hinweis">· '+esc(c.grund)+'</span>':''}</span></label>`).join('') +
       '<p class="hinweis">'+T('Haken setzen, wenn ein Schnitt gewollt ist oder eine Figur neu dazukommt.','Tick this for an intended cut or when a new character joins.')+
-      (r.stimmproben.length ? ' '+T('Stimmproben wirken in nahtlosen Clips nicht. Beschreibe die Stimme besser bei der Besetzung in Worten.','Voice samples have no effect in seamless clips. Describe the voice in words in the cast instead.') : '')+'</p></div>';
+      (r.stimmproben.length ? ' '+T('Stimmproben wirken in nahtlosen Clips erst am Ende: Im fertigen Film gibt es dafür den Knopf „Stimmen angleichen“.','In seamless clips, voice samples take effect at the end: use “Match voices” on the finished film.') : '')+'</p></div>';
     $('ketteWahl').hidden = false;
     $('ketteWahl').onchange = () => { $('ketteClips').hidden = !modus(); $('okHaken').checked = false; renderKnopfPruefen(); };
   }

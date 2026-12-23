@@ -84,7 +84,15 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - „Nur diesen Clip neu“: `video.frames` mit zwei Bildern, Maestro nimmt das erste als `image_start` und das letzte als `image_end` (`native_creative.py`). Ankerzeile nach MiniMax FL2VA (`nahtlos.ANKER_ENDE`). `endet_wie` hält fest, an welchem Bild die Folgeclips hängen.
 - Nur bei Cliplängen, die H3 genau trifft (124 + 17k Bilder), sonst „Ab hier neu“. Mit echtem Maestro noch nicht geprüft.
 
+## B6z: Stimmen im fertigen Film angleichen
+
+- Meldung vom 23.12.2026: „Nur Clip 1 neu“ mit Start- und Endbild hat mit echtem Maestro funktioniert, der Übergang zu Clip 2 passt. Stimmproben wirken aber nur in Clips mit Referenzbildern, in nahtlosen Clips erfindet H3 je Clip eine Stimme.
+- `stimmen.py`, `static/stimmen.js`, Routen `/api/stimmen/vorschlag|angleichen`. Maestros Revoice (SeedVC, `api.post_tools_revoice`, Recht generate) tauscht je Figur die Stimme im ganzen Film, danach mischt ffmpeg je Dialogzeile die passende Fassung. Bild wird nicht neu kodiert.
+- Reihenfolge der Sprecher aus den Prompts, Clipgrenzen aus den Fenstern, Wechsel im Clip aus Pausenlänge und Textlänge. Am echten Film findet das den Wechsel bei 3,76 s richtig. Der Nutzer kann Zeiten ändern, danach wird nur neu gemischt.
+- Verworfen: Revoice-Modus `two` (ordnet Sprecher nach automatischer Erkennung zu, die bei wechselnden Stimmen nicht passt).
+
 ## Offen
+- B6z mit echtem Maestro: Download der SeedVC-Modelle, Dauer auf 8 GB, Klang und Mundbewegung.
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.
 - `stimmtext` ist noch nicht mit echtem Ollama geprüft.

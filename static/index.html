@@ -374,7 +374,11 @@ html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 .ketteZeile input{width:auto;margin-top:4px;flex-shrink:0}
 #ketteKarte{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--akzent)}
 #ketteVideo{display:block;max-width:100%;max-height:60vh;margin:10px 0;border-radius:8px}
-#ketteVideo[hidden]{display:none}
+#ketteVideo[hidden],#stimmenVideo[hidden]{display:none}
+#stimmenBox{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--akzent)}
+#stimmenVideo{display:block;max-width:100%;max-height:60vh;margin:10px 0;border-radius:8px}
+.stimmZeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
+.stimmZeile input{width:90px}
 #nahtBild{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:8px}
 #arbeitDialog,#renderDialog{box-sizing:border-box;width:min(440px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006}
 #arbeitDialog{cursor:progress}
@@ -924,6 +928,21 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   </div>
   <div class="reiter aktiv" id="r_live">
   <div class="karte leer" id="liveKarte">
+    <div id="stimmenBox" hidden>
+      <h2 id="stimmenTitel"></h2>
+      <p id="stimmenText"></p>
+      <div id="stimmenInhalt">
+        <button type="button" class="knopf gross" id="stimmenStart"></button>
+        <p class="fehler" id="stimmenFehler" role="alert"></p>
+        <p id="stimmenFertig"></p>
+        <video id="stimmenVideo" controls hidden></video>
+        <details><summary id="stimmenDetails"></summary>
+          <p class="hinweis" id="stimmenHinweis"></p>
+          <div id="stimmenListe"></div>
+          <audio id="stimmenTon" hidden></audio>
+        </details>
+      </div>
+    </div>
     <div id="ketteKarte" hidden>
       <h2 id="ketteTitel"></h2>
       <p id="ketteText"></p>
@@ -1469,6 +1488,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <script src="/static/sprache.js"></script>
 <script src="/static/lernzeit.js"></script>
 <script src="/static/kette.js"></script>
+<script src="/static/stimmen.js"></script>
 <script src="/static/arbeit.js"></script>
 <script src="/static/bildgruppen.js"></script>
 <script>
@@ -2015,7 +2035,7 @@ function besetzungZeigen(){
     el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen','ausruestung','dabei','stimmtext'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
     if (el.dataset.feld === 'mikro') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].mikro = el.value; besetzungSync(); };
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
-    if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); };
+    if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); besetzungSync(); };
   });
   $('besetzung').querySelectorAll('[data-schiebe]').forEach(b => b.onclick = () => {
     const liste = Object.entries(GEWAEHLT), i = liste.findIndex(([p]) => p === b.closest('tr').dataset.p), j = i + (+b.dataset.schiebe);
@@ -2091,7 +2111,7 @@ let SYNC_UHR = null;
 function besetzungSync(){   // Steckbrief/Mikro sofort ins geöffnete Projekt (für den Nachdreh)
   clearTimeout(SYNC_UHR);
   SYNC_UHR = setTimeout(() => api('/api/besetzung_aktualisieren', {bilder: Object.entries(GEWAEHLT).map(([pfad, g]) =>
-    ({pfad, stimmtext:g.stimmtext||'', ausruestung:g.ausruestung||'',dabei:g.dabei||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
+    ({pfad, stimme:g.rolle==='character'?(g.stimme||''):'', stimmtext:g.stimmtext||'', ausruestung:g.ausruestung||'',dabei:g.dabei||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
 }
 function bilderMarken(){
   const nr = nummern();
@@ -3589,6 +3609,7 @@ function jobVerfolgen(){
       clearInterval(zeitTimer);
       jobFortschritt(j);
       kette.zeigen(j);
+      stimmen.zeigen(j);
       if(j.projekt_status==='rendert'){
         const start=performance.now();
         zeitTimer=setInterval(()=>jobFortschritt(j,(performance.now()-start)/1000),1000);
