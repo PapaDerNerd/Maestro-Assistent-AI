@@ -86,7 +86,7 @@ def teilsaetze(text, namen=()):
             woerter = stueck.split()
             erstes = woerter[0] if woerter else ""
             name = next((n for n in personen if re.match(re.escape(n.split()[0]) + r"\b", stueck, re.I)), "")
-            neu = (_verb(erstes) or (mehrere and _plural(erstes)) or bool(SCHEITERN.search(stueck))
+            neu = (_verb(erstes) or (_mehrere(stueck, personen) and any(_plural(w) for w in woerter[1:5])) or (mehrere and _plural(erstes)) or bool(SCHEITERN.search(stueck))
                    or bool((name or ARTIKEL.match(stueck)) and any(_verb(w) for w in woerter[1:4])))
             if neu and stueck.strip():
                 teile.append(stueck)
@@ -103,7 +103,10 @@ UMSTAND = re.compile(r"(?:dann|danach|plötzlich|jetzt|nun|dort|hier|da|dabei|da
 def mit_subjekt(teile, namen):
     """[(Teilsatz mit ausgeschriebenem Subjekt, Figur oder "")] – 'wühlt in der Tasche' -> 'Tom wühlt in der Tasche'."""
     aus, wer = [], ""
+    paar = [n for n in namen if n]
     for teil in teile:
+        if len(paar) == 2:   # "die beiden" sagt der KI und dem Videomodell nicht, wer gemeint ist
+            teil = re.sub(r"^(?:die beiden|beide|both of them|both)\b", f"{paar[0]} und {paar[1]}", teil, flags=re.I)
         woerter = teil.split()
         if _mehrere(teil, namen):
             i = next((k for k, w in enumerate(woerter) if k and _plural(w)), 0)
@@ -146,6 +149,42 @@ def gast_steht(teil, namen):
                 and len(teil.split()) > 2 and STEHT.fullmatch(teil.split()[1]))
 
 
+def hinsetzen(teil, wer, namen):
+    """'Tom setzt sich ihr gegenüber' – ohne das Gegenüber setzt H3 beide auf denselben Stuhl."""
+    andere = [n for n in namen if n and n != wer]
+    if not wer or not (re.search(r"\bsetzt sich\b.*\bgegenüber\b", teil, re.I) or
+                       re.search(r"\bsits (?:down )?(?:opposite|across from)\b", teil, re.I)):
+        return None
+    ziel = next((n for n in andere if re.search(r"(?<!\w)" + re.escape(n.split()[0]) + r"(?!\w)", teil, re.I)),
+                andere[0] if len(andere) == 1 else "")
+    return ([f"{wer} pulls out the empty chair opposite {ziel} and sits down on it"], "action", "") if ziel else None
+
+
+# Wer den Platz wechselt, steht am Ende nicht mehr dort, wo Schritt 6 ihn hingestellt hat.
+PLATZ = (
+    (re.compile(r"pulls out the empty chair opposite (.+?) and sits down"), r"sits opposite \1"),
+    (re.compile(r"(?:sits|settles) down (on|at|beside|opposite|next to) ((?:the|an?) [\w -]+)$"), r"sits \1 \2"),
+    (re.compile(r"sits (on|at|beside|opposite|next to) ((?:the|an?) [\w -]+)$"), r"sits \1 \2"),
+    (re.compile(r"sits down$"), "is seated"),
+    (re.compile(r"(?:stands|gets) up$"), "stands upright"),
+    (re.compile(r"(?:approaches|(?:walks|comes|steps|goes|runs|hurries|returns|moves) (?:over |up |back |closer )?to) (the [\w-]+(?: [\w-]+)?)$"),
+     r"stands at \1"),
+)
+
+
+def neuer_platz(en, figur):
+    """'Tom approaches the table' -> 'Tom stands at the table'. Leer, wenn die Figur ihren Platz behält."""
+    letzter = en.rstrip(". ").split(". ")[-1]
+    if not figur or not letzter.startswith(figur + " "):
+        return ""
+    rest = letzter[len(figur) + 1:]
+    return next((figur + " " + m.expand(ziel) for muster, ziel in PLATZ if (m := muster.match(rest))), "")
+
+
+# "5. Reaktion: beide lächeln" – die Überschrift gehört nicht zur Handlung.
+UEBERSCHRIFT = re.compile(r"^\s*(?:Reaktion|Aktion|Handlung|Ende|Schluss|Finale|Reaction|Action|Ending|End)\s*:\s*", re.I)
+
+
 def _nur_ort(teil, namen=()):
     """Ortsangabe oder Ausgangslage. Darf ohne Handlung bleiben."""
     if KAMERA.search(teil):
@@ -154,6 +193,8 @@ def _nur_ort(teil, namen=()):
         return False
     woerter = teil.split()
     if re.search(r"\b(?:steht|stehen|stands?|gets?)\b.*\b(?:auf|up)$", teil, re.I):   # "steht auf" ist eine Bewegung
+        return False
+    if _mehrere(teil, namen) and not RUHE.search(teil) and any(_plural(w) for w in woerter[1:6]):
         return False
     return bool(RUHE.search(teil)) or not (any(_verb(w) for w in woerter) or
                                            bool(re.search(r" (?:und|and) ", teil)) and any(_plural(w) for w in woerter[1:]))
@@ -356,7 +397,7 @@ def _ersatzteile(liste):
 
 
 def kennung(text, namen):
-    return hashlib.sha1((text + "\n" + "|".join(n for n in namen if n)).encode()).hexdigest()[:12]
+    return hashlib.sha1(("2\n" + text + "\n" + "|".join(n for n in namen if n)).encode()).hexdigest()[:12]
 
 
 def planen(client, p, fortschritt=None):
@@ -385,14 +426,16 @@ def planen(client, p, fortschritt=None):
             for a in alt.pop(quelle):
                 liste.append(dict(a, szene=nr, nach=min(a.get("nach", 0), len(s["dialoge"]))))
             continue
-        paare = mit_subjekt(teilsaetze(text, namen), namen)
+        paare = mit_subjekt(teilsaetze(UEBERSCHRIFT.sub("", text), namen), namen)
         ruhend += [t for t, _ in paare if _nur_ort(t, namen) and not KAMERA.search(t)]
         paare, geben = _uebergaben([x for x in paare if not _nur_ort(x[0], namen)], namen, obj)
         if not paare:
             continue
         fertig = {}
-        for i, (teil, _) in enumerate(paare, 1):
-            if fahrt := kamerafahrt(teil):
+        for i, (teil, wer) in enumerate(paare, 1):
+            if sitz := hinsetzen(teil, wer, namen):
+                fertig[i] = sitz
+            elif fahrt := kamerafahrt(teil):
                 fertig[i] = ([fahrt], "action", "")
             elif gast_steht(teil, namen):
                 fertig[i] = ([_platz(client, teil)], "action", "")
@@ -427,6 +470,8 @@ def planen(client, p, fortschritt=None):
                     if arme:
                         wort = (arme[1] or arme[2]).casefold()
                         a["en"] += ", who takes it with both " + {"ärmchen": "tiny arms", "armen": "arms", "händen": "hands"}.get(wort, wort)
+            if not a.get("zustand") and not a.get("abwesend") and (platz := neuer_platz(a["en"], paare[i][1])):
+                a.update(figur=paare[i][1], merkmal="position", zustand=platz, ortwechsel=True)
             if kamerafahrt(teil):
                 a.update(zeit="teil", kamera=True)
             elif gast_steht(teil, namen):

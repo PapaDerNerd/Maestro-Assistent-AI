@@ -264,6 +264,8 @@ def bericht(p, nr, text, vorher="", de=""):
                 hinweis(i,k,"Im Endzustand fehlt: "+o.en,"Missing in final state: "+o.en,True)
         if p.get("szenen"):
             for k in ("bench","chair","stool","table","sofa","bottle","phone","guitar","book","bag","gift","lantern","plate"):
+                if k=="chair" and re.search(r"\b(?:setzt|setzen|sitzt|sitzen|sits?|sitting)\b",basis,re.I):
+                    continue   # wer sich setzt, braucht einen Stuhl
                 if wort(k).search(teil) and not wort(k).search(basis):
                     hinweis(i,wort(k).search(teil)[0],DINGE[k][0]+" ohne Beleg in Drehbuch oder Referenzen.",
                             k.capitalize()+" not mentioned in the script or references.")

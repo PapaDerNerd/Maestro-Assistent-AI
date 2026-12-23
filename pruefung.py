@@ -686,6 +686,7 @@ def _schuetzen(text: str, mit_final: bool = True) -> tuple[str, list[str]]:
     import planer
     import requisiten
     muster = [re.escape(requisiten.FESTE_KAMERA) + r"[^.!?]{0,100}\.",
+              r"The camera holds a steady [^.!?]{0,100}\.",
               r"\b[^.!?<>\[\]]{1,80}\b(?:lifts|hands|takes|places|holds) the single [^.!?<>\[\]]{1,230}\.", planer.OHNE_SCHNITT, STANDORT_REGEL, r"Only [^.!?]* moves (?:their|his|her) mouth for this line\. All listeners keep their mouths closed\.",
               r"(?:[\w'-]+(?: [\w'-]+){0,3} \(S\d+\)\s+(?:says|exclaims|whispers)[^.]*?,\s*)?(?:<d>[\s\S]*?</d>|⟦D\d+⟧)",
               r"Soundscape:[\s\S]*$", r"\[Shot \d+\](?: At \d{2}:\d{2}\.\d{3},)?", r"(?:" + "|".join(marken) + r")[^.]*\.", sb.EIGENE_SAETZE.pattern]

@@ -164,6 +164,11 @@ def kompakt(p):
 SEITE=r"\b(?:(links|linke[nr]?|left)|(rechts|rechte[nr]?|right))\b(?! (?:hand|arm|ärmchen|hände|hands|arms|bein|fuß|leg|foot|auge|eye)\b)"
 
 
+def sitzt_und_steht(saetze):
+    text=" ".join(saetze)
+    return bool(re.search(r"\b(?:sits|is seated)\b",text) and re.search(r"\bstands\b",text))
+
+
 def feste_seiten(p,position):
     """Jeder Clip wird einzeln gerendert. Ohne feste Bildseite tauschen zwei Figuren von Clip zu Clip den Platz."""
     import dialogplan
@@ -607,7 +612,12 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             if i == 0:
                 winkel = "" if wahl.get("angle") else " at eye level"
                 bild = wahl.get("framing") or ("medium two-shot" if len(figuren)==2 else "medium shot")
-                vor.insert(0, FESTE_KAMERA + winkel + ", the same " + bild + " for the whole video")
+                if not wahl.get("framing") and sitzt_und_steht(position+[*x.get("anfang",{}).values()]+[a.get("zustand","") for a in handlung.clipaktionen(p,nr)]):
+                    bild = "medium wide shot with every head fully in the picture"
+                if any(a.get("kamera") for a in handlung.clipaktionen(p,nr)):   # sonst widerspricht die Fahrt der festen Kamera
+                    vor.insert(0, "The camera holds a steady" + (" eye-level" if winkel else "") + " " + bild + " until the final camera move")
+                else:
+                    vor.insert(0, FESTE_KAMERA + winkel + ", the same " + bild + " for the whole video")
         elif kamera in ("static camera","slow pan","tracking shot","slow zoom","slow pullback"):
             vor.insert(0,kamera.capitalize())
         elif i==0 and (streng or p.get("art")=="kurzfilm") and not any(a.get("kamera") for a in handlung.clipaktionen(p,nr)):
@@ -616,7 +626,10 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,wahl["framing"].capitalize())
         elif not fest and i==0 and any(t["dialog"] for t in takte):
             vor.insert(0,"Wide shot" if re.search(r"\b(?:Totale|wide shot)\b",x["szene"],re.I) else
-                "Wide framing with full bodies and open space above" if any(a.get("gast") and a.get("ortwechsel") or a.get("gast") and a.get("quelle") for a in handlung.clipaktionen(p,nr)) else "Medium close framing from the waist up")
+                "Wide framing with full bodies and open space above" if any(a.get("gast") and a.get("ortwechsel") or a.get("gast") and a.get("quelle") for a in handlung.clipaktionen(p,nr)) else
+                # Sitzt eine Figur und steht die andere, schneidet "waist up" der stehenden den Kopf ab.
+                "Medium wide framing with every head fully in the picture" if sitzt_und_steht(position+[*x.get("anfang",{}).values()]+[
+                    a.get("zustand","") for a in handlung.clipaktionen(p,nr)]) else "Medium close framing from the waist up")
         if not gleich and p.get("hybrid") and p.get("format") in ("9:16","3:4") and len(position)>1:
             vor.insert(0,"Stagger the characters in depth at their assigned positions, never side by side")
         if not gleich and i==0 and (seiten:=feste_seiten(p,position)):

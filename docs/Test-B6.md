@@ -112,6 +112,14 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Meldung vom 23.12.2026: „Stimmen angleichen“ fehlte in Profi. Bei fertigen Filmen öffnet Profi den Reiter „Clips“, die Karte lag unter „Live“. Das betraf auch die Karte in der Pause zwischen den Clips. Beide liegen jetzt in `#filmKarte` über den Unterreitern und in Easy Schritt 11.
 - Film mit B8 bestätigt: kein Probesatz mehr, Stimmen einheitlich (Batman 80 bis 92 Hz in Clip 1 und 2), -10,9 LUFS.
 
+## B11: Café-Drehbuch, doppelte Figur
+
+- Meldung vom 23.12.2026: Zweite Tante_Marie ab 3,5 s, ihre Antwort fehlte, Bernd saß nicht gegenüber, Endzustand falsch.
+- Ursache: „3. Tante_Marie: Ja, setz dich gerne.“ galt wegen der Nummer als Handlung und wurde zu „Tante_Marie sits on the chair“. Nummerierte Zeilen mit einer Figur der Besetzung sind jetzt Dialog.
+- „setzt sich ihr gegenüber“ wird ohne KI übersetzt, mit leerem Stuhl und Gegenüber. `kurzregie.neuer_platz()` führt Platzwechsel in den Endzustand. „die beiden“ und „beide“ werden zu Namen, „Reaktion:“ fällt weg, das Lächeln bleibt erhalten.
+- Sitzt eine Figur und steht die andere, heißt der Ausschnitt „every head fully in the picture“. Eine Kamerafahrt widerspricht nicht mehr der festen Kamera.
+- Noch nicht mit echtem Maestro geprüft.
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.

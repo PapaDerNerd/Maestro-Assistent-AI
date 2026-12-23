@@ -103,7 +103,11 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
         inhalt = NUMMER.sub("", zeile).strip()
         if EINBLENDUNG.match(inhalt):
             continue  # Texteinblendung: kommt nach dem Render per ffmpeg ins Video
-        kl = KLAMMER.match(inhalt) if not hat_nummer else None
+        kl = KLAMMER.match(inhalt)
+        # "3. Tom: Ja, setz dich." ist Dialog. Als Handlung gelesen setzte sich sonst Tom (Café-Test, 23.12.2026).
+        nummer_rede = hat_nummer and (n := kl or DIALOG.match(inhalt)) and n[1].strip().casefold() in schreibweise
+        if hat_nummer and not nummer_rede:
+            kl = None
         emotion = kl[2].strip().lower() if kl else ""
         if (kl and emotion not in EMOTIONEN) or re.match(r"^[^:()]+\([^:]*\)\s*\([^:]*\)\s*:",inhalt):
             import sprache
@@ -119,11 +123,11 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
                 if kurz in (key,kandidat.casefold()):
                     schreibweise[key] = kandidat
                     bekannte.add(key)
-        if not hat_nummer and m and (kl or _ist_dialog(m.group(1), m.group(2), bekannte)
+        if (not hat_nummer or nummer_rede) and m and (kl or _ist_dialog(m.group(1), m.group(2), bekannte)
                                        or (szenen and im_szenentext(m.group(1), szenen[-1]["text"]))):
             rede = m.group(2).strip().strip(ANFUEHRUNG).strip()
             if rede:
-                if not szenen:
+                if not szenen or nummer_rede:
                     szenen.append({"text": "", "dialoge": []})
                 name = m.group(1).strip()
                 d = {"name": schreibweise.setdefault(name.casefold(), name), "text": rede}
