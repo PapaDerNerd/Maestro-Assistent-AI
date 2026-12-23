@@ -366,8 +366,8 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #wsFunktionen{overflow-x:auto}
 #wsFunktionen td{vertical-align:top;overflow-wrap:anywhere;min-width:120px}
 html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
-#renderDialog{box-sizing:border-box;width:min(460px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006}
-#nahtDialog{box-sizing:border-box;width:min(820px,94vw);max-height:92vh;overflow:auto;padding:22px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text)}
+#nahtDialog{box-sizing:border-box;width:min(820px,94vw);max-height:92vh;overflow:auto;padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 20px 70px #0006}
+#nahtTitel,#nahtInfo{text-align:center}
 #ketteWahl{margin:12px 0;padding:12px 16px;border:1px solid var(--akzent);border-radius:12px}
 #ketteWahl legend{font-weight:700;padding:0 6px}
 .ketteZeile{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
@@ -375,25 +375,26 @@ html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #ketteKarte{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--akzent)}
 #ketteVideo{display:block;max-width:100%;max-height:60vh;margin:10px 0;border-radius:8px}
 #ketteVideo[hidden]{display:none}
-#nahtDialog::backdrop{background:#020b16b8}
 #nahtBild{display:block;max-width:100%;max-height:260px;margin:8px 0;border-radius:8px}
-#renderDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px)}
-#renderDialog progress{width:100%;margin:12px 0}
-#renderZeit{font-size:34px;font-variant-numeric:tabular-nums}
-#arbeitDialog{box-sizing:border-box;width:min(440px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006;cursor:progress}
-#arbeitDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px);cursor:progress}
-#arbeitTitel{margin:14px 0 8px;font-size:1.35rem}
-#arbeitPhase{font-weight:bold;color:var(--akzent)}
-#arbeitInfo,#arbeitDetail{font-size:.94rem;color:var(--leise);line-height:1.5;margin:12px 0 0}
+#arbeitDialog,#renderDialog{box-sizing:border-box;width:min(440px,92vw);padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);text-align:center;box-shadow:0 20px 70px #0006}
+#arbeitDialog{cursor:progress}
+#arbeitDialog::backdrop,#renderDialog::backdrop,#nahtDialog::backdrop{background:#020b16b8;backdrop-filter:blur(3px)}
+#arbeitDialog::backdrop{cursor:progress}
+#arbeitTitel,#renderTitel,#nahtTitel{margin:14px 0 8px;font-size:1.35rem}
+#arbeitPhase,#renderPhase{font-weight:bold;color:var(--akzent)}
+#arbeitInfo,#arbeitDetail,#renderText{font-size:.94rem;color:var(--leise);line-height:1.5;margin:12px 0 0}
 #arbeitDetail{overflow-wrap:anywhere;max-height:22vh;overflow:auto}
 #arbeitDetail:empty{display:none}
-#arbeitZeit{font:600 1rem monospace;display:inline-flex;align-items:center;gap:12px}
-#arbeitZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}
+#arbeitZeit,#renderZeit{font:600 1rem monospace;display:inline-flex;align-items:center;gap:12px}
+#arbeitZeit::before,#renderZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}
 @keyframes arbeiten{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#arbeitZeit::before{animation:none}}
+@media(prefers-reduced-motion:reduce){#arbeitZeit::before,#renderZeit::before{animation:none}}
 .lookHinweis{border-left:4px solid var(--warn);padding:10px 14px;background:var(--feld);color:var(--text);line-height:1.55}
 #arbeitPrognose:not(:empty){font-size:1.05rem;font-weight:bold;margin:16px 0 6px}
-#arbeitBalken{width:100%;height:12px;accent-color:var(--akzent)}
+#arbeitBalken,#renderFortschritt{width:100%;height:12px;accent-color:var(--akzent)}
+#renderRest:not(:empty){margin:12px 0 0;color:var(--text)}
+#renderFortschritt{margin-top:14px}
+#renderTasten,#renderFrage{margin-top:16px}
 #arbeitBasis,#arbeitProzent{font-size:.87rem;line-height:1.5}
 #arbeitBasis:not(:empty){margin-top:8px}
 #zeitListe{max-height:340px;overflow:auto;overflow-wrap:anywhere}
@@ -3050,7 +3051,7 @@ function renderSperre(art,laeuft,d={}){
   else if(neu){RENDER.basis=0;RENDER.start=performance.now();}
   $('renderTitel').textContent=art==='test'?t('Testclip wird gerendert','Rendering test clip'):art==='nd'?t('Clip wird neu gedreht','Rendering retake'):t('Dein Film wird gerendert','Rendering your film');
   $('renderPhase').textContent=d.phase||'';$('renderRest').textContent=d.rest||'';
-  if(d.prozent!=null)$('renderFortschritt').value=d.prozent;else $('renderFortschritt').removeAttribute('value');
+  $('renderFortschritt').hidden=d.prozent==null;if(d.prozent!=null)$('renderFortschritt').value=d.prozent;
   $('renderText').textContent=t('Die Grafikkarte ist voll ausgelastet. Bitte so lange nichts anderes starten. Das Fenster schließt sich von selbst.','The graphics card is fully in use. Please do not start anything else. This window closes by itself.');
   $('renderZu').textContent=t('Fenster ausblenden','Hide window');$('renderStopp').textContent=t('Rendern abbrechen','Cancel rendering');
   $('renderFrageText').textContent=art==='film'?t('Wirklich abbrechen? Fertige Clips bleiben erhalten.','Really cancel? Finished clips are kept.'):t('Wirklich abbrechen?','Really cancel?');

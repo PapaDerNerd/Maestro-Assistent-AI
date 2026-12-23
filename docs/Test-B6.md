@@ -74,6 +74,10 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Vor jedem Start wird die Auflösung mit der bestätigten Tabelle verglichen. Fehlt das Startbild-Modell, startet auch Clip 1 nicht.
 - Stehende Gäste bekommen im Startbild-Prompt „stays … until the last frame“. Figuren, die im vorigen Clip fehlen, stehen unter „Appearing later“ statt als Teil des Startbilds.
 
+## B6x
+
+- Renderfenster und Nahtlos-Dialog nutzen das Layout von `#arbeitDialog` (gemeinsame CSS-Regeln). Ohne bekannten Fortschritt bleibt der Balken ausgeblendet.
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.
