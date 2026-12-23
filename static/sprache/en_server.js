@@ -1487,6 +1487,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Reshoot clip $1 discarded"
 ],
 [
+"Clip (.+?) wird neu gerendert",
+"Rendering clip $1 again"
+],
+[
 "Unzulässiger Zielpfad: (.*)",
 "Invalid target path: $1"
 ],

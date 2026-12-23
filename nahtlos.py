@@ -109,6 +109,16 @@ def startbild_prompt(projekt: dict, ci: int) -> str:
         kopf.append(f"Appearing later: {'; '.join(spaeter)}.")
     if stimmen:
         kopf.append(f"{steckbrief.MARKE_STIMMEN.split(' (')[0]}: {stimmen}.")
+    # Ohne diese Sätze sprach die Figur, die sich zuerst bewegt, den ersten Satz der anderen mit (Batman-Test, 23.12.2026)
+    erster = re.search(r"([^\s.,;]+(?: [^\s.,;]+)?) \(S\d+\) [^<]*<d>", text)
+    if erster:
+        sprecher = next((n for n in sorted(alle + list(steckbrief.nebenfiguren(projekt)), key=len, reverse=True)
+                         if erster[1].lower().endswith(n.lower())), "")
+        if sprecher:
+            stumm = [n for n in alle if n != sprecher]
+            kopf.append(f"{sprecher} speaks the first words of the clip."
+                        + (f" Until then {' and '.join(stumm)} {'acts' if len(stumm) == 1 else 'act'} silently with a closed mouth." if stumm else ""))
+        kopf.append("Every tagged line is spoken exactly once, only by its named speaker, and nothing else is spoken.")
     koerper = " ".join(t for t in kopf if t) + " " + text.strip()
     if "[Shot 2]" not in koerper:
         koerper += " The whole clip is one continuous shot."

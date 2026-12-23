@@ -171,7 +171,13 @@ class KetteTest(unittest.TestCase):
         for ab, erwartet in ((1, ["j4.mp4", "j2.mp4", "j3.mp4"]), (2, ["j4.mp4", "j5.mp4", "j3.mp4"]), (1, ["j6.mp4", "j5.mp4", "j3.mp4"])):
             t = kette.prompt_fuer(ab - 1, True)
             self.assertIn("Picture 2 (from Shot 1) aligns with the 5.17-second mark", t)
-            kette.laufen(kette.weiter(ab=ab, nur=True))
+            ci = kette.weiter(ab=ab, nur=True)
+            st = kette.stand()
+            self.assertTrue(st["kette"]["einer"])
+            self.assertIn(f"lip {ab} ", st["status_de"])
+            self.assertLess(st["prozent"], 96)
+            kette.laufen(ci)
+            self.assertFalse(kette.stand()["kette"]["einer"])
             body = [d for n, d in self.m.rufe if n == "get_creation_context"][-1]["body"]
             self.assertEqual([x["role"] for x in body["references"]], ["first frame", "last frame"])
             self.assertEqual(self.film(), erwartet)
@@ -284,6 +290,15 @@ class KetteTest(unittest.TestCase):
         self.assertIn("Harley (S1) says, <d>[German] Na?</d>", ohne)
         self.assertIn("<Audio 1>", mit)
         self.assertEqual(self.p["bilder"][0]["stimme"], "h.wav")   # das Projekt behält die Probe
+
+    def test_nur_der_genannte_spricht(self):
+        self.p["bilder"].append(dict(label="Batman", rolle="character", pfad="b.png"))
+        self.p["prompts"][0]["video_prompt"] = text("Harley raises both arms. Batman (S1) says, <d>[German] Was wird das?</d> "
+                                                    "Harley (S2) says, <d>[German] Mein Finger</d>")
+        t = nahtlos.startbild_prompt(self.p, 0)
+        self.assertIn("Batman speaks the first words of the clip. Until then Harley acts silently with a closed mouth. Every tagged line", t)
+        self.assertLess(t.index("closed mouth"), t.index("raises both arms"))
+        self.assertNotIn("first words", nahtlos.startbild_prompt(self.p, 1))   # ohne Dialog
 
     def test_neue_figur_steht_nicht_im_startbild(self):
         self.p["bilder"][1]["steckbrief"] = "green hair, purple suit"

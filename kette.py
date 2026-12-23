@@ -203,7 +203,7 @@ def weiter(ab: int | None = None, prompt: str = "", modus: str = "", nur: bool =
         k["modus"] = modus
     for x in ("stopp", "fehler"):
         k.pop(x, None)
-    k.update(status="laeuft", clip=ci + 1)
+    k.update(status="laeuft", clip=ci + 1, einer=ab is not None and (nur or k["modus"] == "pause" or ci == gesamt - 1))
     p.update(status="rendert", job_start=time.time())
     LIVE.clear()
     return ci
@@ -440,6 +440,7 @@ def laufen(ci: int) -> None:
     finally:
         k.pop("stopp", None)
         k.pop("einzeln", None)
+        k.pop("einer", None)
         planer.projekt_speichern(p)
 
 
@@ -485,7 +486,8 @@ def stand() -> dict:
     schnitt = sum(zeiten_je) / len(zeiten_je) if zeiten_je else 0
     lauf = max(0.0, time.time() - float(LIVE.get("start") or time.time())) if aktiv else 0.0
     schritt, schritte = LIVE.get("schritt") or 0, LIVE.get("schritte") or 0
-    offen = gesamt - int(k["clip"]) if k["modus"] == "durch" else 0
+    einer = aktiv and bool(k.get("einer"))   # nur dieser Clip entsteht neu
+    offen = gesamt - int(k["clip"]) if k["modus"] == "durch" and not einer else 0
     rest_clip = LIVE.get("rest") or (max(0.0, schnitt - lauf) if schnitt else None)
     rest = rest_clip + offen * schnitt if aktiv and rest_clip and (schnitt or not offen) else None
     anteil = min(.99, schritt / schritte) if schritte else (min(.95, lauf / schnitt) if schnitt else 0)
@@ -494,6 +496,8 @@ def stand() -> dict:
              "wartet": _msg(f"Clip {n} ist fertig. Bitte ansehen.", f"Clip {n} is finished. Please review it."),
              "gestoppt": _msg("Abgebrochen", "Cancelled"), "fehler": _msg("Ein Clip ist fehlgeschlagen", "A clip failed"),
              "unterbrochen": _msg("Unterbrochen", "Interrupted"), "fertig": _msg("Alle Clips sind fertig", "All clips are finished")}[k["status"]]
+    if einer:
+        titel = _msg(f"Clip {k['clip']} wird neu gerendert", f"Rendering clip {k['clip']} again")
     schneidet = k["status"] == "fertig" and bool(AUFGABE.get("laeuft")) and AUFGABE.get("art") == "kette"
     if schneidet:
         titel = _msg("Der Film wird zusammengeschnitten …", "Joining the film …")
@@ -505,12 +509,12 @@ def stand() -> dict:
         "status": {"laeuft": "running", "fertig": "completed"}.get(k["status"], k["status"]), "status_de": titel,
         "projekt_status": p.get("status"), "phase_titel": titel, "erklaerung": "", "meldung_de": "", "meldung_original": "",
         "fehler": k.get("fehler"), "aktueller_clip": int(k["clip"]), "clips_gesamt": gesamt, "schritt": schritt,
-        "schritte_gesamt": schritte, "prozent": round(100 * (basis + (anteil if aktiv else 0)) / gesamt, 1) if gesamt else None,
+        "schritte_gesamt": schritte, "prozent": round(100 * anteil, 1) if einer else round(100 * (basis + (anteil if aktiv else 0)) / gesamt, 1) if gesamt else None,
         "vergangen_sek": lauf, "rest_sek": rest, "rest_clip": deutsch.dauer(rest_clip) if aktiv else "",
         "rest_gesamt": deutsch.dauer(rest), "zeitprognose": {}, "eta_sicherheit": None, "clips": p.get("clips_anzeige") or [],
         "laufzeit": deutsch.dauer(lauf or sum(zeiten_je)), "ausgaben": dateien, "fertige_clips": n,
         "fassungen": render.fassungen(p), "roh": {k2: v for k2, v in k.items() if k2 not in ("prompts", "zeit_ok")},
-        "kette": {"status": k["status"], "schneidet": schneidet, "modus": k["modus"], "fertig": n, "gesamt": gesamt, "clip": int(k["clip"]),
+        "kette": {"status": k["status"], "einer": einer, "schneidet": schneidet, "modus": k["modus"], "fertig": n, "gesamt": gesamt, "clip": int(k["clip"]),
                   "datei": dateien[n - 1] if 0 < n <= len(dateien) and k["status"] != "fertig" else "",
                   "dateien": dateien[:n], "nur": [i + 1 for i in range(n) if einzeln_moeglich(p, i) or not _haengt(p, i + 1)] if n == gesamt else [],
                   "neu": [i + 1 for i in k["neu"]]},

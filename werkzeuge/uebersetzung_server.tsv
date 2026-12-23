@@ -906,3 +906,4 @@ Stimme von {} wird angeglichen. Beim ersten Mal lädt Maestro dafür Modelle her
 Keine sprechende Figur hat eine Stimmprobe. Ordne sie bei der Besetzung zu.	No speaking character has a voice sample. Assign one in the cast.
 Der Stimmentausch ist fertig, aber die Datei fehlt.	The voice change finished but its file is missing.
 Der Film hat sich geändert. Bitte die Seite neu laden.	The film has changed. Please reload the page.
+Clip {} wird neu gerendert	Rendering clip {} again

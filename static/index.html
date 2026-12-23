@@ -3070,7 +3070,7 @@ function renderSperre(art,laeuft,d={}){
   RENDER.art=art;
   if(d.sek!=null){RENDER.basis=d.sek;RENDER.start=performance.now();}
   else if(neu){RENDER.basis=0;RENDER.start=performance.now();}
-  $('renderTitel').textContent=art==='test'?t('Testclip wird gerendert','Rendering test clip'):art==='nd'?t('Clip wird neu gedreht','Rendering retake'):t('Dein Film wird gerendert','Rendering your film');
+  $('renderTitel').textContent=d.titel?d.titel:art==='test'?t('Testclip wird gerendert','Rendering test clip'):art==='nd'?t('Clip wird neu gedreht','Rendering retake'):t('Dein Film wird gerendert','Rendering your film');
   $('renderPhase').textContent=d.phase||'';$('renderRest').textContent=d.rest||'';
   $('renderFortschritt').hidden=d.prozent==null;if(d.prozent!=null)$('renderFortschritt').value=d.prozent;
   $('renderText').textContent=t('Die Grafikkarte ist voll ausgelastet. Bitte so lange nichts anderes starten. Das Fenster schließt sich von selbst.','The graphics card is fully in use. Please do not start anything else. This window closes by itself.');
@@ -3614,7 +3614,7 @@ function jobVerfolgen(){
         const start=performance.now();
         zeitTimer=setInterval(()=>jobFortschritt(j,(performance.now()-start)/1000),1000);
       }
-      renderSperre('film',j.projekt_status==='rendert',{phase:[j.phase_titel||j.status_de,j.aktueller_clip?'Clip '+j.aktueller_clip+' / '+j.clips_gesamt:''].filter(Boolean).join(' · '),
+      renderSperre('film',j.projekt_status==='rendert',{titel:j.kette?.einer?j.phase_titel:'',phase:j.kette?.einer?uiText('Die anderen Clips werden jetzt nicht gerendert','The other clips are not rendered now'):[j.phase_titel||j.status_de,j.aktueller_clip?'Clip '+j.aktueller_clip+' / '+j.clips_gesamt:''].filter(Boolean).join(' · '),
         sek:j.vergangen_sek??j.zeitprognose?.laufzeit,prozent:j.prozent>0?j.prozent:null,rest:j.rest_gesamt?uiText('Noch ca. ','About ')+j.rest_gesamt:laufzeitUI.rest(j.zeitprognose)});
       $('jobFehler').textContent = j.fehler ? 'Fehler: ' + j.fehler : '';
       $('jobRoh').textContent = JSON.stringify(j.roh, null, 2);
