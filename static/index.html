@@ -368,6 +368,10 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #nahtDialog{box-sizing:border-box;width:min(820px,94vw);max-height:92vh;overflow:auto;padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 20px 70px #0006}
 #nahtTitel,#nahtInfo{text-align:center}
+#startbildBox{margin:12px 0;padding:12px 16px;border:1px solid var(--rand);border-radius:12px}
+#startbildBox h3{margin:0 0 6px}
+#startbildErgebnis{margin:12px 0 0}
+#startbildErgebnis img{display:block;max-width:100%;max-height:60vh;border-radius:8px}
 #ketteWahl{margin:12px 0;padding:12px 16px;border:1px solid var(--akzent);border-radius:12px}
 #ketteWahl legend{font-weight:700;padding:0 6px}
 .ketteZeile{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
@@ -898,6 +902,17 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <div id="planInfo" style="display:none">
       <div id="stimmeFreigabe" role="status" hidden></div>
     <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
+      <div id="startbildBox" hidden>
+        <h3 id="startbildTitel"></h3>
+        <p class="hinweis" id="startbildText"></p>
+        <button type="button" class="knopf zweit" id="startbildKnopf"></button>
+        <div id="startbildPlan" hidden>
+          <details><summary id="startbildPromptTitel"></summary><p id="startbildPrompt"></p><table id="startbildTab"></table></details>
+          <button type="button" class="knopf" id="startbildOk"></button>
+        </div>
+        <p class="fehler" id="startbildFehler" role="alert"></p>
+        <figure id="startbildErgebnis" hidden><img id="startbildBild" alt=""><figcaption class="hinweis" id="startbildHinweis"></figcaption></figure>
+      </div>
       <fieldset id="ketteWahl" hidden></fieldset>
       <p>VRAM-Risiko: <span class="ampel" id="ampel"></span> <span class="hinweis" id="ampelText"></span></p>
       <p>Renderzeit: <b id="renderzeit"></b></p>
@@ -1503,6 +1518,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <script src="/static/sprache.js"></script>
 <script src="/static/lernzeit.js"></script>
 <script src="/static/kette.js"></script>
+<script src="/static/startbild.js"></script>
 <script src="/static/stimmen.js"></script>
 <script src="/static/datenordner.js"></script>
 <script src="/static/arbeit.js"></script>
@@ -3085,7 +3101,7 @@ function planZeigen(p){
     : summe.rot + summe.gelb ? `Prompt-Check: ${summe.rot ? `<span class="w-rot">${summe.rot} × rot</span> ` : ''}${summe.gelb ? `<span class="w-gelb">${summe.gelb} × gelb</span>` : ''} · ${uiText('Details unter den Prompts.','See details below the prompts.')}` : '✅ Prompt-Check: keine bekannten Risiken gefunden.';
   $('okHaken').checked = false;
   if ((p.prepared_id || '') !== (window.PREPARED_ID || '')) $('okHaken').checked = false; // neue Fassung = neu bestätigen
-  window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen(); kette.wahlZeigen(p);
+  window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen(); kette.wahlZeigen(p); startbild.zeigen(p);
 }
 // --- Testlauf
 // Sperrfenster beim Rendern: Testclip, ganzer Film und Nachdreh. Ausblenden bleibt möglich, der Render läuft weiter.

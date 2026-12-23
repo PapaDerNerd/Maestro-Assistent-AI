@@ -15,6 +15,7 @@ const arbeit = (() => {
     'werkstatt/stimme':['Stimmbeschreibung wird geprüft','Checking voice description'],
     'werkstatt/neues_bild':['Bildbeschreibung wird geprüft','Checking image description'],
     'werkstatt/bild':['Bildänderung wird geprüft','Checking image edit'],
+    'werkstatt/startbild':['Startbild wird vorbereitet','Preparing the start image'],
     wsBild:['Maestro erzeugt das Bild','Maestro is generating the image'],
     wsStimme:['Maestro erzeugt die Stimme','Maestro is generating the voice'],
     plan:['Szenen und Konzept werden geplant','Planning scenes and concept'],

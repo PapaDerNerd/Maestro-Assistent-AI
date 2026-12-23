@@ -563,7 +563,11 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Bitte in den Einstellungen bestätigen.": "Please confirm in the settings.",
 "Der Ort wechselt nach draußen. Dafür braucht der Film mindestens zwei Clips. Bitte den Film länger machen, zum Beispiel 24 Sekunden.": "The location changes to the outside. The film needs at least two clips for that. Please make it longer, for example 24 seconds.",
 "Dieser Clip spielt draußen. Bitte beim Freigeben „Nahtlos“ wählen. Sonst schickt Maestro das Ortsbild von drinnen auch hier mit.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.",
-"This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here."
+"This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.",
+"Bitte zuerst einen Plan mit Prompts erstellen.": "Please create a plan with prompts first.",
+"Im ersten Bild ist keine Figur mit Referenzbild zu sehen.": "No character with a reference image is visible in the first frame.",
+"Zu viele Figuren für ein Startbild (höchstens vier).": "Too many characters for a start image (four at most).",
+"Bitte zuerst den Medienordner in den Einstellungen eintragen.": "Please set the media folder in the settings first."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

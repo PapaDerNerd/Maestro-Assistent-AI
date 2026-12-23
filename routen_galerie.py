@@ -71,7 +71,7 @@ def post(h, url, body):
     if url.path.startswith("/api/werkstatt/"):
         aktion = url.path.rsplit("/", 1)[-1]
         with werkstatt.SPERRE:
-            if aktion in ("stimme", "bild", "neues_bild") and werkstatt.ZUSTAND.get("status") == "laeuft":
+            if aktion in ("stimme", "bild", "neues_bild", "startbild") and werkstatt.ZUSTAND.get("status") == "laeuft":
                 return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)
             return werkstatt_aktion(h, aktion, body)
     if url.path == "/api/bildgruppe":
@@ -110,6 +110,10 @@ def werkstatt_aktion(h, aktion: str, body: dict):
             return h._json(werkstatt.stimme_pruefen(mcp(), ollama(), CONFIG, body.get("name", ""),
                                                        body.get("beschreibung", ""), body.get("text", ""),
                                                        body.get("sprache", "german"), body.get("modell", "")))
+        if aktion == "startbild":
+            import startbild
+            from zustand import AKTUELL
+            return h._json(startbild.pruefen(mcp(), CONFIG, AKTUELL, melden))
         if aktion == "neues_bild":
             if not body.get("name", "").strip():
                 raise ValueError("Bitte einen Bildnamen angeben.")

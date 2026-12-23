@@ -2,6 +2,10 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.4.0 (in Arbeit)
+
+- Startbild ansehen: Vor dem Rendern zeigt der Assistent das erste Bild von Clip 1 mit Ort und Figuren. Vorschau ohne Einfluss auf den Film.
+
 ## 2.3.0 (23.12.2026)
 
 - Kurzfilme lassen sich nahtlos rendern. Jeder Clip beginnt mit dem letzten Bild des vorigen. Du wählst, ob der Assistent nach jedem Clip auf dich wartet oder alles durchlaufen lässt. Am Ende schneidet er den Film zusammen.
