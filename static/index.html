@@ -372,10 +372,13 @@ html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #ketteWahl legend{font-weight:700;padding:0 6px}
 .ketteZeile{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
 .ketteZeile input{width:auto;margin-top:4px;flex-shrink:0}
-#ketteKarte{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--akzent)}
+
 #ketteVideo{display:block;max-width:100%;max-height:60vh;margin:10px 0;border-radius:8px}
+#filmKarte[hidden]{display:none}
+#filmKarte:not([hidden]){border-color:var(--akzent)}
+#stimmenBox:not([hidden])+#ketteKarte:not([hidden]){margin-top:18px;padding-top:14px;border-top:1px solid var(--rand)}
 #ketteVideo[hidden],#stimmenVideo[hidden]{display:none}
-#stimmenBox{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--akzent)}
+
 #stimmenVideo{display:block;max-width:100%;max-height:60vh;margin:10px 0;border-radius:8px}
 .stimmZeile{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}
 .stimmZeile input{width:90px}
@@ -920,14 +923,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <button class="knopf zweit" style="margin:0" id="ladenKnopf">Laden</button>
     <span class="hinweis">holt Plan, Clips und Fortschritt eines gespeicherten Auftrags zurück</span>
   </div>
-  <div class="unterreiter" id="unterreiter">
-    <button data-reiter="live" class="aktiv">● Live</button>
-    <button data-reiter="clips">🎬 Clips verbessern &amp; Schnitt</button>
-    <button data-reiter="export">📤 Export</button>
-    <button data-reiter="protokoll">📜 Protokoll</button>
-  </div>
-  <div class="reiter aktiv" id="r_live">
-  <div class="karte leer" id="liveKarte">
+  <div class="karte" id="filmKarte" hidden>
     <div id="stimmenBox" hidden>
       <h2 id="stimmenTitel"></h2>
       <p id="stimmenText"></p>
@@ -955,6 +951,15 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
         <textarea id="kettePrompt" aria-labelledby="kettePromptTitel" style="min-height:190px"></textarea>
       </details>
     </div>
+  </div>
+  <div class="unterreiter" id="unterreiter">
+    <button data-reiter="live" class="aktiv">● Live</button>
+    <button data-reiter="clips">🎬 Clips verbessern &amp; Schnitt</button>
+    <button data-reiter="export">📤 Export</button>
+    <button data-reiter="protokoll">📜 Protokoll</button>
+  </div>
+  <div class="reiter aktiv" id="r_live">
+  <div class="karte leer" id="liveKarte">
     <h2>Was passiert gerade?</h2>
     <p class="leer-meldung">Gerade läuft kein Auftrag. Gestartet wird auf „3 · Freigabe“. Einen früheren Auftrag holst du oben über „Gerenderter Auftrag“ zurück.</p>
     <p class="gross" id="jobTitel">–</p>
@@ -5566,6 +5571,9 @@ async function standHolen(){
 $('projektKopf').onclick = () => { const s = STAND.status || '';
   zuSeite(['rendert','fertig','fehler'].includes(s) ? 'render' : s === 'wartet_auf_ok' ? 'pruefung' : 'projekt'); };
 
+// Karte über den Unterreitern: Sie muss in jedem Reiter sichtbar sein, Profi öffnet bei fertigen Filmen „Clips“
+new MutationObserver(() => { const leer = $('ketteKarte').hidden && $('stimmenBox').hidden; if ($('filmKarte').hidden !== leer) $('filmKarte').hidden = leer; })
+  .observe($('filmKarte'), {subtree:true, attributes:true, attributeFilter:['hidden']});
 // Unterreiter auf "4 · Rendern & Export"
 function reiterZeigen(r){
   document.querySelectorAll('#unterreiter button').forEach(b => b.classList.toggle('aktiv', b.dataset.reiter === r));
@@ -5828,7 +5836,7 @@ const EASY_SCHRITTE = [
     leer: () => !pruefHinweis() ? '' : (['rendert','fertig','fehler'].includes(STAND.status) ? 'Dieses Projekt ist schon gerendert – weiter bei „Ergebnis“.' : 'Noch kein fertiger Plan.') },
   { titel:'Ergebnis', frage:'Fortschritt und fertiges Video',
     text:'Hier siehst du, was Maestro gerade rechnet, und danach das fertige Video. Zum Schluss für YouTube oder Shorts exportieren. Einzelne Clips verbessern oder neu drehen geht in der Profi-Ansicht unter „Clips & Schnitt“.',
-    teile:['liveKarte','ergebnisKarte','exportKarte'], ohneWeiter:true,
+    teile:['filmKarte','liveKarte','ergebnisKarte','exportKarte'], ohneWeiter:true,
     beimZeigen: () => { try { jobVerfolgen(); exportInfo(); } catch(e) {} } },
 ];
 function easyErreichbar(){
