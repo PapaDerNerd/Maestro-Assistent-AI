@@ -327,9 +327,10 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
             + (["Stil: " + stil.namen(projekt, sprache.englisch())] if stil.aktiv(projekt) else [])
         melden("Steckbriefe eingefügt – " + "; ".join(teile))
     n = steckbrief.uebergaben_alle(prompts, projekt)   # v1.23.0: Haltung des vorigen Clips am Anfang
-    if orte and any(steckbrief.MARKE_ORT not in p.get("video_prompt", "") or not any(
-            f"{n} = " in p.get("video_prompt", "") for n in orte) for p in prompts):   # v1.27.6
-        ohne = [str(i + 1) for i, p in enumerate(prompts) if not any(f"{n} = " in p.get("video_prompt", "") for n in orte)]
+    import aussen
+    if orte and any(not aussen.im_prompt(p.get("video_prompt")) and (steckbrief.MARKE_ORT not in p.get("video_prompt", "") or not any(
+            f"{n} = " in p.get("video_prompt", "") for n in orte)) for p in prompts):   # v1.27.6
+        ohne = [str(i + 1) for i, p in enumerate(prompts) if not aussen.im_prompt(p.get("video_prompt")) and not any(f"{n} = " in p.get("video_prompt", "") for n in orte)]
         melden(f"⚠ Ortsbeschreibung fehlt in Clip {', '.join(ohne)} – bitte Ort-Steckbrief bzw. Ortsnamen prüfen.")
     gesang = steckbrief.gesang_alle(prompts, fenster, projekt)   # v1.27.3: Lippensync, wo gesungen wird
     if gesang:

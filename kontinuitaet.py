@@ -185,6 +185,10 @@ def bericht(p, nr, text, vorher="", de=""):
                          stellen=[fund] if fund else []))
     if re.search(r"(?:^|[.,]\s+)(?:0+|null|undefined|n/a|none)\.(?=\s|$)",REDE.sub("",text),re.I):
         hinweis(1,"","Platzhalter statt Bewegung prüfen.","Replace the action placeholder.",True)
+    import aussen
+    if aussen.im_prompt(text) and any(b.get("rolle")=="scene" for b in p.get("bilder") or []) and len(p.get("fenster") or [])>1:
+        hinweis(1,"","Dieser Clip spielt draußen. Bitte beim Freigeben „Nahtlos“ wählen. Sonst schickt Maestro das Ortsbild von drinnen auch hier mit.",
+                "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.")
     if p.get("beats"):
         import handlung
         handlung.abdeckung(p,nr,planer.takttexte(text),hinweis)

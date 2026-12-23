@@ -9,6 +9,7 @@ from __future__ import annotations
 import copy
 import time
 
+import aussen
 import einblendung
 import galerie
 import handlung
@@ -62,7 +63,7 @@ def neustarts(projekt: dict) -> dict[int, str]:
     for i in range(1, len(texte)):
         a, b = (steckbrief.orte_im_clip(t, orte) if orte else set() for t in (texte[i - 1], texte[i]))
         neu = sorted(zu_sehen(texte[i]) - zu_sehen(texte[i - 1]))
-        if a and b and a != b:
+        if a and b and a != b or aussen.im_prompt(texte[i]) != aussen.im_prompt(texte[i - 1]):
             aus[i] = _msg("Der Ort wechselt.", "The location changes.")
         elif neu:
             aus[i] = _msg("Neu im Bild: ", "New in the picture: ") + ", ".join(neu)

@@ -71,6 +71,8 @@ def wechsel(a,obj,namen):
 
 
 def fortschreiben(p,t,obj,namen,stand,zustaende):
+    import aussen
+    draussen=aussen.szenen(p)
     t.update(vor=dict(stand),anfang=dict(zustaende),saetze={},aktionen={},ankunft=None)
     for a in handlung.am_takt(p,t)+handlung.am_takt(p,t,True):
         s=handlung.satz(a)
@@ -131,6 +133,16 @@ def fortschreiben(p,t,obj,namen,stand,zustaende):
             for k in list(stand):
                 if stand[k].casefold()==figur:
                     del stand[k]
+        elif t["nr"] not in draussen and (raus:=aussen.geht_raus(a,namen)):
+            for n in raus:
+                for key in [k for k in zustaende if k[0]==n.casefold()]:
+                    del zustaende[key]
+                zustaende[n.casefold(),""]=""
+        elif t["nr"] in draussen:
+            for n in namen:
+                if re.search(r"(?<!\w)"+re.escape(n)+r"(?!\w)",a.get("en") or ""):
+                    zustaende.pop((n.casefold(),""),None)
+                    zustaende[n.casefold(),"position"]=wert if wert.startswith(n+" ") else n+" is outside in front of the "+aussen.gebaeude(p)
         elif figur:
             zustaende.pop((figur,""),None)
             if wert:

@@ -212,6 +212,10 @@ def einzelclip(haupt: dict, idx: int, dauer: float, aufl: str, refiner: bool, oh
     if haupt.get("baukasten"):
         test["baukasten"] = haupt["baukasten"]
     test["gegenstaende"] = steckbrief.gegenstaende(haupt)   # ihre Bilder sind Referenzen wie im ganzen Film
+    import aussen
+    if aussen.im_prompt(haupt["prompts"][idx].get("video_prompt")):   # sonst zeigt H3 draußen den Innenraum
+        test["bilder"] = [b for b in test["bilder"] if b.get("rolle") != "scene"]
+        test["gegenstaende"] = []
     if ohne_proben:
         test["bilder"] = [{**b, "stimme": ""} for b in test["bilder"]]
     kontext = kontext_holen(test)

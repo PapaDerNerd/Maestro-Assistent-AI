@@ -146,6 +146,13 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Café mit B14-Prompt gerendert (Seed 798993646): ein Bernd, eine Marie, Dialogfolge, Hinsetzen, Lächeln und Kamerafahrt stimmen. Rest: Marie stand im ersten Bild und setzte sich erst.
 - `requisiten.sitzt_schon`: Im ersten Shot heißt der Ausgangszustand jetzt „is already seated at …“ statt „sits at …“. Hinsetzen als Handlung bleibt unverändert. Mit echtem Maestro noch nicht geprüft.
 
+## B17: Ortswechsel nach draußen ohne eigenes Bild
+
+- Vorher stand nach „gehen aus dem Cafe raus“ weiter „stands at the table“ im Prompt, und der Teil draußen bekam Ortsbild und Ortsplan von drinnen.
+- `aussen.py`: Verlassen alle Figuren das Gebäude und nennt eine spätere Szene „draußen“, beginnt dort ein eigener Clip (`handlung.verteilen`, mindestens zwei Clips). Alte Plätze, Ortsbeschreibung, Ortsplan und feste Gegenstände entfallen.
+- Nahtlos: Der Clip beginnt mit Referenzbildern ohne Ortsbild (`kette.neustarts`, `render.einzelclip`). Beim normalen Rendern geht das Ortsbild an alle Clips, darum ein gelber Hinweis.
+- Mit echtem Maestro noch nicht geprüft.
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.

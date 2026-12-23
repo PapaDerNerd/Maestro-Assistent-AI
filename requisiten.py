@@ -465,7 +465,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         if not p.get("hybrid") and not x["position"] and len(planer.namen(p))==2 and name and p.get("format")=="9:16":
             a,b=planer.namen(p)
             x["position"]={a:"is in the foreground",b:"is slightly further back"}
-        import dialogplan,regieliste
+        import aussen,dialogplan,regieliste
         draussen=set()
         if p.get("beats"):
             weg=regieliste.abwesend(x["anfang"])|regieliste.verlagert(x["anfang"])
@@ -723,9 +723,15 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                     k:v for k,v in zustand_am_ende.items() if anfang["anfang"].get(k)!=v})
             else:
                 schluss=[s for s in position if not any(s.casefold().startswith(n+" ") for n in weg)]+[
-                    s for s in ende if s.split()[0].casefold() not in regieliste.abwesend(zustand_am_ende)] or ["The scene remains steady"]
+                    s for s in ende if s.split()[0].casefold() not in regieliste.abwesend(zustand_am_ende)] or aussen.ende(p,(gruppe.get("nachher") or [x])[-1]["nr"],zustand_am_ende) or ["The scene remains steady"]
         if draussen:
             vor=auftritt_klaeren(vor,draussen,[n for n in figuren if n not in draussen] if i==0 else [])
+        if x["nr"] in aussen.szenen(p):
+            vor=[s for s in vor if not s.startswith("The very first frame already shows")]
+            if i==0:
+                if not wahl.get("framing") and not any("framing" in s or " shot" in s for s in vor):
+                    vor.insert(0,"Wide framing with full bodies")
+                vor.insert(0,aussen.satz(p))
         if i==0:
             vor=sitzt_schon(vor,[a.get("en") or "" for a in p.get("beats") or []])
         beschreibung = ". ".join(vor)+"."

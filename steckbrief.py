@@ -206,6 +206,11 @@ def _ortsplan_noetig(projekt, text):
 
 def alles_einfuegen(prompt: str, projekt: dict) -> str:
     """Figuren-Steckbriefe, Ort, Mikro-Regel und Nebenfiguren in Shot 1 einsetzen (idempotent)."""
+    import aussen
+    if aussen.im_prompt(prompt):   # draußen gelten Ortsbild, Ortsplan und feste Gegenstände des Innenraums nicht
+        prompt = prompt.replace("Soundscape: " + planer.ortston(projekt), "Soundscape: Quiet street ambience")
+        projekt = {**projekt, "bilder": [b for b in projekt.get("bilder") or [] if b.get("rolle") != "scene"],
+                   "orte_auto": {}, "ortsplan": [], "gegenstaende": [], "kulisse_fest": False}
     dinge = gegenstaende(projekt)
     if dinge:   # v1.29.0: volle Beschreibung im Text -> kurzer Name (genau einmal beschrieben, im festen Satz)
         prompt = dinge_kuerzen(_dinge_weg(prompt or ""), dinge)

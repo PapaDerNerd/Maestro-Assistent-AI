@@ -254,6 +254,10 @@ def verteilen(p, szenen, fenster):
     if len(gruppen)<len(fenster):
         raise ValueError(msg("Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.",
                              "More clips than beats. Split scenes or shorten the film."))
+    import aussen
+    grenze=aussen.start(p)
+    if grenze and len(fenster)<2:
+        raise ValueError(aussen.fenster_noetig())
     plan={f["index"]:[] for f in fenster}
     rest=sum(g[3] for g in gruppen)
     sekunden=sum(planer._clip_dauer(f) for f in fenster)
@@ -265,7 +269,10 @@ def verteilen(p, szenen, fenster):
         summe=0
         for k in range(frei):
             nr,j,d,kosten=gruppen[0]
-            if k and i+1<len(fenster) and abs(summe-ziel)<=abs(summe+kosten-ziel):
+            innen=grenze and any(g[0]<grenze for g in gruppen)
+            if k and nr==grenze and any(int(s.split(".")[0])<grenze for s,c in slots.items() if c==f["index"]):
+                break   # draußen beginnt ein eigener Clip
+            if k and i+1<len(fenster) and not (innen and i+2==len(fenster)) and abs(summe-ziel)<=abs(summe+kosten-ziel):
                 break
             gruppen.pop(0)
             slots[f"{nr}.{j}"]=f["index"]
