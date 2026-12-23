@@ -254,7 +254,8 @@ def _wie_freigegeben(vorbereitet) -> None:
 
 def _mit_referenzen(ci: int) -> dict:
     p = AKTUELL
-    e = render.einzelclip(p, ci, nachbearbeitung.clip_dauer(p, ci), p.get("aufloesung") or "", bool(p.get("self_refiner")))
+    e = render.einzelclip(p, ci, nachbearbeitung.clip_dauer(p, ci), p.get("aufloesung") or "", bool(p.get("self_refiner")),
+                          ohne_proben=True)   # die Stimmen setzt am Ende stimmen.py
     fertig = e["vorbereitet"]
     if not (fertig or {}).get("prepared_id"):
         raise MaestroFehler("Maestro hat keine prepared_id geliefert.")

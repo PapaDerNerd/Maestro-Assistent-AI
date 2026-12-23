@@ -79,8 +79,10 @@ class KetteTest(unittest.TestCase):
         self.p.update(projekt())
         ollama = mock.Mock()
         self.einzel = []
+        self.einzelclip_echt = render.einzelclip
 
-        def einzelclip(p, ci, dauer, aufl, refiner):
+        def einzelclip(p, ci, dauer, aufl, refiner, ohne_proben=False):
+            self.assertTrue(ohne_proben)   # sonst spricht H3 den Probesatz nach
             self.einzel.append(ci)
             return dict(vorbereitet=self.m.aufruf("prepare_authored_generation"), prompt=dict(video_prompt="REF"))
         for ziel, name, wert in ((kette, "mcp", lambda: self.m), (render, "mcp", lambda: self.m), (nachbearbeitung, "mcp", lambda: self.m),
@@ -261,6 +263,27 @@ class KetteTest(unittest.TestCase):
         p = dict(self.p, nebenfiguren={"Joker": "A lego minifigure"}, bilder=self.p["bilder"][:1],
                  prompts=[self.p["prompts"][0], {"video_prompt": text("Joker stands on a platform. Harley floats up")}])
         self.assertIn("Joker stays on a platform until the last frame. Final state:", nahtlos.startbild_prompt(p, 1))
+
+    def test_einzelclip_ohne_stimmproben(self):
+        echt = self.einzelclip_echt
+        self.p["bilder"][0]["stimme"] = "h.wav"
+        self.p["prompts"][0]["video_prompt"] = "[Shot 1] Harley (S1) says in the voice referenced from <Audio 1>, <d>[German] Na?</d>"
+        gesehen = []
+
+        def kontext(p):
+            gesehen.append(p["bilder"][0]["stimme"])
+            return dict(context_id="k")
+        with mock.patch.object(render, "kontext_holen", kontext), \
+                mock.patch.object(planer, "fenster_aus_kontext", lambda k: [{}]), \
+                mock.patch.object(planer, "bildfelder_anpassen"), mock.patch.object(planer, "plan_bauen"), \
+                mock.patch("steckbrief.alles_einfuegen", lambda t, p: t), mock.patch("prompt_sprache.pruefen", lambda *a: False):
+            ohne = echt(self.p, 0, 1, "", False, ohne_proben=True)["prompt"]["video_prompt"]
+            mit = echt(self.p, 0, 1, "", False)["prompt"]["video_prompt"]
+        self.assertEqual(gesehen, ["", "h.wav"])
+        self.assertNotIn("<Audio", ohne)
+        self.assertIn("Harley (S1) says, <d>[German] Na?</d>", ohne)
+        self.assertIn("<Audio 1>", mit)
+        self.assertEqual(self.p["bilder"][0]["stimme"], "h.wav")   # das Projekt behält die Probe
 
     def test_neue_figur_steht_nicht_im_startbild(self):
         self.p["bilder"][1]["steckbrief"] = "green hair, purple suit"

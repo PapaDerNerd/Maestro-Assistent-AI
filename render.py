@@ -203,19 +203,24 @@ def prompt_kuerzen(prompt: str, dauer: float) -> tuple[str, list[str]]:
     return ("".join(behalten).rstrip() + " " + schwanz.strip()).strip(), weg
 
 
-def einzelclip(haupt: dict, idx: int, dauer: float, aufl: str, refiner: bool) -> dict:
-    """Einen Clip des Films als eigenes kleines Projekt mit Referenzbildern prüfen lassen. Rendert nichts."""
+def einzelclip(haupt: dict, idx: int, dauer: float, aufl: str, refiner: bool, ohne_proben: bool = False) -> dict:
+    """Einen Clip des Films als eigenes kleines Projekt mit Referenzbildern prüfen lassen. Rendert nichts.
+    ohne_proben: keine Stimmproben mitschicken. H3 spricht sonst manchmal den Satz aus der Probe nach."""
     test = {"art": "kurzfilm", "briefing": haupt.get("briefing") or "", "szenen": haupt.get("szenen") or "",
             "bilder": haupt.get("bilder") or [], "modell": haupt.get("modell") or "", "aufloesung": aufl,
             "dauer": dauer, "format": haupt.get("format", "16:9"), "self_refiner": refiner, "seed": None}
     if haupt.get("baukasten"):
         test["baukasten"] = haupt["baukasten"]
     test["gegenstaende"] = steckbrief.gegenstaende(haupt)   # ihre Bilder sind Referenzen wie im ganzen Film
+    if ohne_proben:
+        test["bilder"] = [{**b, "stimme": ""} for b in test["bilder"]]
     kontext = kontext_holen(test)
     tf = planer.fenster_aus_kontext(kontext)
     if len(tf) != 1:
         raise MaestroFehler("Der Testclip braucht genau ein Maestro-Zeitfenster. Bitte eine kleinere Auflösung oder einen kürzeren Clip wählen.")
     p = dict(haupt["prompts"][idx])
+    if ohne_proben:
+        p["video_prompt"] = re.sub(r" in the voice referenced from <Audio \d+>", "", p["video_prompt"])
     planer.bildfelder_anpassen(p, kontext)
     # v1.21.3: wie beim Nachdreh Steckbriefe, Ort und Nebenfiguren (mit Gruppen-Unschaerfe) frisch einsetzen –
     # sonst testet der Testlauf aeltere Projekte ohne die festen Beschreibungen

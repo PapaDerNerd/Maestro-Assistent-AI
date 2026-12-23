@@ -97,6 +97,11 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - `stimmen.lautstaerke()` hebt jede laute Stelle wieder auf das Maß des Originals, danach Begrenzer. Am echten Film: -11,4 LUFS.
 - Stimmproben: Revoice nutzt höchstens die ersten 25 s und reinigt sie nicht (`voice_clone._load_reference_voice`). H3 teilt sich 15 s für alle Stimmen eines Clips.
 
+## B8: Probesatz in Clip 1
+
+- Meldung vom 23.12.2026: Mit Stimmproben sprach H3 in Clip 1 den Satz aus der Probe. Nahtlose Filme schicken deshalb auch für Clips mit Referenzbildern keine Proben mehr (`render.einzelclip(ohne_proben=True)`). Die Stimmen setzt danach „Stimmen angleichen“.
+- Offen: Der normale Render und der Testclip schicken die Proben weiter mit, dort kann es auch passieren.
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.
