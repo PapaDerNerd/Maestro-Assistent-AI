@@ -88,6 +88,29 @@ def fertige(projekt: dict) -> int:
     return n
 
 
+def wurzel(v: dict) -> str:
+    """Datei, deren letztes Bild diese Fassung zeigt. Eine einzeln erneuerte Fassung endet auf dem Bild ihrer Vorgängerin."""
+    return v.get("endet_wie") or v["dateien"][-1]
+
+
+def einzeln_moeglich(projekt: dict, ci: int) -> bool:
+    """True, wenn der folgende Clip am letzten Bild hängt. Dann braucht eine neue Fassung dasselbe Ende."""
+    dauer = nachbearbeitung.clip_dauer(projekt, ci)
+    # H3 kennt nur feste Längen. Wird der Clip beim Schneiden gekürzt, läge das Endbild hinter dem Schnitt.
+    return bool(_gewaehlt(projekt, ci) and _haengt(projekt, ci + 1) and abs(nahtlos.bilder(dauer) - dauer * nahtlos.FPS) < 1.5
+                and nahtlos.bilder(dauer) <= nahtlos.MAX_BILDER)
+
+
+def _haengt(projekt: dict, ci: int) -> bool:
+    v = _gewaehlt(projekt, ci)
+    return bool(v and v.get("quelle") != "referenz" and not v.get("einstieg"))
+
+
+def _gewaehlt(projekt: dict, ci: int) -> dict | None:
+    return next((v for v in reversed(projekt.get("nachdreh_verlauf") or [])
+                 if v.get("clip_index") == ci and v.get("status") == "uebernommen" and v.get("dateien")), None)
+
+
 def anschluss(projekt: dict) -> None:
     """Folgeclips müssen am letzten Bild der gewählten Fassung hängen. Passt eine ältere Fassung, wird sie genommen,
     sonst fällt der Clip aus dem Film und wird neu gerendert."""
@@ -95,11 +118,11 @@ def anschluss(projekt: dict) -> None:
     vor = ""
     for ci in range(len(projekt["prompts"])):
         da = [v for v in verlauf if v.get("clip_index") == ci and v.get("status") in ("fertig", "uebernommen") and v.get("dateien")]
-        passt = [v for v in da if v.get("quelle") == "referenz" or vor and v.get("anschluss_an") == vor]
+        passt = [v for v in da if v.get("quelle") == "referenz" or v.get("einstieg") or vor and v.get("anschluss_an") == vor]
         wahl = next((v for v in passt if v["status"] == "uebernommen"), None) or (passt[-1] if passt and ci else None)
         for v in da:
             v["status"] = "uebernommen" if v is wahl else "fertig"
-        vor = wahl["dateien"][-1] if wahl else ""
+        vor = wurzel(wahl) if wahl else ""
     if k["status"] != "laeuft":
         n = fertige(projekt)
         k.update(status="fertig" if n == len(projekt["prompts"]) else "wartet", clip=min(n + 1, len(projekt["prompts"])))
@@ -154,7 +177,7 @@ def anlegen(prepared_id: str, modus: str, neu: list, zeit_ok: str = "") -> dict:
     return vorher
 
 
-def weiter(ab: int | None = None, prompt: str = "", modus: str = "") -> int:
+def weiter(ab: int | None = None, prompt: str = "", modus: str = "", nur: bool = False) -> int:
     """Nächsten Clip vormerken, oder ab Clip „ab“ (1-basiert) neu. Rückgabe: Clip-Index."""
     p, k = AKTUELL, AKTUELL.get("kette")
     if not k:
@@ -165,7 +188,14 @@ def weiter(ab: int | None = None, prompt: str = "", modus: str = "") -> int:
     if not 0 <= ci <= n or ci >= gesamt:
         raise MaestroFehler(_msg("Dieser Clip kann noch nicht gerendert werden.", "This clip cannot be rendered yet."))
     kontinuitaet.pruefe_freigabe(p, nur=ci + 1, zeit_ok=k.get("zeit_ok") or "")   # Prompts können sich seit dem Start geändert haben
-    if prompt.strip():
+    if nur and _haengt(p, ci + 1) and not einzeln_moeglich(p, ci):
+        raise MaestroFehler(_msg("Dieser Clip lässt sich wegen seiner Länge nicht einzeln erneuern. Nutze „Ab hier neu“.",
+                                 "This clip cannot be redone on its own because of its length. Use “Redo from here”."))
+    nur = nur and einzeln_moeglich(p, ci)
+    k.pop("einzeln", None)
+    if nur:
+        k["einzeln"] = {"clip": ci, "prompt": nahtlos.pruefe_prompt(p, ci, prompt) if prompt.strip() else ""}
+    elif prompt.strip():
         if ci == 0 or ci in k["neu"]:
             raise MaestroFehler(_msg("Der Prompt lässt sich hier nur bei nahtlosen Clips ändern.", "Only prompts of seamless clips can be edited here."))
         k["prompts"][str(ci)] = nahtlos.pruefe_prompt(p, ci, prompt)
@@ -179,9 +209,11 @@ def weiter(ab: int | None = None, prompt: str = "", modus: str = "") -> int:
     return ci
 
 
-def prompt_fuer(ci: int) -> str:
+def prompt_fuer(ci: int, nur: bool = False) -> str:
     """Startbild-Prompt zum Ansehen und Ändern. Leer bei Clips mit Referenzbildern."""
     p, k = AKTUELL, AKTUELL.get("kette") or {}
+    if nur and 0 <= ci and einzeln_moeglich(p, ci):
+        return nahtlos.endbild_prompt(p, ci, nahtlos.bilder(nachbearbeitung.clip_dauer(p, ci)))
     if not 0 < ci < len(p.get("prompts") or []) or ci in k.get("neu", []):
         return ""
     return (k.get("prompts") or {}).get(str(ci)) or nahtlos.startbild_prompt(p, ci)
@@ -248,7 +280,33 @@ def _mit_startbild(ci: int) -> dict:
     v = nahtlos.vorbereiten(mcp(), p, k["prompts"].get(str(ci)) or n["prompt"], melden)
     _wie_freigegeben(v["tabelle"])
     _stopp_pruefen()
-    return nahtlos.starten(mcp(), p, v["prepared_id"], ollama().entladen)
+    nd = nahtlos.starten(mcp(), p, v["prepared_id"], ollama().entladen)
+    nd["anschluss_an"] = p["nachdreh_verlauf"][-1]["anschluss_an"] = wurzel(_gewaehlt(p, ci - 1))
+    return nd
+
+
+def _einzeln(ci: int) -> dict:
+    """Nur diesen Clip neu: gleiches erstes und gleiches letztes Bild, die anderen Clips bleiben."""
+    p, alt = AKTUELL, _gewaehlt(AKTUELL, ci)
+    ffmpeg, dauer = einblendung.ffmpeg_finden(CONFIG), nachbearbeitung.clip_dauer(p, ci)
+    ordner, clip = planer.PROJEKTE / planer.sicherer_name(p["name"]), schnittclip(ci)
+    start = ordner / f"startbild_clip{ci + 1}.png"
+    if ci and alt.get("quelle") != "referenz" and not alt.get("einstieg"):
+        nahtlos.letztes_bild(ffmpeg, schnittclip(ci - 1), start)
+    else:
+        nahtlos.erstes_bild(ffmpeg, clip, start)
+    ende = nahtlos.letztes_bild(ffmpeg, clip, ordner / f"endbild_clip{ci + 1}.png")
+    n = nahtlos.bilder(dauer)
+    p["_nahtlos"] = dict(clip_index=ci, bild=str(start), ende=str(ende), bilder=n, vor=alt.get("anschluss_an") or "", alt=clip["datei"].name)
+    v = nahtlos.vorbereiten(mcp(), p, AKTUELL["kette"]["einzeln"]["prompt"] or nahtlos.endbild_prompt(p, ci, n), melden)
+    _wie_freigegeben(v["tabelle"])
+    _stopp_pruefen()
+    nd = nahtlos.starten(mcp(), p, v["prepared_id"], ollama().entladen)
+    for x in (nd, p["nachdreh_verlauf"][-1]):
+        x["endet_wie"] = wurzel(alt)
+        if alt.get("quelle") or alt.get("einstieg"):   # beginnt mit eigenem Bild, hängt also nicht am vorigen Clip
+            x["einstieg"] = True
+    return nd
 
 
 def schnittclip(ci: int) -> dict:
@@ -316,13 +374,15 @@ def _clip(ci: int) -> None:
         if nd.get("status") == "rendert":
             p.pop("nachdreh", None)
         _maestro_frei()
-        referenz = ci == 0 or ci in k["neu"]
+        einzeln = (k.get("einzeln") or {}).get("clip") == ci
+        referenz = not einzeln and (ci == 0 or ci in k["neu"])
         melden(_msg(f"Clip {ci + 1} von {len(p['prompts'])}: ", f"Clip {ci + 1} of {len(p['prompts'])}: ")
-               + (_msg("Start mit Referenzbildern …", "starting with reference images …") if referenz
+               + (_msg("nur dieser Clip, Anfang und Ende bleiben gleich …", "only this clip, keeping its first and last frame …") if einzeln
+                  else _msg("Start mit Referenzbildern …", "starting with reference images …") if referenz
                   else _msg("Start mit dem letzten Bild des vorigen Clips …", "starting with the last frame of the previous clip …")))
-        nd = _mit_referenzen(ci) if referenz else _mit_startbild(ci)
+        nd = _einzeln(ci) if einzeln else _mit_referenzen(ci) if referenz else _mit_startbild(ci)
         if ci == 0:
-            p["job_id"] = nd["job_id"]
+            p["job_id"] = nd["job_id"]   # daran hängt die Galerie
         protokoll.eintragen(p, "render", f"Clip {ci + 1} gestartet", job_id=nd["job_id"], prompt=nd["prompt"])
         planer.projekt_speichern(p)
     datei = _abwarten(nd)
@@ -378,6 +438,7 @@ def laufen(ci: int) -> None:
         raise
     finally:
         k.pop("stopp", None)
+        k.pop("einzeln", None)
         planer.projekt_speichern(p)
 
 
@@ -450,5 +511,6 @@ def stand() -> dict:
         "fassungen": render.fassungen(p), "roh": {k2: v for k2, v in k.items() if k2 not in ("prompts", "zeit_ok")},
         "kette": {"status": k["status"], "schneidet": schneidet, "modus": k["modus"], "fertig": n, "gesamt": gesamt, "clip": int(k["clip"]),
                   "datei": dateien[n - 1] if 0 < n <= len(dateien) and k["status"] != "fertig" else "",
+                  "dateien": dateien[:n], "nur": [i + 1 for i in range(n) if einzeln_moeglich(p, i) or not _haengt(p, i + 1)] if n == gesamt else [],
                   "neu": [i + 1 for i in k["neu"]]},
     }

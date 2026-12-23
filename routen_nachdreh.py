@@ -49,7 +49,7 @@ def kette_post(h, aktion, body):
         if aktion == "vorschlag":
             return h._json(kette.vorschlag(AKTUELL))
         if aktion == "prompt":
-            return h._json({"prompt": kette.prompt_fuer(int(body.get("clip") or 0) - 1)})
+            return h._json({"prompt": kette.prompt_fuer(int(body.get("clip") or 0) - 1, body.get("nur") is True)})
         if aktion not in ("starten", "weiter"):
             return h._json({"fehler": "Unbekannte Aktion."}, 404)
         if body.get("bestaetigt") is not True:
@@ -60,7 +60,8 @@ def kette_post(h, aktion, body):
             planer.preset_speichern(AKTUELL)
         else:
             vorher = {"kette": dict(AKTUELL.get("kette") or {}), "status": AKTUELL.get("status")}
-            ci = kette.weiter(body.get("ab"), str(body.get("prompt") or ""), str(body.get("modus") or ""))
+            ci = kette.weiter(body.get("ab"), str(body.get("prompt") or ""), str(body.get("modus") or ""),
+                              body.get("nur") is True)
         if not im_hintergrund("kette", kette.laufen, ci):
             AKTUELL.update(vorher)
             return h._json({"fehler": "Es laeuft schon eine Aufgabe."}, 409)

@@ -28,7 +28,7 @@ def texte(datei: Path):
 
 # Dateien/Texte, die nicht in der Oberflaeche landen (KI-Anweisungen, Programmstart, Code-Werte)
 NICHT_UI_DATEIEN = {"bildgruppen.py", "konzept.py", "briefing.py", "drehbuch.py", "sprache.py", "claude_bruecke.py", "app.py", "umgebung.py", "kurzregie.py", "eingaben_en.py"}
-NICHT_UI_TEXTE = {"neu", "laeuft", "aus", "fertig", "kein", "keine", "mit", "von", "gespeichert", ".neu", "--kein-browser",
+NICHT_UI_TEXTE = {"nur", "neu", "laeuft", "aus", "fertig", "kein", "keine", "mit", "von", "gespeichert", ".neu", "--kein-browser",
                   "[aus]", "Clip", "Projekt", "zeitüberschreitung", "der KI", "„{}“", '"„“ ', '"„“”*', "Szene {}", "Clip {}"}
 
 

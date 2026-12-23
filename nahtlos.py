@@ -20,6 +20,9 @@ import stil
 from mcp_client import MaestroFehler
 
 ANKER = "For the target video, at 0.00 seconds into the target video, <Picture 1> (from [Shot 1]) is fully referenced."
+# Start- und Endbild (FL2VA im Leitfaden von MiniMax)
+ANKER_ENDE = ("How the reference pictures align with the target video — Picture 1 (from Shot 1) aligns with the 0.00-second mark of the "
+              "target video; Picture 2 (from Shot {}) aligns with the {:.2f}-second mark of the target video.")
 FPS, MIN_BILDER, SCHRITT, MAX_BILDER = 24, 124, 17, 345   # H3 rendert nur 124 + 17k Bilder
 MAX_WOERTER = 340   # rund 480 Text-Token, mehr verarbeitet H3 im Startbild-Modus nicht
 KAMERA = (("The view pulls back smoothly to a wide shot", "The camera pulls out with large amplitude at slow speed to a wide shot"),
@@ -51,6 +54,16 @@ def letztes_bild(ffmpeg: str, clip: dict, ziel: Path) -> Path:
     if r.returncode or not ziel.is_file():
         raise MaestroFehler(handlung.msg("Das letzte Bild des vorigen Clips ließ sich nicht lesen.",
                                          "Could not read the last frame of the previous clip."))
+    return ziel
+
+
+def erstes_bild(ffmpeg: str, clip: dict, ziel: Path) -> Path:
+    ziel.parent.mkdir(parents=True, exist_ok=True)
+    ziel.unlink(missing_ok=True)
+    r = subprocess.run([ffmpeg, "-hide_banner", "-v", "error", "-y", "-i", str(clip["datei"]), "-frames:v", "1", str(ziel)],
+                       capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+    if r.returncode or not ziel.is_file():
+        raise MaestroFehler(handlung.msg("Das erste Bild des Clips ließ sich nicht lesen.", "Could not read the first frame of the clip."))
     return ziel
 
 
@@ -104,11 +117,20 @@ def startbild_prompt(projekt: dict, ci: int) -> str:
             f"overall_soundscape: {ton}.\n\nnon_diegetic_music: N/A")
 
 
+def endbild_prompt(projekt: dict, ci: int, n: int) -> str:
+    """Wie startbild_prompt, der Clip landet aber genau auf einem zweiten Bild. So passt der folgende Clip weiter."""
+    t = startbild_prompt(projekt, ci)
+    shots = [int(x) for x in re.findall(r"\[Shot (\d+)\]", t.removeprefix(ANKER))]
+    t = t.replace(ANKER, ANKER_ENDE.format(max(shots or [1]), n / FPS), 1)
+    t = t.replace("The scene continues from <Picture 1>, preserving", "The scene starts exactly on <Picture 1>, preserving", 1)
+    return t.replace("\n\noverall_soundscape:", " The movement settles gradually and the clip ends exactly on <Picture 2>.\n\noverall_soundscape:", 1)
+
+
 def pruefe_prompt(projekt: dict, ci: int, prompt: str) -> str:
     """Der Text ist frei bearbeitbar. Startbild-Zeile und Dialog müssen erhalten bleiben."""
     import prompt_sprache
     prompt = (prompt or "").replace("\r\n", "\n").strip()
-    if not prompt.startswith(ANKER) or "integrated_multimodal_description:" not in prompt:
+    if not prompt.startswith((ANKER, ANKER_ENDE.split("{}")[0])) or "integrated_multimodal_description:" not in prompt:
         raise ValueError(handlung.msg("Die erste Zeile mit <Picture 1> und die Feldnamen müssen stehen bleiben.",
                                       "Keep the first line with <Picture 1> and the field names."))
     soll = re.findall(r"<d>.*?</d>", projekt["prompts"][ci]["video_prompt"], re.S)
@@ -119,13 +141,13 @@ def pruefe_prompt(projekt: dict, ci: int, prompt: str) -> str:
     return prompt
 
 
-def moeglich(projekt: dict, ci: int) -> None:
+def moeglich(projekt: dict, ci: int, erster: bool = False) -> None:
     if projekt.get("art") != "kurzfilm":
         raise ValueError(handlung.msg("Nahtlos anschließen geht nur bei Kurzfilmen, denn der Song steuert hier keine Lippen.",
                                       "Seamless clips work for short films only, because a song cannot drive the lips here."))
     if not projekt.get("job_id"):
         raise ValueError(handlung.msg("Dieses Projekt wurde noch nicht gerendert.", "This project has not been rendered yet."))
-    if not 0 < ci < len(projekt.get("prompts") or []):
+    if not (0 if erster else 1) <= ci < len(projekt.get("prompts") or []):
         raise ValueError(handlung.msg("Dieser Clip hat keinen Vorgänger.", "This clip has no previous clip."))
     if (projekt.get("nachdreh") or {}).get("status") == "rendert" or projekt.get("_reihe"):
         raise ValueError(handlung.msg("Es läuft schon ein Nachdreh.", "A retake is already running."))
@@ -160,7 +182,7 @@ def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
     n = projekt.get("_nahtlos")
     if not n:
         raise ValueError(handlung.msg("Bitte den Clip zuerst auswählen.", "Please choose the clip first."))
-    moeglich(projekt, n["clip_index"])
+    moeglich(projekt, n["clip_index"], bool(n.get("ende")))
     prompt = pruefe_prompt(projekt, n["clip_index"], prompt)
     e = projekt.get("einstellungen") or {}
     # 2 = ein Prompt mit Absätzen. Ohne diese Angabe rendert Maestro nur die erste Zeile, also ohne jede Handlung
@@ -169,6 +191,8 @@ def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
             "params": {"multi_prompts_gen_type": 2},
             "references": [{"id": "startbild", "type": "image", "role": "first frame",
                             "asset": planer.hochladen(mcp, Path(n["bild"]), melden)}]}
+    if n.get("ende"):   # Maestro nimmt das erste Bild als Start und das letzte als Ende
+        body["references"].append({"id": "endbild", "type": "image", "role": "last frame", "asset": planer.hochladen(mcp, Path(n["ende"]), melden)})
     if modell := modell_fuer(mcp, projekt):
         body["model_type"] = modell
     if re.fullmatch(r"\d{3,4}x\d{3,4}", str(e.get("resolution") or "")):
@@ -184,7 +208,7 @@ def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
     werte = planer._flach(fertig)
     art = [str(v) for k, v in werte.items() if k.rsplit(".", 1)[-1] == "multi_prompts_gen_type" and v is not None]
     text = [str(v) for k, v in werte.items() if k.rsplit(".", 1)[-1] == "prompt" and v]
-    if set(art) - {"2"} or any(t.startswith(ANKER) and len(t) < len(prompt) * .6 for t in text):
+    if set(art) - {"2"} or any(t.startswith(prompt.split("\n")[0]) and len(t) < len(prompt) * .6 for t in text):
         raise MaestroFehler(handlung.msg("Maestro würde den Prompt nicht vollständig übernehmen. Es wurde nichts gerendert.",
                                          "Maestro would not use the complete prompt. Nothing was rendered."))
     n.update(prepared_id=fertig["prepared_id"], prompt=prompt)
@@ -199,7 +223,7 @@ def starten(mcp, projekt: dict, bestaetigt: str, entladen) -> dict:
     n = projekt.get("_nahtlos") or {}
     if not bestaetigt or bestaetigt != n.get("prepared_id"):
         raise ValueError(handlung.msg("Freigabe veraltet. Bitte erneut prüfen lassen.", "Approval expired. Please check again."))
-    moeglich(projekt, n["clip_index"])
+    moeglich(projekt, n["clip_index"], bool(n.get("ende")))
     lage = schutz.maestro_lage(mcp)
     if lage["auftraege"] or lage["belegt"]:
         raise ValueError(handlung.msg("Maestro arbeitet gerade. Bitte warten, bis der laufende Auftrag fertig ist.",

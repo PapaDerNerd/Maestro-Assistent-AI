@@ -36,7 +36,7 @@ def projekt():
 class Maestro:
     """Jeder Auftrag ist beim ersten Nachfragen fertig und schreibt eine echte kleine Videodatei."""
     def __init__(self, ordner):
-        self.ordner, self.rufe, self.jobs, self.scheitert, self.aufl = ordner, [], [], set(), "544x960"
+        self.ordner, self.rufe, self.jobs, self.scheitert, self.aufl, self.dauer = ordner, [], [], set(), "544x960", 1.2
 
     def namen(self):
         return [n for n, _ in self.rufe]
@@ -52,8 +52,8 @@ class Maestro:
         if name == "submit_authored_generation":
             job = f"j{len(self.jobs) + 1}"
             self.jobs.append(job)
-            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x{len(self.jobs) * 40:02x}3040:s=64x96:r=24:d=1.2",
-                            "-f", "lavfi", "-i", "sine=d=1.2", "-shortest", "-pix_fmt", "yuv420p", str(self.ordner / f"{job}.mp4")], check=True)
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c=0x{len(self.jobs) * 20:02x}3040:s=64x96:r=24:d={self.dauer}",
+                            "-f", "lavfi", "-i", f"sine=d={self.dauer}", "-shortest", "-pix_fmt", "yuv420p", str(self.ordner / f"{job}.mp4")], check=True)
             return dict(job_id=job)
         if name == "get_job":
             j = daten["job_id"]
@@ -150,6 +150,43 @@ class KetteTest(unittest.TestCase):
         self.p["kette"]["stopp"] = True
         kette.laufen(ci)
         self.assertEqual((self.film()[2], self.p["kette"]["status"]), ("j3.mp4", "fertig"))   # der Film bleibt vollständig
+
+    def lang(self):
+        s = 124 / 24   # Länge, die H3 genau trifft
+        self.m.dauer = 5.3
+        self.p["fenster"] = [dict(index=i + 1, start_seconds=i * s, end_seconds=(i + 1) * s) for i in range(3)]
+
+    def test_krumme_laenge_nur_ab_hier(self):
+        self.start("durch")
+        self.assertEqual(kette.stand()["kette"]["nur"], [3])
+        with self.assertRaises(MaestroFehler):
+            kette.weiter(ab=1, nur=True)
+        self.assertEqual(self.p["status"], "fertig")
+
+    def test_nur_ein_clip_neu(self):
+        self.lang()
+        self.start("durch")
+        for ab, erwartet in ((1, ["j4.mp4", "j2.mp4", "j3.mp4"]), (2, ["j4.mp4", "j5.mp4", "j3.mp4"]), (1, ["j6.mp4", "j5.mp4", "j3.mp4"])):
+            t = kette.prompt_fuer(ab - 1, True)
+            self.assertIn("Picture 2 (from Shot 1) aligns with the 5.17-second mark", t)
+            kette.laufen(kette.weiter(ab=ab, nur=True))
+            body = [d for n, d in self.m.rufe if n == "get_creation_context"][-1]["body"]
+            self.assertEqual([x["role"] for x in body["references"]], ["first frame", "last frame"])
+            self.assertEqual(self.film(), erwartet)
+            self.assertEqual(self.p["kette"]["status"], "fertig")
+            self.assertNotIn("einzeln", self.p["kette"])
+        self.assertEqual(self.einzel, [0])
+        self.assertEqual(len(self.p["schnitte"]), 4)
+        kette.laufen(kette.weiter(ab=3, nur=True))   # letzter Clip: normal ab dem vorigen
+        self.assertEqual([x["role"] for x in [d for n, d in self.m.rufe if n == "get_creation_context"][-1]["body"]["references"]], ["first frame"])
+        self.assertEqual(self.film(), ["j6.mp4", "j5.mp4", "j7.mp4"])
+
+    def test_nur_ein_clip_mit_eigenem_prompt(self):
+        self.lang()
+        self.start("durch")
+        neu = kette.prompt_fuer(0, True).replace("Harley waves", "Harley shrugs")
+        kette.laufen(kette.weiter(ab=1, nur=True, prompt=neu))
+        self.assertEqual(self.p["nachdreh_verlauf"][-1]["prompt"], neu)
 
     def test_neuer_einstieg_bleibt_gueltig(self):
         self.start("durch", neu=[3])

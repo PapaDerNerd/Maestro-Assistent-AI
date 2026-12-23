@@ -543,7 +543,11 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Maestro kennt hier nur einzelne Clips. Bitte „Video neu zusammenschneiden“ benutzen.": "Maestro only knows single clips here. Please use “Re-cut video”.",
 "Maestro only knows single clips here. Please use “Re-cut video”.": "Maestro only knows single clips here. Please use “Re-cut video”.",
 "Das geht hier nicht, solange der Film nahtlos gerendert wird.": "This is not available while the film is rendered seamlessly.",
-"Es laeuft schon ein Rendern.": "A render is already running."
+"Es laeuft schon ein Rendern.": "A render is already running.",
+"Dieser Clip lässt sich wegen seiner Länge nicht einzeln erneuern. Nutze „Ab hier neu“.": "This clip cannot be redone on its own because of its length. Use “Redo from here”.",
+"This clip cannot be redone on its own because of its length. Use “Redo from here”.": "This clip cannot be redone on its own because of its length. Use “Redo from here”.",
+"nur dieser Clip, Anfang und Ende bleiben gleich …": "only this clip, keeping its first and last frame …",
+"Das erste Bild des Clips ließ sich nicht lesen.": "Could not read the first frame of the clip."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

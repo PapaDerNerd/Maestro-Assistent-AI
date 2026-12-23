@@ -927,6 +927,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <div id="ketteKarte" hidden>
       <h2 id="ketteTitel"></h2>
       <p id="ketteText"></p>
+      <select id="ketteClip" hidden></select>
       <video id="ketteVideo" controls loop hidden></video>
       <div id="ketteKnoepfe"></div>
       <p class="fehler" id="ketteFehler" role="alert"></p>
@@ -3471,7 +3472,8 @@ function zeitleisteZeigen(j){
       let knoepfe = '';
       if (j.kette) {
         if (c.nr <= j.kette.fertig) knoepfe = `<button ${knopf} data-ansehen="${c.nr}">▶ Ansehen</button>` +
-          (j.kette.status === 'laeuft' ? '' : `<button ${knopf} data-abhier="${c.nr}">↻ ${uiText('Ab hier neu','Redo from here')}</button>`);
+          (j.kette.status === 'laeuft' ? '' : (j.kette.nur.includes(c.nr) && c.nr < j.kette.gesamt ? `<button ${knopf} data-nurclip="${c.nr}">↻ ${uiText('Nur diesen Clip neu','Redo only this clip')}</button>` : '') +
+            `<button ${knopf} data-abhier="${c.nr}">↻ ${uiText('Ab hier neu','Redo from here')}</button>`);
       } else if (fertig) {
         knoepfe = `<button ${knopf} data-ansehen="${c.nr}">▶ Ansehen</button>`;
         if (nd) knoepfe += `<button ${knopf} data-zumnd="1">⬇ Zum Nachdreh</button>`;
@@ -3484,6 +3486,7 @@ function zeitleisteZeigen(j){
     }).join('');
   document.querySelectorAll('[data-ansehen]').forEach(b => b.onclick = () => j.kette ? window.open(medienUrl(j.ausgaben[b.dataset.ansehen - 1])) : clipZeigen(+b.dataset.ansehen));
   document.querySelectorAll('[data-abhier]').forEach(b => b.onclick = () => kette.abHier(+b.dataset.abhier));
+  document.querySelectorAll('[data-nurclip]').forEach(b => b.onclick = () => kette.neuDrehen(+b.dataset.nurclip));
   document.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => nachdrehPruefen(+b.dataset.nd));
   document.querySelectorAll('[data-naht]').forEach(b => b.onclick = () => nahtOeffnen(+b.dataset.naht));
   document.querySelectorAll('[data-zumnd]').forEach(b => b.onclick = () => $('ndKarte').scrollIntoView({behavior:'smooth', block:'center'}));

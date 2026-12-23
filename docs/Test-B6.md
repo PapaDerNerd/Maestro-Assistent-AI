@@ -78,6 +78,12 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 
 - Renderfenster und Nahtlos-Dialog nutzen das Layout von `#arbeitDialog` (gemeinsame CSS-Regeln). Ohne bekannten Fortschritt bleibt der Balken ausgeblendet.
 
+## B6y: nur einen Clip eines nahtlosen Films neu
+
+- Meldung vom 23.12.2026: Film mit B6w komplett durchgelaufen, Ton in Clip 1 missraten, kein sichtbarer Knopf (Easy hatte keinen, Profi nur unter „Clips verbessern & Schnitt“). Jetzt steht die Karte auch beim fertigen Film.
+- „Nur diesen Clip neu“: `video.frames` mit zwei Bildern, Maestro nimmt das erste als `image_start` und das letzte als `image_end` (`native_creative.py`). Ankerzeile nach MiniMax FL2VA (`nahtlos.ANKER_ENDE`). `endet_wie` hält fest, an welchem Bild die Folgeclips hängen.
+- Nur bei Cliplängen, die H3 genau trifft (124 + 17k Bilder), sonst „Ab hier neu“. Mit echtem Maestro noch nicht geprüft.
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.

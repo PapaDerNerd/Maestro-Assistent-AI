@@ -32,7 +32,7 @@ const kette = (() => {
   async function weiter(daten) {
     $('ketteFehler').textContent = '';
     const text = $('kettePrompt').value;
-    if (promptClip === (daten.ab || stand.fertig+1) && text !== promptAlt) daten.prompt = text;
+    if (promptClip === (daten.ab || stand.fertig+1) && text.trim() && text !== promptAlt) daten.prompt = text;
     $('ketteKnoepfe').querySelectorAll('button').forEach(b => b.disabled = true);
     try { await api('/api/kette/weiter',{bestaetigt:true,...daten}); $('ketteKarte').hidden = true; karteStand = ''; ansehen(); }
     catch(e) { $('ketteFehler').textContent = '❌ '+e.message; $('ketteKnoepfe').querySelectorAll('button').forEach(b => b.disabled = false); }
@@ -44,9 +44,11 @@ const kette = (() => {
   }
   function zeigen(j) {
     const k = stand = j.kette, karte = $('ketteKarte');
-    if (!k || k.status === 'laeuft' || k.fertig >= k.gesamt) { karte.hidden = true; karteStand = ''; return; }
+    if (!k || k.status === 'laeuft' || k.schneidet) { karte.hidden = true; karteStand = ''; return; }
     const neu = JSON.stringify([k,j.fehler]); if (neu === karteStand) return;   // Eingaben nicht überschreiben
     karteStand = neu; karte.hidden = false;
+    if (k.fertig >= k.gesamt) return fertigZeigen(k);
+    $('ketteClip').hidden = true;
     const n = k.fertig, naechster = n+1;
     $('ketteTitel').textContent = n ? T('Clip '+n+' von '+k.gesamt+' ansehen','Review clip '+n+' of '+k.gesamt) : T('Clip 1 ist noch nicht fertig','Clip 1 is not finished yet');
     $('ketteText').textContent = {wartet:T('Gefällt dir der Clip? Der nächste beginnt genau mit seinem letzten Bild.','Do you like the clip? The next one starts with exactly its last frame.'),
@@ -64,12 +66,46 @@ const kette = (() => {
     $('kettePromptBox').hidden = !frei.length; $('kettePromptBox').open = false;
     $('kettePromptTitel').textContent = T('Prompt ansehen oder ändern (Englisch)','View or edit prompt');
     $('kettePromptClip').innerHTML = frei.map(c => `<option value="${c}">Clip ${c}</option>`).join('');
+    $('kettePromptClip').hidden = false;
     $('kettePromptClip').onchange = promptHolen;
     $('kettePromptBox').ontoggle = () => { if ($('kettePromptBox').open && !promptClip) promptHolen(); };
+  }
+  // Film vollständig: einzelne Clips ansehen und erneuern
+  function fertigZeigen(k) {
+    $('ketteTitel').textContent = T('Dein Film ist fertig','Your film is finished');
+    $('ketteText').textContent = T('Passt ein Clip nicht? Wähle ihn aus. „Nur diesen Clip neu“ behält sein erstes und letztes Bild, die anderen Clips bleiben. Danach wird der Film neu geschnitten.',
+      'Is one clip not right? Select it. “Redo only this clip” keeps its first and last frame and leaves the other clips alone. The film is joined again afterwards.');
+    const wahl = $('ketteClip');
+    wahl.hidden = false; wahl.setAttribute('aria-label',T('Clip auswählen','Select clip'));
+    wahl.innerHTML = k.dateien.map((d,i) => `<option value="${i+1}">Clip ${i+1}</option>`).join('');
+    const setzen = () => {
+      const nr = +wahl.value, letzter = nr === k.gesamt;
+      $('ketteVideo').hidden = false; $('ketteVideo').src = medienUrl(k.dateien[nr-1]);
+      $('ketteKnoepfe').innerHTML = (k.nur.includes(nr) ? `<button type="button" class="knopf gross" data-k="nur">↻ ${T('Nur Clip '+nr+' neu','Redo only clip '+nr)}</button>` : '') +
+        (letzter ? '' : ` <button type="button" class="knopf zweit" data-k="ab">↻ ${T('Ab Clip '+nr+' alles neu','Redo everything from clip '+nr)}</button>`);
+      const nur = $('ketteKnoepfe').querySelector('[data-k=nur]'); if (nur) nur.onclick = () => neuDrehen(nr);
+      const ab = $('ketteKnoepfe').querySelector('[data-k=ab]'); if (ab) ab.onclick = () => abHier(nr);
+      promptClip = 0; promptAlt = ''; $('kettePrompt').value = ''; $('ketteFehler').textContent = '';
+      $('kettePromptBox').hidden = !k.nur.includes(nr) || k.neu.includes(nr) && letzter; $('kettePromptBox').open = false;
+    };
+    wahl.onchange = setzen;
+    $('kettePromptTitel').textContent = T('Prompt ansehen oder ändern (Englisch)','View or edit prompt');
+    $('kettePromptClip').hidden = true;
+    $('kettePromptBox').ontoggle = async () => {
+      if (!$('kettePromptBox').open || promptClip) return;
+      promptClip = +wahl.value;
+      try { const r = await api('/api/kette/prompt',{clip:promptClip,nur:true}); promptAlt = r.prompt; $('kettePrompt').value = r.prompt; }
+      catch(e) { $('ketteFehler').textContent = '❌ '+e.message; }
+    };
+    setzen();
+  }
+  async function neuDrehen(nr) {
+    if (!confirm(T('Clip '+nr+' jetzt neu rendern?','Render clip '+nr+' again now?'))) return;
+    await weiter({ab:nr,nur:true});
   }
   function abHier(nr) {
     if (!confirm(T('Clip '+nr+' neu rendern? Danach entstehen auch die folgenden Clips neu, weil sie an ihn anschließen.','Redo clip '+nr+'? The following clips are redone afterwards because they continue from it.'))) return;
     api('/api/kette/weiter',{bestaetigt:true,ab:nr}).then(ansehen).catch(e => alert(e.message));
   }
-  return {wahlZeigen,modus,starten,zeigen,abHier};
+  return {wahlZeigen,modus,starten,zeigen,abHier,neuDrehen};
 })();
