@@ -17,7 +17,7 @@ from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
 
 # Gemeinsame Versionsangabe für Oberfläche, Updater und MCP-Client.
-VERSION = "2.3.0"
+VERSION = "2.3.1"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor
 # Anfragen fremder Webseiten an 127.0.0.1)

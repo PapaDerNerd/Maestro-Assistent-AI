@@ -596,7 +596,7 @@ def konzept_entwerfen(projekt: dict) -> None:
             raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
         schutz.ollama_pruefen(ollama(), melden)
         text=dialogplan.auftrag(projekt)
-        antwort=ollama().json_chat("Follow the response schema.",text,dialogplan.schema(),temperatur=0,max_ausgabe=4000)
+        antwort=dialogplan.entwurf_fragen(ollama(),projekt,text,melden)
         dialogplan.entwurf(projekt,antwort)
         import dynamik, sprache, eingaben_en
         try:
