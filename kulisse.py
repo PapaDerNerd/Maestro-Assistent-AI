@@ -84,6 +84,38 @@ def vorschlag(d, ordner, text, vision):
     return textdaten(r)
 
 
+DEUTSCH_MAX = 40   # Phrasen je Aufruf
+
+
+def _deutsch_datei():
+    import datenordner
+    return datenordner.ORDNER / "daten" / "deutsch.json"
+
+
+def deutsch(texte, client):
+    """{englische Angabe: deutsche Anzeige}. Nur zum Lesen, Maestro bekommt weiter die englische Angabe.
+    client=None: nur schon bekannte Übersetzungen, zum Beispiel während eines Renders."""
+    import eingaben_en
+    import planer
+    bekannt = planer._json_laden(_deutsch_datei(), {})
+    bekannt = bekannt if isinstance(bekannt, dict) else {}
+    texte = list(dict.fromkeys(t.strip() for t in texte if isinstance(t, str) and 1 < len(t.strip()) <= 160))
+    texte = [t for t in texte if not eingaben_en.deutsch(t)]
+    offen = [t for t in texte if t.casefold() not in bekannt][:DEUTSCH_MAX]
+    if offen and client:
+        keys = [str(i) for i in range(1, len(offen) + 1)]
+        form = {"type": "object", "properties": {k: {"type": "string"} for k in keys}, "required": keys, "additionalProperties": False}
+        r = client.json_chat("Translate each English phrase from a film set description into short natural German. "
+                             "German only, no explanations. Every key gets the translation of its own phrase.",
+                             json.dumps(dict(zip(keys, offen)), ensure_ascii=False), form, temperatur=0, max_ausgabe=80 + 40 * len(offen))
+        for k, t in zip(keys, offen):
+            de = " ".join(str((r if isinstance(r, dict) else {}).get(k) or "").split()).strip(" .")
+            if de and len(de) <= 200:
+                bekannt[t.casefold()] = de
+        planer._json_speichern(_deutsch_datei(), bekannt)
+    return {t: bekannt[t.casefold()] for t in texte if bekannt.get(t.casefold(), t).casefold() != t.casefold()}
+
+
 def korrektur(p, feld):
     """Gespeicherte Eingaben nur im korrigierten Teil aktualisieren."""
     import planer

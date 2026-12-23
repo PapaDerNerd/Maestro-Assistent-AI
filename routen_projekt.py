@@ -117,6 +117,17 @@ def get(h, url):
 
 
 def post(h, url, body):
+    if url.path == "/api/deutsch":   # deutsche Lesehilfe zu englischen Angaben
+        texte = body.get("texte") if isinstance(body.get("texte"), list) else []
+        # Während eines Renders oder einer Aufgabe gehört der Grafikspeicher Maestro
+        frei = not (_projekt_rendert() or render.TEST.get("status") == "rendert") and ARBEIT.acquire(blocking=False)
+        try:
+            return h._json({"deutsch": kulisse.deutsch(texte, ollama() if frei else None)})
+        except (OllamaFehler, OSError):
+            return h._json({"deutsch": kulisse.deutsch(texte, None)})
+        finally:
+            if frei:
+                ARBEIT.release()
     if url.path in ("/api/kulisse", "/api/ki_regie") or (url.path=="/api/handlung" and body.get("analyse")):
         if _projekt_rendert() or render.TEST.get("status") == "rendert" or not ARBEIT.acquire(blocking=False):
             return h._json({"fehler": "Bitte die laufende Aufgabe abwarten."}, 409)

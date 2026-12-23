@@ -420,6 +420,9 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 .kulZeile,.kulBar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
 .kulZeile label,.kulBar select{flex:1 1 155px;min-width:0}
 .kulZeile input{display:block;width:100%;margin-top:5px}
+.kulZeile{align-items:start}
+.kulZeile>button.knopf{margin-top:34px}
+.kulDe{display:block;min-height:1.3em;margin-top:4px;font-size:.9em;color:var(--text)}
 #kulKorrektur>summary{cursor:pointer;color:var(--akzent);padding:12px}
 .beat-kurz{display:flex;gap:.4em;align-items:center;margin:.25em 0}.beat-kurz>span,.beat-kurz>input{flex:1}.beat-kurz .knopf{margin:0;padding:.2em .6em}
 </style>
@@ -2314,7 +2317,9 @@ function kulZeile(k,e={}){
   for(const x of kulFelder[k]){
     const label=document.createElement('label'), input=document.createElement('input');
     label.textContent=labels[x]+(kulFelder[k].indexOf(x)<2?' *':'');
-    input.name=x;input.value=e[x]||'';label.append(input);row.append(label);
+    const de=document.createElement('span');de.className='kulDe';
+    input.name=x;input.value=e[x]||'';label.append(input,de);row.append(label);
+    input.addEventListener('input',()=>{de.textContent='';});input.addEventListener('change',kulDeutsch);
   }
   const b=document.createElement('button');b.className='knopf zweit klein';b.textContent='✕';
   b.title=uiText('Zeile entfernen','Remove row');
@@ -2332,6 +2337,17 @@ function kulLaden(d){
   $('kulInfo').textContent='';
   kulQuellen();
 }
+// Deutsche Lesehilfe unter den englischen Angaben. Maestro bekommt weiter das Feld selbst.
+async function kulDeutsch(){
+  if(SPRACHE==='en')return;
+  const felder=[...document.querySelectorAll('.kulZeile input')].filter(i=>i.value.trim()&&!i.nextElementSibling.textContent);
+  if(!felder.length)return;
+  try{
+    const {deutsch}=await api('/api/deutsch',{texte:felder.map(i=>i.value.trim())});
+    for(const i of felder){const de=deutsch[i.value.trim()];if(de)i.nextElementSibling.textContent='Deutsch: '+de;}
+  }catch{}
+}
+new IntersectionObserver(e=>{if(e.some(x=>x.isIntersecting))kulDeutsch();}).observe($('kulortsplan'));
 function kulQuellen(){
   const bilder=Object.keys(GEWAEHLT).filter(p=>GEWAEHLT[p].rolle==='scene');
   const sel=$('kulBildwahl'), vorher=sel.value;
@@ -2374,7 +2390,7 @@ async function kulAktion(aktion){
       if(!neu)throw Error(uiText('Keine neuen festen Elemente gefunden.','No new fixed elements found.'));
       if(!kulBild)kulBild=aktion==='image'?bild:r.ortsplan_bild||'';
     }
-    kulQuellen();projGeaendert();
+    kulQuellen();projGeaendert();kulDeutsch();
     info.textContent=uiText('Bitte die Einträge prüfen.','Please review the entries.');
   }catch(e){info.textContent=e.message;}
 }
