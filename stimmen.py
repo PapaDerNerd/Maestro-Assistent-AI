@@ -11,6 +11,7 @@ import itertools
 import json
 import re
 import subprocess
+import tempfile
 import time
 from pathlib import Path
 
@@ -212,6 +213,46 @@ def abschnitte(zeilen: list[dict], dauer: float) -> list[tuple[float, float, str
     return aus
 
 
+def inseln(werte: list[float], luecke: float = .24) -> list[tuple[int, int]]:
+    """Zusammenhängende laute Stellen [(von, bis)] in Messpunkten."""
+    if not werte:
+        return []
+    schwelle, aus = max(.012, sorted(werte)[int(len(werte) * .9)] * .12), []
+    for i, w in enumerate(werte):
+        if w <= schwelle:
+            continue
+        if aus and (i - aus[-1][1]) * RASTER < luecke:
+            aus[-1] = (aus[-1][0], i + 1)
+        else:
+            aus.append((i, i + 1))
+    return aus
+
+
+def lautstaerke(vorher: list[float], nachher: list[float]) -> str:
+    """Ausdruck für den Filter „volume“: Jede laute Stelle wird wieder so laut wie im Original.
+    Revoice liefert die Stimmen leiser, im Batman-Film 12 bis 19 dB, je Zeile verschieden (23.12.2026)."""
+    n = min(len(vorher), len(nachher))
+
+    def kraft(w, a, b):
+        return (sum(x * x for x in w[a:b]) / max(1, b - a)) ** .5
+
+    def faktor(a, b):
+        return min(12.0, max(.5, kraft(vorher, a, b) / max(1e-5, kraft(nachher, a, b))))
+    stellen = inseln(vorher[:n])
+    if not stellen:
+        return "1"
+    # Dazwischen nur leicht anheben, sonst rauscht es
+    grund = min(2.0, min(faktor(a, b) for a, b in stellen))
+    teile, davor = [f"{grund:.3f}"], 0
+    for i, (a, b) in enumerate(stellen):
+        # Die Grenzen liegen in der Pause, höchstens 0,12 s neben der Stelle
+        danach = stellen[i + 1][0] if i + 1 < len(stellen) else n
+        von, bis = max((davor + a) / 2, a - 6), min((b + danach) / 2, b + 6)
+        teile.append(f"between(t,{von * RASTER:.3f},{bis * RASTER - .001:.3f})*{faktor(a, b) - grund:.3f}")
+        davor = b
+    return "+".join(teile)
+
+
 def mischen(ffmpeg: str, film: Path, stimmen: dict[str, Path], teile: list[tuple[float, float, str]], ziel: Path) -> None:
     eingang = [film, *stimmen.values()]
     nr = {"": 0, **{n: i + 1 for i, n in enumerate(stimmen)}}
@@ -222,12 +263,26 @@ def mischen(ffmpeg: str, film: Path, stimmen: dict[str, Path], teile: list[tuple
         f.append(f"[{nr[name]}:a:0]aresample=48000,aformat=sample_fmts=fltp:channel_layouts=stereo,apad,"
                  f"atrim={a:.3f}:{b:.3f},asetpts=PTS-STARTPTS{blenden}[s{i}]")
     f.append("".join(f"[s{i}]" for i in range(len(teile))) + f"concat=n={len(teile)}:v=0:a=1[a]")
-    befehl = [ffmpeg, "-hide_banner", "-v", "error", "-y"]
+    befehl = []
     for e in eingang:
         befehl += ["-i", str(e)]
-    befehl += ["-filter_complex", ";".join(f), "-map", "0:v:0", "-map", "[a]", "-c:v", "copy", "-c:a", "aac", "-b:a", "256k",
-               "-movflags", "+faststart", str(ziel)]
-    r = subprocess.run(befehl, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=900)
+    with tempfile.TemporaryDirectory() as t:
+        roh = Path(t) / "roh.wav"
+        _ffmpeg(ffmpeg, [*befehl, "-filter_complex", ";".join(f), "-map", "[a]", "-c:a", "pcm_f32le", str(roh)], roh)
+        gleich_laut(ffmpeg, film, roh, ziel)
+
+
+def gleich_laut(ffmpeg: str, film: Path, ton: Path, ziel: Path) -> None:
+    """Bild aus „film“, Ton aus „ton“, so laut wie der Ton von „film“."""
+    v = lautstaerke(pegel(ffmpeg, film), pegel(ffmpeg, ton))
+    _ffmpeg(ffmpeg, ["-i", str(film), "-i", str(ton), "-filter_complex",
+                     f"[1:a:0]asetnsamples=n=240,volume='{v}':eval=frame,alimiter=limit=0.95:level=0[a]", "-map", "0:v:0", "-map", "[a]",
+                     "-c:v", "copy", "-c:a", "aac", "-b:a", "256k", "-ar", "48000", "-movflags", "+faststart", str(ziel)], ziel)
+
+
+def _ffmpeg(ffmpeg: str, befehl: list[str], ziel: Path) -> None:
+    r = subprocess.run([ffmpeg, "-hide_banner", "-v", "error", "-y", *befehl], capture_output=True, text=True,
+                       encoding="utf-8", errors="replace", timeout=900)
     if r.returncode or not ziel.is_file():
         raise MaestroFehler(_msg("Der Ton ließ sich nicht zusammensetzen: ", "Could not assemble the audio: ") + (r.stderr or "")[-300:])
 

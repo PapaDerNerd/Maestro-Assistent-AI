@@ -107,6 +107,16 @@ class AngleichenTest(unittest.TestCase):
         self.assertEqual(stimmen.quelle(self.p), "film.mp4")   # nicht die schon getauschte Fassung
         self.assertEqual(stimmen.vorschlag(self.p)["fertig"], ziel.name)
 
+    def test_leise_stimmen_werden_wieder_laut(self):
+        toene(self.o / "leise.wav", [(.3, 1.3, 300), (2.3, 3.7, 300)], 6, bild=False)
+        subprocess.run([FF, "-v", "error", "-y", "-i", str(self.o / "leise.wav"), "-af", "volume='if(lt(t,1.8),0.1,0.3)':eval=frame",
+                        str(self.o / "l2.wav")], check=True)
+        stimmen.gleich_laut(FF, self.o / "film.mp4", self.o / "l2.wav", self.o / "laut.mp4")
+        soll, ist = (stimmen.pegel(FF, self.o / n) for n in ("film.mp4", "laut.mp4"))
+        for a, b in ((20, 60), (120, 180)):
+            self.assertAlmostEqual(sum(ist[a:b]) / sum(soll[a:b]), 1, delta=.12)
+        self.assertLess(max(ist[75:105]), .01)   # die Pause bleibt still
+
     def test_grenze_aendern_rendert_nicht_neu(self):
         self.lauf()
         ziel = self.lauf([0, 3, 4])

@@ -91,8 +91,13 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Reihenfolge der Sprecher aus den Prompts, Clipgrenzen aus den Fenstern, Wechsel im Clip aus Pausenlänge und Textlänge. Am echten Film findet das den Wechsel bei 3,76 s richtig. Der Nutzer kann Zeiten ändern, danach wird nur neu gemischt.
 - Verworfen: Revoice-Modus `two` (ordnet Sprecher nach automatischer Erkennung zu, die bei wechselnden Stimmen nicht passt).
 
+## B7: Lautstärke nach dem Angleichen
+
+- B6z mit echtem Maestro bestätigt (23.12.2026, „klingt super“). Revoice liefert den Ton aber leiser: Geräusche rund 5 dB, Stimmen 6 bis 19 dB, der ganze Film -21,6 statt -10,6 LUFS.
+- `stimmen.lautstaerke()` hebt jede laute Stelle wieder auf das Maß des Originals, danach Begrenzer. Am echten Film: -11,4 LUFS.
+- Stimmproben: Revoice nutzt höchstens die ersten 25 s und reinigt sie nicht (`voice_clone._load_reference_voice`). H3 teilt sich 15 s für alle Stimmen eines Clips.
+
 ## Offen
-- B6z mit echtem Maestro: Download der SeedVC-Modelle, Dauer auf 8 GB, Klang und Mundbewegung.
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.
 - `stimmtext` ist noch nicht mit echtem Ollama geprüft.
