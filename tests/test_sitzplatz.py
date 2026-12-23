@@ -72,6 +72,13 @@ class CafeTest(unittest.TestCase):
         self.assertEqual(requisiten.noch_draussen(p, 1, 1), set())
         self.assertEqual(k.neuer_platz("Tom walks toward the table", "Tom"), "Tom stands at the table")
 
+    def test_nur_ein_auftritt(self):
+        vor = ["The camera stays steady", "Marie sits at the table", "Bernd steps into the frame", "Bernd walks toward the table"]
+        self.assertEqual(requisiten.auftritt_klaeren(vor, {"Bernd"}, ["Marie"]), [
+            "The camera stays steady", "At first only Marie is in the picture", "Marie sits at the table",
+            "Bernd steps into the frame from the right side", "Bernd walks toward the table"])
+        self.assertIn("Bernd steps into the frame from the left", requisiten.auftritt_klaeren(["Bernd steps into the frame from the left"], {"Bernd"}, []))
+
     def test_ausschnitt(self):
         self.assertTrue(requisiten.sitzt_und_steht(["Marie sits at the table", "Bernd stands at the window"]))
         self.assertFalse(requisiten.sitzt_und_steht(["Marie sits at the table", "Bernd sits opposite Marie"]))

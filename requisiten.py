@@ -185,6 +185,23 @@ def noch_draussen(p,nr,takt):
     return aus
 
 
+def auftritt_klaeren(vor,draussen,sichtbar):
+    """Genau ein Auftritt von genau einer Seite. Ohne das zeigte H3 Onkel Bernd im Café doppelt (23.12.2026)."""
+    aus=[]
+    for satz in vor:
+        for n in draussen:
+            m=re.fullmatch(re.escape(n)+r" (?:enters|(?:\w+) (?:in|into)) ?(?:the )?(?:frame|picture|image|shot|view|scene)?",satz)
+            if m:
+                seite="left" if any(re.search(r"(?<!\w)"+re.escape(n)+r" is on the left side",s) for s in vor) else "right"
+                satz+=f" from the {seite} side"
+        aus.append(satz)
+    if sichtbar:
+        # Vor dem ersten Satz über eine sichtbare Figur, nach Ausschnitt und Kamera
+        i=next((k for k,s in enumerate(aus) if any(s.startswith(n+" ") for n in sichtbar)),len(aus))
+        aus.insert(i,"At first only "+" and ".join(sichtbar)+(" is" if len(sichtbar)==1 else " are")+" in the picture")
+    return aus
+
+
 def sitzt_und_steht(saetze):
     text=" ".join(saetze)
     return bool(re.search(r"\b(?:sits|is seated)\b",text) and re.search(r"\bstands\b",text))
@@ -442,6 +459,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             a,b=planer.namen(p)
             x["position"]={a:"is in the foreground",b:"is slightly further back"}
         import dialogplan,regieliste
+        draussen=set()
         if p.get("beats"):
             weg=regieliste.abwesend(x["anfang"])|regieliste.verlagert(x["anfang"])
             figuren=[n for n in dict.fromkeys([t["dialog"]["name"] for t in takte if t["dialog"]]+planer.namen(p)) if n.casefold() not in weg]
@@ -529,6 +547,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
         regie=dynamik.takt(p,x)
         if p.get("beats"):
             aktion,nach,ende=regieliste.montage(p,gruppe,obj,i==0)
+            if i and not fest:   # nach einem Schnitt sagt nur der neue Platz, wo eine Figur jetzt ist
+                anfang=(gruppe.get("vorher") or [x])[0]["anfang"]
+                aktion=[v for (_,k),v in anfang.items() if k=="position" and v and v not in aktion]+aktion
             teile,vorlauf,folge=[],[],[]
         else:
             aktion,ende=zustand(x)
@@ -696,6 +717,8 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             else:
                 schluss=[s for s in position if not any(s.casefold().startswith(n+" ") for n in weg)]+[
                     s for s in ende if s.split()[0].casefold() not in regieliste.abwesend(zustand_am_ende)] or ["The scene remains steady"]
+        if draussen:
+            vor=auftritt_klaeren(vor,draussen,[n for n in figuren if n not in draussen] if i==0 else [])
         beschreibung = ". ".join(vor)+"."
         if schluss:
             beschreibung += " Final state: "+", ".join(schluss)+"."

@@ -132,6 +132,11 @@ zwei Handlungen fehlten, Bruchstücke wie „Above her head.“ und ein deutsche
 - Ist der Ordner nicht erreichbar, startet das Programm nicht. Sonst entstünden zwei Datenstände.
 - Sicherungen vor Updates enthalten den Datenordner. `logs`, `sicherungen` und `whisper-env` bleiben im Programmordner.
 
+## B14: genau ein Auftritt
+
+- Café-Render mit B11 (Seed 730481966): Dialog und Hinsetzen stimmen, aber Onkel_Bernd ist durchgehend doppelt. Der Prompt nannte ihn „in the foreground“ und ließ ihn danach „steps into the frame“. Der Satz „appear exactly once“ verhindert das nicht.
+- B12 lässt den Platz bis zum Auftritt weg. B14 ergänzt „At first only … is in the picture“ und eine Seite für den Auftritt, wenn das Drehbuch keine nennt.
+
 ## Offen
 
 - B6u über Agent Access gerendert (Seed 940076495): Startbild richtig, Handlung fehlt, ab 4,7 s fremde Person. Ursache: Maestro teilt Prompts mit Absätzen im Startbild-Weg an Zeilenumbrüchen und nahm nur die erste Zeile (`wgp.py`, `multi_prompts_gen_type`). B6v sendet `multi_prompts_gen_type: 2` und prüft den Wert vor der Freigabe. Bestätigt mit Seed 463016900: Ablauf vollständig, Joker bleibt auf dem Steg, echte Winde, Batman am Ende allein. Schwach: Das Seil erscheint schon im Konfetti, ein gelber Kasten taucht rechts auf.
