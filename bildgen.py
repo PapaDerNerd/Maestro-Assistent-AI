@@ -68,7 +68,8 @@ def _lauf(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, me
         workflow = "image.edit" if quelle else "image.generate"
         ZUSTAND.update(status="kontext", meldung="Maestro wählt das Bildmodell …")
         try:
-            kontext = mcp.aufruf("get_creation_context", {"body": {"workflow": workflow, "brief": prompt, "references": refs}})
+            kontext = mcp.aufruf("get_creation_context", {"body": {"workflow": workflow, "brief": prompt, "references": refs,
+                                                                        **({"params": planer.bildvorlagen()} if refs else {})}})
         except MaestroFehler as e:
             raise MaestroFehler((f"Maestro kann gerade keine Bilder bearbeiten (ist ein Bildmodell wie FLUX.2 Klein in Maestro installiert?): {str(e)[:300]}"
                                  if quelle else

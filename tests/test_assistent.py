@@ -1559,7 +1559,7 @@ class BildBearbeitenTest(Basis):
         self.assertNotIn("Full body visible", anw)
         body = [x for n, x in self.maestro.aufrufe if n == "get_creation_context"][0]["body"]
         self.assertEqual(body["resolution"], "1024x688")
-        self.assertEqual(body["params"]["image_prompt_type"], "KI", "Ohne KI ignoriert FLUX das Ausgangsbild")
+        self.assertEqual(body["params"]["video_prompt_type"], "KI", "Ohne KI ignoriert FLUX das Ausgangsbild")
 
 
 class Maestro43Test(Basis):

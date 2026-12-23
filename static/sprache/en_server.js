@@ -563,7 +563,9 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Bitte in den Einstellungen bestätigen.": "Please confirm in the settings.",
 "Der Ort wechselt nach draußen. Dafür braucht der Film mindestens zwei Clips. Bitte den Film länger machen, zum Beispiel 24 Sekunden.": "The location changes to the outside. The film needs at least two clips for that. Please make it longer, for example 24 seconds.",
 "Dieser Clip spielt draußen. Bitte beim Freigeben „Nahtlos“ wählen. Sonst schickt Maestro das Ortsbild von drinnen auch hier mit.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.",
-"This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here."
+"This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.",
+"Ollama hat sich verlaufen, neuer Versuch …": "Ollama lost its way, trying again …",
+"Ollama fand keine brauchbare Antwort. Das Konzept entsteht aus dem Drehbuch. Bitte Plätze und Gegenstände kurz prüfen.": "Ollama found no usable answer. The concept is built from the script. Please check positions and objects."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
