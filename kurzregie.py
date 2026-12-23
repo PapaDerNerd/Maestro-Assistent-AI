@@ -15,7 +15,7 @@ import steckbrief
 # Teilsatz beginnt mit einem Verb ("wühlt in …") – ohne Wortartenerkennung an Endung und Ausnahmen erkannt.
 KEIN_VERB = set("nicht mit dort jetzt selbst fast fest weit laut seit sonst leicht sanft bereits zuletzt erst bunt alt kalt "
                 "nackt rechts gut echt direkt schlecht spät breit bereit tot rot mitsamt samt somit damit womit "
-                "with without that what out it but not left right about front shut".split())
+                "ernst with without that what out it but not left right about front shut".split())
 VERB = r"(?:\w{2,}(?:t|st)|\w{3,}s)"
 SCHEITERN = re.compile(r"\b(?:klappt|funktioniert|gelingt|geht|schafft|works?|succeeds?)\b[^.!?]*\b(?:nicht|not)\b|"
                        r"\b(?:nicht|not|n't)\b[^.!?]*\b(?:klappt|funktioniert|gelingt|geht|schafft|work|succeed)|"
@@ -76,7 +76,13 @@ def teilsaetze(text, namen=()):
     """'Tom schaut hin, wühlt in der Tasche und lacht.' -> drei Teilsätze. Reine Aufzählungen bleiben zusammen."""
     aus = []
     personen = [n for n in namen if n]
+    saetze = []
     for satz in re.split(r"(?<=[.!?;])\s+|\n+", (text or "").strip()):
+        # "Alte Bibliothek, Tom und Mia tanzen": Der Ort gehört nicht zur Handlung des Paars
+        wer = "|".join(re.escape(n) for n in personen)
+        m = re.match(rf"([^,.;]{{3,80}}),\s+(?=(?:{wer})\s+(?:und|and)\s+(?:{wer})\s)", satz) if len(personen) > 1 else None
+        saetze += [m[1], satz[m.end():]] if m and not any(_verb(w) or w in personen for w in m[1].split()[1:]) and m[1] not in personen else [satz]
+    for satz in saetze:
         satz = satz.strip(" .;")
         if not satz:
             continue
@@ -208,7 +214,8 @@ def _nur_ort(teil, namen=()):
     if gast_steht(teil, namen):
         return False
     woerter = teil.split()
-    if re.search(r"\b(?:steht|stehen|stands?|gets?)\b.*\b(?:auf|up)$", teil, re.I):   # "steht auf" ist eine Bewegung
+    # "steht auf" und "bleibt plötzlich stehen" sind Bewegungen, "bleibt allein in der Gasse stehen" nicht
+    if re.search(r"\b(?:steht|stehen|stands?|gets?)\b.*\b(?:auf|up)$|\bbleib(?:t|en) (?:plötzlich|abrupt|erschrocken|sofort|ruckartig) stehen$", teil, re.I):
         return False
     if _mehrere(teil, namen) and not RUHE.search(teil) and any(_plural(w) for w in woerter[1:6]):
         return False

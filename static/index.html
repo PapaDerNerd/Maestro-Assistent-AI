@@ -368,6 +368,8 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #nahtDialog{box-sizing:border-box;width:min(820px,94vw);max-height:92vh;overflow:auto;padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 20px 70px #0006}
 #nahtTitel,#nahtInfo{text-align:center}
+#profiSpeichern:not([hidden]){display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:8px 22px 0}
+#profiSpeichern .knopf{margin:0}
 #startbildBox{margin:12px 0;padding:12px 16px;border:1px solid var(--rand);border-radius:12px}
 #startbildBox h3{margin:0 0 6px}
 #startbildErgebnis{margin:12px 0 0}
@@ -452,6 +454,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   <button data-seite="einstellungen">Einstellungen</button>
   <button data-seite="hilfe">Hilfe</button>
 </nav>
+<div id="profiSpeichern" hidden><button type="button" class="knopf zweit" id="profiSpeichernKnopf"></button> <span class="hinweis" id="profiSpeichernInfo" role="status" aria-live="polite"></span></div>
 <main>
 
 <dialog id="zuschnittDialog" class="karte" style="max-width:min(92vw,520px)">
@@ -552,6 +555,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
         <select id="vorlage" style="width:auto"><option value="">📋 Vorlage einfügen …</option>
           <option value="dialog">Zwei Figuren im Gespräch</option><option value="action">Action / Verfolgung (ohne Dialog)</option>
           <option value="werbung">Werbespot mit Slogan</option></select>
+        <button type="button" class="knopf zweit" style="margin:0" id="zufallKnopf"></button>
         <button class="knopf zweit" style="margin:0" id="umschreibKnopf">✨ Text ins Drehbuch-Format umschreiben</button>
         <label style="display:inline;margin:0"><input type="checkbox" id="erfinden"> KI darf Dialoge vorschlagen</label>
         <button class="knopf zweit" style="margin:0;display:none" id="rueckKnopf">↶ Rückgängig</button>
@@ -1519,6 +1523,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <script src="/static/lernzeit.js"></script>
 <script src="/static/kette.js"></script>
 <script src="/static/startbild.js"></script>
+<script src="/static/zufall.js"></script>
 <script src="/static/stimmen.js"></script>
 <script src="/static/datenordner.js"></script>
 <script src="/static/arbeit.js"></script>
@@ -5698,6 +5703,7 @@ document.addEventListener('keydown', e => {
   if (seite === 'einstellungen') { e.preventDefault(); $('cfgSpeichernKnopf').click(); }
   else if (seite === 'easy') { e.preventDefault(); $('easySpeichern').click(); }
   else if (seite === 'projekt') { e.preventDefault(); $('speichernKnopf').click(); }
+  else if (['pruefung','freigabe','render'].includes(seite)) { e.preventDefault(); $('profiSpeichernKnopf').click(); }
 });
 
 // Status-Anzeigen (Einstellungen, Freigabe-Leiste, Live-Karte)
@@ -6140,7 +6146,7 @@ document.addEventListener('input',e=>{
 });
 renderKnopfPruefen();
 kulStart();
-configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(kulQuellen).then(darstellerLaden)
+configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(kulQuellen).then(darstellerLaden).then(() => zufall.start())
   .then(standHolen).then(() => { let m = 'easy'; try { m = localStorage.getItem('uiModus') || 'easy'; } catch(e) {}
     if (m === 'easy' && document.querySelector('nav button.aktiv')?.dataset.seite === 'projekt') easyBetreten(); })
   .catch(e => $('fehler').textContent = e.message);

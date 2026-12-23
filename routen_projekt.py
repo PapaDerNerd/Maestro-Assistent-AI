@@ -117,6 +117,10 @@ def get(h, url):
 
 
 def post(h, url, body):
+    if url.path == "/api/zufall":   # kleines Test-Drehbuch, ohne KI
+        import zufall
+        namen = body.get("figuren") if isinstance(body.get("figuren"), list) else []
+        return h._json(zufall.wuerfeln([str(n) for n in namen], str(body.get("ort") or ""), body.get("sprache") == "en", str(body.get("zuletzt") or "")))
     if url.path == "/api/deutsch":   # deutsche Lesehilfe zu englischen Angaben
         texte = body.get("texte") if isinstance(body.get("texte"), list) else []
         # Während eines Renders oder einer Aufgabe gehört der Grafikspeicher Maestro
