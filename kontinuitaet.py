@@ -236,6 +236,13 @@ def bericht(p, nr, text, vorher="", de=""):
                     if re.search(r"\b"+re.escape(name)+r" (?:then )?lifts "+re.escape(ding)+r"\b",aktion,re.I) and len(WECHSEL.findall(aktion))==1:
                         ende = name+" holds "+ding
         zwischen=p.get("beats") and j+1<len(marken) and marken[j+1][0].startswith("At ")
+        if zwischen and not j:
+            # Der Anfang des Clips nennt den Besitzer schon und nichts wechselt: Das ist auch der Endzustand dieses Takts.
+            for k,halter in erwartet.items():
+                o=obj.get(k)
+                if (o and o.en and not o.genannt(ende) and re.search(re.escape(halter+" holds the single "+o.farbe+o.en)+r"\b",aktion,re.I)
+                        and not any(o.genannt(s) and WECHSEL.search(s) for s in aktion.split("."))):
+                    ende=", ".join(filter(None,[ende,halter+" holds the single "+o.farbe+o.en]))
         if zwischen and j and j<len(soll):
             # Nur nachgewiesenen unveränderten Besitz aus dem vorigen Takt übernehmen.
             for k,halter in erwartet.items():
@@ -270,7 +277,7 @@ def bericht(p, nr, text, vorher="", de=""):
             for k in ("bench","chair","stool","table","sofa","bottle","phone","guitar","book","bag","gift","lantern","plate"):
                 if k=="chair" and re.search(r"\b(?:setzt|setzen|sitzt|sitzen|sits?|sitting)\b",basis,re.I):
                     continue   # wer sich setzt, braucht einen Stuhl
-                if wort(k).search(teil) and not wort(k).search(basis):
+                if wort(k).search(teil) and not wort(k).search(basis) and not any(wort(k).search(o.en or "") for o in obj.values()):
                     hinweis(i,wort(k).search(teil)[0],DINGE[k][0]+" ohne Beleg in Drehbuch oder Referenzen.",
                             k.capitalize()+" not mentioned in the script or references.")
         bewegungen += len(KAMERA.findall(aktion))

@@ -39,3 +39,9 @@
 - Startbild: Häkchen „Gäste vom Ortsbild behalten“ (nur Vorschau).
 - „grün“ statt „gruen“ in der Freigabe, Knöpfe in Easy-Schritt 1 in einer Reihe.
 - Offen: Antworten echter Chats auf alle vier Aufträge, Gäste-Häkchen mit echtem Maestro.
+
+## Test G
+
+- Film „Weihnachten im Loft“ (24.12.2026, 2.3.1, 3 Clips nahtlos ohne Pause, 960x544, 21 Minuten, Seeds 739573895 / 513026234 / 946614473): Figuren, Box, Übergabe und Übergänge stimmen. Abweichungen: Kamera rückt trotz „locked-off“ näher, dadurch ist der Baum links außerhalb und taucht am Ende rechts neu auf. Ab ca. 15 s helle Lampen im Fenster.
+- `regieliste.wechsel`: Auftritt vor „holds“ bleibt. `steckbrief.moebel_alle`: eigener Tisch im Ortsplan. `/api/plan` bekommt `requisit_namen` aus dem Formular. `kontinuitaet`: Besitzer am Clipanfang zählt als Endzustand des ersten Takts, kein Hinweis „Geschenk ohne Beleg“ bei bekannter Requisite.
+- Offen: Festes Ortselement, das im Bild nicht mehr zu sehen ist, am Clipende nicht mehr ansehen lassen.

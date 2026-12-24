@@ -914,7 +914,11 @@ def moebel_alle(prompts: list[dict], projekt: dict) -> list[str]:
     """Feste Sitzmoebel in alle Clips setzen, deren Ort den Anker (Tisch) hat. Rueckgabe: eingesetzte Saetze."""
     ortsliste = orte(projekt)
     texte = [_moebel_weg(p.get("video_prompt", "")) for p in prompts]
-    saetze = [satz for anker, muster, satz in MOEBEL_FEST if any(muster.search(t) for t in texte)]
+    # Stehen Tisch und Stühle schon im Ortsplan, ist alles gesagt. Ein "long dark wooden table" wäre dann ein zweiter Tisch.
+    fest = "; ".join([*ortsliste.values(), *(f"{e.get('ding', '')} {e.get('lage', '')}" for e in projekt.get("ortsplan") or [] if isinstance(e, dict))])
+    eigener = re.search(r"\btables?\b", fest, re.I)
+    saetze = [satz.replace("the long dark wooden table", "the table") if eigener else satz for anker, muster, satz in MOEBEL_FEST
+              if any(muster.search(t) for t in texte) and not muster.search(fest)]
     if not saetze:
         for p, t in zip(prompts, texte):
             p["video_prompt"] = t

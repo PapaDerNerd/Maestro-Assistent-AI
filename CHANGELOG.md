@@ -14,6 +14,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Ortsplan aus dem Ortsbild: Listen begrenzt, Doppeltes entfernt, zweiter Versuch bei unbrauchbarer Antwort.
 - Externe KI-Chats helfen jetzt an vier weiteren Stellen, alles freiwillig und zum Kopieren: Song anhören, Drehbuch prüfen, Ortsbild lesen und den fertigen Plan vor dem Rendern gegenlesen. Übernommen wird nur, was du anklickst.
 - Startbild: Mit einem Häkchen bleiben die Gäste vom Ortsbild im Bild.
+- Beim Weihnachtsfilm gefunden und behoben: Auftritte mit einem Gegenstand in der Hand gehen nicht mehr verloren, kein falscher zweiter Tisch, und englische Gegenstandsnamen bleiben beim Planen erhalten.
 
 ## 2.3.1 (23.12.2026)
 

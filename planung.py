@@ -521,7 +521,7 @@ def kopierauftraege(projekt,ziel):
 
 def plan_erstellen(eingabe: dict) -> None:
     if eingabe.get("name") and eingabe.get("name")==AKTUELL.get("name"):
-        eingabe["requisit_namen"]=dict(AKTUELL.get("requisit_namen") or {})
+        eingabe["requisit_namen"]={**(AKTUELL.get("requisit_namen") or {}), **(eingabe.get("requisit_namen") or {})}
     AKTUELL.clear()
     AKTUELL.update(eingabe)
     projekt = AKTUELL

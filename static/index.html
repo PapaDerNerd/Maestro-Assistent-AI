@@ -2850,7 +2850,7 @@ $('planKnopf').onclick = async () => {
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
-    Object.assign(daten, {...beatDaten(),dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
+    Object.assign(daten, {...beatDaten(),requisit_namen:Object.fromEntries(Object.entries(beatProps||{}).filter(([,en])=>en)),dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
     if (!daten.briefing.trim() && !daten.szenen.trim()) { $('fehler').textContent = 'Bitte Story oder Szenen beschreiben.'; return; }
   } else {
     Object.assign(daten, {song:$('song').value, name:$('name').value || name($('song').value).replace(/\.[^.]+$/,''),

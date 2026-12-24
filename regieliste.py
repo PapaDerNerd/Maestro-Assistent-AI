@@ -67,6 +67,10 @@ def wechsel(a,obj,namen):
         detail=re.search(r"\b(?:with|in) (?:his|her|their) (?:left|right) hand\b",text)
         if detail:
             s+=" "+detail[0]
+        # "kommt von rechts ins Bild und hält …": Der Auftritt davor darf nicht verloren gehen.
+        vorweg=re.match(r"(.+?)(?:,? and|,? while|,)\s+(?:"+VERBEN[art]+r"|holding|carrying|taking|lifting|raising)\b",text,re.I)
+        if vorweg and re.match(re.escape(von)+r" \w+",vorweg[1]) and not o.genannt(vorweg[1]):
+            s=vorweg[1].strip(" ,.")+". "+s
     return k,art,von,ziel,s
 
 
