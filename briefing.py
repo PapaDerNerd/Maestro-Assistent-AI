@@ -48,6 +48,9 @@ def _daten_text(d: dict) -> str:
     import stil
     if stil.briefing_text(d):   # v1.33.0
         teile.append(stil.briefing_text(d))
+    if d.get("videoart") == "buehne" and not film:
+        teile.append("VIDEOART: BÜHNENAUFTRITT. Die Figur performt den ganzen Song live auf der Bühne vor Gästen. Keine Geschichte aus dem Songtext, "
+                     "kein anderer Ort, keine Getränke in der Hand. Der Text gibt nur die Stimmung vor. Beschreibe Bühne, Licht, Ausstrahlung und Publikum.")
     if figuren:
         teile.append("FIGUREN (Referenzbilder vorhanden):\n" + "\n".join(figuren))
     if orte:

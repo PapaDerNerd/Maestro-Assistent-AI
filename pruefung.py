@@ -498,7 +498,8 @@ def fluss(prompt: str) -> list[dict]:
     """v1.27.0: Fliesst der Clip aus dem vorigen? Ausschnitt-Sprung (>= 2 Stufen) und abgerissene Bewegung (gelb)."""
     import steckbrief as sb
     start, shot1 = _start_und_shot1(prompt)
-    if start is None or SCHNITT_GEWOLLT.search(prompt or ""):
+    if start is None or SCHNITT_GEWOLLT.search(prompt or "") or re.match(
+            r"\s*(?:Upright vertical portrait shot\.\s*)?(?:Hard )?cut:", shot1, re.I):   # hinter den festen Sätzen
         return []
     aus = []
     m = re.search(re.escape(sb.MARKE_AUSSCHNITT) + r" ([\w -]+?)\s*$", start)
@@ -718,7 +719,7 @@ def personen_ersetzen(prompt: str, nebenfiguren: dict | None) -> tuple[str, list
         name = gruppen[0]
 
         def ersetzen(m):
-            if verneint(m.string, m.start()):
+            if verneint(m.string, m.start()) or re.search(rf"(?<!\w){re.escape(name)}$", m.string[:m.end()], re.I):   # „Stage Guests“ ist schon der Name
                 return m.group(0)
             aenderungen.append({"regel": "person", "alt": m.group(0).strip(), "neu": name})
             return name

@@ -267,7 +267,8 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
         if neu:
             melden("Nebenfiguren bekommen ein festes Aussehen: " + ", ".join(neu)
                    + " (änderbar auf Seite 2 unter „Nebenfiguren“).")
-    if not projekt.get("kulisse_fest") and not projekt.get("gegenstaende_abgelehnt"):   # v1.29.0: Statuen fest; v1.30.0: auch Baeume/Brunnen, neue dazu
+    import buehne
+    if not projekt.get("kulisse_fest") and not projekt.get("gegenstaende_abgelehnt") and not buehne.aktiv(projekt):   # das Instrument ist beweglich   # v1.29.0: Statuen fest; v1.30.0: auch Baeume/Brunnen, neue dazu
         bekannt = {g.get("name") for g in projekt.get("gegenstaende") or []} | set(projekt.get("gegenstaende_entfernt") or [])
         def schon_da(g):   # v1.30.2: "the fir tree" ist schon als "the small fir tree" angelegt
             kurz = g["name"].lower().removeprefix("the ")
@@ -301,6 +302,8 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
     neben_auto = steckbrief.nebenfiguren(projekt)   # v1.35.0: sichere Korrekturen gleich beim Pruefen (ohne KI)
     geaendert_auto = []
     for i, p in enumerate(prompts):
+        if p.get("buehne"):
+            continue
         vor = prompts[i - 1].get("video_prompt", "") if i else ""
         erg = promptcheck.korrigieren(p.get("video_prompt", ""), ["person", "nebenfigur", "paar", "saetze"], None,
                                       planer.namen(projekt), nebenfiguren=neben_auto, vorher=vor, dauer=999)
@@ -586,6 +589,11 @@ def plan_erstellen(eingabe: dict) -> None:
         for w in projekt["zeitbudget"]:
             melden(w["text"])
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
+    import buehne
+    if buehne.aktiv(projekt):
+        for h in buehne.einrichten(projekt):
+            melden(h)
+        buehne.details_englisch(ollama(), projekt)
     if projekt.get("planer") in claude_bruecke.ZIELE:
         ziel = projekt["planer"]
         kopierauftraege(projekt,ziel)
@@ -625,6 +633,13 @@ def konzept_entwerfen(projekt: dict) -> None:
             melden(("Check actions manually: " if sprache.englisch() else "Handlungen manuell prüfen: ")+str(e))
             projekt["dynamik"]=dynamik.lesen(projekt,{})
         planer.projekt_speichern(projekt)
+        return
+    import buehne
+    if buehne.aktiv(projekt):   # v2.4.0: fester Ablauf nach Songabschnitt, ohne KI
+        projekt["konzept"] = buehne.konzept(projekt, projekt["fenster"])
+        projekt["status"] = "konzept_wartet"
+        planer.projekt_speichern(projekt)
+        melden("Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.")
         return
     if not ollama().erreichbar():
         raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
@@ -732,6 +747,17 @@ def prompts_schreiben(konzept_neu_daten) -> None:
     if konzept_neu_daten:
         projekt["konzept"] = konzept.requisiten(konzept.bereinigen(konzept_neu_daten, len(fenster)), projekt)
     projekt["_shot_infos"] = {i["nr"]: i for i in projekt.get("shot_infos") or []}
+    import buehne
+    if buehne.aktiv(projekt):
+        def ki(f, vorher, regeln):
+            melden(f"Clip {f['index']}: Idee geändert, die KI schreibt ihn neu ...")
+            if not ollama().erreichbar():
+                raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
+            with schutz.Lebenszeichen(melden, f"Prompt {f['index']}/{len(fenster)}"):
+                return planer.prompt_schreiben(ollama(), projekt.get("_kontext") or {}, dict(projekt, _buehne_regeln=regeln), f, vorher, len(fenster))
+        projekt["prompts"] = buehne.clip_prompts(projekt, fenster, ki)
+        _vorbereiten_sicher(projekt, projekt["prompts"])
+        return
     if not ollama().erreichbar():
         raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
     schutz.ollama_pruefen(ollama(), melden)

@@ -87,7 +87,7 @@ def hat_gesang(p):
 
 
 def mikro_relevant(p):
-    if hat_gesang(p) or any(b.get("mikro") in ("hand","staender") for b in p.get("bilder") or []):
+    if hat_gesang(p) or any(b.get("mikro") in ("hand","staender","buehne") for b in p.get("bilder") or []):
         return True
     text = [p.get("briefing"),p.get("szenen"),p.get("style")]
     text.extend(b.get(k) for b in p.get("bilder") or [] for k in ("beschreibung","steckbrief"))
@@ -715,6 +715,8 @@ def prompt_schreiben(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
                          + _k.als_text(projekt["konzept"])
                          + "\nIDEA FOR THIS SHOT (German, translate the idea into the prompt): "
                          + (_k.shot_idee(projekt["konzept"], fenster["index"]) or "-") + "\n")
+    if projekt.get("_buehne_regeln"):
+        konzept_block += projekt["_buehne_regeln"] + "\n"
     nutzer = f"""SONG / BRIEFING:
 {projekt['briefing']}
 MUSIC STYLE: {sz.get('style') or '-'}

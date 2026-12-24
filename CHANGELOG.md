@@ -17,6 +17,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Beim Weihnachtsfilm gefunden und behoben: Auftritte mit einem Gegenstand in der Hand gehen nicht mehr verloren, kein falscher zweiter Tisch, und englische Gegenstandsnamen bleiben beim Planen erhalten.
 - Hände-Prüfung: Spielt jemand Geige, Gitarre oder ein anderes Instrument, darf er nichts anderes in der Hand halten. Der Assistent erkennt das vor dem Rendern, stellt Glas oder Mikrofon ab und zeigt dir die Änderung. Das gilt auch für „Clip neu drehen“ und verhindert die dritte Hand.
 - Ein Gegenstand kann nicht mehr zugleich in der Hand und auf der Theke sein. Einzelne deutsche Wörter in englischen Prompts werden erkannt und übersetzt.
+- Musikvideo als Bühnenauftritt: In Schritt 1 wählst du „Bühnenauftritt vor Gästen“ statt einer Geschichte aus dem Songtext. Der Assistent plant Kamera, Licht und Gäste nach den Songabschnitten, auf Wunsch mit Instrument. Ein Briefing ist dafür nicht nötig.
 
 ## 2.3.1 (23.12.2026)
 

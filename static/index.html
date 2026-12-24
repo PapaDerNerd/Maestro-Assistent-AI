@@ -510,6 +510,20 @@ body.lokalEasy .chatHelfer{display:none}
       <label class="art"><span class="artkopf"><input type="radio" name="art" value="musikvideo" checked> 🎵 <b>Musikvideo</b></span><span class="hinweis">Bilder passend zu deinem Song, Schnitt im Takt</span></label>
       <label class="art"><span class="artkopf"><input type="radio" name="art" value="kurzfilm"> 🎬 <b>Kurzfilm</b></span><span class="hinweis">Eigene Story in Szenen, mit Ton und Geräuschen</span></label>
     </div>
+    <div id="feldVideoart" class="nur-musik">
+      <label>Was soll im Video passieren?</label>
+      <select id="videoart"><option value="geschichte">Geschichte aus dem Songtext</option><option value="buehne">Bühnenauftritt vor Gästen</option></select>
+      <div id="buehneFelder" hidden>
+        <p class="hinweis">Die Figur performt den ganzen Song auf der Bühne. Der Songtext bestimmt nur Lippenbewegung und Stimmung. Den Ablauf plant der Assistent selbst nach Songabschnitten. Am besten passt ein Ortsbild, das die Bühne von vorn zeigt.</p>
+        <div class="zeile">
+          <div><label>Instrument</label><select id="buehne_instrument"><option value="">keins, nur Gesang</option><option value="geige">Geige (in Instrumentalteilen)</option><option value="saxofon">Saxofon (in Instrumentalteilen)</option><option value="gitarre">Akustikgitarre (durchgehend)</option><option value="egitarre">E-Gitarre (durchgehend)</option><option value="banjo">Banjo (durchgehend)</option><option value="akkordeon">Akkordeon (durchgehend)</option></select></div>
+          <div><label>Gäste</label><select id="buehne_gaeste"><option value="unscharf">vor der Bühne, unscharf</option><option value="keine">keine Gäste</option></select></div>
+        </div>
+        <label>Besonderes auf der Bühne (optional)</label>
+        <input id="buehne_details" maxlength="200" placeholder="z. B. leichter Nebel, roter Vorhang im Hintergrund">
+        <p class="hinweis" id="buehneMikro"></p>
+      </div>
+    </div>
     <div class="zeile" id="projektBasis">
       <div id="feldName"><label>Projektname</label><input id="name" placeholder="z. B. Heut ist mir alles egal"></div>
       <div id="feldFormat"><label>Format</label><select id="format">
@@ -2318,7 +2332,7 @@ $('abschnittKnopf').onclick = async () => {
 $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); abschnitteZeigen(); $('abschnittInfo').textContent = ''; });
 
 // --- Projekt speichern / öffnen
-const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner',
+const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner','videoart','buehne_instrument','buehne_gaeste','buehne_details',
   'tk_vorspann','tk_vorspann_unter','tk_abspann','tk_abspann_unter','tk_stil','tk_hintergrund','tk_textfarbe','tk_dauer'];
 // Der Entwurf gehört zum Formular, auch wenn noch kein Maestro-Projekt existiert.
 const kulFelder = {ortsplan:['ding','lage'], gegenstaende:['name','aussehen','lage','haltung']};
@@ -2463,6 +2477,11 @@ async function formularSetzen(d){
   if (art) { art.checked = true; artUmschalten(); }
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
     if (el.type === 'checkbox') el.checked = !!d[f]; else el.value = d[f]; });
+  if (!d.videoart) $('videoart').value = 'geschichte';   // ältere Projekte
+  if (!d.buehne_gaeste) $('buehne_gaeste').value = 'unscharf';
+  if (d.buehne_instrument === undefined) $('buehne_instrument').value = '';
+  if (d.buehne_details === undefined) $('buehne_details').value = '';
+  artUmschalten();
   beatLaden(d);
   await aufloesungenLaden();
   if (d.aufloesung) $('aufloesung').value = d.aufloesung;
@@ -2478,7 +2497,7 @@ async function formularSetzen(d){
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','videoart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
@@ -2545,7 +2564,7 @@ function briefingDaten(){
   return { art: projektArt(), format:$('format').value, briefing:$('briefing').value,
     name: $('name').value || (film ? '' : name($('song').value || '').replace(/\.[^.]+$/,'')),
     liedtext: film ? '' : $('liedtext').value, style: film ? '' : $('style').value, szenen: film ? $('szenen').value : '',
-    figuren: bilder.filter(b => b.rolle === 'character'), orte: bilder.filter(b => !['character','object'].includes(b.rolle)),
+    ...buehneDaten(), figuren: bilder.filter(b => b.rolle === 'character'), orte: bilder.filter(b => !['character','object'].includes(b.rolle)),
     ...bau.daten(), stil: stilWert() };
 }
 let regieStand = '', regieProjekt = 0, regieAntwortStand='', regieZusatz='', regieVerlauf='';
@@ -2854,7 +2873,8 @@ $('planKnopf').onclick = async () => {
     if (!daten.briefing.trim() && !daten.szenen.trim()) { $('fehler').textContent = 'Bitte Story oder Szenen beschreiben.'; return; }
   } else {
     Object.assign(daten, {song:$('song').value, name:$('name').value || name($('song').value).replace(/\.[^.]+$/,''),
-      liedtext:$('liedtext').value, style:$('style').value, gesang:$('gesang').value});
+      liedtext:$('liedtext').value, style:$('style').value, gesang:$('gesang').value, ...buehneDaten()});
+    if (buehneAktiv() && !daten.briefing.trim()) daten.briefing = BUEHNE_BRIEFING;
     if (!daten.briefing.trim()) { $('fehler').textContent = 'Bitte ein kurzes Briefing schreiben.'; return; }
   }
   chatOptionen();
@@ -4101,7 +4121,22 @@ function artUmschalten(){
   $('briefingLabel').textContent = film ? 'Story: Worum geht es? Figuren, Ort, Stimmung, Look (gern auf Deutsch)' : 'Briefing: Stimmung, Story, Look, Ort (gern auf Deutsch)';
   $('briefing').placeholder = film ? 'z. B. Eine kurze Liebesgeschichte in einer Hamburger Hafenkneipe, warmes Licht, 80er-Jahre-Look.' : 'Wovon handelt der Song? Welche Stimmung, welche Orte, welcher Look? Was sollen die Figuren tun?';
   $('name').placeholder = film ? 'z. B. An der Bar' : 'z. B. Heut ist mir alles egal';
+  buehneZeigen();
   szenenInfo();
+}
+const BUEHNE_BRIEFING = 'Bühnenauftritt: Die Figur performt den ganzen Song live auf der Bühne. Keine Geschichte aus dem Songtext.';
+const buehneAktiv = () => projektArt() !== 'kurzfilm' && $('videoart').value === 'buehne';
+function buehneDaten(){
+  return buehneAktiv() ? {videoart:'buehne', buehne_instrument:$('buehne_instrument').value, buehne_gaeste:$('buehne_gaeste').value, buehne_details:$('buehne_details').value.trim()} : {};
+}
+function buehneZeigen(){
+  const an = buehneAktiv();
+  $('buehneFelder').hidden = !an;
+  $('buehneMikro').textContent = $('buehne_instrument').value
+    ? uiText('Gesungen wird am Mikrofonständer, damit beide Hände für das Instrument frei sind.','Vocals use a microphone stand so both hands are free for the instrument.')
+    : uiText('Gesungen wird mit einem Handmikrofon. In der Besetzung kannst du das ändern.','Vocals use a handheld microphone. You can change this in the cast.');
+  if (an) $('briefing').placeholder = uiText('Optional. Der Bühnenauftritt wird ohne Briefing geplant. Der Text hier hilft nur externen KI-Chats und Clips, deren Idee du im Konzept änderst.',
+    'Optional. The stage performance is planned without a brief. This text only helps external AI chats and clips whose idea you change in the concept.');
 }
 const VORLAGEN = {
   dialog: "1. Ort und Tageszeit, {A} sitzt allein an einem Tisch\n2. {B} kommt dazu, die beiden sehen sich an\n{B}: Erster kurzer Satz?\n{A}: Kurze Antwort.\n3. Reaktion: beide lachen, die Kamera fährt langsam zurück",
@@ -4626,6 +4661,7 @@ function szenenInfo(){
   $('szenenInfo').textContent = d && $('dauer').checkValidity() ? t : uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.');
 }
 document.querySelectorAll('input[name="art"]').forEach(r => r.onchange = artUmschalten);
+$('videoart').onchange = $('buehne_instrument').onchange = () => { artUmschalten(); projGeaendert(); };
 $('szenen').oninput = szenenInfo; $('dauer').oninput = szenenInfo;
 $('dauerVorlage').onchange = () => { if ($('dauerVorlage').value) { $('dauer').value = $('dauerVorlage').value; $('dauerVorlage').value=''; szenenInfo(); } };
 artUmschalten();
@@ -5665,7 +5701,7 @@ function zusammenfassung(){
   const fehlt = [];
   if (!film && !$('song').value) fehlt.push('Song');
   if (film && !$('szenen').value.trim()) fehlt.push('Drehbuch');
-  if (!$('briefing').value.trim()) fehlt.push('Briefing');
+  if (!$('briefing').value.trim() && !buehneAktiv()) fehlt.push('Briefing');
   if (!fig) fehlt.push('mindestens eine Figur (Bild anklicken)');
   const F = '<span class="fehlt">fehlt</span>';
   const z = [['Art', film ? '🎬 Kurzfilm' : '🎵 Musikvideo'],
@@ -5877,7 +5913,7 @@ const EASY_SCHRITTE = [
   { titel:()=>uiText('KI-Regie','AI director'), frage:'Worum geht es im Video?',
     text:()=>uiText('Beschreibe deine Idee oder nutze die optionale Analyse. Prüfe das Briefing vor der Konzeptplanung.','Describe your idea or use the optional analysis. Review the brief before planning.'),
     teile:['kBriefing','kRegie','kPlaner'], weiterText:'Konzept erstellen lassen →',
-    pruefen: () => (!$('briefing').value.trim() && !(!easyMusik() && $('szenen').value.trim())) ? 'Bitte ein kurzes Briefing schreiben (oder einen Vorschlag holen).' : '',
+    pruefen: () => (!buehneAktiv() && !$('briefing').value.trim() && !(!easyMusik() && $('szenen').value.trim())) ? 'Bitte ein kurzes Briefing schreiben (oder einen Vorschlag holen).' : '',
     weiter: async () => {
       await $('planKnopf').onclick();
       if ($('fehler').textContent) return easyFehlerText($('fehler').textContent);

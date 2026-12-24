@@ -587,7 +587,28 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Die KI konnte die Datei nicht öffnen. Bitte die Datei im Chat anhängen oder eine andere KI wählen.": "The AI could not open the file. Please attach it in the chat or choose another AI.",
 "ist in der Hand, weil es gespielt wird": "is in the hand because it is being played",
 "liegt nur noch dort, nicht mehr in der Hand": "now only lies there, no longer in the hand",
-"steht jetzt daneben, beide Hände sind am Instrument": "now stands beside the character, both hands are on the instrument"
+"steht jetzt daneben, beide Hände sind am Instrument": "now stands beside the character, both hands are on the instrument",
+"Totale aus dem Saal": "Wide shot from the room",
+"Halbtotale von vorn": "Medium wide shot from the front",
+"Ganzkörper aus dem Saal": "Full-length shot from the room",
+"Ganzkörper von vorn links": "Full-length shot from the front left",
+"Halbnah von vorn": "Medium shot from the front",
+"Halbnah von vorn rechts": "Medium shot from the front right",
+"Halbnah von unten": "Medium low-angle shot",
+"Halbnah von vorn links": "Medium shot from the front left",
+"Nahaufnahme von der Seite": "Close-up from the side",
+"„Besonderes auf der Bühne“ ließ sich nicht übersetzen. Bitte kürzer oder auf Englisch schreiben.": "“Special on stage” could not be translated. Please keep it shorter or write it in English.",
+"Das Licht geht an, die Energie steigt bis zu den Refrains, am Ende steht eine ruhige Schlusspose.": "The lights come up, the energy rises towards the choruses, and a calm final pose ends the video.",
+"ruhig im Spot": "calm in the spotlight",
+"bei warmem Bühnenlicht": "in warm stage light",
+"mit voller Kraft im bunten Licht": "at full power in colorful light",
+"Schlusspose, das Licht wird ruhiger.": "Final pose, the lights settle.",
+"Die Gäste hören zu.": "The guests listen.",
+"Die Gäste gehen mit.": "The guests move along.",
+"Die Gäste tanzen.": "The guests dance.",
+"Sänger, singt den Song": "singer, sings the song",
+"steht mit auf der Bühne und bewegt sich zur Musik": "stands on stage too and moves to the music",
+"Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.": "Stage performance planned. Please check the concept, change single ideas if needed and accept it."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -755,12 +776,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 has no look yet. Please enter it under “Supporting characters” and check the plan again."
 ],
 [
+"Bühnenauftritt: (.+?) singt am Mikrofonständer, damit beide Hände für das Instrument frei sind\\.",
+"Stage performance: $1 sings at a microphone stand so both hands are free for the instrument."
+],
+[
 "❌ Clip (.+?) dauert ungewöhnlich lange – die Reihe hört hier auf\\. Bitte in Maestro nachsehen\\.",
 "❌ Clip $1 is taking unusually long – the series stops here. Please check in Maestro."
 ],
 [
 "Nebenfigur „(.+?)“ konnte nicht beschrieben werden \\((.+?)\\) – bitte das Aussehen selbst eintragen\\.",
 "Supporting character “$1” could not be described ($2) – please enter the look yourself."
+],
+[
+"(.+?) performt den ganzen Song live auf der Bühne(.+?)\\. Es gibt keine Geschichte aus dem Songtext\\.",
+"$1 performs the whole song live on stage$2. There is no story from the lyrics."
 ],
 [
 "Auftrag für (.+?) ist fertig: kopieren, bei (.+?) einfügen und die Antwort hier wieder einfügen\\.",
@@ -1015,6 +1044,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Speech $1 s, estimated total $2 s in $3 s. Consider $4 clips"
 ],
 [
+"Clip (.+?): Idee geändert, die KI schreibt ihn neu \\.\\.\\.",
+"Clip $1: idea changed, the AI is rewriting it ..."
+],
+[
 "ffmpeg konnte die Abschnitte nicht ausschneiden:\\s*(.*)",
 "ffmpeg could not cut out the sections: $1"
 ],
@@ -1061,6 +1094,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Update von GitHub eingespielt: (.+?) → (.+?) \\(Sicherung (.+?)\\)",
 "Update from GitHub installed: $1 → $2 (backup $3)"
+],
+[
+"Bühnenauftritt: (.+?) singt mit eigenem Handmikrofon\\.",
+"Stage performance: $1 sings with a handheld microphone."
 ],
 [
 "Clip (.+?): Nachdreh\\-Fassung fürs Video gewählt \\((.+?)\\)",
@@ -1163,6 +1200,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Could not assemble the audio: $1"
 ],
 [
+"Zuerst nimmt (.+?) das Instrument vom Ständer\\.",
+"First $1 takes the instrument from its stand."
+],
+[
 "Maestro hat das Hochskalieren abgelehnt: (.*)",
 "Maestro rejected the upscaling: $1"
 ],
@@ -1233,6 +1274,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro Assistent AI (.+?) – Diagnosebericht",
 "Maestro Assistent AI $1 – diagnostic report"
+],
+[
+"Am Ende stellt (.+?) das Instrument zurück\\.",
+"At the end $1 puts the instrument back."
 ],
 [
 "passt: Clips bis ca\\. (.+?) s pro Durchgang",
@@ -1467,6 +1512,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Generated image applied: $1"
 ],
 [
+"Ständer neben (.+?) → (.+?) → Ständer",
+"stand beside $1 → $2 → stand"
+],
+[
 "Unzulässiger Pfad im ZIP: (.*)",
 "Invalid path in the ZIP: $1"
 ],
@@ -1591,6 +1640,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1: unexpected error $2"
 ],
 [
+"(.+?) bewegt sich zur Musik",
+"$1 moves to the music"
+],
+[
 "Song nicht gefunden: (.*)",
 "Song not found: $1"
 ],
@@ -1687,6 +1740,14 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Clip $1 is finished."
 ],
 [
+"(.+?) singt und spielt (.*)",
+"$1 sings and plays $2"
+],
+[
+"hängt bei (.+?) am Gurt",
+"hangs from a strap on $1"
+],
+[
 "(.+?): (.+?) % \\((.+?) von (.+?) GB\\)",
 "$1: $2 % ($3 of $4 GB)"
 ],
@@ -1775,6 +1836,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "“$1” instead of “$2”"
 ],
 [
+"(.*?) vor Gästen",
+"$1 in front of guests"
+],
+[
 "Clip (.+?) von (.*)",
 "Clip $1 of $2"
 ],
@@ -1789,6 +1854,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) Std (.+?) Min",
 "$1 h $2 min"
+],
+[
+"(.*?), dann\\s*(.*)",
+"$1, then $2"
 ],
 [
 "Fehler: (.*)",

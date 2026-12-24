@@ -102,6 +102,10 @@ def _regeln(projekt, kontext, fenster):
     else:
         regeln.extend(["- Use 1–3 shots per clip. Match the song's energy and section. Use lyrics to develop recurring motifs. Give each shot a visible action and matching camera cue. Never invent beat timings. The song is the entire soundtrack.",
                        "- End each beschreibung with Final state: and all positions and holders."])
+    import buehne
+    if buehne.aktiv(projekt):
+        regeln.append("- " + buehne.anweisung(projekt).replace("\n", "\n  "))
+        regeln.extend("  " + buehne.anweisung(projekt, c).splitlines()[-1].replace("THIS CLIP", f"Clip {c['nr']}") for c in buehne.plan(projekt, fenster))
     if planer.hat_gesang(projekt):
         regeln.append("- Show the named singer performing the supplied sung lines, including during movement.")
     if planer.bild_noetig(kontext):

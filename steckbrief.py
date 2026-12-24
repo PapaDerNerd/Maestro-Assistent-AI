@@ -35,8 +35,9 @@ MIKRO = {
     "kein": "never holds or sings into a microphone",
     "hand": "always holds own chrome handheld microphone in the right hand, never puts it down or passes it on",
     "staender": "sings into own fixed microphone on a stand in front of them, the stand never moves",
+    "buehne": "own fixed microphone on a stand in front of them, the stand never moves",   # spielt in Instrumentalteilen, singt dort nicht
 }
-MIKRO_DE = {"": "KI entscheidet", "kein": "kein Mikro", "hand": "eigenes Handmikro", "staender": "Mikroständer"}
+MIKRO_DE = {"": "KI entscheidet", "kein": "kein Mikro", "hand": "eigenes Handmikro", "staender": "Mikroständer", "buehne": "Mikroständer"}
 KEIN_MIKRO_SZENE = "no microphones and no microphone stands anywhere"
 MIKRO_WORT = re.compile(r"\b(microphones?|mics?|mic stands?)\b", re.I)
 
@@ -458,7 +459,7 @@ def neben_satz(prompt: str, liste: dict[str, str], hauptfiguren: list[str] | Non
     if not gewaehlt:
         return ""
     teile = [f"{n} = {_satzteile(t.rstrip('. '))}"
-             + (f", {GRUPPE_ZUSATZ}" if ist_gruppe(n, t) and GRUPPE_ZUSATZ not in t else "")
+             + (f", {GRUPPE_ZUSATZ}" if ist_gruppe(n, t) and GRUPPE_ZUSATZ not in t and "seen from behind" not in t else "")
              + (f", {GRUPPE_LOCKER}" if ist_gruppe(n, t) and not re.search(r"\bclusters?\b", t, re.I) else "")
              for n, t in gewaehlt]
     if hauptfiguren:
@@ -561,7 +562,7 @@ def mikro_konflikte(prompt: str, wahl: dict[str, str], kein_mikro: bool = False)
         betroffen = [n for n, m in wahl.items() if _kommt_vor(n, satz)]
         if kein_mikro or any(wahl[n] == "kein" for n in betroffen):
             funde.append({"art": "kein", "stelle": w.group(0), "satz": satz.strip()[:160]})
-        elif any(wahl[n] in ("hand", "staender") for n in betroffen) and re.search(
+        elif any(wahl[n] in ("hand", "staender", "buehne") for n in betroffen) and re.search(
                 r"\b(hands?|pass(es)?|gives?|takes?|grabs?|picks? up|places?|puts?|sets?|lays?|drops?)\b[^.]{0,40}\bmic", satz, re.I):
             funde.append({"art": "wechsel", "stelle": w.group(0), "satz": satz.strip()[:160]})
     return funde

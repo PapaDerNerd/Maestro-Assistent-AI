@@ -63,3 +63,13 @@ Anlass: Musikvideo „Dam Dam Dudi“. Neun Clips verlangten Geigenspiel und zug
 - Deutsche Einzelwörter wie „bernsteinfarbene“ werden erkannt, Farben ohne KI übersetzt.
 - Geprüft mit den 24 echten Prompts des Videos: 20 Clips betroffen, nach der Reparatur keiner mehr. Mit echtem Maestro noch nicht gerendert.
 - Bekannte Grenze: Hält jemand am Ende von Shot 1 ein Glas und spielt in Shot 2, ohne dass das Glas dort erwähnt wird, meldet die Prüfung nichts.
+
+## Test I: Videoart „Bühnenauftritt“ (24.12.2026)
+
+- `buehne.py`: fester Ablauf je Clip aus Abschnitt, Energie und gesungenen Zeilen. Kamera, Licht, Gäste und Instrumentenwechsel kommen aus Bausteinen, ohne KI.
+- Auswahl in Schritt 1 (`videoart`, `buehne_instrument`, `buehne_gaeste`, `buehne_details`). Briefing ist dort optional.
+- Geige und Saxofon nur in Instrumentalteilen, Gitarre, Banjo und Akkordeon durchgehend. Mit Instrument singt die Figur am Mikrofonständer.
+- Ändert der Nutzer eine Idee im Konzept, schreibt Ollama nur diesen Clip neu, mit den Bühnenregeln.
+- Externe Chats, Briefing-Vorschlag und KI-Regie kennen die Videoart.
+- Nebenbei behoben: „Cut:“ wird auch hinter den festen Sätzen erkannt, Gruppennamen werden nicht mehr verdoppelt.
+- Offen: echter Render, Bühnenbild von vorn für „Dam Dam Dudi“, Mischung aus Geschichte und Bühne.

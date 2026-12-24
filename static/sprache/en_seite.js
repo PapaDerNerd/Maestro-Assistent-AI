@@ -687,5 +687,22 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Die KI-Regie und die Konzeptplanung erhalten die Angaben. Der Assistent setzt sie auch ohne Ortsbild in die Clips ein. Nachträgliche Korrekturen findest du aufklappbar in der Promptprüfung.": "AI direction and planning receive these details. The assistant inserts them into clips even without a location image. Expand the correction panel in prompt review for later edits.",
 "Grundlage": "Based on",
 "Der Assistent steuert Maestro über Local MCP. Maestro nutzt WanGP für die Medienerzeugung. Beide Projekte sind separat lizenziert.": "The assistant controls Maestro through Local MCP. Maestro uses WanGP for media generation. Both projects are licensed separately.",
-"<a>Maestro</a> · <a>WanGP</a> · <a>Lizenz im Maestro-Repository</a>": "<a>Maestro</a> · <a>WanGP</a> · <a>License in the Maestro repository</a>"
+"<a>Maestro</a> · <a>WanGP</a> · <a>Lizenz im Maestro-Repository</a>": "<a>Maestro</a> · <a>WanGP</a> · <a>License in the Maestro repository</a>",
+"Akkordeon (durchgehend)": "Accordion (throughout)",
+"Akustikgitarre (durchgehend)": "Acoustic guitar (throughout)",
+"Banjo (durchgehend)": "Banjo (throughout)",
+"Besonderes auf der Bühne (optional)": "Special on stage (optional)",
+"Bühnenauftritt vor Gästen": "Stage performance in front of guests",
+"Die Figur performt den ganzen Song auf der Bühne. Der Songtext bestimmt nur Lippenbewegung und Stimmung. Den Ablauf plant der Assistent selbst nach Songabschnitten. Am besten passt ein Ortsbild, das die Bühne von vorn zeigt.": "The character performs the whole song on stage. The lyrics only set lip movement and mood. The assistant plans the sequence itself by song section. A location image showing the stage from the front works best.",
+"E-Gitarre (durchgehend)": "Electric guitar (throughout)",
+"Geige (in Instrumentalteilen)": "Violin (in instrumental parts)",
+"Geschichte aus dem Songtext": "Story from the lyrics",
+"Gäste": "Guests",
+"Instrument": "Instrument",
+"Saxofon (in Instrumentalteilen)": "Saxophone (in instrumental parts)",
+"Was soll im Video passieren?": "What should happen in the video?",
+"keine Gäste": "no guests",
+"keins, nur Gesang": "none, vocals only",
+"vor der Bühne, unscharf": "in front of the stage, blurred",
+"z. B. leichter Nebel, roter Vorhang im Hintergrund": "e.g. light fog, red curtain in the background"
 });

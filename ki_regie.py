@@ -186,6 +186,9 @@ def analysieren(d, text, vision, config):
              "zeit: compare action, pauses and reactions with the speech estimates and duration." if film else
              "ton: the song is the entire soundtrack.\nzeit: align actions to the supplied song sections."),
         rede="Never repeat dialogue or invent events." if film else "Keep the performance consistent with the song.")
+    if d.get("videoart") == "buehne" and not film:
+        regel += (" This is a STAGE PERFORMANCE: the character performs the whole song live on stage in front of guests. "
+                  "Propose no story, no other location and no hand props except microphone and instrument. ")
     settings = baukasten.daten(d)
     if settings:
         daten["scene_settings"] = settings
