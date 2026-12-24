@@ -50,3 +50,4 @@
 ## Später (vom Nutzer am 24.12.2026 zugesagt bzw. zurückgestellt)
 
 - Beim Neudrehen eines einzelnen Clips auch den Sprechtext ändern können. Bisher lehnt `nahtlos.pruefe_prompt` geänderte `<d>`-Zeilen ab. Drehbuch und Dialogplan des Clips müssen dann mitgeändert werden. Textbeispiel „Weihnachten im Loft“, Clip 2: Marie „Bernd! Wir wollten uns doch dieses Jahr nichts schenken!“, Bernd „Ich weiß, Marie. Aber dem hier konnte ich nicht widerstehen.“, Marie „Na gut, dann schaue ich mal hinein.“
+- Nachdreh Clip 2 „Weihnachten im Loft“ (Seed 529840206, 18:11): stumme Handlung nach jeder Rede hilft, keine erfundenen Sätze mehr. Neu dafür: Marie nimmt die Box zu früh, Bernd hält ca. 1 s eine zweite in der Hand. Mögliche Ursache: „speaks while … takes it“ kam erst nach einer eigenen stummen Handlung, H3 hat die Übergabe vorgezogen und dann wiederholt.
