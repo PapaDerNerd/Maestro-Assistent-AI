@@ -13,6 +13,11 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Endlosantworten von Ollama beim Konzept werden begrenzt. Danach zweiter Versuch, sonst Konzept aus dem Drehbuch.
 - Ortsplan aus dem Ortsbild: Listen begrenzt, Doppeltes entfernt, zweiter Versuch bei unbrauchbarer Antwort.
 
+## 2.3.1 (23.12.2026)
+
+- „Bild bearbeiten“ in der Werkstatt und das Einsetzen von Gegenständen ins Ortsbild benutzen jetzt wirklich dein Bild. Bisher übersah Maestro die Vorlage und malte nur nach dem Text.
+- Verläuft sich Ollama beim Konzept in einer Endlosantwort, versucht es der Assistent noch einmal und macht sonst mit dem Drehbuch weiter. Bisher brach das Planen nach mehreren Minuten ab.
+
 ## 2.3.0 (23.12.2026)
 
 - Kurzfilme lassen sich nahtlos rendern. Jeder Clip beginnt mit dem letzten Bild des vorigen. Du wählst, ob der Assistent nach jedem Clip auf dich wartet oder alles durchlaufen lässt. Am Ende schneidet er den Film zusammen.
