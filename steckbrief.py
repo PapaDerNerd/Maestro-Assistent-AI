@@ -1256,7 +1256,7 @@ def ortsplan_aus_bild(ollama_bild, pfad: str, name: str = "") -> dict:
                            f"Bildmodell eintragen, z. B. qwen3-vl:8b-instruct.")
     try:
         d = ollama_bild.bild_json_chat(ORTSPLAN_REGELN, f"Location: {name}\nList the fixed layout of the image.", [b64],
-                                       {"type": "object", "properties": {"plan": {"type": "array", "items": {
+                                       {"type": "object", "properties": {"plan": {"type": "array", "maxItems": 8, "items": {
                                            "type": "object", "properties": {"ding": {"type": "string"}, "lage": {"type": "string"}},
                                            "required": ["ding", "lage"]}}}, "required": ["plan"]})
     finally:

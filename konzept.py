@@ -13,10 +13,10 @@ KONZEPT_SCHEMA = {
         "grundidee": {"type": "string"},
         "story_bogen": {"type": "string"},
         "look": {"type": "string"},
-        "orte": {"type": "array", "items": {"type": "string"}},
-        "figuren": {"type": "array", "items": {"type": "object", "properties": {
+        "orte": {"type": "array", "maxItems": 5, "items": {"type": "string"}},
+        "figuren": {"type": "array", "maxItems": 8, "items": {"type": "object", "properties": {
             "name": {"type": "string"}, "beschreibung": {"type": "string"}}, "required": ["name", "beschreibung"]}},
-        "motive": {"type": "array", "items": {"type": "string"}},
+        "motive": {"type": "array", "maxItems": 14, "items": {"type": "string"}},
         "shots": {"type": "array", "items": {"type": "object", "properties": {
             "nr": {"type": "integer"}, "idee": {"type": "string"}}, "required": ["nr", "idee"]}},
     },

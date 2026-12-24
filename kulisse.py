@@ -3,11 +3,33 @@ import json
 import re
 from pathlib import Path
 import steckbrief
+from ollama_client import OllamaAntwortFehler
 
 FELDER = {"ortsplan": ("ding", "lage"), "gegenstaende": ("name", "aussehen", "lage", "haltung")}
 SCHEMA = {"type": "object", "required": list(FELDER), "properties": {
     k: {"type": "array", "items": {"type": "object", "required": list(f),
         "properties": {x: {"type": "string"} for x in f}}} for k, f in FELDER.items()}}
+
+
+MAX = {"ortsplan": 10, "gegenstaende": 8}
+
+
+def schema(anzahl=None):
+    """Mit fester Obergrenze. Ohne sie zählte das Bildmodell zur Nashville-Bar endlos "cups" auf (24.12.2026)."""
+    return {**SCHEMA, "properties": {k: {**v, "maxItems": MAX[k] if anzahl is None else anzahl[k],
+        "items": {**v["items"], "properties": {x: {"type": "string", "maxLength": 80 if anzahl is None else 200} for x in FELDER[k]}}}
+        for k, v in SCHEMA["properties"].items()}}
+
+
+def eindeutig(liste, feld, grenze):
+    """Jede Angabe einmal: mehrere "cups" werden zu einer, was schon im Ortsplan steht, fällt weg."""
+    aus, da = [], set()
+    for e in liste:
+        k = " ".join(e[feld].casefold().split())
+        if k and k not in da:
+            da.add(k)
+            aus.append(e)
+    return aus[:grenze]
 
 
 BAUTEIL = re.compile(r"\b(?:walls?|windows?|doors?|pipes?|panels?|bricks?|floor|ceiling|roof|pavement|sidewalk|street|buildings?|"
@@ -43,7 +65,9 @@ def vorschlag(d, ordner, text, vision):
     else:
         daten = {"script": d.get("szenen", ""), "location": d.get("ort", "")}
         system += ("Extract only explicit stationary details from the given source. Do not invent positions. "
-                   "Exclude characters and movable props. No duplicates across lists. Use [] if unknown.")
+                   "Exclude characters and movable props. No duplicates across lists. Use [] if unknown. "
+                   "Name at most 8 large landmarks, the biggest first, and at most 4 single distinctive objects. "
+                   "Summarize similar things in one entry, for example all neon signs. Skip small items such as cups and bottles.")
     prompt = json.dumps(daten, ensure_ascii=False)
     if aktion == "image":
         pfad = Path(d["bild"]).resolve()
@@ -53,11 +77,15 @@ def vorschlag(d, ordner, text, vision):
         _, bild = steckbrief._bild_laden(str(pfad))
         modell = vision()
         try:
-            r = modell.bild_json_chat(system, prompt, [bild], SCHEMA, max_ausgabe=1800)
+            try:
+                r = modell.bild_json_chat(system, prompt, [bild], schema(), max_ausgabe=1800)
+            except OllamaAntwortFehler:   # einmal etwas freier, meist reicht das
+                r = modell.bild_json_chat(system, prompt, [bild], schema(), 0.6, max_ausgabe=1800)
         finally:
             modell.entladen()
     elif aktion in ("script", "translate"):
-        r = text().json_chat(system, prompt, SCHEMA, temperatur=0, max_ausgabe=1800)
+        r = text().json_chat(system, prompt, schema({k: len(daten[k]) for k in FELDER} if aktion == "translate" else None),
+                             temperatur=0, max_ausgabe=1800)
     else:
         raise ValueError("Unbekannte Aktion.")
     if not isinstance(r, dict) or any(not isinstance(r.get(k), list) or
@@ -76,7 +104,10 @@ def vorschlag(d, ordner, text, vision):
                         raise ValueError("Unvollständige Antwort von Ollama.")
     if aktion in ("image", "script"):
         # Wände, Fenster und Rohre zeigt schon das Ortsbild. Als "Gegenstand" füllen sie nur den Prompt.
-        r["gegenstaende"] = [g for g in r["gegenstaende"] if not BAUTEIL.search(g["name"].strip())][:3]
+        r["ortsplan"] = eindeutig([o for o in r["ortsplan"] if o["lage"].strip()], "ding", MAX["ortsplan"])
+        orte = {o["ding"].casefold().strip() for o in r["ortsplan"]}
+        r["gegenstaende"] = eindeutig([g for g in r["gegenstaende"] if g["aussehen"].strip() and not BAUTEIL.search(g["name"].strip())
+                                       and g["name"].casefold().strip() not in orte], "name", 3)
     if aktion == "script":
         import kurzregie
         r["gegenstaende"] = [g for g in r["gegenstaende"] if not kurzregie.bewegt(g["name"], d)]

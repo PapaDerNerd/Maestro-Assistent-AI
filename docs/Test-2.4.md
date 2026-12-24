@@ -27,3 +27,7 @@
 - 2.3.1 ist veröffentlicht. 2.4 auf `feature/2.4.0`, zuletzt ausgeliefert Test D.
 - Rick-Clip (Seed 73391162, 10 s): Rick, Bar und Apfel stimmen, keine Gäste vom Ortsbild. Zwei Bisse statt einem, der Apfel bleibt ganz, Kamera rückt trotz „stays steady“ näher. Mund bewegt sich und Ton ist bei 0–1 s, 4–5,5 s und ab 9 s da, im Drehbuch steht nur ein Satz. Vermutung: zu wenig Handlung für 10 Sekunden.
 - Als Nächstes: Häkchen „Gäste vom Ortsbild behalten“ (zugesagt), Clip 1 auf Wunsch mit dem Startbild beginnen, Länge bei wenig Handlung kürzer vorschlagen, auch beim Zufalls-Drehbuch.
+
+## Test E
+
+- Nashville-Bar über „Aus Ortsbild“: 14 Ortselemente (erlaubt 10) und danach endlos „cups“. `kulisse.schema` begrenzt, `kulisse.eindeutig` kürzt. Listen auch in Konzept und Ortsplan-Vorschlag begrenzt. Mit echtem Bildmodell noch nicht geprüft.

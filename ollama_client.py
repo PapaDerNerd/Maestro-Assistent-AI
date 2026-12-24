@@ -95,7 +95,7 @@ class Ollama:
                     return json.JSONDecoder().raw_decode(text[start:])[0]
                 except json.JSONDecodeError:
                     pass
-            raise OllamaFehler("Das Bildmodell hat kein gueltiges JSON geliefert: " + text)
+            raise OllamaAntwortFehler("Das Bildmodell hat kein gueltiges JSON geliefert: " + (text[:160] + " …" if len(text) > 160 else text))
 
     def modell_info(self) -> dict:
         """{'installiert': bool, 'sehen': bool|None} fuer self.modell."""

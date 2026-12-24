@@ -11,6 +11,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Fehler behoben: „Bild bearbeiten“ und Startbild übergaben die Vorlagenbilder so, dass Maestro sie nicht benutzte.
 - Easy geht auch ohne Projektnamen weiter.
 - Endlosantworten von Ollama beim Konzept werden begrenzt. Danach zweiter Versuch, sonst Konzept aus dem Drehbuch.
+- Ortsplan aus dem Ortsbild: Listen begrenzt, Doppeltes entfernt, zweiter Versuch bei unbrauchbarer Antwort.
 
 ## 2.3.0 (23.12.2026)
 
