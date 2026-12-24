@@ -46,3 +46,7 @@
 - `regieliste.wechsel`: Auftritt vor „holds“ bleibt. `steckbrief.moebel_alle`: eigener Tisch im Ortsplan. `/api/plan` bekommt `requisit_namen` aus dem Formular. `kontinuitaet`: Besitzer am Clipanfang zählt als Endzustand des ersten Takts, kein Hinweis „Geschenk ohne Beleg“ bei bekannter Requisite.
 - Offen: Festes Ortselement, das im Bild nicht mehr zu sehen ist, am Clipende nicht mehr ansehen lassen.
 - Ton von „Weihnachten im Loft“, Clip 2: H3 spricht Maries Satz sofort (0,4 s statt nach Aufstehen und Übergabe) und füllt die Pause bis zu Bernds Einsatz (7,9 s) mit einem erfundenen Satz. Bernds letzter Teilsatz kommt am Ende doppelt. Sprechzeit im Drehbuch ca. 4,5 s von 10 s. Folgerung: Bei Clips mit viel Handlung vor der Rede kürzer planen oder mehr Dialog, und nach dem Render die Sprechzeit im Ton mit dem Drehbuch vergleichen (Idee für eine automatische Warnung).
+
+## Später (vom Nutzer am 24.12.2026 zugesagt bzw. zurückgestellt)
+
+- Beim Neudrehen eines einzelnen Clips auch den Sprechtext ändern können. Bisher lehnt `nahtlos.pruefe_prompt` geänderte `<d>`-Zeilen ab. Drehbuch und Dialogplan des Clips müssen dann mitgeändert werden. Textbeispiel „Weihnachten im Loft“, Clip 2: Marie „Bernd! Wir wollten uns doch dieses Jahr nichts schenken!“, Bernd „Ich weiß, Marie. Aber dem hier konnte ich nicht widerstehen.“, Marie „Na gut, dann schaue ich mal hinein.“
