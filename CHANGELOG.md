@@ -12,6 +12,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Easy geht auch ohne Projektnamen weiter.
 - Endlosantworten von Ollama beim Konzept werden begrenzt. Danach zweiter Versuch, sonst Konzept aus dem Drehbuch.
 - Ortsplan aus dem Ortsbild: Listen begrenzt, Doppeltes entfernt, zweiter Versuch bei unbrauchbarer Antwort.
+- Externe KI-Chats helfen jetzt an vier weiteren Stellen, alles freiwillig und zum Kopieren: Song anhören, Drehbuch prüfen, Ortsbild lesen und den fertigen Plan vor dem Rendern gegenlesen. Übernommen wird nur, was du anklickst.
+- Startbild: Mit einem Häkchen bleiben die Gäste vom Ortsbild im Bild.
 
 ## 2.3.1 (23.12.2026)
 

@@ -121,6 +121,14 @@ def post(h, url, body):
         import zufall
         namen = body.get("figuren") if isinstance(body.get("figuren"), list) else []
         return h._json(zufall.wuerfeln([str(n) for n in namen], str(body.get("ort") or ""), body.get("sprache") == "en", str(body.get("zuletzt") or "")))
+    if url.path in ("/api/helfer_auftrag", "/api/helfer_antwort"):   # freiwillige KI-Chats zum Kopieren
+        import helfer
+        if body.get("helfer") == "gegenlesen":   # Der Plan kann zu einem anderen Projekt gehören als das Formular
+            body.update({k: AKTUELL.get(k) for k in ("art", "szenen", "briefing", "bilder")})
+        try:
+            return h._json({"auftrag": helfer.auftrag(body)} if url.path.endswith("_auftrag") else helfer.lesen(body))
+        except (ValueError, TypeError, KeyError, AttributeError) as e:
+            return h._json({"fehler": str(e)}, 400)
     if url.path == "/api/deutsch":   # deutsche Lesehilfe zu englischen Angaben
         texte = body.get("texte") if isinstance(body.get("texte"), list) else []
         # Während eines Renders oder einer Aufgabe gehört der Grafikspeicher Maestro

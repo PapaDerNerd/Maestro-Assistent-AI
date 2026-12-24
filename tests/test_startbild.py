@@ -38,6 +38,12 @@ class StartbildTest(unittest.TestCase):
         for wort in ("steps", "Bernd", "camera stays", "Hallo", "Final"):
             self.assertNotIn(wort, b["prompt"])
 
+    def test_gaeste_behalten(self):
+        t = startbild.bauen(self.p, True)["prompt"]
+        self.assertIn("Keep the other people from the first image", t)
+        self.assertNotIn("Remove every person", t)
+        self.assertNotIn("Exactly 1 person", t)
+
     def test_draussen_ohne_ortsbild(self):
         self.p.update(beats=[], prompts=[dict(video_prompt=f"[Shot 1] At 00:00.000, {aussen.MARKE}. Marie and Bernd are side by side.")])
         b = startbild.bauen(self.p)

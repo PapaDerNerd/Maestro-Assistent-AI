@@ -113,7 +113,7 @@ def werkstatt_aktion(h, aktion: str, body: dict):
         if aktion == "startbild":
             import startbild
             from zustand import AKTUELL
-            return h._json(startbild.pruefen(mcp(), CONFIG, AKTUELL, melden))
+            return h._json(startbild.pruefen(mcp(), CONFIG, AKTUELL, melden, bool(body.get("gaeste"))))
         if aktion == "neues_bild":
             if not body.get("name", "").strip():
                 raise ValueError("Bitte einen Bildnamen angeben.")

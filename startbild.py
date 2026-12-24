@@ -54,7 +54,7 @@ def anfang(text: str, namen: list[str]) -> list[str]:
     return aus
 
 
-def bauen(p: dict) -> dict:
+def bauen(p: dict, gaeste: bool = False) -> dict:
     """{prompt, bilder: [Pfad], figuren: [Name], spaeter: [Name], ort: bool}"""
     if not p.get("prompts"):
         raise MaestroFehler(handlung.msg("Bitte zuerst einen Plan mit Prompts erstellen.", "Please create a plan with prompts first."))
@@ -83,9 +83,15 @@ def bauen(p: dict) -> dict:
         teile.append(f"{n} is {wie[n]}: identical face, hair, age, build and clothing" + (f" ({briefe[n].rstrip('. ')})" if briefe.get(n) else ""))
     teile += saetze
     wer = " and ".join(wie)
-    teile.append(f"Exactly {len(wie)} {'person' if len(wie) == 1 else 'people'} in the picture: {wer}, shown once"
-                 + (" each" if len(wie) > 1 else "") + ", at a natural size in the scene, touching the ground or their seat")
-    if ort:   # Auf dem Foto der Bar saßen zwei Gäste. "Exactly 1 person" allein ließ sie im Bild (23.12.2026)
+    if gaeste and ort:
+        teile.append(f"{wer} {'is' if len(wie) == 1 else 'are'} in the foreground, shown once" + (" each" if len(wie) > 1 else "")
+                     + ", at a natural size in the scene, touching the ground or their seat")
+        teile.append("Keep the other people from the first image where they are, softly out of focus in the background. "
+                     "None of them looks like " + " or ".join(wie))
+    else:
+        teile.append(f"Exactly {len(wie)} {'person' if len(wie) == 1 else 'people'} in the picture: {wer}, shown once"
+                     + (" each" if len(wie) > 1 else "") + ", at a natural size in the scene, touching the ground or their seat")
+    if ort and not gaeste:   # Auf dem Foto der Bar saßen zwei Gäste. "Exactly 1 person" allein ließ sie im Bild (23.12.2026)
         teile.append("Remove every person who appears in the first image and show the empty place behind them instead")
     look = next((m[1] for m in [re.search(re.escape(stil.MARKE_STIL) + r"\s*(.*?)\.\s", voll + " ")] if m), "")
     teile.append((look[:1].upper() + look[1:]) if look else "One single film still")
@@ -101,9 +107,9 @@ def groesse(p: dict) -> str | None:
     return werkstatt.zielaufloesung(zahlen)
 
 
-def pruefen(mcp, cfg: dict, p: dict, melden=print) -> dict:
+def pruefen(mcp, cfg: dict, p: dict, melden=print, gaeste: bool = False) -> dict:
     """Auftrag prüfen lassen. Erzeugt noch nichts, das macht erst werkstatt.starten mit der Freigabe."""
-    b = bauen(p)
+    b = bauen(p, gaeste)
     if not cfg.get("medien_ordner"):
         raise MaestroFehler(handlung.msg("Bitte zuerst den Medienordner in den Einstellungen eintragen.", "Please set the media folder in the settings first."))
     refs = [{"id": f"bild-{i}", "type": "image", "role": "location" if i == 1 and b["ort"] else "character",

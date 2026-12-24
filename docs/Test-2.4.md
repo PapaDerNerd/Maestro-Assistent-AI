@@ -31,3 +31,11 @@
 ## Test E
 
 - Nashville-Bar über „Aus Ortsbild“: 14 Ortselemente (erlaubt 10) und danach endlos „cups“. `kulisse.schema` begrenzt, `kulisse.eindeutig` kürzt. Listen auch in Konzept und Ortsplan-Vorschlag begrenzt. Mit echtem Bildmodell noch nicht geprüft.
+
+## Test F
+
+- `helfer.py`, `static/helfer.js`, `/api/helfer_auftrag`, `/api/helfer_antwort`: vier Kopieraufträge (song, drehbuch, ort, gegenlesen). Kein Schlüssel, keine eigene Verbindung. Im Easy-Modus nur mit „Externe KI-Chats anbieten“ sichtbar.
+- Schutz: Drehbuch nur mit wortgleichem Dialog. Gegenlesen ersetzt nur eindeutige Stellen, nie Dialog, Shot-Marken oder Angaben, die in allen Clips gleich sind. Plan-Daten kommen aus dem geladenen Plan, nicht aus dem Formular.
+- Startbild: Häkchen „Gäste vom Ortsbild behalten“ (nur Vorschau).
+- „grün“ statt „gruen“ in der Freigabe, Knöpfe in Easy-Schritt 1 in einer Reihe.
+- Offen: Antworten echter Chats auf alle vier Aufträge, Gäste-Häkchen mit echtem Maestro.

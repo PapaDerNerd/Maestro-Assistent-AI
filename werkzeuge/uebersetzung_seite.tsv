@@ -677,7 +677,7 @@ Die 32B-Variante ist für viel Grafikspeicher vorgesehen.	The 32B model is inten
 Alternative · ungetestet	Alternative · untested
 Alternative · getestet	Alternative · tested
 Externe KI-Chats anbieten	Offer external AI chats
-Im Easy-Modus stehen externe Chats bei einem Ollama-Ausfall als Alternative bereit. Im Profi-Modus sind alle Anbieter verfügbar.	Easy mode offers external chats if Ollama is offline. Pro mode always offers all providers.
+Blendet im Easy-Modus Claude, Gemini und ChatGPT ein: Song anhören, Drehbuch prüfen, Ortsbild lesen, Briefing, Regie und Plan gegenlesen. Der Auftrag wird nur kopiert, verschickt wird nichts von selbst. Bei einem Ollama-Ausfall und im Profi-Modus sind die Chats immer da.	Shows Claude, Gemini and ChatGPT in Easy mode: listen to the song, check the script, read the location image, brief, direction and proofread the plan. The request is only copied, nothing is sent automatically. If Ollama is offline and in Pro view, the chats are always available.
 In Ergebnis und Galerie lässt sich der eingebettete Originalprompt einer Maestro-MP4 öffnen und kopieren.	Open and copy the original prompt embedded in a Maestro MP4 from Results or Gallery.
 auf 5 s kürzen (nur ohne Dialog)	shorten to 5 s (only without dialogue)
 Dialog erkannt – der Test behält alle Zeilen und die volle Länge.	Dialogue detected. The test keeps all lines and the full duration.

@@ -569,7 +569,22 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Zu viele Figuren für ein Startbild (höchstens vier).": "Too many characters for a start image (four at most).",
 "Bitte zuerst den Medienordner in den Einstellungen eintragen.": "Please set the media folder in the settings first.",
 "Ollama hat sich verlaufen, neuer Versuch …": "Ollama lost its way, trying again …",
-"Ollama fand keine brauchbare Antwort. Das Konzept entsteht aus dem Drehbuch. Bitte Plätze und Gegenstände kurz prüfen.": "Ollama found no usable answer. The concept is built from the script. Please check positions and objects."
+"Ollama fand keine brauchbare Antwort. Das Konzept entsteht aus dem Drehbuch. Bitte Plätze und Gegenstände kurz prüfen.": "Ollama found no usable answer. The concept is built from the script. Please check positions and objects.",
+"Bitte die vollständige JSON-Antwort einfügen.": "Paste the complete JSON object.",
+"Keine festen Elemente in der Antwort gefunden.": "No fixed elements found in the response.",
+"Bitte zuerst einen Song wählen.": "Please choose a song first.",
+"Bitte zuerst ein Drehbuch schreiben.": "Please write a script first.",
+"Unbekannte Aktion.": "Unknown action.",
+"In der Antwort fehlt das Briefing.": "The response has no brief.",
+"In der Antwort steht nichts Verwertbares.": "The response contains nothing usable.",
+"Der Vorschlag hat keine nummerierten Szenen.": "The suggestion has no numbered scenes.",
+"Der Vorschlag ändert gesprochene Zeilen.": "The suggestion changes spoken lines.",
+"In der Antwort fehlt die Liste der Befunde.": "The response has no list of findings.",
+"Stelle nicht eindeutig gefunden. Bitte von Hand ändern.": "Passage not found exactly once. Please edit it yourself.",
+"Diese Angabe gilt für alle Clips. Bitte im Projekt ändern.": "This text applies to all clips. Please change it in the project.",
+"Der Vorschlag ändert Dialog oder Shot-Marken.": "The suggestion changes dialogue or shot marks.",
+"Der Ersatztext ist nicht englisch.": "The replacement is not English.",
+"Die KI konnte die Datei nicht öffnen. Bitte die Datei im Chat anhängen oder eine andere KI wählen.": "The AI could not open the file. Please attach it in the chat or choose another AI."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
