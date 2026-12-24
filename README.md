@@ -76,30 +76,33 @@ Der Assistent steuert [Maestro](https://github.com/Blizaine/Maestro) über Local
 | 1 · Projekt | Name, Musikvideo oder Kurzfilm, Format 16:9 oder 9:16 |
 | 2 · Song oder Drehbuch | Song mit Suno-Text oder Drehbuch mit `Name: Text`-Dialogen |
 | 3 · Figuren & Ort | Bilder wählen, Namen und Steckbriefe, Stimmproben |
-| 4 · Stil & Technik | Stil, Bild-Look, Modell, Auflösung, Szenenbaukasten |
-| 5 · KI-Regie | Analyse, Rückfragen, Regievorschlag |
-| 6 · Konzept | Story, Orte, Figuren, Requisitenverlauf – übernehmen |
-| 7 · Promptprüfung | Prompts pro Clip prüfen und korrigieren |
-| 8 · Testclip | optional, ein einzelner Clip zur Probe |
-| 9 · Freigabe | alle Einstellungen, Renderzeit, Ampel – erst nach deinem OK |
-| 10 · Ergebnis | Clips, Nachdreh, Schnitt, Export |
+| 4 · Ortsplan | optional: was am Drehort fest steht, auch automatisch aus Bild oder Drehbuch |
+| 5 · Stil & Technik | Stil, Bild-Look, Modell, Auflösung, Szenenbaukasten |
+| 6 · KI-Regie | Analyse, Rückfragen, Regievorschlag |
+| 7 · Konzept | Story, Orte, Figuren, Requisitenverlauf – übernehmen |
+| 8 · Promptprüfung | Prompts pro Clip prüfen und korrigieren |
+| 9 · Testclip | optional, ein einzelner Clip zur Probe |
+| 10 · Freigabe | alle Einstellungen, Renderzeit, Ampel – erst nach deinem OK |
+| 11 · Ergebnis | Clips, Nachdreh, Schnitt, Export |
 
 ## Screenshots
 
 | | |
 |---|---|
-| ![Easy-Modus](docs/screenshots/01-easy-modus.png) | ![Song und Suno-Text](docs/screenshots/02-easy-song.png) |
-| **★ Easy-Modus** – Schritt für Schritt bis zum Rendern | Song wählen, Suno-Text einfügen |
-| ![Besetzung](docs/screenshots/03-easy-figuren-ort.png) | ![Freigabe](docs/screenshots/05-freigabe.png) |
-| Besetzung mit Figuren- und Ort-Steckbrief | Freigabe mit Grafikspeicher-Ampel und Renderzeit |
-| ![Shotliste](docs/screenshots/06-shotliste.png) | ![Zeitleiste](docs/screenshots/07-zeitleiste.png) |
-| Englische Prompts für Maestro mit deutscher Übersetzung | Zeitleiste mit Song-Abschnitten und Nachdreh |
-| ![Ergebnis](docs/screenshots/04-ergebnis.png) | ![Export](docs/screenshots/08-export.png) |
-| Ergebnis mit allen Clips | Export mit FlashVSR 1080p und Lautheit |
-| ![Ortsplan](docs/screenshots/09-ortsplan-gegenstaende.png) | ![Einrichtungs-Check](docs/screenshots/10-einrichtung.png) |
-| Fester Ortsplan und feste Gegenstände | 🩺 Einrichtungs-Check |
+| ![★ Easy-Modus – in elf Schritten zum Film](docs/screenshots/01-easy-projekt.jpg) | ![Drehbuch mit nummerierten Szenen und Dialogen](docs/screenshots/02-easy-drehbuch.jpg) |
+| ★ Easy-Modus – in elf Schritten zum Film | Drehbuch mit nummerierten Szenen und Dialogen |
+| ![Figuren und Ort mit Bild und Steckbrief](docs/screenshots/03-easy-figuren-ort.jpg) | ![Ortsplan: was am Drehort fest steht](docs/screenshots/04-ortsplan.jpg) |
+| Figuren und Ort mit Bild und Steckbrief | Ortsplan: was am Drehort fest steht |
+| ![Stil, Bild-Look, Modell und Auflösung](docs/screenshots/05-stil-technik.jpg) | ![Englische Prompts für Maestro mit deutscher Übersetzung](docs/screenshots/06-prompts.jpg) |
+| Stil, Bild-Look, Modell und Auflösung | Englische Prompts für Maestro mit deutscher Übersetzung |
+| ![Freigabe mit Grafikspeicher-Ampel und Renderzeit](docs/screenshots/07-freigabe.jpg) | ![Fertiger Film, einzelne Clips neu drehen](docs/screenshots/08-ergebnis.jpg) |
+| Freigabe mit Grafikspeicher-Ampel und Renderzeit | Fertiger Film, einzelne Clips neu drehen |
+| ![Zeitleiste eines Musikvideos mit Song-Abschnitten](docs/screenshots/09-zeitleiste-musikvideo.jpg) | ![Export für YouTube und Shorts](docs/screenshots/10-export.jpg) |
+| Zeitleiste eines Musikvideos mit Song-Abschnitten | Export für YouTube und Shorts |
+| ![Galerie mit allen Videos und Bildern](docs/screenshots/11-galerie.jpg) | ![Werkstatt: Stimmen und Bilder erzeugen](docs/screenshots/12-werkstatt.jpg) |
+| Galerie mit allen Videos und Bildern | Werkstatt: Stimmen und Bilder erzeugen |
 
-*Die Screenshots stammen aus Version 1.32 – Easy-Modus und Promptprüfung sehen inzwischen anders aus.*
+*Die Screenshots stammen aus Version 2.3.1.*
 
 ## Voraussetzungen
 
