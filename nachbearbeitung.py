@@ -220,7 +220,7 @@ def nachdreh_reihe(clips: list[int], kategorie: str, problem: str, uebernehmen: 
                 if vl:
                     eigener = vl["prompt"]
                 pruefung = nachdreh.pruefen(mcp(), AKTUELL["job_id"], ci, eigener,
-                                            vorher["dateien"][-1] if vorher else "", vorrang=bool(vl))
+                                            vorher["dateien"][-1] if vorher else "", vorrang=bool(vl), figuren=planer.namen(AKTUELL))
                 erg = nachdreh_beginnen(pruefung, kategorie, (vl.get("problem") if vl else "") or problem, pruefung["prompt"])
             except MaestroFehler as e:
                 AKTUELL["_reihe"]["fehler"].append(nr)

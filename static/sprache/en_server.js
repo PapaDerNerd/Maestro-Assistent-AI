@@ -584,7 +584,10 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Diese Angabe gilt für alle Clips. Bitte im Projekt ändern.": "This text applies to all clips. Please change it in the project.",
 "Der Vorschlag ändert Dialog oder Shot-Marken.": "The suggestion changes dialogue or shot marks.",
 "Der Ersatztext ist nicht englisch.": "The replacement is not English.",
-"Die KI konnte die Datei nicht öffnen. Bitte die Datei im Chat anhängen oder eine andere KI wählen.": "The AI could not open the file. Please attach it in the chat or choose another AI."
+"Die KI konnte die Datei nicht öffnen. Bitte die Datei im Chat anhängen oder eine andere KI wählen.": "The AI could not open the file. Please attach it in the chat or choose another AI.",
+"ist in der Hand, weil es gespielt wird": "is in the hand because it is being played",
+"liegt nur noch dort, nicht mehr in der Hand": "now only lies there, no longer in the hand",
+"steht jetzt daneben, beide Hände sind am Instrument": "now stands beside the character, both hands are on the instrument"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -648,6 +651,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The image model “$1” is not installed in Ollama. Please run in the command prompt: ollama pull $2 – or enter a different image model in Settings."
 ],
 [
+"Drei Hände nötig: Beim Spielen \\((.+?)\\) sind beide Hände belegt, im selben Shot steht aber „(.+?)“\\. H3 malt dann eine dritte Hand\\. 🔧 stellt den Gegenstand ab\\.",
+"Needs three hands: playing ($1) takes both hands, but the same shot also says “$2”. H3 then paints a third hand. 🔧 puts the object down."
+],
+[
 "Clip (.+?) wurde schon (.+?)× nachgedreht – mehr erlaubt Maestros Nachdreh\\-Budget pro Clip nicht\\. Alternative: Clip im Projekt ändern und neu rendern lassen\\.",
 "Clip $1 has already been reshot $2× – Maestro’s reshoot budget per clip allows no more. Alternative: change the clip in the project and render again."
 ],
@@ -684,6 +691,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The answer is missing clips $1 (expected: $2 clips). Please ask the AI: “Please deliver all clips completely.”"
 ],
 [
+"Hände geprüft: widersprüchliche Angaben \\(z\\. B\\. Geige spielen und zugleich ein Glas halten\\) korrigiert in Clip\\s*(.*)",
+"Hands checked: contradictions (e.g. playing the violin while holding a glass) corrected in clip $1"
+],
+[
 "„(.+?)“ kann keine Bilder sehen\\. Bitte in den Einstellungen ein Bildmodell eintragen, z\\. B\\. qwen3\\-vl:8b\\-instruct\\.",
 "“$1” cannot see images. Please enter an image model in Settings, e.g. qwen3-vl:8b-instruct."
 ],
@@ -710,6 +721,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro skaliert hoch \\((.+?)\\), Auftrag (.+?) – beim ersten Mal lädt Maestro die FlashVSR\\-Gewichte herunter …",
 "Maestro is upscaling ($1), job $2 – the first time Maestro downloads the FlashVSR weights …"
+],
+[
+"Ein Ding an zwei Orten: „(.+?) …“\\. H3 zeigt es dann doppelt oder springend\\. 🔧 lässt es nur noch liegen\\.",
+"One object in two places: “$1 …”. H3 then shows it twice or lets it jump. 🔧 leaves it lying there only."
 ],
 [
 "(.+?) hat noch kein Aussehen\\. Bitte unter „Nebenfiguren“ eintragen und den Plan erneut prüfen lassen\\.",
@@ -758,6 +773,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro liefert den Projektstand nicht \\((.+?)\\) – nehme die Clips aus dem Ausgabeordner\\.",
 "Maestro does not return the project status ($1) – taking the clips from the output folder."
+],
+[
+"Das Instrument wird gespielt und liegt gleichzeitig ab: „(.+?)“\\. 🔧 lässt es in der Hand\\.",
+"The instrument is played and put down at the same time: “$1”. 🔧 keeps it in the hand."
 ],
 [
 "Prop “(.+?)” needs a short English name in the project list, e\\.g\\. (.+?) = a single red cup\\.",
@@ -1434,6 +1453,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Bild für „(.+?)“ nicht gefunden: (.*)",
 "Image for “$1” not found: $2"
+],
+[
+"(.*?)\\. Bitte im Prompt ansehen\\.",
+"$1. Please look at the prompt."
 ],
 [
 "Stimmprobe nicht gefunden: (.*)",

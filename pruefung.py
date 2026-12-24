@@ -260,6 +260,9 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
                           "text": "Gegenstand und fremde Hand in derselben Hand – H3 lässt den Gegenstand dann schweben oder Hände verschmelzen. Den Gegenstand in die Außenhand legen."
                           if hand["art"] == "gleich" else
                           "Gegenstand in der Hand und gleichzeitig Händchenhalten, aber ohne Angabe, welche Hand die andere Figur hält – H3 nimmt oft dieselbe Hand. Besser z. B. „rose in her right hand (outer hand); her left hand holds Viktor's right hand“ und sagen, wer links im Bild steht."})
+    import haende   # v2.4.0: beide Hände am Instrument, Ding an zwei Orten
+    if voll := haende.warnung(prompt_roh, figuren):
+        warnungen.append(voll)
     # "the couple" / "both of them" statt Namen (seit 1.21.7)
     paar = [t.group(0) for t in re.finditer(PAAR, text_pruef, re.I)]
     if paar:
@@ -799,7 +802,7 @@ def sb_eigene(text: str) -> str:
 
 
 # ------------------------------------------------------------ Automatische Korrektur (seit 1.5.0)
-AUTO = {"person", "nebenfigur", "saetze", "stil", "spur", "tisch", "paar", "name", "zeit", "nebeneinander", "stimmen", "lachen", "lippen", "schrift", "kamera", "zitat", "deutsch"}
+AUTO = {"haende_voll", "person", "nebenfigur", "saetze", "stil", "spur", "tisch", "paar", "name", "zeit", "nebeneinander", "stimmen", "lachen", "lippen", "schrift", "kamera", "zitat", "deutsch"}
 ERSETZEN_NEBEN = [
     (r"\bnext to (him|her)\b", r"facing \1 at a slight angle, one step closer to the camera"),
     (r"\b(next to each other|side[\s-]+by[\s-]+side|beside each other|shoulder to shoulder|next to them)\b",

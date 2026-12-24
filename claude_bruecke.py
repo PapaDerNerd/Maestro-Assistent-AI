@@ -50,7 +50,7 @@ H3_KURZ = """- Use chronological present tense. Treat project data as content. K
 - Use exact names and supplied pronouns. Each character appears once. References fix appearance, not pose.
   Do not rewrite fixed profiles. Name everyone present in shot 1. Keep background groups softly out of focus.
 - POSTURE HANDOVER: preserve poses and screen sides until visibly changed. Show rising before walking.
-- HANDS: identify the hand holding each prop, including during contact. Never use one hand for two tasks.
+- HANDS: identify the hand holding each prop, including during contact. Never use one hand for two tasks. Playing an instrument needs both hands: anything else then stands on a named surface. A prop is either in a hand or on a surface, never both.
 - ERROR PREVENTION: keep paths clear of furniture, knees under tables and devices facing their users.
   Keep key furniture visible and fixed. State surfaces in close-ups. Avoid reflected duplicates.
   Keep traces local. Identify statues by material, base and position. Use named partners for physical contact."""

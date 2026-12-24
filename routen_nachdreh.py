@@ -117,7 +117,7 @@ def post(h, url, body):
         if vl:
             eigener = vl["prompt"]
         pruefung = nachdreh.pruefen(mcp(), AKTUELL["job_id"], ci, eigener,
-                                    vorher["dateien"][-1] if vorher else "", vorrang=bool(vl))
+                                    vorher["dateien"][-1] if vorher else "", vorrang=bool(vl), figuren=planer.namen(AKTUELL))
         AKTUELL["_nachdreh_pruefung"] = pruefung
         return h._json({**pruefung, "kategorien": nachdreh.KATEGORIEN, "budget": budget,
                            "vorher_problem": (vorher or {}).get("problem", ""),

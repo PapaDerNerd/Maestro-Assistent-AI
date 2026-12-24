@@ -15,6 +15,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Externe KI-Chats helfen jetzt an vier weiteren Stellen, alles freiwillig und zum Kopieren: Song anhören, Drehbuch prüfen, Ortsbild lesen und den fertigen Plan vor dem Rendern gegenlesen. Übernommen wird nur, was du anklickst.
 - Startbild: Mit einem Häkchen bleiben die Gäste vom Ortsbild im Bild.
 - Beim Weihnachtsfilm gefunden und behoben: Auftritte mit einem Gegenstand in der Hand gehen nicht mehr verloren, kein falscher zweiter Tisch, und englische Gegenstandsnamen bleiben beim Planen erhalten.
+- Hände-Prüfung: Spielt jemand Geige, Gitarre oder ein anderes Instrument, darf er nichts anderes in der Hand halten. Der Assistent erkennt das vor dem Rendern, stellt Glas oder Mikrofon ab und zeigt dir die Änderung. Das gilt auch für „Clip neu drehen“ und verhindert die dritte Hand.
+- Ein Gegenstand kann nicht mehr zugleich in der Hand und auf der Theke sein. Einzelne deutsche Wörter in englischen Prompts werden erkannt und übersetzt.
 
 ## 2.3.1 (23.12.2026)
 

@@ -4938,7 +4938,7 @@ async function nachdrehPruefen(index){
     $('ndAlt').src = medienUrl(ND.datei);
     $('ndBogen').src = ND.kontaktbogen || ''; $('ndBogen').style.display = ND.kontaktbogen ? 'block' : 'none';
     $('ndKategorie').innerHTML = Object.entries(ND.kategorien).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
-    $('ndPrompt').value = ND.prompt || ''; $('ndPrompt').dispatchEvent(new Event('input')); $('ndProblem').value = ND.vorlage_problem || ''; $('ndAenderung').textContent = ''; $('ndOk').checked = false; ndKnopf();
+    $('ndPrompt').value = ND.prompt || ''; $('ndPrompt').dispatchEvent(new Event('input')); $('ndProblem').value = ND.vorlage_problem || ''; $('ndAenderung').textContent = ND.korrektur?.length ? uiText('Hände korrigiert: ','Hands corrected: ') + ND.korrektur.map(k => k.alt + ' → ' + k.neu).join(' · ') : ''; $('ndOk').checked = false; ndKnopf();
     const b = ND.budget || {};
     $('ndInfo').textContent = `Datei: ${ND.datei}` + (ND.neueste_fassung ? ' (neueste Nachdreh-Fassung; der Prompt ist der zuletzt benutzte)' : '')
       + (b.clip_max ? ` · Nachdrehs für diesen Clip: ${b.clip_benutzt} von ${b.clip_max}, im Projekt: ${b.gesamt_benutzt} von ${b.gesamt_max}` : '');

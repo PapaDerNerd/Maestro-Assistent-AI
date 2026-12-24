@@ -52,3 +52,14 @@
 - Beim Neudrehen eines einzelnen Clips auch den Sprechtext ändern können. Bisher lehnt `nahtlos.pruefe_prompt` geänderte `<d>`-Zeilen ab. Drehbuch und Dialogplan des Clips müssen dann mitgeändert werden. Textbeispiel „Weihnachten im Loft“, Clip 2: Marie „Bernd! Wir wollten uns doch dieses Jahr nichts schenken!“, Bernd „Ich weiß, Marie. Aber dem hier konnte ich nicht widerstehen.“, Marie „Na gut, dann schaue ich mal hinein.“
 - Nachdreh Clip 2 „Weihnachten im Loft“ (Seed 529840206, 18:11): stumme Handlung nach jeder Rede hilft, keine erfundenen Sätze mehr. Neu dafür: Marie nimmt die Box zu früh, Bernd hält ca. 1 s eine zweite in der Hand. Mögliche Ursache: „speaks while … takes it“ kam erst nach einer eigenen stummen Handlung, H3 hat die Übergabe vorgezogen und dann wiederholt.
 - Fassung 2 von Gemini geprüft (24.12.2026): Dialog wortgleich mit dem Drehbuch, nichts erfunden. Ideen daraus: (1) leisen durchgehenden Raumton beim Schnitt unterlegen, (2) bei Kurzfilmen bewusst einen Schnitt vorschlagen („Clip neu mit Referenzbildern beginnen“), wenn die Kamera sonst über mehrere nahtlose Clips immer näher rückt, (3) Requisiten mit festem Aussehen beschreiben (z. B. „hinged lid with a fixed gold bow on top“) und „light glows“ nur, wenn ein Lichteffekt gewollt ist.
+
+## Test H: Hände-Prüfung (24.12.2026)
+
+Anlass: Musikvideo „Dam Dam Dudi“. Neun Clips verlangten Geigenspiel und zugleich ein Glas oder Mikrofon in der Hand, H3 malte eine dritte Hand.
+
+- `haende.py`: erkennt je Shot und Figur drei nötige Hände, ein Ding an zwei Orten und ein gespieltes Instrument, das abgelegt ist. Repariert ohne KI.
+- Eingebaut in Planung, Promptprüfung (rot, sperrt die Freigabe) und „Clip neu drehen“ (einzeln und als Reihe).
+- Regel „TWO HANDS ONLY“ für Ollama, Regie-Konzept und externe Chats.
+- Deutsche Einzelwörter wie „bernsteinfarbene“ werden erkannt, Farben ohne KI übersetzt.
+- Geprüft mit den 24 echten Prompts des Videos: 20 Clips betroffen, nach der Reparatur keiner mehr. Mit echtem Maestro noch nicht gerendert.
+- Bekannte Grenze: Hält jemand am Ende von Shot 1 ein Glas und spielt in Shot 2, ohne dass das Glas dort erwähnt wird, meldet die Prüfung nichts.

@@ -938,3 +938,11 @@ Diese Angabe gilt für alle Clips. Bitte im Projekt ändern.	This text applies t
 Der Vorschlag ändert Dialog oder Shot-Marken.	The suggestion changes dialogue or shot marks.
 Der Ersatztext ist nicht englisch.	The replacement is not English.
 Die KI konnte die Datei nicht öffnen. Bitte die Datei im Chat anhängen oder eine andere KI wählen.	The AI could not open the file. Please attach it in the chat or choose another AI.
+Drei Hände nötig: Beim Spielen ({}) sind beide Hände belegt, im selben Shot steht aber „{}“. H3 malt dann eine dritte Hand. 🔧 stellt den Gegenstand ab.	Needs three hands: playing ({}) takes both hands, but the same shot also says “{}”. H3 then paints a third hand. 🔧 puts the object down.
+Das Instrument wird gespielt und liegt gleichzeitig ab: „{}“. 🔧 lässt es in der Hand.	The instrument is played and put down at the same time: “{}”. 🔧 keeps it in the hand.
+Ein Ding an zwei Orten: „{} …“. H3 zeigt es dann doppelt oder springend. 🔧 lässt es nur noch liegen.	One object in two places: “{} …”. H3 then shows it twice or lets it jump. 🔧 leaves it lying there only.
+ist in der Hand, weil es gespielt wird	is in the hand because it is being played
+liegt nur noch dort, nicht mehr in der Hand	now only lies there, no longer in the hand
+steht jetzt daneben, beide Hände sind am Instrument	now stands beside the character, both hands are on the instrument
+. Bitte im Prompt ansehen.	. Please look at the prompt.
+Hände geprüft: widersprüchliche Angaben (z. B. Geige spielen und zugleich ein Glas halten) korrigiert in Clip 	Hands checked: contradictions (e.g. playing the violin while holding a glass) corrected in clip 

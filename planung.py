@@ -309,6 +309,15 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
             geaendert_auto.append(f"{i + 1} ({len(erg['aenderungen'])})")
     if geaendert_auto:
         melden("Automatisch korrigiert (Personen ohne Namen, doppelte Sätze): Clip " + ", ".join(geaendert_auto) + ".")
+    import haende   # v2.4.0: spielen und zugleich ein Glas halten braucht drei Hände
+    geaendert_hand = []
+    for i, p in enumerate(prompts):
+        p["video_prompt"], aen = haende.reparieren(p.get("video_prompt", ""), planer.namen(projekt))
+        if aen:
+            geaendert_hand.append(str(i + 1))
+    if geaendert_hand:
+        melden("Hände geprüft: widersprüchliche Angaben (z. B. Geige spielen und zugleich ein Glas halten) korrigiert in Clip "
+               + ", ".join(geaendert_hand) + ". Bitte im Prompt ansehen.")
     if stil.look(projekt):   # v1.33.0: Look-Woerter, die dem gewaehlten Bild-Look widersprechen, raus
         bereinigt = []
         for i, p in enumerate(prompts):

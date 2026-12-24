@@ -31,6 +31,8 @@ Halte dich an die gesungenen Zeilen je Shot, wenn sie angegeben sind. Kein Text 
 Bei vorgegebenen Szenen haben diese Vorrang vor abweichenden Story-Ideen. Keine neue Pointe,
 kein zusaetzliches Ende. Positionen und Aussehen beibehalten. Jedes Requisit existiert einmal.
 Greifen nach einem Gegenstand ist keine Uebergabe. Nur eine sichtbare Uebergabe wechselt den Besitzer.
+Jede Figur hat nur zwei Haende: Wer ein Instrument spielt, haelt nichts anderes. Glas oder Mikrofon stehen dann ab.
+Singen mit Mikrofon, Trinken und Spielen auf verschiedene Shots verteilen und das Ablegen zeigen.
 Figuren sind nur Personen oder Wesen; Orte und Motive als kurze Stichworte. Der Hoehepunkt kommt am Schluss.
 Bei Hochformat (9:16): Bildideen fuer ein hohes Bild – wenige aufrechte Figuren, Tiefe statt breiter Reihen.
 Schreibe auf Deutsch, knapp und bildhaft. Fuer JEDEN Shot genau eine Idee (1-2 Saetze)."""

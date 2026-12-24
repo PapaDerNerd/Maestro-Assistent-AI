@@ -656,6 +656,10 @@ def post(h, url, body):
             if ruhig != erg["prompt"]:
                 erg["aenderungen"].append(dict(regel="kontinuitaet",alt="Camera",neu="−"))
                 erg["prompt"] = ruhig
+        if not body.get("regeln") or "haende_voll" in body["regeln"]:
+            import haende
+            erg["prompt"], aen = haende.reparieren(erg["prompt"], planer.namen(AKTUELL))
+            erg["aenderungen"] += aen
         erg["warnungen"] = drehbuch.dialog_check(AKTUELL, body.get("nr"), erg["prompt"]) + promptcheck.pruefen(erg["prompt"], float(body.get("dauer") or 10),
                                                AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL))
         erg["warnungen"] += kontinuitaet.bericht(AKTUELL,body.get("nr"),erg["prompt"],body.get("vorher"))["hinweise"]

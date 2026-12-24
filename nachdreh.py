@@ -82,7 +82,8 @@ def budget_stand(projekt: dict, index: int) -> dict:
     return {"clip_benutzt": clip, "clip_max": MAX_PRO_CLIP, "gesamt_benutzt": len(verlauf), "gesamt_max": MAX_GESAMT}
 
 
-def pruefen(mcp, pid: str, index: int, eigener_prompt: str = "", datei: str = "", vorrang: bool = False) -> dict:
+def pruefen(mcp, pid: str, index: int, eigener_prompt: str = "", datei: str = "", vorrang: bool = False,
+            figuren=()) -> dict:
     """Schritt 1: Maestro schaut sich den Clip an (nur CPU, rendert nichts).
     Angezeigt und beim Nachdreh mitgeschickt wird unser eigener Prompt mit Figurennamen,
     wenn Maestro nur seine umgebaute Fassung gespeichert hat. Sonst scheitert der Nachdreh
@@ -104,7 +105,11 @@ def pruefen(mcp, pid: str, index: int, eigener_prompt: str = "", datei: str = ""
     technik = {k: paket.get(k) for k in ("duration", "width", "height", "fps", "has_audio", "warnings") if k in paket}
     anzeige = eigener_prompt.strip() if eigener_prompt and (vorrang or maestro_fassung(info["prompt"]) or not info["prompt"]) \
         else info["prompt"]
+    import haende   # v2.4.0: dritte Hand und deutsche Einzelwörter gleich im Vorschlag beheben
+    import prompt_sprache
+    anzeige, korrektur = haende.reparieren(prompt_sprache.getraenk(anzeige, figuren), figuren)
     return {"clip_index": index, "datei": info["datei"], "prompt": anzeige, "maestro_prompt": info["prompt"],
+            "korrektur": korrektur,
             "review_id": paket["review_id"],
             "kontaktbogen": bild, "technik": technik}
 
@@ -262,6 +267,9 @@ def starten(mcp, projekt: dict, pruefung: dict, kategorie: str, problem: str, pr
     import prompt_sprache
     if prompt_sprache.deutsch((prompt or "").strip() or pruefung.get("prompt", ""), planer.namen(projekt)):
         raise MaestroFehler(prompt_sprache.FEHLER)
+    import haende
+    if voll := haende.warnung((prompt or "").strip() or pruefung.get("prompt", ""), planer.namen(projekt)):
+        raise MaestroFehler(voll["text"].split(" 🔧")[0])
     alt = pruefung.get("prompt") or ""
     _takte_pruefen(alt, (prompt or "").strip() or alt)
     nr = pruefung["clip_index"] + 1
