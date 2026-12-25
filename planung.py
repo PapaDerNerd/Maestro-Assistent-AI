@@ -659,8 +659,12 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
     pfad = Path(song)
     if not pfad.is_file():
         raise MaestroFehler("Song nicht gefunden.")
-    schluessel = hashlib.sha256(pfad.read_bytes()[:2_000_000] + str(pfad.stat().st_size).encode()
-                                + (liedtext or "").encode("utf-8") + (gesang or "").encode() + b"2.4").hexdigest()[:16]   # 2.4: Musikbeschreibungen sind kein eigener Abschnitt
+    teile = suno.zerlegen(liedtext or "", style or "")
+    # Der gelesene Aufbau gehört zum Schlüssel. Liest eine neue Version den Text anders, gilt das alte Ergebnis nicht mehr (Test M, 25.12.2026).
+    aufbau = json.dumps([[a["name"], a["tag"], a["zeilen"]] for a in teile["abschnitte"]], ensure_ascii=False)
+    schluessel = hashlib.sha256(pfad.read_bytes()[:2_000_000] + str(pfad.stat().st_size).encode() + aufbau.encode("utf-8")
+                                + (gesang or "").encode() + str(CONFIG.get("whisper_modell")).encode()
+                                + str(CONFIG.get("whisper_aktiv", True)).encode()).hexdigest()[:16]
     cache = DATEN / "daten" / "abschnitte" / f"{schluessel}.json"
     if cache.is_file():
         SONG_ANALYSE[song] = json.loads(cache.read_text(encoding="utf-8"))
@@ -672,7 +676,6 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
     fenster = planer.fenster_aus_kontext(kontext)
     dauer = max((float(f.get("end_seconds") or 0) for f in fenster), default=0.0)
     abschnitte, quelle = [], ""
-    teile = suno.zerlegen(liedtext or "", style or "")
     if teile["zeilen"]:
         tmp = {"song": song, "gesang": gesang, "suno": teile, "fenster": fenster}
         ausrichten(tmp)

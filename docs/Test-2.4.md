@@ -103,3 +103,5 @@ Anlass: Musikvideo „Dam Dam Dudi“. Neun Clips verlangten Geigenspiel und zug
 - Clips vor der ersten Zeile heißen „Intro“.
 - Songliste beginnt mit „bitte Song wählen“. Vorher sprang sie nach F5 still auf den ersten Song, während der Liedtext stehen blieb.
 - Geprüft mit dem echten Liedtext und den Zeiten aus dem alten Projekt: 24 Clips, Gesang in Strophe, Refrain und Bridge, Geige in Intro, Solo und Schluss.
+
+Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lieferte deshalb weiter das alte Ergebnis. Der Schlüssel enthält jetzt den gelesenen Aufbau und das Whisper-Modell. Noch nicht in einem Paket. „Neues Konzept vorschlagen“ benutzt den alten Plan weiter, nach geänderten Eingaben ist „Plan erstellen lassen“ nötig.
