@@ -22,6 +22,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Bühnenauftritt: In Refrains mit Chor oder Mitsing-Zeilen wie „Dam Dam dudi“ singt die Figur jetzt. Bisher hielt der Assistent sie für instrumental, wenn unter [Chorus] noch eine Musikbeschreibung in Klammern stand.
 - Läuft noch ein altes Fenster, startet die neue Version nicht mehr unbemerkt daneben. Du bekommst einen klaren Hinweis. Testversionen zeigen oben ihren Namen, zum Beispiel „Test L“.
 - Liedtexte von Suno werden richtig gelesen, auch mit unsichtbaren Zeichen vor [Verse] oder [Chorus]. Bisher fehlten dadurch Abschnitte. Nach einem Neuladen der Seite springt die Songauswahl nicht mehr auf den ersten Song.
+- Bühnenauftritt: Versteht Whisper den letzten Refrain nicht, legt der Assistent ihn hinter das Solo statt ihn wegzulassen. Songabschnitte kommen nach einer Änderung nicht mehr aus dem alten Zwischenspeicher.
 
 ## 2.3.1 (23.12.2026)
 

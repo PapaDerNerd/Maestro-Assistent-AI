@@ -123,6 +123,19 @@ class Buehne(unittest.TestCase):
                           "One, two, three\n\ufeff[Chorus]\n[Explosive drop with fiddle and crowd choir]\nDam Dam dudi\n(oh oh)\n(feel the beat)")
         self.assertEqual([("Intro 1", 0), ("Verse 1", 1), ("Pre-Chorus 1", 1), ("Chorus 1", 3)], [(a["name"], len(a["zeilen"])) for a in t["abschnitte"]])
 
+    def test_letzter_refrain_nach_dem_solo(self):
+        """Dam Dam Dudi: Bridge endet 2:37, „Cheers“ kommt 3:49, der Refrain dazwischen blieb unerkannt. Er liegt am Ende der Lücke."""
+        import suno
+        def zeile(name, a=None, e=None):
+            return dict(text="x", abschnitt=name, start=a, ende=e, sicher=a is not None, geschaetzt=False)
+        z = [zeile("Verse 1", 50, 53.5), zeile("Bridge 1", 154, 157.5), *[zeile("Chorus 3") for _ in range(4)], zeile("Outro 1", 229, 230)]
+        suno._luecken_fuellen(z)
+        self.assertEqual([211.5, 229.0], [z[2]["start"], z[5]["ende"]])
+        self.assertTrue(all(x["geschaetzt"] for x in z[2:6]))
+        z = [zeile("Verse 1", 50, 53.5), zeile("Verse 1"), zeile("Verse 1", 100, 103)]   # mitten im Abschnitt nicht raten
+        suno._luecken_fuellen(z)
+        self.assertIsNone(z[1]["start"])
+
     def test_langer_refrain_und_intro(self):
         import konzept
         zeilen = [dict(text="Dam", abschnitt="Chorus 1", typ="Chorus", start=20 + 8.4 * i, ende=28.4 + 8.4 * i, sicher=False, geschaetzt=True) for i in range(4)]

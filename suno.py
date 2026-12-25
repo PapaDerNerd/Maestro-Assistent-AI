@@ -242,6 +242,18 @@ def _luecken_fuellen(zeilen: list[dict]) -> None:
                 zeilen[k]["start"] = round(vorher + (k - i) * schritt, 2)
                 zeilen[k]["ende"] = round(vorher + (k - i + 1) * schritt, 2)
                 zeilen[k]["geschaetzt"] = True
+        elif vorher is not None and nachher is not None:
+            # Lange Lücke: Das Solo liegt meist zwischen Bridge und letztem Refrain. Ganze Abschnitte daher ans Ende der Lücke legen.
+            a = j - 1
+            while a > i and zeilen[a - 1].get("abschnitt") == zeilen[j - 1].get("abschnitt"):
+                a -= 1
+            sicher = sorted(max(0.8, z["ende"] - z["start"]) for z in zeilen if z["sicher"])
+            tempo = min(6.0, max(1.5, sicher[len(sicher) // 2] * 1.25)) if sicher else 4.0
+            if (zeilen[j - 1].get("abschnitt") not in (None, zeilen[i - 1].get("abschnitt"), zeilen[j].get("abschnitt"))
+                    and (j - a) * tempo <= nachher - vorher):
+                for k in range(a, j):
+                    s = nachher - (j - k) * tempo
+                    zeilen[k].update(start=round(s, 2), ende=round(s + tempo, 2), geschaetzt=True)
         i = j
 
 

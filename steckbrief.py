@@ -34,8 +34,8 @@ GRUPPE = re.compile(r"\b(guests?|friends|crowd|dancers|partygoers|party-goers|au
 MIKRO = {
     "kein": "never holds or sings into a microphone",
     "hand": "always holds own chrome handheld microphone in the right hand, never puts it down or passes it on",
-    "staender": "sings into own fixed microphone on a stand in front of them, the stand never moves",
-    "buehne": "own fixed microphone on a stand in front of them, the stand never moves",   # spielt in Instrumentalteilen, singt dort nicht
+    "staender": "sings into a single fixed microphone on a stand directly in front, the stand never moves",
+    "buehne": "a single fixed microphone on a stand directly in front, the stand never moves",   # spielt in Instrumentalteilen, singt dort nicht
 }
 MIKRO_DE = {"": "KI entscheidet", "kein": "kein Mikro", "hand": "eigenes Handmikro", "staender": "Mikroständer", "buehne": "Mikroständer"}
 KEIN_MIKRO_SZENE = "no microphones and no microphone stands anywhere"

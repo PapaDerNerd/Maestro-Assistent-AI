@@ -105,3 +105,9 @@ Anlass: Musikvideo „Dam Dam Dudi“. Neun Clips verlangten Geigenspiel und zug
 - Geprüft mit dem echten Liedtext und den Zeiten aus dem alten Projekt: 24 Clips, Gesang in Strophe, Refrain und Bridge, Geige in Intro, Solo und Schluss.
 
 Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lieferte deshalb weiter das alte Ergebnis. Der Schlüssel enthält jetzt den gelesenen Aufbau und das Whisper-Modell. Noch nicht in einem Paket. „Neues Konzept vorschlagen“ benutzt den alten Plan weiter, nach geänderten Eingaben ist „Plan erstellen lassen“ nötig.
+
+## Test N: Letzter Refrain (25.12.2026)
+
+- `suno._luecken_fuellen`: Bei langen Lücken wird der letzte unerkannte Abschnitt im normalen Tempo vor die nächste erkannte Zeile gelegt.
+- Mikrofonsatz ohne „in front of them“, jetzt „a single fixed microphone on a stand directly in front“.
+- Geprüft mit den echten Zeiten aus „Dam Dam Dudi Kopie“: Clips 22 und 23 singen, alle 24 Prompts ohne Warnung.
