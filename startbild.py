@@ -104,7 +104,7 @@ def bauen(p: dict, gaeste: bool = False) -> dict:
 def groesse(p: dict) -> str | None:
     m = re.fullmatch(r"(\d{3,4})x(\d{3,4})", str((p.get("einstellungen") or {}).get("resolution") or p.get("aufloesung") or ""))
     zahlen = (int(m[1]), int(m[2])) if m else {"9:16": (544, 960), "3:4": (768, 1024), "4:3": (1024, 768), "1:1": (1024, 1024)}.get(p.get("format"), (960, 544))
-    return werkstatt.zielaufloesung(zahlen)
+    return werkstatt.zielaufloesung(zahlen, spiel=0)   # Filmformat: glatte 1024 passen besser zu Ortsbildern in 16:9
 
 
 def pruefen(mcp, cfg: dict, p: dict, melden=print, gaeste: bool = False) -> dict:

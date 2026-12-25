@@ -73,3 +73,11 @@ Anlass: Musikvideo „Dam Dam Dudi“. Neun Clips verlangten Geigenspiel und zug
 - Externe Chats, Briefing-Vorschlag und KI-Regie kennen die Videoart.
 - Nebenbei behoben: „Cut:“ wird auch hinter den festen Sätzen erkannt, Gruppennamen werden nicht mehr verdoppelt.
 - Offen: echter Render, Bühnenbild von vorn für „Dam Dam Dudi“, Mischung aus Geschichte und Bühne.
+
+## Test J: Bild bearbeiten ohne graue Balken (25.12.2026)
+
+- Ursache: `bildgroesse` las nur die ersten 64 KB. JPEGs von KI-Diensten haben davor oft mehr Herkunftsdaten. Ohne Größe rechnete Maestro 1024×1024 und füllte grau auf.
+- Behoben: Abschnitte werden übersprungen, egal wie lang sie sind. Geprüft mit dem echten Bühnenbild (2688×1512 ergibt 1024×576).
+- `zielaufloesung` wählt die Größe mit dem kleinsten Rand. Beim Einsetzen ins Ortsbild (`bildgen.py`) wird das Format jetzt mitgeschickt.
+- Ist die Größe wirklich nicht lesbar, steht ein Hinweis in der Tabelle vor der Freigabe.
+- Offen: echter Lauf in Maestro.

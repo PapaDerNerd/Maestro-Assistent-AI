@@ -979,3 +979,4 @@ hängt bei {} am Gurt	hangs from a strap on {}
 Ständer neben {} → {} → Ständer	stand beside {} → {} → stand
 Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.	Stage performance planned. Please check the concept, change single ideas if needed and accept it.
 Clip {}: Idee geändert, die KI schreibt ihn neu ...	Clip {}: idea changed, the AI is rewriting it ...
+Die Bildgröße ließ sich nicht lesen. Maestro erzeugt dann ein quadratisches Bild, eventuell mit grauen Balken. Speichere das Bild am besten vorher als PNG oder JPG.	The image size could not be read. Maestro will then create a square image, possibly with grey bars. It is best to save the image as PNG or JPG first.

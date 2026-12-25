@@ -1536,12 +1536,46 @@ class BildBearbeitenTest(Basis):
         pfad.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", b, h, 8, 2, 0, 0, 0))
                          + chunk(b"IDAT", zlib.compress(roh)) + chunk(b"IEND", b""))
 
+    def test_jpeg_mit_viel_vorspann(self):
+        """KI-Bilder: ueber 64 KB Herkunftsdaten vor der Groesse -> frueher quadratisch mit grauen Balken (25.12.2026)."""
+        import werkstatt
+        bild = self.tmp / "buehne.jpeg"
+        def teil(marke, daten):
+            return bytes([0xFF, marke]) + (len(daten) + 2).to_bytes(2, "big") + daten
+        # Vorspann enthaelt selbst eine Groessenmarke (Vorschaubild), die nicht zaehlen darf
+        falle = teil(0xC0, b"\x08\x00\x10\x00\x10\x03")
+        kopf = b"\xff\xd8" + teil(0xEB, falle + b"x" * 65000) + teil(0xEB, b"y" * 21000)
+        bild.write_bytes(kopf + teil(0xC0, b"\x08\x05\xe8\x0a\x80\x03") + b"\xff\xda")
+        self.assertEqual(werkstatt.bildgroesse(bild), (2688, 1512))
+        self.assertEqual(werkstatt.zielaufloesung((2688, 1512)), "1024x576")
+        bild.write_bytes(kopf + b"\xff\xda")
+        self.assertIsNone(werkstatt.bildgroesse(bild))
+        bild.write_bytes(kopf[:500])
+        self.assertIsNone(werkstatt.bildgroesse(bild))
+
+    def test_einsetzen_ins_ortsbild_behaelt_format(self):
+        import bildgen
+        bild = self.tmp / "ort.png"
+        self._png(bild, 1536, 1024)
+        gesehen = {}
+        class M:
+            def aufruf(self, name, arg, timeout=0):
+                gesehen.update(arg["body"])
+                raise MaestroFehler("Ende des Tests")
+        alt = bildgen.planer.hochladen
+        bildgen.planer.hochladen = lambda mcp, pfad, melden=None: "asset-1"
+        try:
+            bildgen._lauf(M(), "ort", "Add a lamp", str(bild), self.tmp / "neu.png", self.tmp, lambda *a: None)
+        finally:
+            bildgen.planer.hochladen = alt
+        self.assertEqual((gesehen["workflow"], gesehen["resolution"]), ("image.edit", "1008x672"))
+
     def test_turnaround_behaelt_layout_und_format(self):
         import werkstatt
         bild = self.tmp / "turnaround.png"
         self._png(bild, 1536, 1024)
         self.assertEqual(werkstatt.bildgroesse(bild), (1536, 1024))
-        self.assertEqual(werkstatt.zielaufloesung((1536, 1024)), "1024x688")
+        self.assertEqual(werkstatt.zielaufloesung((1536, 1024)), "1008x672")   # genau 3:2, kein grauer Rand
         self.ollama.antwort = {"area": "clothing", "new": "a colourful 90s rave tracksuit jacket and baggy pants"}
         self.maestro.antworten.update({"get_creation_context": {"context_id": "C1", "model_type": "flux2_klein_9b"},
                                        "prepare_authored_generation": {"prepared_id": "P1"}})
@@ -1558,7 +1592,7 @@ class BildBearbeitenTest(Basis):
         self.assertIn("same multi-view layout", anw)
         self.assertNotIn("Full body visible", anw)
         body = [x for n, x in self.maestro.aufrufe if n == "get_creation_context"][0]["body"]
-        self.assertEqual(body["resolution"], "1024x688")
+        self.assertEqual(body["resolution"], "1008x672")
         self.assertEqual(body["params"]["video_prompt_type"], "KI", "Ohne KI ignoriert FLUX das Ausgangsbild")
 
 

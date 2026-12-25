@@ -608,7 +608,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Die Gäste tanzen.": "The guests dance.",
 "Sänger, singt den Song": "singer, sings the song",
 "steht mit auf der Bühne und bewegt sich zur Musik": "stands on stage too and moves to the music",
-"Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.": "Stage performance planned. Please check the concept, change single ideas if needed and accept it."
+"Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.": "Stage performance planned. Please check the concept, change single ideas if needed and accept it.",
+"Die Bildgröße ließ sich nicht lesen. Maestro erzeugt dann ein quadratisches Bild, eventuell mit grauen Balken. Speichere das Bild am besten vorher als PNG oder JPG.": "The image size could not be read. Maestro will then create a square image, possibly with grey bars. It is best to save the image as PNG or JPG first."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
