@@ -103,6 +103,15 @@ class GesangTest(unittest.TestCase):
             with mock.patch.object(gesang, "messen", lambda p, m: p.pop("stimme_zeiten", None)):
                 self.assertRaises(ValueError, gesang.abgleich, alt, log.append)
 
+    def test_trennung_bekommt_ffmpeg_mit(self):
+        """Test P: ffmpeg lag nur im Pinokio-Ordner, die Trennung brach mit WinError 2 ab."""
+        with tempfile.TemporaryDirectory() as ordner, mock.patch("einblendung.ffmpeg_finden", return_value=str(Path(ordner) / "ffmpeg.exe")), \
+                mock.patch.object(zustand, "LOGS", Path(ordner)), mock.patch.object(gesang.subprocess, "run") as run:
+            run.return_value.stdout = b'{"fehler": "X: y", "spur": "Traceback Zeile 7"}'
+            self.assertEqual("X: y", gesang._lauf(("py", "app"), Path("a.mp3"), Path("a.json"), "auto", Path(ordner)))
+            self.assertTrue(run.call_args.kwargs["env"]["PATH"].endswith(ordner))
+            self.assertIn("Zeile 7", (Path(ordner) / "fehler.log").read_text(encoding="utf-8"))
+
     def test_messen_ohne_werkzeug_und_mit_zwischenspeicher(self):
         with tempfile.TemporaryDirectory() as ordner, mock.patch.object(zustand, "DATEN", Path(ordner)):
             song = Path(ordner) / "s.mp3"

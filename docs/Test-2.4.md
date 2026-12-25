@@ -128,3 +128,9 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - `buehne.plan` rechnet mit `stimme_zeiten`: Pausen ab 5 s werden gespielt, Wechsel mitten im Clip als eigene Einstellung (2,5 s vom Ständer nehmen oder zurückstellen).
 - `gesang.abgleich` (Knopf unter „Mehrere Clips neu drehen“) vergleicht gerenderte Prompts mit dem Song und legt Nachdreh-Vorlagen mit `fertig` an. Dort setzt der Nachdreh keinen alten Endzustand mehr ein.
 - Trennung hier auf dem Prozessor mit dem echten Song geprüft. Offen: Lauf auf der RTX 4060 und echter Nachdreh.
+
+## Test Q: ffmpeg für die Gesangstrennung (25.12.2026)
+
+- Test P brach auf dem Windows-PC mit „WinError 2“ ab: `audio-separator` fragt beim Start `ffmpeg -version` ab, ffmpeg liegt dort nur im Pinokio-Ordner.
+- `gesang._lauf` hängt den gefundenen ffmpeg-Ordner an PATH an. Ohne ffmpeg entfällt nur die Versionsabfrage. Die genaue Fehlerstelle steht jetzt in `logs/fehler.log`.
+- Nachgestellt ohne ffmpeg im Pfad, mit MP3 und dem echten Modell. Auf der RTX 4060 noch nicht gelaufen.

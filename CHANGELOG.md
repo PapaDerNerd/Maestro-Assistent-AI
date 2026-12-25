@@ -27,6 +27,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Bühnenauftritt: Clips beginnen sofort im neuen Bild. Vorher war kurz noch der Ausschnitt des vorigen Clips zu sehen. Im Saal fährt die Kamera nicht mehr zurück oder zur Seite, damit keine erfundenen Schilder ins Bild kommen.
 - Bühnenauftritt: Der Assistent hört jetzt heraus, wann im Song wirklich gesungen wird. Singen und Spielen wechseln sekundengenau, auch mitten im Clip. Dafür nutzt er die Gesangstrennung, die Maestro mitbringt.
 - Neuer Knopf „Singen und Spielen mit dem Song abgleichen“ unter „Mehrere Clips neu drehen“: findet bei fertigen Bühnenvideos die falschen Clips und bereitet neue Prompts vor.
+- Gesang heraushören: ffmpeg aus dem Pinokio-Ordner wird jetzt gefunden. Vorher brach die Erkennung mit „WinError 2“ ab.
 
 ## 2.3.1 (23.12.2026)
 

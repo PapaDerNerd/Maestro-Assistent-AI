@@ -89,14 +89,23 @@ def messen(projekt: dict, melden) -> None:
 
 
 def _lauf(fund, audio: Path, cache: Path, geraet: str, basis: Path) -> str:
-    fehler = "keine Antwort"
+    import einblendung
+    from zustand import CONFIG, LOGS
+    fehler, umwelt = "keine Antwort", dict(os.environ)
+    ffmpeg = einblendung.ffmpeg_finden(CONFIG)
+    if ffmpeg:   # liegt meist nur im Pinokio-Ordner; hinten anhängen, damit keine fremden DLLs vorgehen (Test P, 25.12.2026)
+        umwelt["PATH"] = umwelt.get("PATH", "") + os.pathsep + str(Path(ffmpeg).parent)
     try:
-        r = subprocess.run([fund[0], str(basis / "gesang_trennen.py"), str(audio), str(cache), fund[1], geraet], cwd=str(basis),
+        r = subprocess.run([fund[0], str(basis / "gesang_trennen.py"), str(audio), str(cache), fund[1], geraet], cwd=str(basis), env=umwelt,
                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=600 if geraet == "auto" else 2400,
                            creationflags=0x08000000 if os.name == "nt" else 0)
         for zeile in r.stdout.decode("utf-8", "replace").splitlines():
             try:
-                fehler = json.loads(zeile).get("fehler") or fehler
+                d = json.loads(zeile)
+                fehler = d.get("fehler") or fehler
+                if d.get("spur"):
+                    with open(LOGS / "fehler.log", "a", encoding="utf-8") as f:
+                        f.write(f"Gesangstrennung ({geraet}): {d['spur']}\n")
             except ValueError:
                 continue
     except subprocess.TimeoutExpired:

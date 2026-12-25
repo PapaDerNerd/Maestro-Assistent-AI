@@ -6,9 +6,11 @@ Eigener Prozess, damit der Grafikspeicher danach sicher wieder frei ist."""
 import json
 import logging
 import os
+import shutil
 import sys
 import tempfile
 import time
+import traceback
 
 SCHRITT = 0.25
 MODELL = "model_bs_roformer_ep_317_sdr_12.9755.ckpt"
@@ -35,6 +37,8 @@ def pegel(pfad):
 
 def trennen(audio, maestro_app, ziel):
     from audio_separator.separator import Separator
+    if not shutil.which("ffmpeg"):   # nur eine Versionsabfrage; WAV und MP3 liest und schreibt die Trennung ohne ffmpeg
+        Separator.check_ffmpeg_installed = lambda self: None
     sep = Separator(log_level=logging.ERROR, output_dir=ziel, output_format="WAV", model_file_dir=os.path.join(maestro_app, "ckpts", "roformer"))
     sep.load_model(MODELL)
     sep.separate(audio, {"Vocals": "stimme", "Instrumental": "begleitung"})
@@ -60,7 +64,7 @@ def main():
         os.replace(teil, ausgabe)
         melden(fertig=True)
     except Exception as e:   # noqa: BLE001 - die Ursache geht als Text an den Assistenten
-        melden(fehler=f"{type(e).__name__}: {e}"[:400])
+        melden(fehler=f"{type(e).__name__}: {e}"[:400], spur=traceback.format_exc()[-3000:])
         sys.exit(1)
 
 
