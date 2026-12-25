@@ -50,6 +50,26 @@ def clip_dauer(projekt: dict, index: int) -> float:
     return 10.0
 
 
+def reihe_stand() -> dict | None:
+    """Laufende Nachdreh-Reihe fuer das Sperrfenster, mit geschaetzter Restzeit in Sekunden."""
+    import zeiten
+    r = AKTUELL.get("_reihe")
+    if not r:
+        return None
+    offen = [nr for nr in r["clips"] if nr not in r["fertig"] and nr not in r["fehler"]]
+    sek = sum(zeiten.schaetzen("nachdreh", clip_dauer(AKTUELL, nr - 1))["sek"] for nr in offen)
+    nd = AKTUELL.get("nachdreh") or {}
+    if offen and nd.get("status") == "rendert":
+        sek -= min(time.time() - nd.get("start", time.time()),
+                   zeiten.schaetzen("nachdreh", clip_dauer(AKTUELL, nd.get("clip_index", 0)))["sek"])
+    neu = {}   # je fertigem Clip: neue Datei und Fassung davor, zum Ansehen waehrend die Reihe noch laeuft
+    for v in AKTUELL.get("nachdreh_verlauf") or []:
+        nr = v.get("clip_index", -1) + 1
+        if nr in r["fertig"] and v.get("status") in ("fertig", "uebernommen") and v.get("dateien"):
+            neu[str(nr)] = {"neu": v["dateien"][-1], "vorher": v.get("vorher_datei") or ""}
+    return {**r, "offen": len(offen), "rest_sek": round(max(0, sek)), "dateien": neu}
+
+
 def nachdreh_stand() -> dict:
     """Stand des laufenden/letzten Nachdrehs bei Maestro abfragen und im Projekt nachfuehren (seit v1.17.0 hier,
     damit Route und Nachdreh-Reihe dieselbe Logik nutzen). Rueckgabe wie /api/nachdreh/status."""
@@ -62,7 +82,7 @@ def nachdreh_stand() -> dict:
         if v.get("status") in ("fertig", "uebernommen"):
             gedreht[v.get("clip_index", 0) + 1] = gedreht.get(v.get("clip_index", 0) + 1, 0) + 1
     if not nd.get("job_id"):
-        return {"status": "keiner", "neu_gedreht": gedreht}
+        return {"status": "keiner", "neu_gedreht": gedreht, "reihe": reihe_stand()}
     try:
         st = nachdreh.status(mcp(), nd["job_id"])
     except Exception as e:
@@ -74,7 +94,7 @@ def nachdreh_stand() -> dict:
             _vorlage_zurueck(nd)
         AKTUELL["nachdreh"] = {}
         planer.projekt_speichern(AKTUELL)
-        return {"status": "keiner", "neu_gedreht": gedreht}
+        return {"status": "keiner", "neu_gedreht": gedreht, "reihe": reihe_stand()}
     nr = nd.get("clip_index", 0) + 1
     if st["status"] in ("completed", "complete", "done") and nd.get("status") == "rendert":
         nd["status"] = "fertig"
@@ -104,7 +124,7 @@ def nachdreh_stand() -> dict:
     return {**st, "clip": nr, "phase": nd.get("status"), "neu_gedreht": gedreht,
             "laufzeit": deutsch.dauer(max(0, ende - nd.get("start", ende))),
             "vorher": nd.get("vorher_datei") or nd.setdefault("vorher_datei", vorher_datei(nr)),
-            "reihe": AKTUELL.get("_reihe")}
+            "reihe": reihe_stand()}
 
 
 def vorher_datei(nr: int) -> str:
@@ -223,7 +243,7 @@ def nachdreh_reihe(clips: list[int], kategorie: str, problem: str, uebernehmen: 
         melden("Nachdreh-Budget reicht nicht für Clip " + ", ".join(map(str, uebersprungen)) + " – wird übersprungen.")
     if not liste:
         raise MaestroFehler("Für keinen der gewählten Clips ist noch ein Nachdreh frei.")
-    AKTUELL["_reihe"] = {"clips": liste, "fertig": [], "fehler": [], "aktuell": None}
+    AKTUELL["_reihe"] = {"clips": liste, "fertig": [], "fehler": [], "aktuell": None, "uebernehmen": bool(uebernehmen)}
     fertige_jobs = []
     voll = False
     try:

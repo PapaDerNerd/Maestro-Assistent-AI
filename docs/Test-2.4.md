@@ -142,3 +142,11 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Scheitert ein Nachdreh, kommt die Vorlage zurück (`_vorlage_zurueck`). Bei Speicherfehlern hält die Reihe an.
 - Maestro zählt gescheiterte Nachdrehs zum Budget (12 pro Projekt, 3 pro Clip), deshalb zählt der Assistent sie weiter mit.
 - Grenze: Ist Maestros Modell schon geladen, lässt sich ein nebenbei gestartetes Spiel nicht erkennen.
+
+## Test S: Sperrbildschirm beim Neudrehen mehrerer Clips (25.12.2026)
+
+- `reiheSperre` nutzt das vorhandene Renderfenster, Art `reihe`. Es bleibt zwischen zwei Clips und beim Schneiden offen, erscheint nach einem Neuladen wieder und lässt sich ausblenden.
+- `nachbearbeitung.reihe_stand` liefert offene Clips und Restzeit.
+- Kein Abbrechen-Knopf: Den gibt es auch beim einzelnen Nachdreh nicht.
+- Echter Nachdreh von Clip 3 nach dem Schließen des Spiels: 8 Min 22 s, Rick singt durchgehend, Geige bleibt im Ständer.
+- Zeile in der Clipliste verwies bei einer Reihe auf einen Vergleich, der nicht sichtbar war. Jetzt stehen die Links zu beiden Fassungen in der Zeile (`reihe_stand` liefert `dateien`).

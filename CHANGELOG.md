@@ -29,6 +29,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Neuer Knopf „Singen und Spielen mit dem Song abgleichen“ unter „Mehrere Clips neu drehen“: findet bei fertigen Bühnenvideos die falschen Clips und bereitet neue Prompts vor.
 - Gesang heraushören: ffmpeg aus dem Pinokio-Ordner wird jetzt gefunden. Vorher brach die Erkennung mit „WinError 2“ ab.
 - Clips neu drehen: Belegt ein Spiel den Grafikspeicher, startet der Assistent gar nicht erst und sagt es dir. Scheitert ein Clip trotzdem am Speicher, bleibt sein vorbereiteter Prompt erhalten und die Reihe hält an.
+- Mehrere Clips neu drehen: Jetzt mit Sperrbildschirm wie beim Film. Er zeigt den aktuellen Clip, die Restzeit und den Fortschritt und bleibt bis zum fertig geschnittenen Video offen.
+- Clipliste beim Neudrehen: Neue und bisherige Fassung lassen sich direkt in der Zeile ansehen, auch während die Reihe noch läuft. „Zum Nachdreh“ öffnet jetzt immer den Vergleich.
 
 ## 2.3.1 (23.12.2026)
 

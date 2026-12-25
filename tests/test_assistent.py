@@ -2440,6 +2440,23 @@ class V117Test(Basis):
         finally:
             nachdreh.status, schutz.speicher_frei = alt_status, alt_frei
 
+    def test_reihe_stand(self):
+        import nachbearbeitung as nb
+        self.projekt(job_id="P1", status="fertig")
+        akt = wert("AKTUELL")
+        self.assertIsNone(nb.reihe_stand())
+        akt["_reihe"] = {"clips": [1, 3], "fertig": [], "fehler": [], "aktuell": 1}
+        beide = nb.reihe_stand()
+        akt["_reihe"]["fertig"] = [1]
+        einer = nb.reihe_stand()
+        self.assertEqual((beide["offen"], einer["offen"]), (2, 1))
+        self.assertGreater(beide["rest_sek"], einer["rest_sek"])
+        akt["nachdreh_verlauf"] = [{"job_id": "a", "clip_index": 0, "status": "fertig", "dateien": ["neu.mp4"], "vorher_datei": "alt.mp4"}]
+        self.assertEqual(nb.reihe_stand()["dateien"], {"1": {"neu": "neu.mp4", "vorher": "alt.mp4"}})
+        akt["_reihe"]["fehler"] = [3]
+        self.assertEqual((nb.reihe_stand()["offen"], nb.reihe_stand()["rest_sek"]), (0, 0))
+        akt.pop("_reihe")
+
     def test_speicher_frei(self):
         import schutz
         class M:

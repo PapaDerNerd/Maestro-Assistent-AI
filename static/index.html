@@ -3170,7 +3170,7 @@ function planZeigen(p){
   window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen(); kette.wahlZeigen(p); startbild.zeigen(p); helfer.planZeigen(p);
 }
 // --- Testlauf
-// Sperrfenster beim Rendern: Testclip, ganzer Film und Nachdreh. Ausblenden bleibt möglich, der Render läuft weiter.
+// Sperrfenster beim Rendern: Testclip, ganzer Film, Nachdreh und Nachdreh-Reihe. Ausblenden bleibt möglich, der Render läuft weiter.
 const RENDER={art:'',zu:new Set(),basis:0,start:0,timer:null};
 function renderSperre(art,laeuft,d={}){
   const dlg=$('renderDialog');
@@ -3187,11 +3187,11 @@ function renderSperre(art,laeuft,d={}){
   $('renderTitel').textContent=d.titel?d.titel:art==='test'?t('Testclip wird gerendert','Rendering test clip'):art==='nd'?t('Clip wird neu gedreht','Rendering retake'):t('Dein Film wird gerendert','Rendering your film');
   $('renderPhase').textContent=d.phase||'';$('renderRest').textContent=d.rest||'';
   $('renderFortschritt').hidden=d.prozent==null;if(d.prozent!=null)$('renderFortschritt').value=d.prozent;
-  $('renderText').textContent=t('Die Grafikkarte ist voll ausgelastet. Bitte so lange nichts anderes starten. Das Fenster schließt sich von selbst.','The graphics card is fully in use. Please do not start anything else. This window closes by itself.');
+  $('renderText').textContent=d.text||t('Die Grafikkarte ist voll ausgelastet. Bitte so lange nichts anderes starten. Das Fenster schließt sich von selbst.','The graphics card is fully in use. Please do not start anything else. This window closes by itself.');
   $('renderZu').textContent=t('Fenster ausblenden','Hide window');$('renderStopp').textContent=t('Rendern abbrechen','Cancel rendering');
   $('renderFrageText').textContent=art==='film'?t('Wirklich abbrechen? Fertige Clips bleiben erhalten.','Really cancel? Finished clips are kept.'):t('Wirklich abbrechen?','Really cancel?');
   $('renderJa').textContent=t('Ja, abbrechen','Yes, cancel');$('renderNein').textContent=t('Weiter rendern','Keep rendering');
-  $('renderStopp').hidden=art==='nd';
+  $('renderStopp').hidden=art==='nd'||art==='reihe';
   if(neu){
     $('renderFrage').hidden=true;$('renderTasten').hidden=false;
     clearInterval(RENDER.timer);
@@ -3577,6 +3577,12 @@ function ndStandText(c){
     return `🎬 <b>wird neu gedreht</b><div class="ndinfo">${esc(teile.join(' · '))}</div>` +
            `<div class="ndinfo">Die bisherige Fassung bleibt, bis du die neue übernimmst.</div>`;
   }
+  const rd = n && n.reihe && n.reihe.dateien && n.reihe.dateien[c.nr];
+  if (z === 'vergleich' && rd) return `🔍 <b>${uiText('neue Fassung fertig','new version ready')}</b><div class="ndinfo">` +
+    `<a href="${medienUrl(rd.neu)}" target="_blank">▶ ${uiText('neue Fassung ansehen','watch new version')}</a>` +
+    (rd.vorher ? ` · <a href="${medienUrl(rd.vorher)}" target="_blank">▶ ${uiText('bisherige ansehen','watch previous version')}</a>` : '') + '</div><div class="ndinfo">' +
+    (n.reihe.uebernehmen ? uiText('Kommt am Ende der Reihe von selbst ins Video. Danach kannst du hier wieder zurückwechseln.','Goes into the video when the series ends. You can switch back here afterwards.')
+      : uiText('Nach der Reihe wählst du hier, welche Fassung ins Video kommt.','After the series you choose here which version goes into the video.')) + '</div>';
   if (z === 'vergleich') return '🔍 <b>neue Fassung fertig</b><div class="ndinfo">Vorher/Nachher unten vergleichen und übernehmen oder verwerfen.</div>';
   if (z === 'ndfehler') return '❌ <b>Nachdreh fehlgeschlagen</b><div class="ndinfo">' + esc(n.fehler || 'Details unten im Nachdreh-Bereich.') + '</div><div class="ndinfo">Die bisherige Fassung ist unverändert.</div>';
   return null;
@@ -3611,7 +3617,7 @@ function zeitleisteZeigen(j){
             `<button ${knopf} data-abhier="${c.nr}">↻ ${uiText('Ab hier neu','Redo from here')}</button>`);
       } else if (fertig) {
         knoepfe = `<button ${knopf} data-ansehen="${c.nr}">▶ Ansehen</button>`;
-        if (nd) knoepfe += `<button ${knopf} data-zumnd="1">⬇ Zum Nachdreh</button>`;
+        if (nd && !(window.ND_STAND && window.ND_STAND.reihe)) knoepfe += `<button ${knopf} data-zumnd="1">⬇ Zum Nachdreh</button>`;
         if (nd !== 'nachdreh') knoepfe += j.verwaist
           ? `<button ${knopf} disabled title="Stammt aus einer früheren Maestro-Verbindung – Maestro erlaubt hier keinen Nachdreh mehr.">🎬 Neu drehen</button>`
           : `<button ${knopf} data-nd="${c.nr - 1}" ${ndLaeuft ? 'disabled title="Es läuft schon ein Nachdreh – erst wenn er fertig ist, geht der nächste."' : ''}>🎬 Neu drehen</button>`;
@@ -3624,7 +3630,7 @@ function zeitleisteZeigen(j){
   document.querySelectorAll('[data-nurclip]').forEach(b => b.onclick = () => kette.neuDrehen(+b.dataset.nurclip));
   document.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => nachdrehPruefen(+b.dataset.nd));
   document.querySelectorAll('[data-naht]').forEach(b => b.onclick = () => nahtOeffnen(+b.dataset.naht));
-  document.querySelectorAll('[data-zumnd]').forEach(b => b.onclick = () => $('ndKarte').scrollIntoView({behavior:'smooth', block:'center'}));
+  document.querySelectorAll('[data-zumnd]').forEach(b => b.onclick = () => { if ($('ndKarte').style.display === 'none') nachdrehVerfolgen(); $('ndKarte').scrollIntoView({behavior:'smooth', block:'center'}); });
   const fassungSetzen = async (daten) => {
     try { const r = await api('/api/nachdreh/fassung', daten); window.LETZTE_ZL.fassungen = r.fassungen; zeitleisteZeigen();
           $('schnittInfo').textContent = '👉 Auswahl gespeichert. Danach „✂ Video … neu zusammenschneiden“, damit sie ins Video kommt.'; }
@@ -5091,7 +5097,7 @@ function nachdrehVerfolgen(){
       const de = {rendert:'wird gerendert …', fertig:'fertig – bitte vergleichen', fehler:'fehlgeschlagen', uebernommen:'übernommen, Video neu geschnitten', verworfen:'verworfen – im Video bleibt die bisherige Fassung'};
       $('ndStatus').textContent = (de[r.phase] || r.status) + (r.phase === 'rendert' && ndSchritt(r.fortschritt) ? ' (' + ndSchritt(r.fortschritt) + ')' : ''); $('ndZeit').textContent = r.laufzeit || '–';
       $('ndZeitText').textContent = r.phase === 'rendert' ? t('läuft seit') : t('Renderzeit');
-      renderSperre('nd',r.phase==='rendert',{phase:'Clip '+r.clip+(ndSchritt(r.fortschritt)?' · '+ndSchritt(r.fortschritt):''),sek:sekunden(r.laufzeit)});
+      if(!r.reihe)renderSperre('nd',r.phase==='rendert',{phase:'Clip '+r.clip+(ndSchritt(r.fortschritt)?' · '+ndSchritt(r.fortschritt):''),sek:sekunden(r.laufzeit)});
       $('ndFehler').textContent = r.fehler ? 'Fehler: ' + r.fehler : '';
       if (r.phase === 'fertig' && r.dateien && r.dateien.length) {
         $('ndVergleich').style.display = 'grid'; $('ndEntscheidung').style.display = 'block';
@@ -5642,16 +5648,33 @@ $('reihePruefen').onclick = async () => {
     };
   } catch(e) { $('reiheFehler').textContent = e.message; }
 };
+// Sperrfenster für die ganze Reihe: bleibt auch zwischen zwei Clips und beim Schneiden offen
+function reiheSperre(a,r){
+  const q=r&&r.reihe;
+  if(!a.laeuft||a.art!=='nachdreh_reihe'){renderSperre('reihe',false);return;}
+  const u=uiText, n=q?q.clips.length:0, schnitt=q&&!q.offen, nr=q&&q.aktuell, dreht=q&&!schnitt&&r.phase==='rendert'&&r.clip===nr, m=q?Math.max(1,Math.round(q.rest_sek/60)):0;
+  const d={titel:schnitt?u('Video wird neu geschnitten','Editing the video again'):u('Clips werden neu gedreht','Rendering retakes'),
+    phase:schnitt?u(q.fertig.length+' von '+n+' Clips neu gedreht',q.fertig.length+' of '+n+' clips done'):nr?'Clip '+nr+' ('+(q.clips.indexOf(nr)+1)+u(' von ',' of ')+n+')'+(dreht&&ndSchritt(r.fortschritt)?' · '+ndSchritt(r.fortschritt):''):'',
+    rest:q&&!schnitt&&q.rest_sek?u('Insgesamt noch etwa '+m+' Min','About '+m+' min left in total'):'',
+    text:schnitt?u('Gleich fertig. Das Fenster schließt sich von selbst.','Almost done. This window closes by itself.'):''};
+  if(n)d.prozent=Math.round(100*(n-q.offen)/n);
+  if(dreht)d.sek=sekunden(r.laufzeit);
+  renderSperre('reihe',true,d);
+}
 function reiheVerfolgen(){
   clearInterval(REIHE_TIMER);
-  REIHE_TIMER = setInterval(async () => {
-    try { const a = await api('/api/aufgabe');
-      if (a.art !== 'nachdreh_reihe' && a.art !== 'schnitt') { clearInterval(REIHE_TIMER); return; }
+  let aus = 0;
+  const holen = async () => {
+    try { const a = await api('/api/aufgabe'); aus = 0;
+      if (a.art !== 'nachdreh_reihe' && a.art !== 'schnitt') { clearInterval(REIHE_TIMER); renderSperre('reihe', false); return; }
       $('reiheStatus').innerHTML = (a.log || []).slice(-4).map(esc).join('<br>');
-      try { window.ND_STAND = await api('/api/nachdreh/status'); zeitleisteZeigen(); } catch(e) {}
+      let nd = null;
+      try { nd = window.ND_STAND = await api('/api/nachdreh/status'); zeitleisteZeigen(); } catch(e) {}
+      if (nd || !a.laeuft) reiheSperre(a, nd);
       if (!a.laeuft) { clearInterval(REIHE_TIMER); if (a.fehler) $('reiheFehler').textContent = a.fehler; ERGEBNIS_STAND = ''; jobVerfolgen(); exportInfo(); }
-    } catch(e) { clearInterval(REIHE_TIMER); $('reiheFehler').textContent = e.message; }
-  }, 5000);
+    } catch(e) { if (++aus < 4) return; clearInterval(REIHE_TIMER); renderSperre('reihe', false); $('reiheFehler').textContent = e.message; }
+  };
+  holen(); REIHE_TIMER = setInterval(holen, 5000);
 }
 async function projekteLaden(){
   const l = await api('/api/projekte');
