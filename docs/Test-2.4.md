@@ -111,3 +111,11 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - `suno._luecken_fuellen`: Bei langen Lücken wird der letzte unerkannte Abschnitt im normalen Tempo vor die nächste erkannte Zeile gelegt.
 - Mikrofonsatz ohne „in front of them“, jetzt „a single fixed microphone on a stand directly in front“.
 - Geprüft mit den echten Zeiten aus „Dam Dam Dudi Kopie“: Clips 22 und 23 singen, alle 24 Prompts ohne Warnung.
+
+## Test O: Erste echte Bühnenclips und Profi-Leiste (25.12.2026)
+
+- Echte Testclips 9 (Refrain) und 20 (Geige) aus „Dam Dam Dudi Kopie“, 608x352: zwei Hände, eine Geige, ein Mikrofonständer, Bühne wie im Ortsbild. Clip 9 vom Nutzer abgenommen.
+- Clip 20 begann 0,7 s halbnah und riss dann in die Totale. Ursache: „the previous clip ended on a …“ und „Cut:“ im Prompt. Beides entfällt beim Bühnenauftritt.
+- In der Totalen erfand H3 links ein Leuchtschild. Totalen fahren jetzt nur noch heran oder stehen.
+- Profi: `leisteSetzen` steuert die untere Leiste. „Neues Konzept vorschlagen“ entfällt beim Bühnenauftritt, weil dasselbe herauskäme.
+- Der fehlende Sprung zum Testclip ließ sich im Testaufbau nicht nachstellen. Fokus und Sprung stören sich jetzt nicht mehr, die Karte leuchtet kurz auf.

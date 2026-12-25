@@ -307,7 +307,7 @@ def clip(projekt: dict, c: dict) -> dict:
 
     def szene(kam, k, spielt, anfang=""):
         wer = wer_alle   # alle stehen im Bild, sonst widersprächen sich Ausschnitt und Plätze
-        teile = [("Cut: " if not k and not c["erster"] else "") + kam[1].format(wer=wer, eins=lead) + ".", anfang or (_plaetze(projekt) + "." if not k else ""), aktion(k, spielt)]
+        teile = [kam[1].format(wer=wer, eins=lead) + ".", anfang or (_plaetze(projekt) + "." if not k else ""), aktion(k, spielt)]
         if mit and not k:
             teile.append(f"{' and '.join(mit)} {'moves' if len(mit) == 1 else 'move'} to the beat with closed lips.")
         if gaeste and kam[2]:
@@ -315,7 +315,10 @@ def clip(projekt: dict, c: dict) -> dict:
         if not k:
             teile.append("The stage is dark at first, then a warm spotlight comes up on " + lead + "." if c["erster"] else LICHT[e].format(wer=lead))
             teile.append(besonderes.strip())
-        teile.append(BEWEGUNG[e][i % 3] if not k else "The camera holds still.")   # eine Fahrt je Clip reicht
+        fahrt = BEWEGUNG[e][i % 3]
+        if kam[2]:   # aus dem Saal nur heranfahren oder stehen: Neben dem Ortsbild erfindet H3 Räume und Leuchtschilder mit Buchstabensalat
+            fahrt = "The camera holds still." if i % 3 == 1 else BEWEGUNG[e][0]
+        teile.append(fahrt if not k else "The camera holds still.")   # eine Fahrt je Clip reicht
         return " ".join(t for t in teile if t)
 
     d, kam = c["dauer"], c["kameras"]
@@ -323,7 +326,7 @@ def clip(projekt: dict, c: dict) -> dict:
     besonderes = f" On the stage: {projekt['buehne_details_en']}." if projekt.get("buehne_details_en") else ""
     shots = []
     if c.get("nimmt"):
-        shots.append((0, f"Cut: {kam[0][1].format(wer=wer_alle, eins=lead)}. {_plaetze(projekt)}. {lead} lifts the single {inst[1]} from its small stand"
+        shots.append((0, f"{kam[0][1].format(wer=wer_alle, eins=lead)}. {_plaetze(projekt)}. {lead} lifts the single {inst[1]} from its small stand"
                          + f" and brings it into playing position. {LICHT[e].format(wer=lead)}{besonderes} The camera holds still.", True))
     if not (c.get("nimmt") or c.get("stellt")):
         for k, x in enumerate(kam):

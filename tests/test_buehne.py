@@ -146,6 +146,15 @@ class Buehne(unittest.TestCase):
         self.assertEqual([("Intro", False, 2), ("Intro", False, 2), ("Chorus", True, 3), ("Chorus", True, 3), ("Chorus", True, 3)],
                          [(c["teil"], c["singt"], c["energie"]) for c in buehne.plan(p, fenster)][:5])
 
+    def test_clip_beginnt_sofort_im_neuen_bild(self):
+        """Clip 20 vom 25.12.2026 zeigte 0,7 s lang noch den Ausschnitt des vorigen Clips und fuhr dann zurück."""
+        for t in prompts(projekt()):
+            self.assertNotIn("previous clip ended", t)
+            self.assertNotIn("Cut:", t)
+            erster = t.split("[Shot 2]")[0]
+            if "Stage Guests, softly" in erster:
+                self.assertNotRegex(erster, r"The camera (?:pulls|drifts|moves)")
+
     def test_kamera_wechselt(self):
         p = projekt("", teile=[("verse", "medium")] * 24)
         plan = buehne.plan(p, p["fenster"])

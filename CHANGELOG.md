@@ -23,6 +23,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Läuft noch ein altes Fenster, startet die neue Version nicht mehr unbemerkt daneben. Du bekommst einen klaren Hinweis. Testversionen zeigen oben ihren Namen, zum Beispiel „Test L“.
 - Liedtexte von Suno werden richtig gelesen, auch mit unsichtbaren Zeichen vor [Verse] oder [Chorus]. Bisher fehlten dadurch Abschnitte. Nach einem Neuladen der Seite springt die Songauswahl nicht mehr auf den ersten Song.
 - Bühnenauftritt: Versteht Whisper den letzten Refrain nicht, legt der Assistent ihn hinter das Solo statt ihn wegzulassen. Songabschnitte kommen nach einer Änderung nicht mehr aus dem alten Zwischenspeicher.
+- Profi-Ansicht aufgeräumt: Unten rechts steht immer der nächste Schritt, erst „Plan erstellen“, dann „Konzept übernehmen“, dann „Weiter zu Prompts & Testclip“. „Als Testclip auswählen“ und „Testlauf prüfen“ springen zur richtigen Stelle.
+- Bühnenauftritt: Clips beginnen sofort im neuen Bild. Vorher war kurz noch der Ausschnitt des vorigen Clips zu sehen. Im Saal fährt die Kamera nicht mehr zurück oder zur Seite, damit keine erfundenen Schilder ins Bild kommen.
 
 ## 2.3.1 (23.12.2026)
 

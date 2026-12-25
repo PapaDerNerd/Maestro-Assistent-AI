@@ -824,7 +824,8 @@ def uebergabe_satz(vorher: str, jetzt: str, projekt: dict) -> str:
         im_clip = [n for n in figuren_namen if n and _kommt_vor(n, _alten_satz_weg(vorher))]
         if 1 <= len(im_clip) <= 3:
             ende = " and ".join([", ".join(im_clip[:-1]), im_clip[-1]] if len(im_clip) > 1 else im_clip) + ": " + ende
-    rahmen = ausschnitt_ende(vorher)
+    import buehne
+    rahmen = "" if buehne.aktiv(projekt) else ausschnitt_ende(vorher)   # Bühne: H3 zeigte sonst kurz noch das alte Bild (Clip 20, 25.12.2026)
     if rahmen:   # v1.27.0: H3 und die Fluss-Pruefung wissen, wo die Kamera stand
         ende += f"; {MARKE_AUSSCHNITT} {rahmen}"
     return f"{MARKE_START} {ende}. "

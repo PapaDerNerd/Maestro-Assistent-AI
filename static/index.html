@@ -175,6 +175,8 @@ nav .trenner{width:1px;background:var(--rand);margin:10px 8px}
 .seitenspalte{position:sticky;top:12px}
 @media (max-width:1200px){.layout2{grid-template-columns:minmax(0,1fr)}.seitenspalte{position:static}}
 .aktionsleiste{position:sticky;bottom:0;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px -22px 0;padding:10px 22px;background:var(--leiste);border-top:1px solid var(--rand);box-shadow:0 -8px 20px rgba(0,0,0,.35)}
+#projekt #konzeptOk{display:none}   /* Profi: steht unten in der Leiste */
+.testZiel{animation:testZiel 2s ease-out}@keyframes testZiel{0%,60%{box-shadow:0 0 0 3px var(--akzent)}100%{box-shadow:none}}
 .aktionsleiste .knopf{margin:0}.aktionsleiste label{margin:0;display:inline}
 .aktionsleiste .rechts{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ungespeichert{color:var(--warn);font-size:13px}
@@ -810,6 +812,7 @@ body.lokalEasy .chatHelfer{display:none}
       <span id="kPlaner" class="planer-wahl"><label class="hinweis" for="planerWahl">Planen mit</label>
       <select id="planerWahl" style="width:auto"><option value="ollama">Ollama (lokal, automatisch)</option><option value="claude">Claude (claude.ai, kostenlos per Kopieren)</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini (gemini.google.com, kostenlos per Kopieren)</option></select><small class="hinweis" id="planerAuto"></small></span>
       <button class="knopf" id="planKnopf">Plan erstellen lassen →</button>
+      <button class="knopf" id="leisteWeiter" hidden></button>
     </div>
   </div>
 </section>
@@ -918,7 +921,7 @@ body.lokalEasy .chatHelfer{display:none}
   </div>
   <div class="aktionsleiste">
     <span id="pruefInfo" role="status"></span>
-    <button class="knopf" id="zurFreigabe" disabled>Weiter zur Freigabe →</button>
+    <div class="rechts"><button class="knopf" id="zurFreigabe" disabled>Weiter zur Freigabe →</button></div>
   </div>
 </section>
 <!-- FREIGABE -->
@@ -2898,6 +2901,23 @@ $('planKnopf').onclick = async () => {
   try { const a = await api('/api/plan', daten); korrekturOffen = false; verfolgStand(a); } catch(e) { $('planKnopf').disabled = false; planBasis = null; $('fehler').textContent = e.message; }
 };
 
+// Profi, Seite 1: Unten rechts steht immer der nächste Schritt. Neu planen wird danach zum Nebenknopf links davon.
+function leisteSetzen(){
+  if (EASY?.aktiv) return;
+  const zu = id => $(id).style.display !== 'none', konzept = zu('konzeptKarte'), chat = zu('claudeKarte');
+  const fertig = !konzept && !chat && $('listeNachPlan').hidden && !!window.PLAN_DA && !basisAnders();
+  const plan = $('planKnopf'), w = $('leisteWeiter');
+  plan.textContent = konzept || chat || fertig ? uiText('Plan neu erstellen','Create new plan') : uiText('Plan erstellen lassen →','Create plan →');
+  plan.classList.toggle('zweit', konzept || chat || fertig);
+  w.hidden = !(konzept || fertig);
+  w.disabled = plan.disabled;
+  w.dataset.ziel = konzept ? 'konzept' : 'prompts';
+  w.textContent = konzept ? uiText('Konzept übernehmen & Prompts schreiben →','Accept concept & write prompts →') : uiText('Weiter zu Prompts & Testclip →','Continue to prompts & test clip →');
+}
+$('leisteWeiter').onclick = () => { if ($('leisteWeiter').dataset.ziel === 'konzept') $('konzeptOk').click(); else zuSeite('pruefung'); };
+for (const ev of ['input','change','click']) $('projekt').addEventListener(ev, () => setTimeout(leisteSetzen));
+for (const id of ['konzeptKarte','claudeKarte','listeNachPlan','planKnopf']) new MutationObserver(leisteSetzen).observe($(id), {attributes:true, attributeFilter:['style','hidden','disabled']});
+
 let verfolgTimer = null;
 function verfolgen(){
   clearInterval(verfolgTimer);
@@ -3087,8 +3107,8 @@ function planZeigen(p){
     $('testClip').value = b.closest('tr').dataset.nr;
     renderKnopfPruefen();
     if (EASY.aktiv) easyZeigen(9);
-    else $('testKarte').scrollIntoView();
-    $('testClip').focus();
+    else { const k = $('testKarte'); k.scrollIntoView({block:'center'}); k.classList.remove('testZiel'); void k.offsetWidth; k.classList.add('testZiel'); }
+    $('testClip').focus({preventScroll:true});   // sonst rollt der Browser wieder zurück
   });
   document.querySelectorAll('#clipTab [data-feld]').forEach(el => el.oninput = () => { el.closest('tr').dataset.geaendert = '1'; $('okHaken').checked = false; renderKnopfPruefen();
     if (el.dataset.feld === 'video_prompt') { standGeaendert(el); if (el._w) markieren(el, el._w); clearTimeout(el._t); el._t = setTimeout(async () => {
@@ -3255,6 +3275,7 @@ $('testPruefen').onclick = async () => {
     $('testStatus').textContent = '⏳ Maestro prüft den Testlauf …'; $('testBereich').style.display = 'block'; $('testTabelle').innerHTML = '';
     if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
     testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
+    $('testBereich').scrollIntoView({block:'center'});   // Tabelle und OK-Knopf lagen sonst unter der unteren Leiste
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
 function testVerfolgen(){
@@ -4883,6 +4904,7 @@ function konzeptZeigen(p){
   $('konzeptOffen').hidden = false;
   konzeptEasy(p);
   $('konzeptKarte').style.display = 'block';
+  $('konzeptNeu').hidden = p.videoart === 'buehne';   // fester Ablauf: käme gleich noch einmal, neue Eingaben brauchen einen neuen Plan
   $('konzeptKarte').scrollIntoView({behavior:'smooth'});
 }
 // Easy: kurze Zusammenfassung statt Formular. Alle Felder bleiben unter „Details ändern“.
@@ -5719,7 +5741,7 @@ function zusammenfassung(){
   if (!film) z.push(['Song-Teile', ab ? ab + ' Abschnitt(e)' : 'ganzer Song']);
   z.push(['Titelkarten', tk.join(' + ') || 'keine'], ['Planen mit', esc(optText('planerWahl').split(' (')[0])]);
   const html = z.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') + '|' +
-    (fehlt.length ? '⚠️ Fehlt noch: ' + esc(fehlt.join(', ')) : '✅ Alles da – unten rechts „Plan erstellen lassen“.');
+    (fehlt.length ? '⚠️ Fehlt noch: ' + esc(fehlt.join(', ')) : $('konzeptKarte').style.display !== 'none' ? uiText('✅ Konzept fertig – ansehen, dann unten rechts „Konzept übernehmen“.','✅ Concept ready – read it, then “Accept concept” at the bottom right.') : '✅ Alles da – unten rechts „Plan erstellen lassen“.');
   if (html !== ZF_ALT) { ZF_ALT = html; const [a, b] = html.split('|'); $('zf').innerHTML = a; $('zfCheck').innerHTML = b; }
   // eingeklappte Karten: Kurzinfo zeigen, beim ersten Befüllen von selbst öffnen
   $('titelKurz').textContent = tk.length ? '· ' + tk.join(' + ') : '· keine';
