@@ -26,6 +26,12 @@ def _verlauf_setzen(nd: dict, status: str) -> None:
             break
 
 
+def _vorlage_zurueck(nd: dict) -> None:
+    """Gescheiterter Nachdreh: vorbereiteten Prompt wieder bereitlegen, damit ein neuer Versuch ihn benutzt."""
+    if nd.get("vorlage"):
+        AKTUELL.setdefault("nachdreh_vorlagen", {}).setdefault(str(nd.get("clip_index", 0)), nd["vorlage"])
+
+
 def clip_dauer(projekt: dict, index: int) -> float:
     """Laenge eines Clips in Sekunden (aus Maestros Fenstern, sonst aus der Anzeige '12.0-21.5 s', sonst 10)."""
     try:
@@ -65,6 +71,7 @@ def nachdreh_stand() -> dict:
         if nd.get("status") == "rendert":   # Ergebnis unbekannt -> nicht als fertig werten
             nd["status"] = "fehler"
             _verlauf_setzen(nd, "fehler")
+            _vorlage_zurueck(nd)
         AKTUELL["nachdreh"] = {}
         planer.projekt_speichern(AKTUELL)
         return {"status": "keiner", "neu_gedreht": gedreht}
@@ -84,6 +91,7 @@ def nachdreh_stand() -> dict:
         nd["status"] = "fehler"
         nd["ende"] = time.time()
         _verlauf_setzen(nd, "fehler")
+        _vorlage_zurueck(nd)
         protokoll.eintragen(AKTUELL, "fehler", f"Nachdreh Clip {nr} fehlgeschlagen: "
                             + str(st.get("fehler") or st.get("meldung") or st["status"]))
         planer.projekt_speichern(AKTUELL)
@@ -127,6 +135,8 @@ def nachdreh_beginnen(pruefung: dict, kategorie: str, problem: str, prompt: str)
         ollama().entladen()
     except Exception:
         pass
+    import schutz
+    schutz.speicher_frei(mcp())
     prompt = steckbrief.alles_einfuegen(prompt or pruefung.get("prompt", ""), AKTUELL)
     ci = int(pruefung.get("clip_index", 0) or 0)   # v1.23.0: Haltungs-Uebergabe vom vorigen Clip
     alle = AKTUELL.get("prompts") or []
@@ -141,8 +151,10 @@ def nachdreh_beginnen(pruefung: dict, kategorie: str, problem: str, prompt: str)
     erg = nachdreh.starten(mcp(), AKTUELL, pruefung, kategorie, problem, prompt)
     AKTUELL["nachdreh"] = {**erg, "status": "rendert", "start": time.time(), "problem": problem, "prompt": prompt,
                            "vorher_datei": pruefung.get("datei") or ""}   # v1.25.1: fuer den Vorher/Nachher-Vergleich
-    (AKTUELL.get("nachdreh_vorlagen") or {}).pop(str(ci), None)   # vorbereiteter Prompt ist jetzt verbraucht
     AKTUELL.setdefault("nachdreh_verlauf", []).append(dict(AKTUELL["nachdreh"]))
+    vl = (AKTUELL.get("nachdreh_vorlagen") or {}).pop(str(ci), None)   # vorbereiteter Prompt ist jetzt verbraucht
+    if vl:
+        AKTUELL["nachdreh"]["vorlage"] = vl   # kommt zurueck, falls Maestro scheitert
     AKTUELL.pop("_nachdreh_pruefung", None)
     planer.projekt_speichern(AKTUELL)
     protokoll.eintragen(AKTUELL, "nachdreh", f"Nachdreh Clip {pruefung['clip_index'] + 1} gestartet",
@@ -191,11 +203,18 @@ def reihe_pruefen(clips: list[int]) -> dict:
             "ohne_refiner": bool(AKTUELL.get("self_refiner"))}
 
 
+def _reihe_haelt(rest: list[int]) -> None:
+    if rest:
+        melden("Die Reihe hält hier an, damit keine Nachdrehs verloren gehen. "
+               f"Nicht gestartet: Clip {', '.join(map(str, rest))}")
+
+
 def nachdreh_reihe(clips: list[int], kategorie: str, problem: str, uebernehmen: bool = True,
                    uebergang: str = "", blende: float = 0) -> None:
     """Mehrere Clips nacheinander nachdrehen (seit v1.17.0; vorher nur einzeln per Klick).
     Jeder Clip nimmt seinen eigenen Prompt; Steckbriefe, Ort und Nebenfiguren werden frisch eingesetzt.
     Danach auf Wunsch alle neuen Fassungen uebernehmen und das Video neu schneiden."""
+    import schutz
     import zeiten
     vorschau = reihe_pruefen(clips)
     liste = vorschau["gehen"]
@@ -206,6 +225,7 @@ def nachdreh_reihe(clips: list[int], kategorie: str, problem: str, uebernehmen: 
         raise MaestroFehler("Für keinen der gewählten Clips ist noch ein Nachdreh frei.")
     AKTUELL["_reihe"] = {"clips": liste, "fertig": [], "fehler": [], "aktuell": None}
     fertige_jobs = []
+    voll = False
     try:
         for i, nr in enumerate(liste, 1):
             AKTUELL["_reihe"]["aktuell"] = nr
@@ -223,6 +243,11 @@ def nachdreh_reihe(clips: list[int], kategorie: str, problem: str, uebernehmen: 
                 pruefung = nachdreh.pruefen(mcp(), AKTUELL["job_id"], ci, eigener,
                                             vorher["dateien"][-1] if vorher else "", vorrang=bool(vl), figuren=planer.namen(AKTUELL))
                 erg = nachdreh_beginnen(pruefung, kategorie, (vl.get("problem") if vl else "") or problem, pruefung["prompt"])
+            except schutz.SpeicherFehler as e:
+                AKTUELL["_reihe"]["fehler"].append(nr)
+                melden(f"❌ {e}")
+                _reihe_haelt(liste[i:])
+                break
             except MaestroFehler as e:
                 AKTUELL["_reihe"]["fehler"].append(nr)
                 melden(f"❌ Clip {nr} ließ sich nicht starten: {e}")
@@ -240,11 +265,15 @@ def nachdreh_reihe(clips: list[int], kategorie: str, problem: str, uebernehmen: 
                 if st.get("phase") == "fehler" or st.get("status") == "keiner":
                     AKTUELL["_reihe"]["fehler"].append(nr)
                     melden(f"❌ Clip {nr} fehlgeschlagen: {st.get('fehler') or st.get('meldung') or st.get('status')}")
+                    voll = nachdreh.speicher_voll(st.get("fehler") or st.get("meldung"))
                     break
                 if time.time() > grenze:
                     AKTUELL["_reihe"]["fehler"].append(nr)
                     melden(f"❌ Clip {nr} dauert ungewöhnlich lange – die Reihe hört hier auf. Bitte in Maestro nachsehen.")
                     raise MaestroFehler(f"Nachdreh von Clip {nr} hängt.")
+            if voll:
+                _reihe_haelt(liste[i:])
+                break
         r = AKTUELL["_reihe"]
         melden(f"Nachdreh-Reihe fertig: {len(r['fertig'])} von {len(liste)} Clips neu gedreht"
                + (f", fehlgeschlagen: {', '.join(map(str, r['fehler']))}" if r["fehler"] else "") + ".")

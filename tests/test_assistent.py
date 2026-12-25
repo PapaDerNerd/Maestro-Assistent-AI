@@ -2403,6 +2403,56 @@ class V117Test(Basis):
         self.assertNotIn("_reihe", wert("AKTUELL"))
         self.assertIn("2 von 2", " ".join(a["log"]))
 
+    def test_nachdreh_speicher_voll(self):
+        """Test R: Speicher voll -> Vorlage bleibt erhalten, die Reihe hält an."""
+        import nachdreh
+        import schutz
+        self.projekt(job_id="P1", status="fertig")
+        NachdrehTest._maestro_vorbereiten(self)
+        text = ("[Shot 1] Medium shot of Chris on the stage. Chris sings. Final state: Chris stands on the stage.")
+        wert("AKTUELL")["nachdreh_vorlagen"] = {"0": {"prompt": text, "problem": "Chris geigt beim Singen", "fertig": True}}
+        def los():
+            setze_ueberall("time", _ZeitOhneSchlaf())
+            try:
+                self.senden("/api/nachdreh/reihe", {"bestaetigt": True, "clips": [1, 3], "uebernehmen": False,
+                                                    "problem": "Singen und Spielen passen nicht zum Song"})
+                return " ".join(self.warte_aufgabe()["log"])
+            finally:
+                setze_ueberall("time", time)
+        alt_status, alt_frei = nachdreh.status, schutz.speicher_frei
+        roh = "The generation of the video has encountered an error: it is likely that you have insufficient VRAM"
+        nachdreh.status = lambda mcp, job: {"status": "failed", "meldung": "", "fehler": nachdreh.fehler_erklaeren(roh),
+                                            "dateien": [], "fortschritt": None}
+        try:
+            log = los()
+            anzahl = lambda: len([1 for n, _ in self.maestro.aufrufe if n == "polish_take"])
+            self.assertEqual(anzahl(), 1)
+            self.assertIn("Nicht gestartet: Clip 3", log)
+            self.assertIn("Speicher", log.replace("speicher", "Speicher"))
+            self.assertEqual(wert("AKTUELL")["nachdreh_vorlagen"]["0"]["prompt"], text)
+            def voll(mcp, *a, **k):
+                raise schutz.SpeicherFehler("Ein anderes Programm belegt den Grafikspeicher")
+            schutz.speicher_frei = voll
+            log = los()
+            self.assertEqual(anzahl(), 1)
+            self.assertIn("Nicht gestartet: Clip 3", log)
+            self.assertIn("0", wert("AKTUELL")["nachdreh_vorlagen"])
+        finally:
+            nachdreh.status, schutz.speicher_frei = alt_status, alt_frei
+
+    def test_speicher_frei(self):
+        import schutz
+        class M:
+            def __init__(self, belegt, gesamt, geladen=False):
+                self.st = {"gpu": {"vram_used_gb": belegt, "vram_total_gb": gesamt}, "model": {"loaded": geladen}}
+            def aufruf(self, *a, **k):
+                return self.st
+        for m in (M(1.3, 8), M(7.5, 8, True), M(15, 24), M(1.2, 6), M(0, 0)):
+            schutz.speicher_frei(m, pause=0)
+        for m in (M(5, 8), M(21, 24), M(4, 6)):
+            with self.assertRaises(schutz.SpeicherFehler):
+                schutz.speicher_frei(m, pause=0)
+
     def test_gruppen_unscharf(self):
         import steckbrief as sb
         import pruefung as pc

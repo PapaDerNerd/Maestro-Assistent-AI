@@ -618,7 +618,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Der Abgleich geht nur bei einem geplanten Bühnenauftritt.": "This only works with a planned stage performance.",
 "Der Gesang ließ sich nicht heraushören, deshalb ist kein Abgleich möglich. Details stehen im Fortschritt.": "The singing could not be detected, so no comparison is possible. See the progress log for details.",
 "auch": "also",
-"keine": "none"
+"keine": "none",
+"Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. Bitte schließen und den Clip noch einmal neu drehen.": "Graphics memory or RAM was full. Usually a game or another large program is running. Please close it and reshoot the clip."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -652,6 +653,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Achtung: Maestro hält noch „(.+?)“ im Grafikspeicher \\((.+?) von (.+?) GB belegt\\)\\. Ollama hat dann zu wenig Platz\\. Tipp: in Maestro links unten im Bereich „System“ auf „Unload“ klicken, dann geht das Planen viel schneller\\.",
 "Attention: Maestro still holds “$1” in video memory ($2 of $3 GB used). Ollama then has too little room. Tip: click “Unload” in Maestro at the bottom left in the “System” area, then planning is much faster."
+],
+[
+"Ein anderes Programm belegt den Grafikspeicher \\((.+?) von (.+?) GB\\)\\. Bitte Spiele und andere große Programme schließen und dann noch einmal starten\\. Es wurde nichts gerendert und kein Nachdreh verbraucht\\.",
+"Another program is using the graphics memory ($1 of $2 GB). Please close games and other large programs, then start again. Nothing was rendered and no reshoot was used."
 ],
 [
 "Nebenfiguren halten ein ähnliches Requisit wie die Hauptfigur \\(„(.+?)“\\) – H3 vertauscht sie dann leicht\\. Deutlich anders beschreiben \\(andere Farbe/Form, z\\. B\\. „plain brown ceramic mugs“\\)\\.",
@@ -820,6 +825,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Das Instrument wird gespielt und liegt gleichzeitig ab: „(.+?)“\\. 🔧 lässt es in der Hand\\.",
 "The instrument is played and put down at the same time: “$1”. 🔧 keeps it in the hand."
+],
+[
+"Die Reihe hält hier an, damit keine Nachdrehs verloren gehen\\. Nicht gestartet: Clip (.*)",
+"The series stops here so that no reshoots are wasted. Not started: clip $1"
 ],
 [
 "Prop “(.+?)” needs a short English name in the project list, e\\.g\\. (.+?) = a single red cup\\.",

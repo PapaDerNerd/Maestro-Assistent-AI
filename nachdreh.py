@@ -313,6 +313,11 @@ def status(mcp, job_id: str) -> dict:
             "fehler": fehler_erklaeren(d.get("error")), "dateien": dateien, "fortschritt": d.get("progress")}
 
 
+def speicher_voll(fehler) -> bool:
+    return bool(re.search(r"insufficient VRAM|out of VRAM|out of system RAM|out[- ]of[- ]memory|Arbeitsspeicher war voll",
+                          str(fehler or ""), re.I))
+
+
 def fehler_erklaeren(fehler) -> str | None:
     if fehler and "binary transfers" in str(fehler):
         return ("Maestro 4.1.1 lässt das Neu-Zusammenschneiden über die Agent-Schnittstelle nicht zu (Maestro-Fehler). "
@@ -330,6 +335,9 @@ def fehler_erklaeren(fehler) -> str | None:
                 "H3 Fused kann das nicht, Maestro schaltet es beim ersten Render still ab, lehnt aber das "
                 "Nachdrehen ab. Bei diesem Projekt geht Nachdrehen deshalb leider nicht. Neue Projekte ab "
                 "Version 0.9.1 werden ohne Seamless angelegt, dort klappt es.  (Maestro: " + text[:200] + ")")
+    if speicher_voll(text):
+        return ("Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. "
+                "Bitte schließen und den Clip noch einmal neu drehen.")
     if "active or uncertain work" in text:
         return "Maestro ist gerade beschaeftigt (anderer Render laeuft). Bitte warten, bis Maestro frei ist."
     return text[:600]

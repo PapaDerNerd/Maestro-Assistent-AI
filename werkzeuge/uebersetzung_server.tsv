@@ -994,3 +994,6 @@ Der Abgleich geht nur bei einem geplanten Bühnenauftritt.	This only works with 
 Der Gesang ließ sich nicht heraushören, deshalb ist kein Abgleich möglich. Details stehen im Fortschritt.	The singing could not be detected, so no comparison is possible. See the progress log for details.
 auch	also
 keine	none
+Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. Bitte schließen und den Clip noch einmal neu drehen.	Graphics memory or RAM was full. Usually a game or another large program is running. Please close it and reshoot the clip.
+Ein anderes Programm belegt den Grafikspeicher ({} von {} GB). Bitte Spiele und andere große Programme schließen und dann noch einmal starten. Es wurde nichts gerendert und kein Nachdreh verbraucht.	Another program is using the graphics memory ({} of {} GB). Please close games and other large programs, then start again. Nothing was rendered and no reshoot was used.
+Die Reihe hält hier an, damit keine Nachdrehs verloren gehen. Nicht gestartet: Clip {}	The series stops here so that no reshoots are wasted. Not started: clip {}

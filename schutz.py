@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
 import urllib.request
 
 from mcp_client import MaestroFehler
@@ -17,6 +18,11 @@ from mcp_client import MaestroFehler
 
 class SchutzFehler(MaestroFehler):
     pass
+
+
+class SpeicherFehler(SchutzFehler):
+    pass
+
 
 AKTIV = {"queued", "running", "held", "rendering", "preparing", "planning"}
 _OPS: dict[str, str] = {}
@@ -128,6 +134,26 @@ def maestro_pruefen(mcp, melden, modell_warnen: bool = True) -> None:
         melden(f"Achtung: Maestro hält noch „{lage['modell']}“ im Grafikspeicher "
                f"({lage['vram_gb']:.1f} von {lage['vram_gesamt_gb']:.0f} GB belegt). Ollama hat dann "
                "zu wenig Platz. Tipp: in Maestro links unten im Bereich „System“ auf „Unload“ klicken, dann geht das Planen viel schneller.")
+
+
+def speicher_frei(mcp, versuche: int = 3, pause: float = 2.0) -> None:
+    """Vor einem Nachdreh: Belegt ein fremdes Programm (Spiel) den Grafikspeicher? Dann gar nicht erst starten,
+    denn Maestro zaehlt auch gescheiterte Nachdrehs zum Budget. Nur aussagekraeftig, wenn Maestros Modell nicht geladen ist."""
+    for i in range(versuche):
+        try:
+            st = mcp.aufruf("get_status", timeout=15) or {}
+            gpu, modell = st.get("gpu") or {}, st.get("model") or {}
+            belegt, gesamt = float(gpu.get("vram_used_gb") or 0), float(gpu.get("vram_total_gb") or 0)
+        except Exception:
+            return
+        if modell.get("loaded") or gesamt <= 0 or gesamt - belegt >= min(5.0, 0.6 * gesamt):
+            return
+        if i < versuche - 1:
+            time.sleep(pause)   # Ollama gibt den Speicher erst nach einem Moment frei
+    raise SpeicherFehler(
+        f"Ein anderes Programm belegt den Grafikspeicher ({belegt:.1f} von {gesamt:.0f} GB). "
+        "Bitte Spiele und andere große Programme schließen und dann noch einmal starten. "
+        "Es wurde nichts gerendert und kein Nachdreh verbraucht.")
 
 
 def ollama_pruefen(ollama, melden) -> None:

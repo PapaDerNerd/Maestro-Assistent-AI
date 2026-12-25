@@ -134,3 +134,11 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Test P brach auf dem Windows-PC mit „WinError 2“ ab: `audio-separator` fragt beim Start `ffmpeg -version` ab, ffmpeg liegt dort nur im Pinokio-Ordner.
 - `gesang._lauf` hängt den gefundenen ffmpeg-Ordner an PATH an. Ohne ffmpeg entfällt nur die Versionsabfrage. Die genaue Fehlerstelle steht jetzt in `logs/fehler.log`.
 - Nachgestellt ohne ffmpeg im Pfad, mit MP3 und dem echten Modell. Auf der RTX 4060 noch nicht gelaufen.
+
+## Test R: Schutz bei vollem Grafikspeicher (25.12.2026)
+
+- Nachdreh von Clip 3 und 10 brach nach rund 80 s mit „insufficient VRAM“ ab. Maestros Protokoll: 0,2 bis 0,4 GB Grafikspeicher und unter 0,4 GB Arbeitsspeicher frei, PyTorch belegte nur 2 bis 4 GB. Nebenbei lief ein Spiel.
+- `schutz.speicher_frei` prüft vor jedem Nachdreh, solange Maestros Modell nicht geladen ist. Nötig sind 5 GB frei, bei kleinen Karten 60 %.
+- Scheitert ein Nachdreh, kommt die Vorlage zurück (`_vorlage_zurueck`). Bei Speicherfehlern hält die Reihe an.
+- Maestro zählt gescheiterte Nachdrehs zum Budget (12 pro Projekt, 3 pro Clip), deshalb zählt der Assistent sie weiter mit.
+- Grenze: Ist Maestros Modell schon geladen, lässt sich ein nebenbei gestartetes Spiel nicht erkennen.
