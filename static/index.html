@@ -1852,7 +1852,9 @@ async function dateienLaden(liste){
   const d = liste?.bilder ? liste : await api('/api/dateien');
   const ohneStimmen = d.audio.filter(p => !istStimme(p, d.ordner));
   $('gesang').innerHTML = '<option value="">– keine, ganzen Song verwenden –</option>' + ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('');
-  $('song').innerHTML = ohneStimmen.length ? ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('') : '<option value="">(keine Audiodateien gefunden)</option>';
+  const songVorher = $('song').value;
+  $('song').innerHTML = ohneStimmen.length ? `<option value="">${uiText('– bitte Song wählen –','– select a song –')}</option>` + ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('') : '<option value="">(keine Audiodateien gefunden)</option>';
+  if ([...$('song').options].some(o => o.value === songVorher)) $('song').value = songVorher;   // nie still auf den ersten Song springen
   AUDIOS = d.audio; MEDIEN_ORDNER = d.ordner;
   BILDER = d.bilder; BILD_GRUPPE = d.gruppen || {}; bilderZeigen(); wsBilderListe();
 }
@@ -4942,7 +4944,7 @@ $('konzeptNeu').onclick = async () => { try { const a = await api('/api/konzept_
 
 // --- Suno-Text Vorschau
 function sunoInfo(){
-  const t = $('liedtext').value; if (!t.trim()) { $('sunoInfo').textContent = ''; return; }
+  const t = $('liedtext').value.replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,''); if (!t.trim()) { $('sunoInfo').textContent = ''; return; }
   const tags = (t.match(/^\s*\[[^\]]+\]\s*$/gm) || []).length;
   const zeilen = t.split('\n').filter(z => z.trim() && !/^\s*\[[^\]]+\]\s*$/.test(z) && !/^\s*(style|styles|stil|genre|tags)\s*[:=]/i.test(z)).length;
   const style = /^\s*(style of music|styles?|stil|genre|tags)\s*[:=]/im.test(t);

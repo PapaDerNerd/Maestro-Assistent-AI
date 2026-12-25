@@ -95,3 +95,11 @@ Anlass: Musikvideo „Dam Dam Dudi“. Neun Clips verlangten Geigenspiel und zug
 - Unter Windows konnten zwei Versionen gleichzeitig auf Port 8766 starten. Der Browser zeigte dann weiter die alte.
 - `app.Server` teilt den Port nicht mehr und meldet, wenn schon ein Assistent läuft. Unter Windows selbst noch nicht getestet.
 - Der Testname steht oben neben der Versionsnummer.
+
+## Test M: Liedtext mit unsichtbaren Zeichen (25.12.2026)
+
+- Suno setzt beim Kopieren U+200B vor die Überschriften. `suno.zerlegen` entfernt solche Zeichen jetzt. Vorher fehlten bei „Dam Dam Dudi“ fast alle Abschnitte.
+- Geschätzte Refrainzeilen zählen bis 12 Sekunden Länge als Gesang. Refrains bekommen ab Energie 0,4 die höchste Stufe.
+- Clips vor der ersten Zeile heißen „Intro“.
+- Songliste beginnt mit „bitte Song wählen“. Vorher sprang sie nach F5 still auf den ersten Song, während der Liedtext stehen blieb.
+- Geprüft mit dem echten Liedtext und den Zeiten aus dem alten Projekt: 24 Clips, Gesang in Strophe, Refrain und Bridge, Geige in Intro, Solo und Schluss.

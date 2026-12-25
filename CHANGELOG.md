@@ -21,6 +21,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Bild bearbeiten: Bilder von KI-Diensten mit vielen Zusatzdaten behalten ihr Format. Bisher wurden sie quadratisch und bekamen graue Balken. Auch beim Einsetzen von Gegenständen ins Ortsbild bleibt das Format jetzt erhalten.
 - Bühnenauftritt: In Refrains mit Chor oder Mitsing-Zeilen wie „Dam Dam dudi“ singt die Figur jetzt. Bisher hielt der Assistent sie für instrumental, wenn unter [Chorus] noch eine Musikbeschreibung in Klammern stand.
 - Läuft noch ein altes Fenster, startet die neue Version nicht mehr unbemerkt daneben. Du bekommst einen klaren Hinweis. Testversionen zeigen oben ihren Namen, zum Beispiel „Test L“.
+- Liedtexte von Suno werden richtig gelesen, auch mit unsichtbaren Zeichen vor [Verse] oder [Chorus]. Bisher fehlten dadurch Abschnitte. Nach einem Neuladen der Seite springt die Songauswahl nicht mehr auf den ersten Song.
 
 ## 2.3.1 (23.12.2026)
 

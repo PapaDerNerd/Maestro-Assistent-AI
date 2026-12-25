@@ -113,8 +113,25 @@ class Buehne(unittest.TestCase):
         self.assertEqual([("Chorus", True, False, 3), ("Chorus", True, False, 3)], [(x["teil"], x["singt"], x["spielt"], x["energie"]) for x in c[:2]])
         self.assertEqual((False, True), (c[2]["singt"], c[2]["spielt"]))
         for z in zeilen[2:6]:   # geschätzte Zeilen, die sich über ein Solo ziehen, sind kein Gesang
-            z.update(start=0, ende=9)
+            z.update(start=0, ende=13)
         self.assertFalse(buehne.plan(p, fenster)[0]["singt"])
+
+    def test_suno_text_mit_unsichtbaren_zeichen(self):
+        """Suno setzt U+200B vor die Überschriften. Dann fehlten alle [Verse]/[Chorus] und leere Zeilen galten als Text (25.12.2026)."""
+        import suno
+        t = suno.zerlegen("[Intro]\n(Loud crowd shouting along: \"Hey!\")\n\u200b[Verse 1]\nBags are packed\n\u200b\n\u200b[Pre-Chorus]\n(Drums rolling faster)\n"
+                          "One, two, three\n\ufeff[Chorus]\n[Explosive drop with fiddle and crowd choir]\nDam Dam dudi\n(oh oh)\n(feel the beat)")
+        self.assertEqual([("Intro 1", 0), ("Verse 1", 1), ("Pre-Chorus 1", 1), ("Chorus 1", 3)], [(a["name"], len(a["zeilen"])) for a in t["abschnitte"]])
+
+    def test_langer_refrain_und_intro(self):
+        import konzept
+        zeilen = [dict(text="Dam", abschnitt="Chorus 1", typ="Chorus", start=20 + 8.4 * i, ende=28.4 + 8.4 * i, sicher=False, geschaetzt=True) for i in range(4)]
+        zeilen.append(dict(text="x", abschnitt="Verse 2", typ="Verse", start=53.6, ende=60, sicher=True, geschaetzt=False))
+        fenster = [{"index": i + 1, "start_seconds": i * 10, "end_seconds": i * 10 + 10, "energy": "0.433", "section_label": "verse"} for i in range(6)]
+        p = projekt(ausrichtung={"zeilen": zeilen})
+        p["fenster"], p["shot_infos"] = fenster, konzept.shot_infos(p, fenster)
+        self.assertEqual([("Intro", False, 2), ("Intro", False, 2), ("Chorus", True, 3), ("Chorus", True, 3), ("Chorus", True, 3)],
+                         [(c["teil"], c["singt"], c["energie"]) for c in buehne.plan(p, fenster)][:5])
 
     def test_kamera_wechselt(self):
         p = projekt("", teile=[("verse", "medium")] * 24)

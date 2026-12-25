@@ -13,6 +13,7 @@ import unicodedata
 STYLE_PRAEFIXE = re.compile(r"^\s*(style of music|styles?|stil|genre|tags|musikstil)\s*[:=]\s*(.+)$", re.I)
 IGNORIEREN = re.compile(r"^\s*(exclude(d)? styles?|negative|title|titel|lyrics|songtext|liedtext)\s*[:=]", re.I)
 TAG = re.compile(r"^\s*\[([^\]]+)\]\s*$")
+UNSICHTBAR = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]")   # Suno setzt sie beim Kopieren vor „[Verse 1]“
 TAG_IN_ZEILE = re.compile(r"\[[^\]]*\]")
 
 # Abschnittsnamen vereinheitlichen
@@ -55,14 +56,15 @@ def ist_anweisung(zeile: str) -> bool:
     if not (z.startswith("(") and z.endswith(")")):
         return False
     inhalt = z[1:-1]
-    return len(inhalt.split()) > 4 or "," in inhalt or re.search(r"\d", inhalt) is not None
+    return (len(inhalt.split()) > 4 or "," in inhalt or re.search(r"\d", inhalt) is not None
+            or re.match(r"\s*(?:fast |loud |soft |final |electronic )?(?:drums?|snare|synth|guitars?|fiddle|violin|piano|instrumental|bass|beat) \w+", inhalt, re.I) is not None)
 
 
 def zerlegen(text: str, style_feld: str = "") -> dict:
     style = [style_feld.strip()] if style_feld and style_feld.strip() else []
     abschnitte: list[dict] = []
     aktuell = {"tag": "", "typ": "", "zeilen": []}
-    for roh in (text or "").splitlines():
+    for roh in UNSICHTBAR.sub("", text or "").splitlines():
         zeile = roh.strip()
         if not zeile:
             continue

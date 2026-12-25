@@ -123,7 +123,7 @@ def _energie(wert, teil: str) -> int:
     try:
         z = float(t)
         z = z / 100 if z > 1 else z
-        stufe = 1 if z < .35 else 2 if z < (.5 if teil == "Chorus" else .7) else 3
+        stufe = 1 if z < .35 else 2 if z < (.4 if teil == "Chorus" else .7) else 3
     except ValueError:
         stufe = (3 if re.search(r"high|hoch|peak|intense|strong|loud", t) else 1 if re.search(r"low|niedrig|quiet|calm|soft|ruhig", t) else 2)
     if teil == "Chorus":
@@ -133,7 +133,8 @@ def _energie(wert, teil: str) -> int:
 
 def _gesungen(projekt: dict, fenster: dict, info: dict):
     """Sekunden Gesang im Clip oder None, wenn keine Zeiten bekannt sind. Hat Whisper dort nichts erkannt (Chor, „Dam Dam dudi“),
-    zählen die aus dem Liedtext geschätzten Zeilen. Sehr lange geschätzte Zeilen überspannen eher ein Solo und zählen nicht."""
+    zählen die aus dem Liedtext geschätzten Zeilen. Sehr lange geschätzte Zeilen überspannen eher ein Solo und zählen nicht.
+    Im Refrain sind sie länger, weil der Chor sie wiederholt."""
     zeilen = [z for z in ((projekt.get("ausrichtung") or {}).get("zeilen") or []) if z.get("start") is not None]
     if not any(z.get("sicher", True) for z in zeilen):
         return None
@@ -144,7 +145,7 @@ def _gesungen(projekt: dict, fenster: dict, info: dict):
     sicher = summe(z for z in zeilen if z.get("sicher", True))
     if sicher >= SINGEN_AB:
         return sicher
-    return max(sicher, summe(z for z in zeilen if not z.get("sicher", True) and float(z.get("ende") or z["start"]) - float(z["start"]) <= 6))
+    return max(sicher, summe(z for z in zeilen if not z.get("sicher", True) and float(z.get("ende") or z["start"]) - float(z["start"]) <= (12 if z.get("typ") == "Chorus" else 6)))
 
 
 def _teil(info: dict, fenster: dict) -> str:
@@ -165,6 +166,8 @@ def plan(projekt: dict, fenster: list[dict]) -> list[dict]:
         teil = _teil(info, f)
         sek = _gesungen(projekt, f, info)
         singt = sek >= SINGEN_AB if sek is not None else teil not in ("Intro", "Instrumental")
+        if not singt and not info.get("suno_abschnitt") and any(z.get("start") is not None for z in (projekt.get("ausrichtung") or {}).get("zeilen") or []):
+            teil = "Intro"   # vor der ersten Zeile; Maestro nennt es oft „verse“
         dauer = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
         spielt = bool(inst) and (inst[2] or (not singt and dauer >= KURZ))
         aus.append(dict(nr=f["index"], teil=teil or ("Verse" if singt else "Instrumental"), dauer=dauer, singt=singt, spielt=spielt,
