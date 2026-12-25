@@ -89,3 +89,9 @@ Anlass: Musikvideo „Dam Dam Dudi“. Neun Clips verlangten Geigenspiel und zug
 - `buehne._gesungen`: Erkennt Whisper im Clip nichts, zählen geschätzte Zeilen bis 6 Sekunden Länge.
 - Refrains ab Energie 0,5 bekommen die höchste Stufe (buntes Licht, tanzende Gäste).
 - Der Zwischenspeicher der Songabschnitte wird einmal neu angelegt. Bitte „Abschnitte erkennen“ erneut drücken.
+
+## Test L: Altes Fenster erkennen (25.12.2026)
+
+- Unter Windows konnten zwei Versionen gleichzeitig auf Port 8766 starten. Der Browser zeigte dann weiter die alte.
+- `app.Server` teilt den Port nicht mehr und meldet, wenn schon ein Assistent läuft. Unter Windows selbst noch nicht getestet.
+- Der Testname steht oben neben der Versionsnummer.

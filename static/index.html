@@ -1729,7 +1729,7 @@ $('datenHolen').onclick = () => datenordner.holen();
 async function configLaden(){
   datenordner.zeigen();
   const c = await api('/api/config');
-  $('version').textContent = 'v' + c.version;
+  $('version').textContent = 'v' + c.version + (/^Test/.test((window.VERSIONEN || [{}])[0].datum || '') ? ' · ' + window.VERSIONEN[0].datum : '');
   SPRACHE = c.sprache_aktiv || 'de';
   if (window.SPR) SPR.setzen(SPRACHE);   // v1.21: Oberflächensprache; wechselt sie, lädt die Seite einmal neu
   if ($('c_sprache')) $('c_sprache').options[0].textContent = 'automatisch (Windows-Sprache: ' + (c.sprache_system === 'en' ? 'English' : 'Deutsch') + ')';
