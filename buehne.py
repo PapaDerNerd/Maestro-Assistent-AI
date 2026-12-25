@@ -22,6 +22,7 @@ INSTRUMENTE = {
     "banjo": ("Banjo", "banjo", True, "both hands on the banjo that hangs from a strap"),
     "akkordeon": ("Akkordeon", "accordion", True, "both hands on the accordion that hangs from its straps"),
 }
+SPIELEN_AB, WECHSEL = 5.0, 2.5   # so lange Pausen lohnen das Instrument; so lange dauert ein Handgriff
 SINGEN_AB, KURZ = 1.5, 6.0   # Sekunden Gesang für einen Gesangsclip; darunter lohnt sich kein Instrumentenwechsel
 
 # (deutsch, englisch, Gäste sichtbar)
@@ -156,26 +157,110 @@ def _teil(info: dict, fenster: dict) -> str:
     return ""
 
 
+def _verlauf(projekt: dict, ende: float):
+    """Ganzer Song als [(art, von, bis)] nach dem herausgehörten Gesang. art: singt, spielt, frei. None ohne Messung."""
+    if projekt.get("stimme_zeiten") is None:
+        return None
+    inst = instrument(projekt)
+    wechsel = bool(inst) and not inst[2]
+    mindest = SPIELEN_AB if wechsel else 3.0
+    gesang = []
+    for a, e in projekt["stimme_zeiten"]:
+        a, e = float(a), min(float(e), ende)
+        if e <= a:
+            continue
+        if gesang and a - gesang[-1][1] < mindest:
+            gesang[-1][1] = e
+        else:
+            gesang.append([a, e])
+    if gesang and gesang[0][0] < 2:
+        gesang[0][0] = 0.0
+    pause, aus, t = "spielt" if wechsel else "frei", [], 0.0
+    for a, e in gesang:
+        if a > t:
+            aus.append((pause, t, a))
+        aus.append(("singt", a, e))
+        t = e
+    if ende - t > .01:
+        aus.append((pause, t, ende))
+    return aus
+
+
+def _stuecke(verlauf, s: float, e: float) -> list[list]:
+    """Verlauf im Clip als [[art, von, bis]] ab Clipbeginn. Stücke unter 2 Sekunden gehen im Nachbarn auf."""
+    roh = [[art, max(a, s) - s, min(b, e) - s] for art, a, b in verlauf if min(b, e) - max(a, s) > .01]
+    while len(roh) > 1 and min(x[2] - x[1] for x in roh) < 2:
+        k = min(range(len(roh)), key=lambda n: roh[n][2] - roh[n][1])
+        nachbar = max((n for n in (k - 1, k + 1) if 0 <= n < len(roh)), key=lambda n: roh[n][2] - roh[n][1])
+        roh[nachbar][1], roh[nachbar][2] = min(roh[nachbar][1], roh[k][1]), max(roh[nachbar][2], roh[k][2])
+        del roh[k]
+        for n in range(len(roh) - 1, 0, -1):
+            if roh[n][0] == roh[n - 1][0]:
+                roh[n - 1][2] = roh[n][2]
+                del roh[n]
+    return roh
+
+
+def _szenenfolge(stuecke: list[list], haelt: bool, danach: str) -> list[tuple]:
+    """Einstellungen [(art, start)] eines Clips mit Instrument auf dem Ständer. nimmt/stellt sind sichtbare Handlungen."""
+    folge = []
+    for k, (art, a, e) in enumerate(stuecke):
+        if art != "spielt":
+            folge.append((art, a))
+            haelt = False
+            continue
+        naechstes = stuecke[k + 1][0] if k + 1 < len(stuecke) else danach
+        nimmt, stellt = not haelt, bool(naechstes) and naechstes != "spielt"
+        if nimmt and stellt and e - a < 3 * WECHSEL:
+            stellt = False   # zu kurz für beides, dann trennt der Schnitt
+        if nimmt:
+            folge.append(("nimmt", a))
+            a += WECHSEL
+        if e - a - (WECHSEL if stellt else 0) >= 2:
+            folge.append(("spielt", a))
+            a = e - WECHSEL
+        if stellt:
+            folge.append(("stellt", a))
+        haelt = not stellt
+    return folge
+
+
 def plan(projekt: dict, fenster: list[dict]) -> list[dict]:
-    """Je Clip: Abschnitt, Energie, singt/spielt/bewegt, Kameras und Instrumentenwechsel."""
+    """Je Clip: Abschnitt, Energie, Einstellungen (singt/spielt/frei mit Startzeit), Kameras und Instrumentenwechsel."""
     infos = {i["nr"]: i for i in projekt.get("shot_infos") or []}
     inst, hoch = instrument(projekt), projekt.get("format") in ("9:16", "3:4", "4:5", "2:3")
+    verlauf = _verlauf(projekt, float(fenster[-1].get("end_seconds") or 0)) if fenster else None
     aus = []
     for i, f in enumerate(fenster):
         info = infos.get(f["index"], {})
         teil = _teil(info, f)
-        sek = _gesungen(projekt, f, info)
-        singt = sek >= SINGEN_AB if sek is not None else teil not in ("Intro", "Instrumental")
-        if not singt and not info.get("suno_abschnitt") and any(z.get("start") is not None for z in (projekt.get("ausrichtung") or {}).get("zeilen") or []):
-            teil = "Intro"   # vor der ersten Zeile; Maestro nennt es oft „verse“
-        dauer = float(f.get("end_seconds") or 0) - float(f.get("start_seconds") or 0)
-        spielt = bool(inst) and (inst[2] or (not singt and dauer >= KURZ))
-        aus.append(dict(nr=f["index"], teil=teil or ("Verse" if singt else "Instrumental"), dauer=dauer, singt=singt, spielt=spielt,
+        s, e = float(f.get("start_seconds") or 0), float(f.get("end_seconds") or 0)
+        dauer = e - s
+        if verlauf is not None:
+            stuecke = _stuecke(verlauf, s, e) or [["frei", 0.0, dauer]]
+            singt = sum(b - a for art, a, b in stuecke if art == "singt") >= dauer / 2
+            if not singt and teil not in ("Intro", "Outro"):
+                teil = "Instrumental" if info.get("suno_abschnitt") else "Intro" if i < len(fenster) / 2 else "Outro"
+            elif singt and teil in ("", "Instrumental"):
+                teil = "Verse"
+        else:
+            sek = _gesungen(projekt, f, info)
+            singt = sek >= SINGEN_AB if sek is not None else teil not in ("Intro", "Instrumental")
+            if not singt and not info.get("suno_abschnitt") and any(z.get("start") is not None for z in (projekt.get("ausrichtung") or {}).get("zeilen") or []):
+                teil = "Intro"   # vor der ersten Zeile; Maestro nennt es oft „verse“
+            stuecke = [["singt" if singt else "spielt" if inst and not inst[2] and dauer >= KURZ else "frei", 0.0, dauer]]
+        aus.append(dict(nr=f["index"], teil=teil or ("Verse" if singt else "Instrumental"), dauer=dauer, stuecke=stuecke,
+                        singt=any(x[0] == "singt" for x in stuecke), spielt=bool(inst) and (inst[2] or any(x[0] == "spielt" for x in stuecke)),
                         energie=_energie(f.get("energy"), teil), erster=i == 0, letzter=i == len(fenster) - 1, hoch=hoch))
-    if inst and not inst[2]:   # Geige: aus dem Ständer nehmen und zurückstellen, sichtbar und nur beim Wechsel
-        for i, c in enumerate(aus):
-            c["nimmt"] = c["spielt"] and i > 0 and not aus[i - 1]["spielt"]
-            c["stellt"] = c["spielt"] and i + 1 < len(aus) and not aus[i + 1]["spielt"]
+    haelt = bool(aus) and aus[0]["stuecke"][0][0] == "spielt"
+    for i, c in enumerate(aus):
+        if inst and not inst[2]:   # Geige: sichtbar vom Ständer nehmen und zurückstellen, nur beim Wechsel
+            danach = aus[i + 1]["stuecke"][0][0] if i + 1 < len(aus) else ""
+            c["folge"] = _szenenfolge(c["stuecke"], haelt, danach)
+            haelt = c["folge"][-1][0] in ("spielt", "nimmt")
+        else:
+            c["folge"] = [(art, a) for art, a, _ in c["stuecke"]]
+        c["nimmt"], c["stellt"] = (any(a == x for a, _ in c["folge"]) for x in ("nimmt", "stellt"))
     mehrere = len(_namen(projekt)) > 1
     zaehler = {"w": 0, "m": 0, "n": 0}
 
@@ -185,25 +270,34 @@ def plan(projekt: dict, fenster: list[dict]) -> list[dict]:
             liste = [k for k in liste if not re.search(r"\b(?:left|right)\b", k[1])]
         zaehler[art] += 1
         return liste[(zaehler[art] - 1) % len(liste)]
+    tausch = {"w": "m", "m": "n", "n": "m"}
     zuletzt = ""
     for i, c in enumerate(aus):
-        if c["erster"] or c["letzter"]:
-            folge = "w"
-        elif c.get("nimmt") or c.get("stellt"):
-            folge = "m"
-        elif c["energie"] == 3:
-            folge = "wm" if i % 2 else "mw"
-        elif c["energie"] == 2:
-            folge = ("mn", "wm", "m")[i % 3]
+        arten = [a for a, _ in c["folge"]]
+        if len(arten) > 1 or arten[0] in ("nimmt", "stellt"):   # Wechsel im Clip: je Einstellung eine Kamera, Handgriffe immer halbnah
+            folge = ""
+            for k, a in enumerate(arten):
+                letzte = folge[-1:] or zuletzt
+                folge += "m" if a in ("nimmt", "stellt") else ("w" if letzte != "w" and c["energie"] >= 2 and not k else "n" if letzte == "m" else "m")
+            if (c["erster"] and arten[0] not in ("nimmt", "stellt")):
+                folge = "w" + folge[1:]
         else:
-            folge = ("n", "m", "w")[i % 3]
-        if c["dauer"] < 7:
-            folge = folge[:1]
-        if folge[0] == zuletzt and not (c.get("nimmt") or c.get("stellt")):   # nicht zweimal hintereinander dieselbe Größe am Schnitt
-            folge = folge[::-1] if len(folge) > 1 and folge[1] != zuletzt else {"w": "m", "m": "n", "n": "m"}[folge[0]] + folge[1:].replace(
-                {"w": "m", "m": "n", "n": "m"}[folge[0]], "")
-        if (c["erster"] or c["letzter"]) and "w" not in folge:
-            folge = "w"
+            if c["erster"] or c["letzter"]:
+                folge = "w"
+            elif c["energie"] == 3:
+                folge = "wm" if i % 2 else "mw"
+            elif c["energie"] == 2:
+                folge = ("mn", "wm", "m")[i % 3]
+            else:
+                folge = ("n", "m", "w")[i % 3]
+            if c["dauer"] < 7:
+                folge = folge[:1]
+            if folge[0] == zuletzt:   # nicht zweimal hintereinander dieselbe Größe am Schnitt
+                folge = folge[::-1] if len(folge) > 1 and folge[1] != zuletzt else tausch[folge[0]] + folge[1:].replace(tausch[folge[0]], "")
+            if (c["erster"] or c["letzter"]) and "w" not in folge:
+                folge = "w"
+            if len(folge) > 1:
+                c["folge"] = [(arten[0], round(c["dauer"] * k / len(folge), 1)) for k in range(len(folge))]
         zuletzt = folge[-1]
         c["kameras"] = [kamera(x) for x in folge]
     return aus
@@ -215,18 +309,20 @@ def idee(projekt: dict, c: dict, en: bool | None = None) -> str:
     m = lambda de, engl: engl if en else de
     lead, inst = _saenger(projekt), instrument(projekt)
     ding = inst[1 if en else 0] if inst else ""
-    was = (m(f"{lead} singt und spielt {ding}", f"{lead} sings and plays the {ding}") if c["singt"] and c["spielt"]
-           else m(f"{lead} singt", f"{lead} sings") if c["singt"]
-           else m(f"{lead} spielt {ding}", f"{lead} plays the {ding}") if c["spielt"]
-           else m(f"{lead} bewegt sich zur Musik", f"{lead} moves to the music"))
+    strapp = bool(inst and inst[2])
+    tut = {"singt": m(f"{lead} singt und spielt {ding}", f"{lead} sings and plays the {ding}") if strapp else m(f"{lead} singt", f"{lead} sings"),
+           "spielt": m(f"{lead} spielt {ding}", f"{lead} plays the {ding}"),
+           "frei": m(f"{lead} spielt {ding}", f"{lead} plays the {ding}") if strapp else m(f"{lead} bewegt sich zur Musik", f"{lead} moves to the music")}
+    was = m(", dann ", ", then ").join(tut[art] + (m(f" (ab Sekunde {round(a)})", f" (from second {round(a)})") if k else "")
+                                      for k, (art, a, _) in enumerate(c["stuecke"]))
     bilder = m(", dann ", ", then ").join(k[1].split(",")[0].split(" at eye")[0] if en else k[0] for k in c["kameras"])
     stimmung = {1: m("ruhig im Spot", "calm in the spotlight"), 2: m("bei warmem Bühnenlicht", "in warm stage light"),
                 3: m("mit voller Kraft im bunten Licht", "at full power in colorful light")}[c["energie"]]
     teile = [f"{c['teil'] if en else TEIL_DE.get(c['teil'], c['teil'])}: {bilder}. {was}, {stimmung}."]
     if c.get("nimmt"):
-        teile.append(m(f"Zuerst nimmt {lead} das Instrument vom Ständer.", f"First {lead} takes the instrument from its stand."))
+        teile.append(m(f"Vor dem Spielen nimmt {lead} das Instrument vom Ständer.", f"Before playing, {lead} takes the instrument from its stand."))
     if c.get("stellt"):
-        teile.append(m(f"Am Ende stellt {lead} das Instrument zurück.", f"At the end {lead} puts the instrument back."))
+        teile.append(m(f"Danach stellt {lead} das Instrument zurück.", f"Then {lead} puts the instrument back."))
     if projekt.get("buehne_gaeste") != "keine" and any(k[2] for k in c["kameras"]):
         teile.append({1: m("Die Gäste hören zu.", "The guests listen."), 2: m("Die Gäste gehen mit.", "The guests move along."),
                       3: m("Die Gäste tanzen.", "The guests dance.")}[c["energie"]])
@@ -292,8 +388,8 @@ def clip(projekt: dict, c: dict) -> dict:
             return f"Final state: {erster}, {stand}{trenner}{rest}."
         return "Final state: " + "; ".join(x for x in (plaetze, stand) if x) + "."
 
-    def aktion(k, spielt):
-        if c["singt"]:
+    def aktion(k, spielt, art):
+        if art == "singt":
             text = f"{lead} {SINGT[e][(i + k) % len(SINGT[e])]}{' while playing' if spielt else ''}, every word heard in this part clear on {pron} face"
         elif spielt:
             return f"{lead} plays the {inst[1]} with {'gentle' if e == 1 else 'lively' if e == 2 else 'fast, energetic'} movements, {_stand(projekt, True)}."
@@ -305,9 +401,9 @@ def clip(projekt: dict, c: dict) -> dict:
             return text + f", {mikro_hand}, {pron} left hand open and moving with the music."
         return text + ", both hands free and moving with the music."
 
-    def szene(kam, k, spielt, anfang=""):
+    def szene(kam, k, spielt, art):
         wer = wer_alle   # alle stehen im Bild, sonst widersprächen sich Ausschnitt und Plätze
-        teile = [kam[1].format(wer=wer, eins=lead) + ".", anfang or (_plaetze(projekt) + "." if not k else ""), aktion(k, spielt)]
+        teile = [kam[1].format(wer=wer, eins=lead) + ".", _plaetze(projekt) + "." if not k else "", aktion(k, spielt, art)]
         if mit and not k:
             teile.append(f"{' and '.join(mit)} {'moves' if len(mit) == 1 else 'move'} to the beat with closed lips.")
         if gaeste and kam[2]:
@@ -325,20 +421,19 @@ def clip(projekt: dict, c: dict) -> dict:
     wer_alle = " and ".join([lead, *mit])
     besonderes = f" On the stage: {projekt['buehne_details_en']}." if projekt.get("buehne_details_en") else ""
     shots = []
-    if c.get("nimmt"):
-        shots.append((0, f"{kam[0][1].format(wer=wer_alle, eins=lead)}. {_plaetze(projekt)}. {lead} lifts the single {inst[1]} from its small stand"
-                         + f" and brings it into playing position. {LICHT[e].format(wer=lead)}{besonderes} The camera holds still.", True))
-    if not (c.get("nimmt") or c.get("stellt")):
-        for k, x in enumerate(kam):
-            shots.append((round(d * k / len(kam), 1), szene(x, k, c["spielt"]), c["spielt"]))
-    else:
-        ab = 2.5 if c.get("nimmt") else 0
-        nah = MITTE[0] if mit else MITTE[(i + 1) % len(MITTE)]
-        shots.append((ab, szene(nah if ab else kam[0], 1 if ab else 0, True), True))
-    if c.get("stellt"):
-        weg = MITTE[0] if mit else MITTE[(i + 3) % len(MITTE)]
-        shots.append((round(d - 2.5, 1), f"{weg[1].format(wer=wer_alle, eins=lead)}. {lead} lowers the {inst[1]} and holds the {inst[1]} until it touches its small stand, then lets go,"
-                                         " and turns to the front with empty hands. The camera holds still.", False))
+    leer = f" The small stand beside {lead} is empty." if c["nimmt"] or c["stellt"] else ""   # sonst stellt H3 eine zweite Geige daneben
+    for k, ((art, start), x) in enumerate(zip(c["folge"], kam)):
+        bild = x[1].format(wer=wer_alle, eins=lead)
+        licht = f" {LICHT[e].format(wer=lead)}{besonderes}" if not k else ""
+        if art == "nimmt":
+            text = (f"{bild}. {_plaetze(projekt)}. {lead} lifts the single {inst[1]} from its small stand and brings it into playing position."
+                    f"{licht} The camera holds still.{leer}")
+        elif art == "stellt":
+            text = (f"{bild}. {lead} lowers the {inst[1]} and holds the {inst[1]} until it touches its small stand, then lets go,"
+                    f" and turns to the front with empty hands.{licht} The camera holds still.")
+        else:
+            text = szene(x, k, art == "spielt" or bool(inst and inst[2]), art) + (leer if art == "spielt" and x not in NAH else "")
+        shots.append((round(start, 1), text, art in ("spielt", "nimmt") or bool(inst and inst[2])))
     if c["letzter"]:
         start, text, sp = shots[-1]
         shots[-1] = (start, text + f" At the end {lead} holds a proud final pose and the lights settle into one warm spotlight.", sp)
@@ -362,8 +457,8 @@ def anweisung(projekt: dict, c: dict | None = None) -> str:
     if projekt.get("buehne_details_en"):
         regeln.append("Fixed on the stage: " + projekt["buehne_details_en"] + ".")
     if c:
-        regeln.append(f"THIS CLIP: {'singing' if c['singt'] else 'instrumental'}, energy {c['energie']} of 3, "
-                      + ("plays the " + inst[1] if c["spielt"] else "no instrument in the hands") + ", framing: "
+        regeln.append(f"THIS CLIP: {', then '.join({'singt': 'singing', 'spielt': 'instrumental, plays the ' + (inst[1] if inst else ''), 'frei': 'instrumental, moves to the music'}[a] + (f' from second {round(s)}' if k else '') for k, (a, s, _) in enumerate(c['stuecke']))}, "
+                      f"energy {c['energie']} of 3, framing: "
                       + ", then ".join(k[1].format(wer=lead, eins=lead) for k in c["kameras"]) + ".")
     return "\n".join(regeln)
 

@@ -873,6 +873,9 @@ def gesang_alle(prompts: list[dict], fenster: list[dict], projekt: dict) -> list
     Rueckgabe: Clip-Nummern mit eingesetztem Satz."""
     if projekt.get("art") == "kurzfilm" or projekt.get("ausschnitt"):
         return []
+    import buehne
+    if buehne.aktiv(projekt) and projekt.get("stimme_zeiten") is not None:   # Bühne: Singen und Spielen stehen schon sekundengenau im Clip
+        return []
     zeilen = [z for z in ((projekt.get("ausrichtung") or {}).get("zeilen") or [])
               if z.get("start") is not None and z.get("sicher", True)]
     wer = saenger(projekt)

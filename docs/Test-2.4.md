@@ -119,3 +119,12 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - In der Totalen erfand H3 links ein Leuchtschild. Totalen fahren jetzt nur noch heran oder stehen.
 - Profi: `leisteSetzen` steuert die untere Leiste. „Neues Konzept vorschlagen“ entfällt beim Bühnenauftritt, weil dasselbe herauskäme.
 - Der fehlende Sprung zum Testclip ließ sich im Testaufbau nicht nachstellen. Fokus und Sprung stören sich jetzt nicht mehr, die Karte leuchtet kurz auf.
+
+## Test P: Singen und Spielen nach Gehör (25.12.2026)
+
+- Ganzes Video „Dam Dam Dudi Kopie“ (24 Clips, 960x544) ausgewertet: Hände, Mikrofon und Bühne sauber. Rick geigte aber mehrfach während des Gesangs, in Clip 21 standen zwei Geigen im Bild.
+- Ursache: Der Plan kannte nur den Liedtext. Einwürfe im Intro und Wiederholungen des Chors stehen dort nicht.
+- `gesang_trennen.py` läuft als eigener Prozess mit Maestros Python und nutzt `audio-separator` und das RoFormer-Modell aus `ckpts/roformer`. Ergebnis liegt in `daten/gesang`. Klappt die Grafikkarte nicht, folgt der Prozessor, danach der Liedtext.
+- `buehne.plan` rechnet mit `stimme_zeiten`: Pausen ab 5 s werden gespielt, Wechsel mitten im Clip als eigene Einstellung (2,5 s vom Ständer nehmen oder zurückstellen).
+- `gesang.abgleich` (Knopf unter „Mehrere Clips neu drehen“) vergleicht gerenderte Prompts mit dem Song und legt Nachdreh-Vorlagen mit `fertig` an. Dort setzt der Nachdreh keinen alten Endzustand mehr ein.
+- Trennung hier auf dem Prozessor mit dem echten Song geprüft. Offen: Lauf auf der RTX 4060 und echter Nachdreh.

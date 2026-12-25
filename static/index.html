@@ -1083,6 +1083,11 @@ body.lokalEasy .chatHelfer{display:none}
   <div class="karte" id="reiheKarte" style="display:none">
     <h2>🎬🎬 Mehrere Clips neu drehen</h2>
     <p class="hinweis">Für dasselbe Problem in vielen Clips (z. B. Gäste mit dem Outfit der Hauptfigur): Clips anhaken, einmal bestätigen – der Assistent dreht sie nacheinander neu. Jeder Clip nimmt seinen eigenen Prompt; Steckbriefe, Ort und Nebenfiguren werden frisch eingesetzt. Danach auf Wunsch alle neuen Fassungen übernehmen und das Video neu schneiden.</p>
+    <div id="buehneAbgleich" hidden>
+      <button class="knopf zweit" id="abgleichKnopf">🎻 Singen und Spielen mit dem Song abgleichen</button>
+      <p class="hinweis">Der Assistent hört heraus, wann wirklich gesungen wird, und findet die Clips, in denen es nicht passt. Er schreibt dafür neue Prompts und hakt die Clips an. Gerendert wird erst nach deinem OK.</p>
+      <p class="hinweis" id="abgleichInfo" role="status" aria-live="polite"></p>
+    </div>
     <div id="reiheClips" class="clipwahl"></div>
     <div class="zeile">
       <div><label>Was stimmt nicht?</label><select id="reiheKategorie"></select></div>
@@ -5578,6 +5583,7 @@ function reiheFuellen(p){
   $('anfangKarte').style.display = fertig ? 'block' : 'none';
   if (fertig && !anfangLaden.geladen) { anfangLaden.geladen = true; anfangLaden(); }
   if (!darf) return;
+  $('buehneAbgleich').hidden = p.videoart !== 'buehne' || p.art === 'kurzfilm';
   const vorher = [...document.querySelectorAll('#reiheClips input:checked')].map(i => +i.value);
   const vorb = new Set(Object.keys(p.nachdreh_vorlagen || {}).map(k => +k + 1));   // v1.23.2: vorbereitete Nachdrehs
   const alt = new Set(vorher.length ? vorher : [...vorb]);
@@ -5587,6 +5593,32 @@ function reiheFuellen(p){
   $('reihePlan').innerHTML = '';
   api('/api/aufgabe').then(a => { if (a.laeuft && a.art === 'nachdreh_reihe') reiheVerfolgen(); }).catch(() => {});
 }
+$('abgleichKnopf').onclick = async () => {
+  const info = $('abgleichInfo'), knopf = $('abgleichKnopf'); $('reiheFehler').textContent = ''; $('reihePlan').innerHTML = ''; knopf.disabled = true;
+  try {
+    await api('/api/buehne/abgleich', {});
+    for (;;) {
+      await new Promise(r => setTimeout(r, 1500));
+      const a = await api('/api/aufgabe');
+      if (a.art !== 'buehne_abgleich') break;
+      info.textContent = '⏳ ' + ((a.log || []).slice(-1)[0] || '').replace(/^\d\d:\d\d:\d\d /, '');
+      if (a.laeuft) continue;
+      if (a.fehler) { info.textContent = ''; $('reiheFehler').textContent = a.fehler; break; }
+      const b = a.projekt.buehne_abgleich || {clips:[], rest:[], auch:[]};
+      document.querySelectorAll('#reiheClips input').forEach(i => { i.checked = false; });
+      reiheFuellen(a.projekt);
+      document.querySelectorAll('#reiheClips input').forEach(i => { i.checked = b.clips.includes(+i.value); });
+      $('reiheProblem').value = uiText('Singen und Spielen passen nicht zum Song.','Singing and playing do not match the song.');
+      $('reiheKategorie').value = 'action';
+      const l = x => x.join(', ');
+      info.textContent = (b.clips.length ? uiText('✅ Passt nicht zum Song: Clip ','✅ Does not match the song: clip ') + l(b.clips) + uiText('. Sie sind angehakt.','. They are ticked.') : uiText('✅ Singen und Spielen passen überall.','✅ Singing and playing match everywhere.'))
+        + (b.rest.length ? uiText(' Dafür reicht Maestros Budget nicht mehr: Clip ',' Not enough Maestro budget left for clip ') + l(b.rest) + '.' : '')
+        + (b.auch.length ? uiText(' Siehst du irgendwo ein zweites Instrument, hake zusätzlich an (neuer Prompt liegt bereit): Clip ',' If you see a second instrument somewhere, also tick (new prompt is ready): clip ') + l(b.auch) + '.' : '');
+      break;
+    }
+  } catch(e) { info.textContent = ''; $('reiheFehler').textContent = e.message; }
+  knopf.disabled = false;
+};
 const reiheWahl = () => [...document.querySelectorAll('#reiheClips input:checked')].map(i => +i.value);
 $('reihePruefen').onclick = async () => {
   $('reiheFehler').textContent = ''; $('reihePlan').innerHTML = '';

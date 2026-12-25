@@ -197,6 +197,13 @@ def post(h, url, body):
         AKTUELL["einschuebe"] = alle
         planer.projekt_speichern(AKTUELL)
         return h._json({"ok": True, "einschuebe": alle})
+    if url.path == "/api/buehne/abgleich":   # v2.4.0: Singen und Spielen mit dem Song vergleichen, rendert nichts
+        import gesang
+        from zustand import melden
+        if AKTUELL.get("_reihe") or (AKTUELL.get("nachdreh") or {}).get("status") == "rendert":
+            return h._json({"fehler": "Es laeuft schon ein Nachdreh."}, 409)
+        ok = im_hintergrund("buehne_abgleich", gesang.abgleich, AKTUELL, melden)
+        return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/nachdreh/reihe_pruefen":
         try:
             return h._json(nachbearbeitung.reihe_pruefen(body.get("clips") or []))

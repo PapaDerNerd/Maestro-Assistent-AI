@@ -591,6 +591,8 @@ def plan_erstellen(eingabe: dict) -> None:
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
     import buehne
     if buehne.aktiv(projekt):
+        import gesang
+        gesang.messen(projekt, melden)
         for h in buehne.einrichten(projekt):
             melden(h)
         buehne.details_englisch(ollama(), projekt)

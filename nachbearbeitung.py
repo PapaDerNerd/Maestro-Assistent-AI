@@ -130,10 +130,11 @@ def nachdreh_beginnen(pruefung: dict, kategorie: str, problem: str, prompt: str)
     prompt = steckbrief.alles_einfuegen(prompt or pruefung.get("prompt", ""), AKTUELL)
     ci = int(pruefung.get("clip_index", 0) or 0)   # v1.23.0: Haltungs-Uebergabe vom vorigen Clip
     alle = AKTUELL.get("prompts") or []
-    if 0 < ci < len(alle):
+    fertig = bool(nachdreh.vorlage(AKTUELL, ci).get("fertig"))   # Bühnen-Abgleich: Anfangszustand passt schon zum neuen Ablauf
+    if 0 < ci < len(alle) and not fertig:
         prompt = steckbrief.uebergabe_einfuegen(prompt, alle[ci - 1].get("video_prompt", ""), AKTUELL)
     fenster = AKTUELL.get("fenster") or []
-    if ci < len(fenster):   # v1.27.6: Lippensync auch beim Nachdreh
+    if ci < len(fenster) and not fertig:   # v1.27.6: Lippensync auch beim Nachdreh
         einzel = [{"video_prompt": prompt}]
         steckbrief.gesang_alle(einzel, [fenster[ci]], AKTUELL)
         prompt = einzel[0]["video_prompt"]

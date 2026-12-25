@@ -711,3 +711,5 @@ keine Gäste	no guests
 keins, nur Gesang	none, vocals only
 vor der Bühne, unscharf	in front of the stage, blurred
 z. B. leichter Nebel, roter Vorhang im Hintergrund	e.g. light fog, red curtain in the background
+🎻 Singen und Spielen mit dem Song abgleichen	🎻 Match singing and playing to the song
+Der Assistent hört heraus, wann wirklich gesungen wird, und findet die Clips, in denen es nicht passt. Er schreibt dafür neue Prompts und hakt die Clips an. Gerendert wird erst nach deinem OK.	The assistant hears when there really is singing and finds the clips that do not match. It writes new prompts for them and ticks the clips. Nothing is rendered until you say OK.

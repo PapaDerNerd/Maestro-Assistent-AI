@@ -609,7 +609,16 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Sänger, singt den Song": "singer, sings the song",
 "steht mit auf der Bühne und bewegt sich zur Musik": "stands on stage too and moves to the music",
 "Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.": "Stage performance planned. Please check the concept, change single ideas if needed and accept it.",
-"Die Bildgröße ließ sich nicht lesen. Maestro erzeugt dann ein quadratisches Bild, eventuell mit grauen Balken. Speichere das Bild am besten vorher als PNG oder JPG.": "The image size could not be read. Maestro will then create a square image, possibly with grey bars. It is best to save the image as PNG or JPG first."
+"Die Bildgröße ließ sich nicht lesen. Maestro erzeugt dann ein quadratisches Bild, eventuell mit grauen Balken. Speichere das Bild am besten vorher als PNG oder JPG.": "The image size could not be read. Maestro will then create a square image, possibly with grey bars. It is best to save the image as PNG or JPG first.",
+"keine Antwort": "no answer",
+"Zeit überschritten": "timed out",
+"Gesang ließ sich nicht heraushören (Maestros audio-separator fehlt). Es gelten die Zeiten aus dem Liedtext.": "Singing could not be detected (Maestro’s audio-separator is missing). The times from the lyrics apply.",
+"Auf der Grafikkarte hat es nicht geklappt, ich versuche es auf dem Prozessor. Das kann 10 bis 20 Minuten dauern ...": "It did not work on the graphics card, trying the processor. This can take 10 to 20 minutes ...",
+"Höre heraus, wann gesungen wird. Das dauert beim ersten Mal ein paar Minuten ...": "Listening for the singing. The first time takes a few minutes ...",
+"Der Abgleich geht nur bei einem geplanten Bühnenauftritt.": "This only works with a planned stage performance.",
+"Der Gesang ließ sich nicht heraushören, deshalb ist kein Abgleich möglich. Details stehen im Fortschritt.": "The singing could not be detected, so no comparison is possible. See the progress log for details.",
+"auch": "also",
+"keine": "none"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -699,6 +708,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Dieses ffmpeg \\((.+?)\\) kann keinen Text zeichnen \\(drawtext fehlt\\)\\. Bitte ein anderes ffmpeg in den Einstellungen eintragen\\.",
 "This ffmpeg ($1) cannot draw text (drawtext missing). Please enter a different ffmpeg in Settings."
+],
+[
+"Abgleich fertig\\. Singen und Spielen passen nicht zum Song in Clip: (.+?)\\. Neue Prompts liegen bereit, gerendert wurde nichts\\.",
+"Comparison finished. Singing and playing do not match the song in clip: $1. New prompts are ready, nothing was rendered."
 ],
 [
 "(.*?) Für die Grafikkarte fehlen die CUDA\\-Dateien – Whisper\\-GPU\\-einrichten\\.bat ausführen \\(sonst langsamer auf der CPU\\)\\.",
@@ -847,6 +860,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Liedtext zugeordnet: (.+?) von (.+?) Zeilen sicher erkannt, (.+?) aus dem Tempo geschaetzt \\(≈\\)",
 "Lyrics matched: $1 of $2 lines detected reliably, $3 estimated from the tempo (≈)"
+],
+[
+"Gesang ließ sich nicht heraushören \\((.+?)\\)\\. Es gelten die Zeiten aus dem Liedtext\\.",
+"Singing could not be detected ($1). The times from the lyrics apply."
 ],
 [
 "Clip (.+?): Einschub übersprungen – er gehört zu einer anderen Fassung dieses Clips\\.",
@@ -1071,6 +1088,14 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Ollama nicht erreichbar oder Download abgebrochen: (.*)",
 "Ollama not reachable or download aborted: $1"
+],
+[
+"Vor dem Spielen nimmt (.+?) das Instrument vom Ständer\\.",
+"Before playing, $1 takes the instrument from its stand."
+],
+[
+"Gesang herausgehört: (.+?) Stellen, zusammen (.+?) Sekunden\\.",
+"Singing found: $1 parts, $2 seconds in total."
 ],
 [
 "Maestro hat den Stimmentausch nicht angenommen:\\s*(.*)",
@@ -1299,6 +1324,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Clip (.+?) is finished\\. Please review it\\.",
 "Clip $1 is finished. Please review it."
+],
+[
+"Danach stellt (.+?) das Instrument zurück\\.",
+"Then $1 puts the instrument back."
 ],
 [
 "Bitte kürzer \\(höchstens (.+?) Zeichen\\)\\.",
