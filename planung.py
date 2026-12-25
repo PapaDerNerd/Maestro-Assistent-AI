@@ -660,7 +660,7 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
     if not pfad.is_file():
         raise MaestroFehler("Song nicht gefunden.")
     schluessel = hashlib.sha256(pfad.read_bytes()[:2_000_000] + str(pfad.stat().st_size).encode()
-                                + (liedtext or "").encode("utf-8") + (gesang or "").encode()).hexdigest()[:16]
+                                + (liedtext or "").encode("utf-8") + (gesang or "").encode() + b"2.4").hexdigest()[:16]   # 2.4: Musikbeschreibungen sind kein eigener Abschnitt
     cache = DATEN / "daten" / "abschnitte" / f"{schluessel}.json"
     if cache.is_file():
         SONG_ANALYSE[song] = json.loads(cache.read_text(encoding="utf-8"))

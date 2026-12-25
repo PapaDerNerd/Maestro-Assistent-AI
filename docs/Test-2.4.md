@@ -81,3 +81,11 @@ Anlass: Musikvideo „Dam Dam Dudi“. Neun Clips verlangten Geigenspiel und zug
 - `zielaufloesung` wählt die Größe mit dem kleinsten Rand. Beim Einsetzen ins Ortsbild (`bildgen.py`) wird das Format jetzt mitgeschickt.
 - Ist die Größe wirklich nicht lesbar, steht ein Hinweis in der Tabelle vor der Freigabe.
 - Offen: echter Lauf in Maestro.
+
+## Test K: Refrain wird gesungen (25.12.2026)
+
+- Gefunden in der Bildschirmaufnahme von „Dam Dam Dudi Kopie“: Der Refrain hieß „Instrumental 3“, Rick sollte dort Geige spielen.
+- `suno.zerlegen`: Eine lange Beschreibung in Klammern direkt unter einem leeren Abschnitt ist ein Hinweis, kein neuer Abschnitt.
+- `buehne._gesungen`: Erkennt Whisper im Clip nichts, zählen geschätzte Zeilen bis 6 Sekunden Länge.
+- Refrains ab Energie 0,5 bekommen die höchste Stufe (buntes Licht, tanzende Gäste).
+- Der Zwischenspeicher der Songabschnitte wird einmal neu angelegt. Bitte „Abschnitte erkennen“ erneut drücken.

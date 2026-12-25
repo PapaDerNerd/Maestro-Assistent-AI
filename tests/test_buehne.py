@@ -91,6 +91,31 @@ class Buehne(unittest.TestCase):
         p = projekt(ausrichtung={"zeilen": [{"start": 41.0, "ende": 48.0, "text": "x"}]})
         self.assertEqual([5], [c["nr"] for c in buehne.plan(p, p["fenster"]) if c["singt"]])
 
+    def test_refrain_mit_musikbeschreibung_wird_gesungen(self):
+        """Dam Dam Dudi, 25.12.2026: „[Chorus]“ + „[Explosive ... drop ...]“ wurde Instrumental, Rick geigte statt zu singen."""
+        import konzept
+        import suno
+        text = ("[Pre-Chorus]\n[Beat drops out, fast rolling snare drum]\nHands up high\nOne, two, three, four!\n[Chorus]\n"
+                "[Explosive 138 BPM festival drop with fast fiddle lead and huge crowd choir]\n[Maximum Energy Gang Vocals]\n"
+                + "Dam Dam dudi Dam dudidudidam!\n" * 4 +
+                "[Break]\n[Beats cut out completely, only a pumping bass drum and a wild country fiddle solo]\n[Final Chorus with the whole crowd]\nDam Dam dudi!")
+        teile = suno.zerlegen(text)
+        self.assertEqual(["Pre-Chorus 1", "Chorus 1", "Instrumental 1", "Chorus 2"], [a["name"] for a in teile["abschnitte"]])
+        zeilen = [dict(z, start=None, ende=None, sicher=False, geschaetzt=False) for z in teile["zeilen"]]
+        for i, (a, e, s) in enumerate([(-4, -2, True), (-2, 0, True), (0, 3.9, False), (3.9, 7.8, False), (7.8, 11.7, False), (11.7, 15.5, False), (40, 44, True)]):
+            zeilen[i].update(start=a, ende=e, sicher=s, geschaetzt=not s)
+        fenster = [{"index": i + 1, "start_seconds": a, "end_seconds": e, "energy": "0.595", "section_label": "instrumental"}
+                   for i, (a, e) in enumerate([(0, 8.3), (8.3, 15.5), (18, 28)])]
+        p = projekt(ausrichtung={"zeilen": zeilen})
+        p["fenster"], p["shot_infos"] = fenster, []
+        p["shot_infos"] = konzept.shot_infos(p, fenster)
+        c = buehne.plan(p, fenster)
+        self.assertEqual([("Chorus", True, False, 3), ("Chorus", True, False, 3)], [(x["teil"], x["singt"], x["spielt"], x["energie"]) for x in c[:2]])
+        self.assertEqual((False, True), (c[2]["singt"], c[2]["spielt"]))
+        for z in zeilen[2:6]:   # geschätzte Zeilen, die sich über ein Solo ziehen, sind kein Gesang
+            z.update(start=0, ende=9)
+        self.assertFalse(buehne.plan(p, fenster)[0]["singt"])
+
     def test_kamera_wechselt(self):
         p = projekt("", teile=[("verse", "medium")] * 24)
         plan = buehne.plan(p, p["fenster"])

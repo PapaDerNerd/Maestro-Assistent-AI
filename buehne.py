@@ -123,7 +123,7 @@ def _energie(wert, teil: str) -> int:
     try:
         z = float(t)
         z = z / 100 if z > 1 else z
-        stufe = 1 if z < .35 else 2 if z < .7 else 3
+        stufe = 1 if z < .35 else 2 if z < (.5 if teil == "Chorus" else .7) else 3
     except ValueError:
         stufe = (3 if re.search(r"high|hoch|peak|intense|strong|loud", t) else 1 if re.search(r"low|niedrig|quiet|calm|soft|ruhig", t) else 2)
     if teil == "Chorus":
@@ -132,12 +132,19 @@ def _energie(wert, teil: str) -> int:
 
 
 def _gesungen(projekt: dict, fenster: dict, info: dict):
-    """Sekunden Gesang im Clip oder None, wenn keine Zeiten bekannt sind."""
-    zeilen = [z for z in ((projekt.get("ausrichtung") or {}).get("zeilen") or []) if z.get("start") is not None and z.get("sicher", True)]
-    if not zeilen:
+    """Sekunden Gesang im Clip oder None, wenn keine Zeiten bekannt sind. Hat Whisper dort nichts erkannt (Chor, „Dam Dam dudi“),
+    zählen die aus dem Liedtext geschätzten Zeilen. Sehr lange geschätzte Zeilen überspannen eher ein Solo und zählen nicht."""
+    zeilen = [z for z in ((projekt.get("ausrichtung") or {}).get("zeilen") or []) if z.get("start") is not None]
+    if not any(z.get("sicher", True) for z in zeilen):
         return None
     a, e = float(fenster.get("start_seconds") or 0), float(fenster.get("end_seconds") or 0)
-    return sum(max(0.0, min(e, float(z.get("ende") or z["start"])) - max(a, float(z["start"]))) for z in zeilen)
+
+    def summe(auswahl):
+        return sum(max(0.0, min(e, float(z.get("ende") or z["start"])) - max(a, float(z["start"]))) for z in auswahl)
+    sicher = summe(z for z in zeilen if z.get("sicher", True))
+    if sicher >= SINGEN_AB:
+        return sicher
+    return max(sicher, summe(z for z in zeilen if not z.get("sicher", True) and float(z.get("ende") or z["start"]) - float(z["start"]) <= 6))
 
 
 def _teil(info: dict, fenster: dict) -> str:

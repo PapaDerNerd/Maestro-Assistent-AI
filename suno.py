@@ -40,6 +40,15 @@ def ist_abschnitt(tag: str) -> bool:
     return any(re.search(muster, t) for muster, _ in ABSCHNITTE)
 
 
+def beschreibt_nur(tag: str, davor: dict) -> bool:
+    """„[Chorus]“ und direkt darunter „[Explosive 138 BPM festival drop with ...]“: Das zweite beschreibt nur die Musik.
+    Bis 24.12.2026 wurde daraus ein eigenes „Instrumental“, obwohl dort der Refrain gesungen wird (Dam Dam Dudi)."""
+    if not davor["tag"] or davor["zeilen"] or len(tag.split()) < 5:
+        return False
+    # „[Final Chorus with ...]“ bleibt ein Abschnitt, „[Beat drops out, ...]“ nicht
+    return not re.search(r"\b(?:chorus|refrain|hook|verse|strophe|bridge|intro|outro)\b", " ".join(tag.split()[:3]), re.I)
+
+
 def ist_anweisung(zeile: str) -> bool:
     """Ganze Zeile in Klammern mit Beschreibung (Instrumente, BPM ...) statt kurzer Backing-Vocals wie (oh oh)."""
     z = zeile.strip()
@@ -67,7 +76,7 @@ def zerlegen(text: str, style_feld: str = "") -> dict:
         m = TAG.match(zeile)
         if m:
             tag = m.group(1).strip()
-            if not ist_abschnitt(tag):
+            if not ist_abschnitt(tag) or beschreibt_nur(tag, aktuell):
                 # Gesangs-/Stil-Hinweis wie [Deep Roaring Vocals]: kein neuer Abschnitt
                 aktuell.setdefault("hinweise", []).append(tag)
                 continue
