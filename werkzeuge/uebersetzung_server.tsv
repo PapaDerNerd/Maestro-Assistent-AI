@@ -998,3 +998,14 @@ Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein 
 Ein anderes Programm belegt den Grafikspeicher ({} von {} GB). Bitte Spiele und andere große Programme schließen und dann noch einmal starten. Es wurde nichts gerendert und kein Nachdreh verbraucht.	Another program is using the graphics memory ({} of {} GB). Please close games and other large programs, then start again. Nothing was rendered and no reshoot was used.
 Die Reihe hält hier an, damit keine Nachdrehs verloren gehen. Nicht gestartet: Clip {}	The series stops here so that no reshoots are wasted. Not started: clip {}
 Weitere Nachdrehs nur nach ausdruecklicher Freigabe.	More reshoots only after explicit approval.
+Bitte Gegenstand wählen und sein Aussehen beschreiben, zum Beispiel „gebogenes Ochsenhorn mit Silberrand“.	Please choose the prop and describe its look, for example “curved ox drinking horn with a silver rim”.
+Bitte das Aussehen in einem kurzen Satzteil ohne Punkt beschreiben.	Please describe the look in one short phrase without a full stop.
+Dieser Gegenstand kommt in keinem Prompt vor.	This prop does not appear in any prompt.
+Das Konzept ist noch schwach, ich versuche es einmal neu: {}	The concept is still weak, trying once more: {}
+Ohne genaues Aussehen: {}. Bitte Form und Material bei den Motiven ergänzen.	No exact look: {}. Please add shape and material to the motifs.
+Zweiter Versuch fehlgeschlagen ({}). Es bleibt beim ersten Konzept.	Second attempt failed ({}). Keeping the first concept.
+Dieselbe Idee in Clip {}.	The same idea in clip {}.
+Keine Idee für Clip {}.	No idea for clip {}.
+{} Orte im Konzept, aber nur {} Ortsbild. H3 erfindet die übrigen.	{} places in the concept but only {} place image. H3 invents the others.
+{} Orte im Konzept, aber nur {} Ortsbilder. H3 erfindet die übrigen.	{} places in the concept but only {} place images. H3 invents the others.
+Hält etwas und hat zugleich freie Hände: Clip {}.	Holds something and has free hands at the same time: clip {}.

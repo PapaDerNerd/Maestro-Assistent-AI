@@ -34,6 +34,9 @@ def get(h, url):
         return h._json({"quellen": export.quellen(AKTUELL, ordner), "wahl": AKTUELL.get("export_wahl") or {},
                         "exporte": exporte[-5:][::-1], "formate": export.FORMATE, "shorts_modi": export.SHORTS_MODI,
                         "hochskalieren": export.HOCHSKALIEREN})
+    if url.path == "/api/gegenstand/namen":
+        import gegenstand_look
+        return h._json({"namen": gegenstand_look.namen(AKTUELL)})
     if url.path == "/api/nachdreh/status":
         import kette
         if kette.laeuft(AKTUELL):   # Den Fortschritt zeigt die Filmansicht
@@ -197,6 +200,20 @@ def post(h, url, body):
         AKTUELL["einschuebe"] = alle
         planer.projekt_speichern(AKTUELL)
         return h._json({"ok": True, "einschuebe": alle})
+    if url.path == "/api/gegenstand/aussehen":   # v2.4.0: neue Prompts fuer alle Clips mit diesem Gegenstand, rendert nichts
+        import eingaben_en
+        import gegenstand_look
+        if AKTUELL.get("_reihe") or (AKTUELL.get("nachdreh") or {}).get("status") == "rendert":
+            return h._json({"fehler": "Es laeuft schon ein Nachdreh."}, 409)
+        text = " ".join(str(body.get("aussehen") or "").split())
+        try:
+            if eingaben_en.deutsch(text):
+                text = eingaben_en.phrase(ollama(), "equipment", text)
+            clips = gegenstand_look.anwenden(AKTUELL, body.get("name"), text)
+        except ValueError as e:
+            return h._json({"fehler": str(e)}, 400)
+        planer.projekt_speichern(AKTUELL)
+        return h._json({"ok": True, "clips": clips, "aussehen": text})
     if url.path == "/api/buehne/abgleich":   # v2.4.0: Singen und Spielen mit dem Song vergleichen, rendert nichts
         import gesang
         from zustand import melden

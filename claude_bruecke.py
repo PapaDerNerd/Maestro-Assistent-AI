@@ -42,6 +42,8 @@ MOTIV = "Deutsch = a single English name: Start → Besitzer → Ende"
 REQUISITEN_REGELN = """PROPS, LOCATION & SCENE HANDOVER
 - Keep the specified location, layout, furniture, lighting and time of day until explicitly changed.
 - Each prop exists once. Use its exact English name. Track one position or holder at a time.
+  Name shape and material, e.g. "curved ox drinking horn with a silver rim", and repeat these words in every shot.
+  Put small props directly on a named surface. Never add holders, racks or stands for them.
   Show its origin, every move, handoff and removal. Reaching alone does not transfer ownership.
   Show contact before release. The giver lets go of the transferred prop.
 - Carry the previous ending into the next opening verbatim, including props, framing and unfinished motion."""

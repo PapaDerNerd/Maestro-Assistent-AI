@@ -620,7 +620,10 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "auch": "also",
 "keine": "none",
 "Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. Bitte schließen und den Clip noch einmal neu drehen.": "Graphics memory or RAM was full. Usually a game or another large program is running. Please close it and reshoot the clip.",
-"Weitere Nachdrehs nur nach ausdruecklicher Freigabe.": "More reshoots only after explicit approval."
+"Weitere Nachdrehs nur nach ausdruecklicher Freigabe.": "More reshoots only after explicit approval.",
+"Bitte Gegenstand wählen und sein Aussehen beschreiben, zum Beispiel „gebogenes Ochsenhorn mit Silberrand“.": "Please choose the prop and describe its look, for example “curved ox drinking horn with a silver rim”.",
+"Bitte das Aussehen in einem kurzen Satzteil ohne Punkt beschreiben.": "Please describe the look in one short phrase without a full stop.",
+"Dieser Gegenstand kommt in keinem Prompt vor.": "This prop does not appear in any prompt."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -892,6 +895,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Note: Maestro splits the test into $1 clips – all get the same prompt."
 ],
 [
+"Ohne genaues Aussehen: (.+?)\\. Bitte Form und Material bei den Motiven ergänzen\\.",
+"No exact look: $1. Please add shape and material to the motifs."
+],
+[
 "Benchmark\\-Clip aus der Musikvideo\\-Renderstatistik entfernt \\((.+?) Eintrag\\)\\.",
 "Benchmark clip removed from the music video render statistics ($1 entry)."
 ],
@@ -960,6 +967,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Copying failed: $1. Your existing data is unchanged."
 ],
 [
+"Zweiter Versuch fehlgeschlagen \\((.+?)\\)\\. Es bleibt beim ersten Konzept\\.",
+"Second attempt failed ($1). Keeping the first concept."
+],
+[
 "(.*?)\\) – Maestro kann die Figur dann nicht ihrem Referenzbild zuordnen\\.",
 "$1) – Maestro then cannot match the character to its reference image."
 ],
@@ -972,12 +983,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The ZIP contains version $1, the release is $2 – nothing installed."
 ],
 [
+"(.+?) Orte im Konzept, aber nur (.+?) Ortsbilder\\. H3 erfindet die übrigen\\.",
+"$1 places in the concept but only $2 place images. H3 invents the others."
+],
+[
 "Whisper fehlgeschlagen \\((.+?)\\)\\. Textstellen werden nur geschaetzt\\.",
 "Whisper failed ($1). Lyric positions are only estimated."
 ],
 [
 "Lippensync: Clips (.+?) lassen den Sänger jetzt ausdrücklich singen\\.",
 "Lip-sync: clips $1 now explicitly let the singer sing."
+],
+[
+"(.+?) Orte im Konzept, aber nur (.+?) Ortsbild\\. H3 erfindet die übrigen\\.",
+"$1 places in the concept but only $2 place image. H3 invents the others."
 ],
 [
 "beginnt mit weißem Studio\\-Hintergrund \\(Referenzbild\\) bis (.+?) s",
@@ -1010,6 +1029,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Fehler auf der Grafikkarte \\((.+?)\\), wiederhole auf CPU \\.\\.\\.",
 "Error on the graphics card ($1), retrying on CPU ..."
+],
+[
+"Das Konzept ist noch schwach, ich versuche es einmal neu: (.*)",
+"The concept is still weak, trying once more: $1"
 ],
 [
 "Drehbuch: (.+?) Szenen, (.+?) Dialogzeilen auf die Clips verteilt\\.",
@@ -1146,6 +1169,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?) \\(änderbar auf Seite 2 unter „Nebenfiguren“\\)\\.",
 "$1 (editable on page 2 under “Supporting characters”)."
+],
+[
+"Hält etwas und hat zugleich freie Hände: Clip (.+?)\\.",
+"Holds something and has free hands at the same time: clip $1."
 ],
 [
 "Nachdreh\\-Reihe fertig: (.+?) von (.+?) Clips neu gedreht",
@@ -1640,6 +1667,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Rendering clip $1 again"
 ],
 [
+"Dieselbe Idee in Clip (.+?)\\.",
+"The same idea in clip $1."
+],
+[
 "Unzulässiger Zielpfad: (.*)",
 "Invalid target path: $1"
 ],
@@ -1682,6 +1713,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) bewegt sich zur Musik",
 "$1 moves to the music"
+],
+[
+"Keine Idee für Clip (.+?)\\.",
+"No idea for clip $1."
 ],
 [
 "Song nicht gefunden: (.*)",

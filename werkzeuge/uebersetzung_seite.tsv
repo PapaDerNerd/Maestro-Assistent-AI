@@ -713,3 +713,12 @@ vor der Bühne, unscharf	in front of the stage, blurred
 z. B. leichter Nebel, roter Vorhang im Hintergrund	e.g. light fog, red curtain in the background
 🎻 Singen und Spielen mit dem Song abgleichen	🎻 Match singing and playing to the song
 Der Assistent hört heraus, wann wirklich gesungen wird, und findet die Clips, in denen es nicht passt. Er schreibt dafür neue Prompts und hakt die Clips an. Gerendert wird erst nach deinem OK.	The assistant hears when there really is singing and finds the clips that do not match. It writes new prompts for them and ticks the clips. Nothing is rendered until you say OK.
+Beschreibe einmal, wie er aussehen soll, mit Form und Material. Der Assistent schreibt neue Prompts für alle Clips, in denen er vorkommt. Du hakst danach nur die Clips an, die falsch aussehen.	Describe once how it should look, with shape and material. The assistant writes new prompts for all clips that contain it. Then tick only the clips that look wrong.
+Gegenstand (englisch, wie im Prompt)	Prop (as named in the prompt)
+Neue Prompts vorbereiten	Prepare new prompts
+So soll er aussehen (deutsch oder englisch)	How it should look
+drinking horn	drinking horn
+gebogenes Ochsenhorn mit Silberrand	curved ox drinking horn with a silver rim
+large-v3-turbo (empfohlen, genau und schnell, braucht GPU)	large-v3-turbo (recommended, accurate and fast, needs GPU)
+medium (versteht bei lauter Musik zu wenig)	medium (misses too much with loud music)
+🏺 Ein Gegenstand sieht falsch oder jedes Mal anders aus	🏺 A prop looks wrong or different every time

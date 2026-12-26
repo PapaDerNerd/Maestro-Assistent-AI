@@ -649,6 +649,19 @@ def konzept_entwerfen(projekt: dict) -> None:
     melden("Entwickle das Regie-Konzept (Idee, Look, Orte, Motive, Idee je Shot) ...")
     with schutz.Lebenszeichen(melden, "Regie-Konzept"):
         projekt["konzept"] = konzept.erstellen(ollama(), projekt, projekt["shot_infos"])
+        maengel = konzept.schwaechen(projekt["konzept"], projekt)
+        if maengel:
+            melden(f"Das Konzept ist noch schwach, ich versuche es einmal neu: {' '.join(maengel)}")
+            try:
+                zweites = konzept.erstellen(ollama(), projekt, projekt["shot_infos"], maengel)
+                if len(konzept.schwaechen(zweites, projekt)) < len(maengel):
+                    projekt["konzept"] = zweites
+            except OllamaFehler as e:
+                melden(f"Zweiter Versuch fehlgeschlagen ({e}). Es bleibt beim ersten Konzept.")
+        projekt["konzept_schwach"] = konzept.schwaechen(projekt["konzept"], projekt)
+        ohne = konzept.ohne_aussehen(projekt["konzept"])
+        if ohne:
+            melden(f"Ohne genaues Aussehen: {', '.join(ohne)}. Bitte Form und Material bei den Motiven ergänzen.")
     projekt["status"] = "konzept_wartet"
     planer.projekt_speichern(projekt)
     melden("Konzept fertig. Bitte pruefen, anpassen und uebernehmen.")

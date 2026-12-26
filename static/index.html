@@ -771,6 +771,7 @@ body.lokalEasy .chatHelfer{display:none}
     <h2>Regie-Konzept</h2>
     <p class="w-gelb" role="status">Konzept noch nicht übernommen</p>
     <p class="hinweis">Das ist der Plan für das ganze Video. Ändere, was dir nicht gefällt. Erst danach schreibt die KI die einzelnen Shot-Prompts.</p>
+    <div id="konzeptSchwach" class="w-gelb" role="alert" hidden></div>
     <div id="konzeptKurz" hidden></div>
     <button type="button" id="konzeptDetails" class="knopf zweit" hidden></button>
     <div id="konzeptAlles">
@@ -1088,6 +1089,15 @@ body.lokalEasy .chatHelfer{display:none}
       <p class="hinweis">Der Assistent hört heraus, wann wirklich gesungen wird, und findet die Clips, in denen es nicht passt. Er schreibt dafür neue Prompts und hakt die Clips an. Gerendert wird erst nach deinem OK.</p>
       <p class="hinweis" id="abgleichInfo" role="status" aria-live="polite"></p>
     </div>
+    <details id="dingBox"><summary>🏺 Ein Gegenstand sieht falsch oder jedes Mal anders aus</summary>
+      <p class="hinweis">Beschreibe einmal, wie er aussehen soll, mit Form und Material. Der Assistent schreibt neue Prompts für alle Clips, in denen er vorkommt. Du hakst danach nur die Clips an, die falsch aussehen.</p>
+      <div class="zeile">
+        <div><label for="dingName">Gegenstand (englisch, wie im Prompt)</label><input id="dingName" list="dingListe" placeholder="drinking horn"><datalist id="dingListe"></datalist></div>
+        <div><label for="dingLook">So soll er aussehen (deutsch oder englisch)</label><input id="dingLook" placeholder="gebogenes Ochsenhorn mit Silberrand"></div>
+      </div>
+      <button class="knopf zweit" id="dingKnopf">Neue Prompts vorbereiten</button>
+      <p class="hinweis" id="dingInfo" role="status" aria-live="polite"></p>
+    </details>
     <div id="reiheClips" class="clipwahl"></div>
     <div class="zeile">
       <div><label>Was stimmt nicht?</label><select id="reiheKategorie"></select></div>
@@ -1345,8 +1355,8 @@ body.lokalEasy .chatHelfer{display:none}
     <label><input type="checkbox" id="c_whisper_aktiv" style="width:auto"> Liedtext-Timing mit Whisper verwenden</label>
     <div class="zeile3">
       <div><label>Whisper-Modell</label><select id="c_whisper_modell">
-        <option value="small">small (schnell, ungenauer)</option><option value="medium">medium (empfohlen)</option>
-        <option value="large-v3-turbo">large-v3-turbo (genau, braucht GPU)</option><option value="large-v3">large-v3 (sehr genau, langsam)</option></select></div>
+        <option value="small">small (schnell, ungenauer)</option><option value="medium">medium (versteht bei lauter Musik zu wenig)</option>
+        <option value="large-v3-turbo">large-v3-turbo (empfohlen, genau und schnell, braucht GPU)</option><option value="large-v3">large-v3 (sehr genau, langsam)</option></select></div>
       <div><label>Rechnen auf</label><select id="c_whisper_geraet"><option value="auto">automatisch (GPU, sonst CPU)</option><option value="cuda">Grafikkarte</option><option value="cpu">Prozessor</option></select></div>
       <div><label>Sprache des Gesangs</label><select id="c_whisper_sprache"><option value="auto">automatisch erkennen</option><option value="de">Deutsch</option><option value="en">Englisch</option></select></div>
     </div>
@@ -4879,6 +4889,12 @@ function konzeptZeigen(p){
     const info=document.createElement('p');info.className=w.rot?'w-rot':'w-gelb';
     info.textContent='Clip '+w.clip+' · '+w.text;$('bewegungen').prepend(info);
   }
+  const schwach=$('konzeptSchwach'), maengel=p.planer==='ollama'?(p.konzept_schwach||[]):[];
+  schwach.hidden=!maengel.length;schwach.replaceChildren();
+  for(const text of maengel.length?[uiText('Dieses Konzept ist schwach. Besser nicht so übernehmen:','This concept is weak. Better not accept it as is:'),...maengel.map(m=>'• '+t(m)),
+      uiText('Tipp: Bei „Planen mit“ Claude, ChatGPT oder Gemini wählen und das Konzept neu erstellen. Im Easy-Modus vorher unter Einstellungen → Ablauf die externen KI-Chats einschalten.','Tip: Choose Claude, ChatGPT or Gemini at “Plan with” and create the concept again. In Easy mode first turn on external AI chats under Settings → Workflow.')]:[]){
+    const z=document.createElement('p');z.style.margin='2px 0';z.textContent=text;schwach.append(z);
+  }
   const hybrid=!!p.hybrid;
   $('konzeptKarte').dataset.hybrid=hybrid?'1':'0';
   $('konzeptKarte').querySelector('p.hinweis').hidden=hybrid;
@@ -5626,6 +5642,21 @@ $('abgleichKnopf').onclick = async () => {
   } catch(e) { info.textContent = ''; $('reiheFehler').textContent = e.message; }
   knopf.disabled = false;
 };
+$('dingBox').ontoggle = async () => {
+  if (!$('dingBox').open) return;
+  try { const r = await api('/api/gegenstand/namen'); $('dingListe').innerHTML = r.namen.map(n => `<option value="${esc(n.name)}">Clip ${n.clips.join(', ')}</option>`).join('');
+    if (!$('dingName').value && r.namen.length === 1) $('dingName').value = r.namen[0].name; } catch(e) {}
+};
+$('dingKnopf').onclick = async () => {
+  const info = $('dingInfo'), knopf = $('dingKnopf'); knopf.disabled = true; info.textContent = '⏳'; $('reihePlan').innerHTML = '';
+  try { const r = await api('/api/gegenstand/aussehen', {name: $('dingName').value, aussehen: $('dingLook').value});
+    info.textContent = uiText('✅ Neue Prompts liegen bereit für Clip ','✅ New prompts are ready for clip ') + r.clips.join(', ') + '. (' + r.aussehen + ') ' +
+      uiText('Hake unten die Clips an, die falsch aussehen, und klicke auf „Plan zeigen“.','Tick the clips below that look wrong and click “Show plan”.');
+    $('reiheKategorie').value = 'prompt_adherence';
+    $('reiheProblem').value = uiText('Der Gegenstand sieht falsch aus: ','The prop looks wrong: ') + $('dingName').value;
+  } catch(e) { info.textContent = '⚠️ ' + e.message; }
+  knopf.disabled = false;
+};
 const reiheWahl = () => [...document.querySelectorAll('#reiheClips input:checked')].map(i => +i.value);
 $('reihePruefen').onclick = async () => {
   $('reiheFehler').textContent = ''; $('reihePlan').innerHTML = '';
@@ -5956,6 +5987,7 @@ function chatOptionen(db){
     if(id==='planerWahl')sel.disabled=sperre;
   }
   $('planerAuto').textContent=auto?uiText('Dialog oder Übergabe · automatisch mit Ollama','Dialogue or handover · automatic with Ollama'):
+    lokal&&projektArt()!=='kurzfilm'?uiText('Bessere Ideen liefert oft ein KI-Chat. Einschalten: Einstellungen → Ablauf → „Externe KI-Chats anbieten“.','An AI chat often has better ideas. Turn it on: Settings → Workflow → “Offer external AI chats”.'):
     easy&&offline?uiText('Ollama nicht erreichbar. Alternativ einen Chat wählen.','Ollama offline. You can choose a chat instead.'):'';
 }
 async function chatStatus(){

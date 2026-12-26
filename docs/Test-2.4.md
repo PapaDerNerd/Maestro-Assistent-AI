@@ -173,3 +173,13 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 
 - H3 hält Zeitmarken für harte Schnitte nicht genau ein (auch Clip 17: 1,7 s zu spät). Mit Prompts allein ist der Einsatz nicht verlässlich zu treffen.
 - Windows-CI war seit Test H unter Python 3.10 rot (Backslash im f-String, `haende.py`). Unter 3.12 lief alles. Behoben und mit 3.10 geprüft.
+
+## Test U: Vergleichsvideo „Skal to the Gods“ (26.12.2026)
+
+- 21 Clips mit Konzept von Claude, 960x544, 2 Std. 26 Min. Ort und Figur durchgehend stabil, deutlich ruhiger als das Video vom 21.11.
+- Fehler: Das Trinkhorn wird in Clip 7 bis 11, 19 und 20 zum Kelch. Im Prompt stand nur „the drinking horn“, der „empty holder“ auf dem Fass wurde zu einem zweiten Kelch. Im alten Video stand „curved ox drinking horn with a silver rim“, dort blieb es ein Horn. Neu: `gegenstand_look.py` und eine Regel im Auftrag für KI-Chats.
+- Clip 3: Rückwärtsfahrt in die Totale vergrößert die Bühne. Zurückfahren ist auch außerhalb des Bühnenauftritts riskant.
+- Whisper `medium` erkannte 7 von 23 Zeilen, `large-v3-turbo` 20. Standard geändert.
+- Konzept von qwen3:8b: fünf Orte bei einem Ortsbild, sechs wortgleiche Ideen. Neu: `konzept.schwaechen` mit einem zweiten Versuch und Warnung.
+- Falle: Ohne `fertig` setzt ein Nachdreh den Endzustand des alten vorigen Prompts wieder davor (`uebergabe_einfuegen`).
+- Offen: Ergebnis des Nachdrehs von Clip 3, 7 bis 11, 19 und 20. Der zweite Konzeptversuch ist nicht mit echtem Ollama geprüft.

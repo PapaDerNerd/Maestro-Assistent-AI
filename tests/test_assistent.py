@@ -2050,7 +2050,7 @@ class HardwareEmpfehlungTest(unittest.TestCase):
         self.assertTrue(hwm.empfehlung({"gpu": "RTX 4080", "vram_gb": 16, "ram_gb": 64})["werte"]["self_refiner_standard"])
         self.assertEqual(hwm.empfehlung({"gpu": "RTX 4090", "vram_gb": 24, "ram_gb": 64})["werte"]["ollama_modell"], "qwen3:30b")
         self.assertEqual(hwm.empfehlung({"gpu": "unbekannt", "vram_gb": 0, "ram_gb": 16})["stufe"], "Nicht geeignet")
-        v = hwm.vergleich({"ollama_modell": "qwen3:8b", "whisper_modell": "medium", "vram_gb": 8, "ram_gb": 32,
+        v = hwm.vergleich({"ollama_modell": "qwen3:8b", "whisper_modell": "large-v3-turbo", "vram_gb": 8, "ram_gb": 32,
                            "self_refiner_standard": False}, hwm.empfehlung({"gpu": "RTX 4060", "vram_gb": 8, "ram_gb": 32}))
         self.assertFalse(any(z["anders"] for z in v))
         self.assertTrue(hwm.ist_installiert("qwen3:8b", ["qwen3:8b"]))

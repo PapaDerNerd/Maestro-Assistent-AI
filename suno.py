@@ -14,6 +14,7 @@ STYLE_PRAEFIXE = re.compile(r"^\s*(style of music|styles?|stil|genre|tags|musiks
 IGNORIEREN = re.compile(r"^\s*(exclude(d)? styles?|negative|title|titel|lyrics|songtext|liedtext)\s*[:=]", re.I)
 TAG = re.compile(r"^\s*\[([^\]]+)\]\s*$")
 UNSICHTBAR = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]")   # Suno setzt sie beim Kopieren vor „[Verse 1]“
+MUSIK_ENDE = re.compile(r"\b(?:drop|hits?|solo|riff|kicks?|rolls?|fills?|breakdown|build-?up|fade(?:s|\s+out)?|instrumental|outro|intro)\s*$", re.I)
 TAG_IN_ZEILE = re.compile(r"\[[^\]]*\]")
 
 # Abschnittsnamen vereinheitlichen
@@ -56,6 +57,8 @@ def ist_anweisung(zeile: str) -> bool:
     if not (z.startswith("(") and z.endswith(")")):
         return False
     inhalt = z[1:-1]
+    if len(inhalt.split()) >= 3 and MUSIK_ENDE.search(inhalt) and not re.search(r"\b(?:the|a|my|your|you|we|i|me|to|it)\b", inhalt, re.I):
+        return True   # „(Full power party drop)“, aber nicht „(feel the drop)“
     return (len(inhalt.split()) > 4 or "," in inhalt or re.search(r"\d", inhalt) is not None
             or re.match(r"\s*(?:fast |loud |soft |final |electronic )?(?:drums?|snare|synth|guitars?|fiddle|violin|piano|instrumental|bass|beat) \w+", inhalt, re.I) is not None)
 

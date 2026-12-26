@@ -56,7 +56,7 @@ STANDARD_CONFIG = {
     "port": 8766,
     "ausgabe_ordner": "",
     "whisper_aktiv": True,
-    "whisper_modell": "medium",
+    "whisper_modell": "large-v3-turbo",
     "whisper_geraet": "auto",
     "whisper_sprache": "auto",
     "externe_chats": False,

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 
 import drehbuch
 import planer
@@ -32,6 +33,8 @@ Bei vorgegebenen Szenen haben diese Vorrang vor abweichenden Story-Ideen. Keine 
 kein zusaetzliches Ende. Positionen und Aussehen beibehalten. Jedes Requisit existiert einmal.
 Greifen nach einem Gegenstand ist keine Uebergabe. Nur eine sichtbare Uebergabe wechselt den Besitzer.
 Jede Figur hat nur zwei Haende: Wer ein Instrument spielt, haelt nichts anderes. Glas oder Mikrofon stehen dann ab.
+Jedes Requisit bekommt in motive ein festes Aussehen mit Form und Material und einen festen Platz.
+Nur Orte verwenden, fuer die es ein Ortsbild oder einen Wunsch im Briefing gibt. Jede Shot-Idee ist anders.
 Singen mit Mikrofon, Trinken und Spielen auf verschiedene Shots verteilen und das Ablegen zeigen.
 Figuren sind nur Personen oder Wesen; Orte und Motive als kurze Stichworte. Der Hoehepunkt kommt am Schluss.
 Bei Hochformat (9:16): Bildideen fuer ein hohes Bild – wenige aufrechte Figuren, Tiefe statt breiter Reihen.
@@ -73,7 +76,42 @@ def _figuren(projekt: dict) -> str:
     return planer.figuren_text(projekt) or "keine Referenzbilder"
 
 
-def erstellen(ollama, projekt: dict, infos: list[dict]) -> dict:
+def schwaechen(k: dict, projekt: dict) -> list[str]:
+    """Woran ein schwaches Konzept zu erkennen ist (Musikvideo). Anlass: „Skal to the Gods“ mit qwen3:8b am 26.12.2026."""
+    if projekt.get("art") == "kurzfilm" or not k:
+        return []
+    aus, gruppen = [], {}
+    for s in k.get("shots") or []:
+        kern = re.sub(r"\W+", " ", str(s.get("idee") or "").lower()).strip()
+        if kern:
+            gruppen.setdefault(kern, []).append(s.get("nr"))
+    for nummern in gruppen.values():
+        if len(nummern) > 1:
+            aus.append(f"Dieselbe Idee in Clip {', '.join(map(str, nummern))}.")
+    leer = [s.get("nr") for s in k.get("shots") or [] if not str(s.get("idee") or "").strip()]
+    if leer:
+        aus.append(f"Keine Idee für Clip {', '.join(map(str, leer))}.")
+    bilder = sum(b.get("rolle") == "scene" for b in projekt.get("bilder") or [])
+    if bilder and len(k.get("orte") or []) > bilder:
+        aus.append(f"{len(k['orte'])} Orte im Konzept, aber nur {bilder} Ortsbild{'er' if bilder > 1 else ''}. H3 erfindet die übrigen.")
+    hand = [s.get("nr") for s in k.get("shots") or [] if re.search(r"\b(?:hält|schwenkt|holds?)\b", str(s.get("idee")), re.I)
+            and re.search(r"\bHände sind frei|\bfreie[nr]? Hände|\bhands (?:are )?free", str(s.get("idee")), re.I)]
+    if hand:
+        aus.append(f"Hält etwas und hat zugleich freie Hände: Clip {', '.join(map(str, hand))}.")
+    return aus
+
+
+def ohne_aussehen(k: dict) -> list[str]:
+    """Bewegte Requisiten, die nur beim Namen genannt sind („a single drinking horn“)."""
+    aus = []
+    for m in (k or {}).get("motive") or []:
+        t = re.search(r"=\s*(?:a |an |one )?single ([A-Za-z -]+?)\s*:(.*)", str(m), re.I)
+        if t and len(t.group(1).split()) <= 2 and re.search("→|->", t.group(2)):
+            aus.append(str(m).partition("=")[0].strip())
+    return aus
+
+
+def erstellen(ollama, projekt: dict, infos: list[dict], maengel: list[str] = ()) -> dict:
     film = projekt.get("art") == "kurzfilm"
     sz = projekt.get("suno") or {}
     teile = [f"PROJEKT: {projekt.get('name', '')} ({'Kurzfilm' if film else 'Musikvideo'}, Format {projekt.get('format', '16:9')})",
@@ -108,6 +146,8 @@ def erstellen(ollama, projekt: dict, infos: list[dict]) -> dict:
                      "Keine Beats oder Audioereignisse erfinden. Vorgaben des Nutzers haben Vorrang.")
     teile.append("SHOTS (Reihenfolge und Laenge legt Maestro fest):\n" + "\n".join(zeilen))
     teile.append(f"Gib fuer alle {len(infos)} Shots je eine Idee zurueck (nr 1 bis {len(infos)}).")
+    if maengel:
+        teile.append("DER ERSTE ENTWURF HATTE DIESE FEHLER. Vermeide sie:\n- " + "\n- ".join(maengel))
     ergebnis = ollama.json_chat(SYSTEM_FILM if film else SYSTEM_MUSIK, "\n\n".join(teile), KONZEPT_SCHEMA,
                                 temperatur=0.8, max_ausgabe=4096)
     return requisiten(bereinigen(ergebnis, len(infos)), projekt)

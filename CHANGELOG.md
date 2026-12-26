@@ -34,6 +34,10 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Bühnenauftritt: Setzt das Instrument ein, spielt die Figur jetzt sofort. Bisher nahm sie es erst sichtbar vom Ständer und kam dadurch mehrere Sekunden zu spät. Der Abgleich findet solche Clips.
 - Bühnenauftritt: Jede Einstellung nennt jetzt die Bühne als Hintergrund, damit kein heller Studiohintergrund dazwischenkommt. Der leere Ständer steht in jeder Spielszene, damit keine zweite Geige auftaucht.
 - Nach dem Abgleich liegt für jeden Clip ein neuer Prompt bereit, auch wenn der Assistent ihn nicht beanstandet. Reichen die Nachdrehs nicht, kannst du unter „Plan zeigen“ zwölf weitere freigeben.
+- Gegenstände behalten ihr Aussehen: Unter „Mehrere Clips neu drehen“ beschreibst du einen Gegenstand einmal, zum Beispiel „gebogenes Ochsenhorn mit Silberrand“. Der Assistent schreibt dafür neue Prompts in allen Clips, in denen er vorkommt. Auch KI-Chats sollen ihn jetzt von Anfang an genau beschreiben.
+- Schwache Konzepte von Ollama werden erkannt: gleiche Ideen in mehreren Clips, mehr Orte als Ortsbilder oder volle und zugleich freie Hände. Der Assistent versucht es einmal neu und warnt dich sonst vor dem Übernehmen.
+- Liedtext-Erkennung: „large-v3-turbo“ ist jetzt der Standard. Bei „Skal to the Gods“ erkennt es 20 statt 7 von 23 Zeilen. Kurze Musik-Hinweise in Klammern wie „(Single heavy drum hit)“ gelten nicht mehr als Liedtext.
+- Easy-Modus: Ist die Auswahl „Planen mit“ gesperrt, steht jetzt dabei, wo du die KI-Chats einschaltest.
 
 ## 2.3.1 (23.12.2026)
 

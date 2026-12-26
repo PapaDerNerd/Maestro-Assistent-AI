@@ -34,7 +34,7 @@ STUFEN = [
                     "clip": "10,1–14,4 s", "self_refiner_standard": False, "groesse": "9,3 GB", "getestet": False}),
     ("Einstieg", 6, {"bild_erzeugen": (KLEIN, "flux2_klein_4b", "z_image"),
                      "bild_bearbeiten": (KLEIN, EDIT_FP4, EDIT_INT4),
-                     "ollama_modell": "qwen3:8b", "whisper_modell": "medium", "aufloesung": "960x544 (540p)",
+                     "ollama_modell": "qwen3:8b", "whisper_modell": "large-v3-turbo", "aufloesung": "960x544 (540p)",
                      "clip": "10,1 s", "self_refiner_standard": False, "groesse": "5,2 GB", "getestet": True}),
 ]
 FELDER = ["ollama_modell", "whisper_modell", "vram_gb", "ram_gb", "self_refiner_standard"]
