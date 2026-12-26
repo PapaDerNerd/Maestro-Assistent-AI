@@ -138,7 +138,8 @@ def _ablegen(text: str, nomen: str, ort: str) -> str:
     def neu(m):
         if _nomen(m.group("ding")) != nomen:
             return m.group(0)
-        return f"{m.group('art')}{m.group('ding')}{' stands' if re.search(r'(?:spin|sway|swing|glow|vibrate|sloshe)s?\b', m.group('verb') or '', re.I) else ''} {ort}"
+        steht = " stands" if re.search(r"(?:spin|sway|swing|glow|vibrate|sloshe)s?\b", m.group("verb") or "", re.I) else ""   # Python 3.10: kein Backslash in f-Strings
+        return f"{m.group('art')}{m.group('ding')}{steht} {ort}"
     halten = re.compile(r"\b(?:still\s+)?(?:holds?|holding|grips?|gripping|raises?|raising)\s+(?=" + HAELT.pattern.replace("?P<", "?P<x_") + ")", re.I)
     def verb_weg(m):
         ding = re.match(HAELT.pattern, text[m.end():], re.I)

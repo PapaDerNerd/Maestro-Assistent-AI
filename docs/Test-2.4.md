@@ -160,3 +160,16 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - `buehne_neu` hält für jeden Clip den aktuellen Prompt bereit, `nachdreh.vorlage` greift darauf zurück.
 - Budget: `budget_freigeben` nur nach Klick. Maestro bekommt beim nächsten Nachdreh ein neues Budget, gezählt wird ab `budget_ab`.
 - Offen: Rendern mit den neuen Prompts.
+
+### Nachdreh mit Test T ausgewertet (26.12.2026, 11:26)
+
+| Clip | Ergebnis |
+|---|---|
+| 17 | gut, kein heller Hintergrund mehr |
+| 21 | gut, nur noch eine Geige, Ständer leer |
+| 4 | Gesang endet bei 35,25 s, H3 schneidet erst bei 37,8 s auf die Geige |
+| 10 | Gesang endet bei 93,5 s, H3 schneidet erst bei 96,7 s. Zusätzlich zwei Geigen auf Ständern |
+| 23 | Rick geigt den ganzen Clip, die 2,6 s Gesang am Anfang fehlen |
+
+- H3 hält Zeitmarken für harte Schnitte nicht genau ein (auch Clip 17: 1,7 s zu spät). Mit Prompts allein ist der Einsatz nicht verlässlich zu treffen.
+- Windows-CI war seit Test H unter Python 3.10 rot (Backslash im f-String, `haende.py`). Unter 3.12 lief alles. Behoben und mit 3.10 geprüft.
