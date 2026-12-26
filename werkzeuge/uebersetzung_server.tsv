@@ -1011,3 +1011,5 @@ Keine Idee für Clip {}.	No idea for clip {}.
 Hält etwas und hat zugleich freie Hände: Clip {}.	Holds something and has free hands at the same time: clip {}.
 Disco- und Neonlichter entfernt in Clip 	Disco and neon lights removed in clip 
 Disco- oder Neonlicht im Prompt („{}“), obwohl es nicht zum Ort gehört. Bitte die Stelle streichen und nur Licht beschreiben, das es dort wirklich gibt.	Disco or neon light in the prompt (“{}”) although it does not belong to the place. Please remove it and only describe light that really exists there.
+Maestro antwortet gerade nicht. Der Film rechnet weiter, der Assistent fragt gleich noch einmal.	Maestro is not responding right now. The film keeps rendering, the assistant will ask again in a moment.
+Maestro antwortet wieder, der Auftrag ist verbunden.	Maestro is responding again, the job is connected.

@@ -422,6 +422,41 @@ def _ende(projekt: dict, z: str, fertige: list) -> float:
         return time.time()
 
 
+# Test V: Am 26.12.2026 blieb eine einzige Abfrage unbeantwortet (RAM zu 99 % voll). Der Ersatzweg get_job kennt Director-Aufträge
+# nie, also galt der laufende Film als verwaist und „fertig“, obwohl Maestro noch fünf Clips rechnete.
+AUSFALL: dict = {}
+AUSFALL_GEDULD = 600   # s ohne Antwort, bevor ein junger Auftrag als verwaist gilt
+HEILEN = {"zeit": 0.0}
+
+
+def _jung(projekt: dict, stunden: float) -> bool:
+    return 0 <= time.time() - float(projekt.get("job_start") or 0) < stunden * 3600
+
+
+def _aussetzer(projekt: dict) -> bool:
+    """Laufender Auftrag, der gerade nur nicht antwortet?"""
+    if projekt.get("status") != "rendert" or not _jung(projekt, 24):
+        return False
+    if AUSFALL.get("job") != projekt["job_id"]:
+        AUSFALL.update(job=projekt["job_id"], seit=time.time())
+    return time.time() - AUSFALL["seit"] < AUSFALL_GEDULD
+
+
+def _wieder_da(projekt: dict) -> bool:
+    """Zu Unrecht verwaist? Höchstens einmal je Minute nachsehen und dann normal weitermachen."""
+    if projekt.get("job_ende") or not _jung(projekt, 48) or time.time() - HEILEN["zeit"] < 60:
+        return False
+    HEILEN["zeit"] = time.time()
+    if _pipeline_status(projekt["job_id"]) is None:
+        return False
+    projekt.pop("verwaist", None)
+    if projekt.get("status") == "fertig":
+        projekt["status"] = "rendert"   # fertig oder nicht entscheidet gleich die echte Antwort
+    protokoll.eintragen(projekt, "info", "Maestro antwortet wieder, der Auftrag ist verbunden.")
+    planer.projekt_speichern(projekt)
+    return True
+
+
 def job_status() -> dict:
     projekt = AKTUELL
     if projekt.get("kette"):
@@ -429,15 +464,19 @@ def job_status() -> dict:
         return kette.stand()
     if not projekt.get("job_id"):
         return {"status": "kein Job"}
-    if projekt.get("verwaist"):
+    if projekt.get("verwaist") and not _wieder_da(projekt):
         return _verwaist_status(projekt)
     daten = _pipeline_status(projekt["job_id"])
+    if daten is not None:
+        AUSFALL.clear()
     if daten is None:  # kein Director-Pipeline -> normaler Job
         try:
             daten = mcp().aufruf("get_job", {"job_id": projekt["job_id"]}, timeout=60)
         except MaestroFehler as e:
             if not ist_verwaist(e):
                 raise
+            if _aussetzer(projekt):
+                raise MaestroFehler("Maestro antwortet gerade nicht. Der Film rechnet weiter, der Assistent fragt gleich noch einmal.") from e
             projekt["verwaist"] = True
             if projekt.get("status") == "rendert":   # v1.28.1: neu geprueften Plan (wartet_auf_ok) nicht ueberschreiben
                 projekt["status"] = "fertig"

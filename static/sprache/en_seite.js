@@ -721,5 +721,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "💡 Disco- und Neonlichter": "💡 Disco and neon lights",
 "Automatisch: nur wenn Ort oder Briefing sie nennen": "Automatic: only if place or briefing mention them",
 "Nie: nur Licht, das zum Ort passt": "Never: only light that belongs to the place",
-"Erlaubt": "Allowed"
+"Erlaubt": "Allowed",
+"Antwortet Maestro während des Renderns kurz nicht, bleibt der Film im Assistenten verbunden. Bisher galt er nach einem einzigen Aussetzer als „fertig (frühere Maestro-Verbindung)“, obwohl er noch lief.": "If Maestro briefly does not respond while rendering, the film stays connected in the assistant. Until now a single dropout marked it as “finished (earlier Maestro connection)” although it was still running."
 });

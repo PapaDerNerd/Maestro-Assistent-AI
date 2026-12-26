@@ -623,7 +623,9 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Weitere Nachdrehs nur nach ausdruecklicher Freigabe.": "More reshoots only after explicit approval.",
 "Bitte Gegenstand wählen und sein Aussehen beschreiben, zum Beispiel „gebogenes Ochsenhorn mit Silberrand“.": "Please choose the prop and describe its look, for example “curved ox drinking horn with a silver rim”.",
 "Bitte das Aussehen in einem kurzen Satzteil ohne Punkt beschreiben.": "Please describe the look in one short phrase without a full stop.",
-"Dieser Gegenstand kommt in keinem Prompt vor.": "This prop does not appear in any prompt."
+"Dieser Gegenstand kommt in keinem Prompt vor.": "This prop does not appear in any prompt.",
+"Maestro antwortet gerade nicht. Der Film rechnet weiter, der Assistent fragt gleich noch einmal.": "Maestro is not responding right now. The film keeps rendering, the assistant will ask again in a moment.",
+"Maestro antwortet wieder, der Auftrag ist verbunden.": "Maestro is responding again, the job is connected."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

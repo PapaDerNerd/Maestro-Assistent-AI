@@ -40,6 +40,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Easy-Modus: Ist die Auswahl „Planen mit“ gesperrt, steht jetzt dabei, wo du die KI-Chats einschaltest.
 - Nur Lichter, die zum Ort passen: Electronic oder Rave als Musikstil bringt keine Neonröhren, Laser oder bunten Lichtstrahlen mehr ins Bild. Unter „Stil“ stellst du das ein: Automatisch, Nie oder Erlaubt. Findet der Assistent trotzdem welche im Prompt, streicht er sie vor dem Rendern oder warnt dich.
 - Gesungene Zeilen bleiben beim automatischen Korrigieren wortgleich. Nebenfiguren bekommen ihr Aussehen wirklich auf Englisch beschrieben.
+- Antwortet Maestro während des Renderns kurz nicht, bleibt der Film im Assistenten verbunden. Bisher galt er nach einem einzigen Aussetzer als „fertig (frühere Maestro-Verbindung)“, obwohl er noch lief.
 
 ## 2.3.1 (23.12.2026)
 

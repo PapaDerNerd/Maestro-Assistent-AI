@@ -3098,6 +3098,24 @@ class NeuinstallationTest(Basis):
         r = self.senden("/api/nachdreh/pruefen", {"clip_index": 0}, erwarte=409)
         self.assertIn("früheren Maestro-Verbindung", r["fehler"])
 
+    def test_kurzer_aussetzer_macht_nicht_verwaist(self):
+        import render
+        render.AUSFALL.clear(); render.HEILEN["zeit"] = 0
+        self.projekt(job_id="LAUF1", status="rendert", job_start=time.time() - 3600, clips_anzeige=[{"nr": 1}])
+        self.maestro.fehler["execute_operation"] = "timeout"
+        self.maestro.fehler["get_job"] = self.FEHLER
+        with self.assertRaises(render.MaestroFehler):
+            render.job_status()
+        self.assertFalse(wert("AKTUELL").get("verwaist"))
+        self.assertEqual("rendert", wert("AKTUELL")["status"])
+        render.AUSFALL["seit"] -= render.AUSFALL_GEDULD + 1     # antwortet zehn Minuten lang nicht
+        self.assertEqual("verwaist", render.job_status()["status"])
+        # Maestro ist wieder da: Verbindung heilt von selbst
+        self.maestro.fehler.pop("execute_operation")
+        self.maestro.antworten["execute_operation"] = {"result": {"status": "running", "progress": {"current_clip": 1, "total_clips": 1}}}
+        self.assertEqual("running", render.job_status()["status"])
+        self.assertEqual("rendert", wert("AKTUELL")["status"])
+
     def test_fassung_waehlen_und_lokal_schneiden(self):
         import schnitt
         p = self.projekt(job_id="ALT2", verwaist=True, fenster=[{}, {}, {}],
