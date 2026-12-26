@@ -352,10 +352,17 @@ def nebenfigur_uebersetzen(ollama, name: str, text: str, hauptfiguren: list[str]
     if not text:
         return ""
     system, nutzer = nebenfigur_anweisung(name, text, hauptfiguren, anzahl)
-    d = ollama.json_chat(system, nutzer,
-        {"type": "object", "properties": {"aussehen": {"type": "string"}}, "required": ["aussehen"]},
-        temperatur=0.3, max_ausgabe=300)
-    return _einzeln_sichern(name, planer.eine_zeile(d.get("aussehen")))
+    import prompt_sprache
+    aussehen = ""
+    for zusatz in ("", "\n\nYour last answer contained German words. Write every word in English."):   # Test V: „feiernde Wikinger“ blieb deutsch
+        d = ollama.json_chat(system, nutzer + zusatz,
+            {"type": "object", "properties": {"aussehen": {"type": "string"}}, "required": ["aussehen"]},
+            temperatur=0.3, max_ausgabe=300)
+        aussehen = planer.eine_zeile(d.get("aussehen"))
+        uebernommen = {w.lower() for w in re.findall(r"[^\W\d_]{7,}", aussehen)} & {w.lower() for w in re.findall(r"[^\W\d_]{7,}", text)}
+        if not prompt_sprache.deutsch(aussehen) and not (prompt_sprache.deutsch(text) and len(uebernommen) >= 2):
+            break
+    return _einzeln_sichern(name, aussehen)
 
 
 def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = None, anzahl: int = 0, art: str = "music video") -> tuple[str, str]:
@@ -372,7 +379,7 @@ def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = 
               "jacket, a grey hoodie under a denim jacket, a green knit sweater; jeans, chinos, a long skirt; beanies "
               "and scarves on some'), not one uniform look for everybody. If the place suggests it, add what they hold "
               "(e.g. 'each holding a plain brown ceramic mug of mulled wine' at a Christmas market, drinks at a bar), "
-              "clearly different from any prop of the main character. For a single person or an animal: start with "
+              "clearly different from any prop of the main character; what the text excludes stays out completely (e.g. no fur). For a single person or an animal: start with "
               "'A single', then species/age, clothing or colours and size. Keep what the text says. No actions, no "
               "camera, no names of other characters." + zahl + verbot + " Max 60 words.")
     return system, f"{name}:\n{text}"

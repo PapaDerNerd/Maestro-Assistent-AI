@@ -672,6 +672,8 @@ def saetze_grenze(dauer: float) -> float:
 # --- v1.35.0: Personen ohne Namen ersetzen, doppelte Saetze streichen, mit KI kuerzen ----------------------
 GRUPPEN_WORT = (r"(?:(?:busy|bustling|festive|holiday|cheerful|happy|other|many|several)\s+)?"
                 r"(?:crowds?|people|guests|onlookers|bystanders|passers-by|visitors|shoppers|partygoers|spectators)")
+# Liedzeile in Anführungszeichen; Apostrophe im Wort (fire's) beenden sie nicht
+GESUNGEN = re.compile(r"(?<![\w'])'(?=\w)(?:[^'\[\]\u27e6]|(?<=\w)'(?=\w))*'(?!\w)|\"[^\"\[\]\u27e6]*\"|[“‘][^”’\[\]\u27e6]*(?:’(?=\w)[^”’\[\]\u27e6]*)*[”’]")
 UMGEBUNG = "the softly out-of-focus surroundings"
 
 
@@ -710,6 +712,11 @@ def personen_ersetzen(prompt: str, nebenfiguren: dict | None) -> tuple[str, list
     import steckbrief as sb
     ohne_dialog, dialoge = _teile(prompt)
     text, stuecke = _schuetzen(ohne_dialog)
+
+    def zitat(m):   # Test V: gesungene Zeilen bleiben wortgleich („a wild and roaring crowd“, Skal Clip 6)
+        stuecke.append(m.group(0))
+        return f"\u27e6S{len(stuecke) - 1}\u27e7"
+    text = GESUNGEN.sub(zitat, text)
     gruppen = [n for n, t in (nebenfiguren or {}).items() if n and sb.ist_gruppe(n, t)]
     aenderungen: list[dict] = []
 
