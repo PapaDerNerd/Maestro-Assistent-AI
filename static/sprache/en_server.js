@@ -619,7 +619,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Der Gesang ließ sich nicht heraushören, deshalb ist kein Abgleich möglich. Details stehen im Fortschritt.": "The singing could not be detected, so no comparison is possible. See the progress log for details.",
 "auch": "also",
 "keine": "none",
-"Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. Bitte schließen und den Clip noch einmal neu drehen.": "Graphics memory or RAM was full. Usually a game or another large program is running. Please close it and reshoot the clip."
+"Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. Bitte schließen und den Clip noch einmal neu drehen.": "Graphics memory or RAM was full. Usually a game or another large program is running. Please close it and reshoot the clip.",
+"Weitere Nachdrehs nur nach ausdruecklicher Freigabe.": "More reshoots only after explicit approval."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

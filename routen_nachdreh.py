@@ -209,6 +209,15 @@ def post(h, url, body):
             return h._json(nachbearbeitung.reihe_pruefen(body.get("clips") or []))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
+    if url.path == "/api/nachdreh/freigeben":
+        if body.get("bestaetigt") is not True:
+            return h._json({"fehler": "Weitere Nachdrehs nur nach ausdruecklicher Freigabe."}, 400)
+        if AKTUELL.get("_reihe") or (AKTUELL.get("nachdreh") or {}).get("status") == "rendert":
+            return h._json({"fehler": "Es laeuft schon ein Nachdreh."}, 409)
+        nachdreh.budget_freigeben(AKTUELL)
+        protokoll.eintragen(AKTUELL, "nachdreh", f"{nachdreh.MAX_GESAMT} weitere Nachdrehs freigegeben")
+        planer.projekt_speichern(AKTUELL)
+        return h._json({"ok": True})
     if url.path == "/api/nachdreh/reihe":
         if body.get("bestaetigt") is not True:
             return h._json({"fehler": "Nachdreh nur nach ausdruecklicher Freigabe."}, 400)

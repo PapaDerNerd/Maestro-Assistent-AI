@@ -2316,6 +2316,14 @@ class NachdrehTest(Basis):
         self._maestro_vorbereiten()
         antwort = self.senden("/api/nachdreh/pruefen", {"clip_index": 0}, erwarte=409)
         self.assertIn("3×", antwort["fehler"])
+        self.senden("/api/nachdreh/freigeben", {}, erwarte=400)
+        wert("AKTUELL")["polish_budget_id"] = "ALT"
+        self.senden("/api/nachdreh/freigeben", {"bestaetigt": True})
+        self.assertEqual([], [n for n, _ in self.maestro.aufrufe if n in ("polish_take", "create_polish_budget")])
+        self.assertEqual(self.senden("/api/nachdreh/pruefen", {"clip_index": 0})["budget"]["gesamt_benutzt"], 0)
+        self.senden("/api/nachdreh/starten", {"bestaetigt": True, "kategorie": "other", "problem": "Cyntia trägt falsche Kleidung",
+                                              "prompt": "[Shot 1] MrMcRap neu."})
+        self.assertEqual("B1", [x for n, x in self.maestro.aufrufe if n == "polish_take"][0]["body"]["budget_id"])
 
     def test_ki_auftrag_enthaelt_regeln(self):
         self.projekt(job_id="P1")

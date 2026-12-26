@@ -147,28 +147,32 @@ def abgleich(projekt: dict, melden) -> dict:
     for p in neu:
         p["video_prompt"] = haende.reparieren(steckbrief.alles_einfuegen(p["video_prompt"], kopie), planer.namen(projekt))[0]
     steckbrief.uebergaben_alle(neu, kopie)
-    falsch, auch, vorlagen = [], [], {k: v for k, v in (projekt.get("nachdreh_vorlagen") or {}).items() if not v.get("fertig")}
+    falsch, auch, frisch, vorlagen = [], [], {}, {k: v for k, v in (projekt.get("nachdreh_vorlagen") or {}).items() if not v.get("fertig")}
     for i, (f, p, c) in enumerate(zip(fenster, neu, buehne.plan(kopie, fenster))):
         fassung = nachdreh.letzte_fassung(projekt, i) or {}
         alt = fassung.get("prompt") or (projekt["prompts"][i] or {}).get("video_prompt", "")
         singt_alt = _singt_alt(alt, c["dauer"])
         drin = lambda t, liste: any(a <= t < e for a, e in liste)
+        frisch[str(i)] = {"prompt": p["video_prompt"], "fertig": True, "problem": ""}
         singt_neu = [(a, e) for art, a, e in c["stuecke"] if art == "singt"]
         takte = [k * .25 for k in range(int(c["dauer"] * 4))]
         daneben = sum(.25 for t in takte if drin(t, singt_alt) != drin(t, singt_neu))
         # Vor Test P fehlte der Satz zum leeren Ständer, dabei entstand manchmal eine zweite Geige.
         doppelt = bool(inst) and not inst[2] and any(w in alt for w in ("lifts the single", "lowers the")) and "small stand beside" not in alt.replace("rests on its own small stand beside", "")
-        if daneben < 3 and not doppelt:
+        # Bis Test S nahm die Figur das Instrument erst vom Ständer, wenn es schon zu hören war.
+        spaet = bool(inst) and not inst[2] and "lifts the single" in alt and any(a == "spielt" for a, _ in c["folge"])
+        if daneben < 3 and not doppelt and not spaet:
             continue
         nr = i + 1
-        (falsch if daneben >= 3 else auch).append((daneben, nr))
+        (falsch if daneben >= 3 or spaet else auch).append((daneben, nr))
         vorlagen[str(i)] = {"prompt": p["video_prompt"], "fertig": True,
                             "problem": (f"Singing and playing do not match the song for about {round(daneben)} seconds of this clip."
-                                        if daneben >= 3 else f"There must be only one {inst[1]} in the picture.")}
-    frei = max(0, nachdreh.MAX_GESAMT - nachdreh.budget_stand(projekt, 0)["gesamt_benutzt"])
+                                        if daneben >= 3 else f"The {inst[1]} is already heard, but playing starts seconds too late." if spaet else f"There must be only one {inst[1]} in the picture.")}
+    frei = nachdreh.budget_stand(projekt, 0)["frei"]
     wahl = [nr for _, nr in sorted(falsch, key=lambda x: (-x[0], x[1])) if nachdreh.budget_stand(projekt, nr - 1)["clip_benutzt"] < nachdreh.MAX_PRO_CLIP]
     ergebnis = {"clips": sorted(wahl[:frei]), "rest": sorted(wahl[frei:]), "auch": sorted(nr for _, nr in auch), "frei": frei}
     projekt["nachdreh_vorlagen"], projekt["buehne_abgleich"] = vorlagen, ergebnis
+    projekt["buehne_neu"] = frisch   # aktueller Bühnenprompt für jeden Clip, falls der Nutzer noch andere anhakt
     planer.projekt_speichern(projekt)
     liste = lambda x: ", ".join(map(str, x)) or "keine"
     melden(f"Abgleich fertig. Singen und Spielen passen nicht zum Song in Clip: {liste(sorted(wahl))}. Neue Prompts liegen bereit, gerendert wurde nichts.")

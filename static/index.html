@@ -5618,8 +5618,9 @@ $('abgleichKnopf').onclick = async () => {
       $('reiheKategorie').value = 'action';
       const l = x => x.join(', ');
       info.textContent = (b.clips.length ? uiText('✅ Passt nicht zum Song: Clip ','✅ Does not match the song: clip ') + l(b.clips) + uiText('. Sie sind angehakt.','. They are ticked.') : uiText('✅ Singen und Spielen passen überall.','✅ Singing and playing match everywhere.'))
-        + (b.rest.length ? uiText(' Dafür reicht Maestros Budget nicht mehr: Clip ',' Not enough Maestro budget left for clip ') + l(b.rest) + '.' : '')
-        + (b.auch.length ? uiText(' Siehst du irgendwo ein zweites Instrument, hake zusätzlich an (neuer Prompt liegt bereit): Clip ',' If you see a second instrument somewhere, also tick (new prompt is ready): clip ') + l(b.auch) + '.' : '');
+        + (b.rest.length ? uiText(' Dafür musst du erst weitere Nachdrehs freigeben: Clip ',' Allow more reshoots first for clip ') + l(b.rest) + uiText('. Hake sie mit an und klicke auf „Plan zeigen“.','. Tick them too and click “Show plan”.') : '')
+        + (b.auch.length ? uiText(' Siehst du irgendwo ein zweites Instrument, hake zusätzlich an (neuer Prompt liegt bereit): Clip ',' If you see a second instrument somewhere, also tick (new prompt is ready): clip ') + l(b.auch) + '.' : '')
+        + uiText(' Stört dich ein anderer Clip, hake ihn einfach an. Auch für ihn liegt ein neuer Prompt bereit.',' If another clip bothers you, just tick it. A new prompt is ready for it as well.');
       break;
     }
   } catch(e) { info.textContent = ''; $('reiheFehler').textContent = e.message; }
@@ -5639,6 +5640,13 @@ $('reihePruefen').onclick = async () => {
       ${r.ohne_refiner || (r.mit_gruppe || []).length ? '<tr><td>Hinweis</td><td>Maestros Nachdreh rechnet ohne Self Refiner' + ((r.mit_gruppe || []).length ? ` – Clips mit Gruppen (${r.mit_gruppe.join(', ')}): kleine Gesichter werden dann oft matschig` : '') + '</td></tr>' : ''}</table>
       <label><input type="checkbox" id="reiheOk" style="width:auto"> OK – diese ${r.gehen.length} Clips nacheinander neu drehen</label>
       <button class="knopf" id="reiheStart" disabled>▶ Nachdreh-Reihe starten</button>`;
+    if (r.clips.some(z => !z.geht)) {
+      const box = document.createElement('div'), info = document.createElement('p'), mehr = document.createElement('button');
+      info.className = 'hinweis'; info.textContent = uiText('Die Nachdrehs reichen nicht für alle gewählten Clips. Du kannst weitere freigeben. Dabei wird noch nichts gerendert.','There are not enough reshoots for all selected clips. You can allow more. Nothing is rendered yet.');
+      mehr.className = 'knopf zweit'; mehr.id = 'reiheMehr'; mehr.textContent = uiText('➕ ' + r.gesamt_max + ' weitere Nachdrehs freigeben','➕ Allow ' + r.gesamt_max + ' more reshoots');
+      mehr.onclick = async () => { mehr.disabled = true; try { await api('/api/nachdreh/freigeben', {bestaetigt: true}); await $('reihePruefen').onclick(); } catch(e) { $('reiheFehler').textContent = e.message; mehr.disabled = false; } };
+      box.append(info, mehr); $('reihePlan').prepend(box);
+    }
     $('reiheOk').onchange = () => { $('reiheStart').disabled = !($('reiheOk').checked && $('reiheProblem').value.trim().length >= 12 && r.gehen.length); };
     $('reiheStart').onclick = async () => {
       try { await api('/api/nachdreh/reihe', {bestaetigt: true, clips: r.gehen, kategorie: $('reiheKategorie').value, problem: $('reiheProblem').value,

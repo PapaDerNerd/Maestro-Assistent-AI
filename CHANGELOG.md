@@ -31,6 +31,9 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Clips neu drehen: Belegt ein Spiel den Grafikspeicher, startet der Assistent gar nicht erst und sagt es dir. Scheitert ein Clip trotzdem am Speicher, bleibt sein vorbereiteter Prompt erhalten und die Reihe hält an.
 - Mehrere Clips neu drehen: Jetzt mit Sperrbildschirm wie beim Film. Er zeigt den aktuellen Clip, die Restzeit und den Fortschritt und bleibt bis zum fertig geschnittenen Video offen.
 - Clipliste beim Neudrehen: Neue und bisherige Fassung lassen sich direkt in der Zeile ansehen, auch während die Reihe noch läuft. „Zum Nachdreh“ öffnet jetzt immer den Vergleich.
+- Bühnenauftritt: Setzt das Instrument ein, spielt die Figur jetzt sofort. Bisher nahm sie es erst sichtbar vom Ständer und kam dadurch mehrere Sekunden zu spät. Der Abgleich findet solche Clips.
+- Bühnenauftritt: Jede Einstellung nennt jetzt die Bühne als Hintergrund, damit kein heller Studiohintergrund dazwischenkommt. Der leere Ständer steht in jeder Spielszene, damit keine zweite Geige auftaucht.
+- Nach dem Abgleich liegt für jeden Clip ein neuer Prompt bereit, auch wenn der Assistent ihn nicht beanstandet. Reichen die Nachdrehs nicht, kannst du unter „Plan zeigen“ zwölf weitere freigeben.
 
 ## 2.3.1 (23.12.2026)
 

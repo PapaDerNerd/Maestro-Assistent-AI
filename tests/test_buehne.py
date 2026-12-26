@@ -62,8 +62,7 @@ class Buehne(unittest.TestCase):
         for nr in (2, 3, 4, 7, 8, 9, 10):
             self.assertNotIn("plays the violin", t[nr - 1])
             self.assertIn("the single violin rests on its own small stand", t[nr - 1])
-        self.assertIn("lifts the single violin", t[4])
-        self.assertNotIn("lifts the single violin", t[5])
+        self.assertFalse(any("lifts the single violin" in x for x in t))
         self.assertIn("until it touches its small stand", t[5])
 
     def test_ganze_vorbereitung_laesst_den_text_heil(self):

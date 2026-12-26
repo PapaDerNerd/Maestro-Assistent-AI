@@ -49,9 +49,9 @@ class GesangTest(unittest.TestCase):
         p = buehnenprojekt(stimme_zeiten=[[14.0, 33.0], [46.0, 80.0]])
         c = buehne.plan(p, p["fenster"])
         self.assertEqual([("spielt", 0.0)], [x for x in c[0]["folge"]][:1])
-        self.assertEqual(["stellt", "singt"], [a for a, _ in c[1]["folge"]])   # 10-14 s: zurückstellen, dann singen
+        self.assertEqual(["spielt", "singt"], [a for a, _ in c[1]["folge"]])   # 10-14 s: zu kurz zum Zurückstellen
         self.assertEqual([0.0, 4.0], [s for _, s in c[1]["folge"]])
-        self.assertEqual([("singt", 0.0), ("nimmt", 3.0), ("spielt", 5.5)], c[3]["folge"])
+        self.assertEqual([("singt", 0.0), ("spielt", 3.0)], c[3]["folge"])   # Geige setzt sofort ein (26.12.2026)
         self.assertEqual([("spielt", 0.0), ("stellt", 3.5), ("singt", 6.0)], c[4]["folge"])
         self.assertTrue(all(a == "singt" for x in c[5:] for a, _ in x["folge"]))
         for x, t in zip(c, prompts(p)):
@@ -62,7 +62,13 @@ class GesangTest(unittest.TestCase):
             for shot in text.split("[Shot ")[1:]:
                 kern = shot.split("Opening state")[-1].split("Final state:")[0]
                 self.assertFalse(" sings " in kern and "plays the violin" in kern, kern)
-        self.assertIn("The small stand beside", prompts(p)[3]["video_prompt"])
+        t = [x["video_prompt"] for x in prompts(p)]
+        self.assertIn("The small stand beside", t[4])
+        self.assertIn("Already playing in the first frame of this shot, Rick plays the violin", t[3])
+        self.assertIn("the violin and both hands in the frame", t[3])
+        self.assertFalse(any("lifts the single" in x for x in t))
+        for x in t:   # jeder spätere Shot nennt die Bühne, sonst kam kurz ein weißer Studiohintergrund (26.12.2026)
+            self.assertTrue(all("The background is the same stage" in s for s in x.split("[Shot ")[2:]))
 
     def test_kurze_pausen_und_reste(self):
         p = buehnenprojekt(stimme_zeiten=[[0.5, 21.0], [24.5, 40.8], [50.0, 80.0]])
@@ -77,7 +83,7 @@ class GesangTest(unittest.TestCase):
             p = buehnenprojekt(stimme_zeiten=[[12.0, 25.0]], buehne_instrument=inst)
             c = buehne.plan(p, p["fenster"])
             self.assertEqual([("frei", 0.0), ("singt", 2.0)], c[1]["folge"])
-            self.assertFalse(c[1]["nimmt"] or c[1]["stellt"])
+            self.assertFalse(c[1]["stellt"])
             self.assertTrue(prompts(p)[1]["video_prompt"])
 
     def test_abgleich_findet_nur_falsche_clips(self):
@@ -102,6 +108,23 @@ class GesangTest(unittest.TestCase):
                 self.assertEqual(1, len(gesang.abgleich(alt, log.append)["clips"]))   # Budget
             with mock.patch.object(gesang, "messen", lambda p, m: p.pop("stimme_zeiten", None)):
                 self.assertRaises(ValueError, gesang.abgleich, alt, log.append)
+
+    def test_zu_spaete_geige_und_eigene_wahl(self):
+        """26.12.2026: Clip 4, 10 und 23 griffen erst zur Geige, als sie schon zu hören war."""
+        p = buehnenprojekt(stimme_zeiten=[[14.0, 33.0], [46.0, 80.0]])
+        p["prompts"] = prompts(p)
+        with mock.patch.object(gesang, "messen", lambda q, m: None), mock.patch("planer.projekt_speichern"):
+            self.assertEqual([], gesang.abgleich(p, print)["clips"])
+            t = p["prompts"][3]["video_prompt"]
+            p["prompts"][3]["video_prompt"] = t.replace("[Shot 2] At 00:03.000, ", "[Shot 2] At 00:03.000, Rick lifts the single violin from its small stand. ")
+            p["nachdreh_verlauf"] = [{"job_id": str(i), "clip_index": 7, "status": "fertig"} for i in range(12)]
+            r = gesang.abgleich(p, print)
+            self.assertEqual(([], [4]), (r["clips"], r["rest"]))   # Budget leer
+            nachdreh.budget_freigeben(p)
+            self.assertEqual([4], gesang.abgleich(p, print)["clips"])
+        self.assertIn("too late", nachdreh.vorlage(p, 3)["problem"])
+        self.assertNotIn("6", p["nachdreh_vorlagen"])
+        self.assertTrue(nachdreh.vorlage(p, 6)["fertig"])   # nicht beanstandet, aber selbst wählbar
 
     def test_trennung_bekommt_ffmpeg_mit(self):
         """Test P: ffmpeg lag nur im Pinokio-Ordner, die Trennung brach mit WinError 2 ab."""

@@ -150,3 +150,13 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Kein Abbrechen-Knopf: Den gibt es auch beim einzelnen Nachdreh nicht.
 - Echter Nachdreh von Clip 3 nach dem Schließen des Spiels: 8 Min 22 s, Rick singt durchgehend, Geige bleibt im Ständer.
 - Zeile in der Clipliste verwies bei einer Reihe auf einen Vergleich, der nicht sichtbar war. Jetzt stehen die Links zu beiden Fassungen in der Zeile (`reihe_stand` liefert `dateien`).
+
+## Test T: Geige setzt pünktlich ein (26.12.2026)
+
+- Nachdreh der 9 Clips von „Dam Dam Dudi Kopie“ ausgewertet. Singen und Spielen passen, aber drei Fehler blieben.
+- Clip 4, 10, 23: Die Figur nahm die Geige erst nach dem Gesang vom Ständer. Sie spielte 2,5 bis 3,5 s nach dem Einsatz. `_szenenfolge` kennt kein `nimmt` mehr, das Spielen beginnt mit einem harten Schnitt auf eine nahe Einstellung (`SPIEL_NAH`).
+- Clip 17: 1,4 s heller Studiohintergrund in Shot 2. Vermutlich vom Figurenbild übernommen, weil Shot 2 keinen Ort nannte. Jeder Shot ab dem zweiten nennt jetzt die Bühne. Bewusst ohne Ortsnamen, sonst entfällt die Übergabe zum nächsten Clip (`orte_im_clip`).
+- Clip 21: noch der alte Prompt von vor Test P mit zweiter Geige. Der leere Ständer steht jetzt in jeder Spielszene außer in Nahaufnahmen.
+- `buehne_neu` hält für jeden Clip den aktuellen Prompt bereit, `nachdreh.vorlage` greift darauf zurück.
+- Budget: `budget_freigeben` nur nach Klick. Maestro bekommt beim nächsten Nachdreh ein neues Budget, gezählt wird ab `budget_ab`.
+- Offen: Rendern mit den neuen Prompts.

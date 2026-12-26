@@ -59,12 +59,12 @@ def maestro_fassung(prompt: str) -> bool:
     return bool(re.search(r"subject_definitions|<Subject \d+>|\bSubject \d+ is\b", prompt or ""))
 
 
-MAX_PRO_CLIP, MAX_GESAMT = 3, 12   # Nachdreh-Budget (einmal pro Projekt in Maestro angelegt, nicht erhoehbar)
+MAX_PRO_CLIP, MAX_GESAMT = 3, 12   # Nachdreh-Budget je Freigabe. Weitere gibt nur der Nutzer frei (budget_freigeben)
 
 
 def vorlage(projekt: dict, index: int) -> dict:
     """Vorbereiteter Nachdreh (v1.23.1): {"prompt": …, "problem": …} oder {}."""
-    v = (projekt.get("nachdreh_vorlagen") or {}).get(str(index)) or {}
+    v = (projekt.get("nachdreh_vorlagen") or {}).get(str(index)) or (projekt.get("buehne_neu") or {}).get(str(index)) or {}
     return v if isinstance(v, dict) and (v.get("prompt") or "").strip() else {}
 
 
@@ -77,9 +77,17 @@ def letzte_fassung(projekt: dict, index: int) -> dict | None:
 
 
 def budget_stand(projekt: dict, index: int) -> dict:
-    verlauf = [v for v in projekt.get("nachdreh_verlauf") or [] if v.get("job_id") and v.get("art") != "startbild"]
+    ab = int(projekt.get("budget_ab") or 0)   # Nachdrehs vor der letzten Freigabe zaehlen nicht mehr
+    verlauf = [v for v in (projekt.get("nachdreh_verlauf") or [])[ab:] if v.get("job_id") and v.get("art") != "startbild"]
     clip = sum(1 for v in verlauf if v.get("clip_index") == index)
-    return {"clip_benutzt": clip, "clip_max": MAX_PRO_CLIP, "gesamt_benutzt": len(verlauf), "gesamt_max": MAX_GESAMT}
+    return {"clip_benutzt": clip, "clip_max": MAX_PRO_CLIP, "gesamt_benutzt": len(verlauf), "gesamt_max": MAX_GESAMT,
+            "frei": max(0, MAX_GESAMT - len(verlauf))}
+
+
+def budget_freigeben(projekt: dict) -> None:
+    """Der Nutzer erlaubt ausdruecklich weitere Nachdrehs. Maestro bekommt dafuer beim naechsten Nachdreh ein neues Budget."""
+    projekt["budget_ab"] = len(projekt.get("nachdreh_verlauf") or [])
+    projekt.pop("polish_budget_id", None)
 
 
 def pruefen(mcp, pid: str, index: int, eigener_prompt: str = "", datei: str = "", vorrang: bool = False,

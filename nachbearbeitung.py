@@ -173,6 +173,7 @@ def nachdreh_beginnen(pruefung: dict, kategorie: str, problem: str, prompt: str)
                            "vorher_datei": pruefung.get("datei") or ""}   # v1.25.1: fuer den Vorher/Nachher-Vergleich
     AKTUELL.setdefault("nachdreh_verlauf", []).append(dict(AKTUELL["nachdreh"]))
     vl = (AKTUELL.get("nachdreh_vorlagen") or {}).pop(str(ci), None)   # vorbereiteter Prompt ist jetzt verbraucht
+    vl = (AKTUELL.get("buehne_neu") or {}).pop(str(ci), None) if not vl else vl
     if vl:
         AKTUELL["nachdreh"]["vorlage"] = vl   # kommt zurueck, falls Maestro scheitert
     AKTUELL.pop("_nachdreh_pruefung", None)
@@ -203,8 +204,7 @@ def reihe_pruefen(clips: list[int]) -> dict:
     clips = sorted({int(c) for c in clips if 1 <= int(c) <= len(AKTUELL.get("prompts") or [])})
     if not clips:
         raise ValueError("Bitte mindestens einen Clip wählen.")
-    verlauf = [v for v in AKTUELL.get("nachdreh_verlauf") or [] if v.get("job_id") and v.get("art") != "startbild"]
-    frei_gesamt = nachdreh.MAX_GESAMT - len(verlauf)
+    frei_gesamt = nachdreh.budget_stand(AKTUELL, 0)["frei"]
     zeilen, gehen = [], []
     for nr in clips:
         b = nachdreh.budget_stand(AKTUELL, nr - 1)
