@@ -43,6 +43,9 @@ BEWEGUNG = {1: ["The camera pushes in very slowly.", "The camera holds still.", 
 LICHT = {1: "A soft warm spotlight rests on {wer}, the rest of the stage stays dim.",
          2: "Warm stage lights glow behind {wer} and change color slowly.",
          3: "Bright colored stage lights sweep across the stage behind {wer}."}
+LICHT_ORT = {1: "The light around {wer} stays soft and dim.",   # Test V: „Disco- und Neonlichter: Nie“
+             2: "Warm light falls on {wer} from the side.",
+             3: "Warm light flares up behind {wer}."}
 MENGE = {1: "{g}, softly out of focus, stand in front of the stage along the bottom of the frame and sway gently.",
          2: "{g}, softly out of focus, stand in front of the stage along the bottom of the frame and move to the beat.",
          3: "{g}, softly out of focus, dance in front of the stage along the bottom of the frame with raised arms."}
@@ -368,6 +371,9 @@ def clip(projekt: dict, c: dict) -> dict:
     pron, i = _pron(projekt, lead), c["nr"] - 1
     mit = [n for n in _namen(projekt) if n != lead]
     e, gaeste = c["energie"], projekt.get("buehne_gaeste") != "keine"
+    import licht as licht_wahl
+    ortslicht = licht_wahl.meiden(projekt)
+    lichter = LICHT_ORT if ortslicht else LICHT
     mikro_hand = _stand(projekt, False) if not inst else ""
     haelt = lambda spielt: spielt or bool(mikro_hand)   # Gehaltenes gehört zur Figur, Abgestelltes ist ein eigener Satzteil
 
@@ -400,7 +406,8 @@ def clip(projekt: dict, c: dict) -> dict:
         if gaeste and kam[2]:
             teile.append(MENGE[e].format(g="The " + GAESTE))
         if not k:
-            teile.append("The stage is dark at first, then a warm spotlight comes up on " + lead + "." if c["erster"] else LICHT[e].format(wer=lead))
+            teile.append(f"The stage is dark at first, then {'warm light' if ortslicht else 'a warm spotlight'} comes up on {lead}."
+                         if c["erster"] else lichter[e].format(wer=lead))
             teile.append(besonderes.strip())
         fahrt = BEWEGUNG[e][i % 3]
         if kam[2]:   # aus dem Saal nur heranfahren oder stehen: Neben dem Ortsbild erfindet H3 Räume und Leuchtschilder mit Buchstabensalat
@@ -413,11 +420,11 @@ def clip(projekt: dict, c: dict) -> dict:
     besonderes = f" On the stage: {projekt['buehne_details_en']}." if projekt.get("buehne_details_en") else ""
     shots = []
     # Ohne diesen Satz nahm H3 im zweiten Shot den hellen Hintergrund des Figurenbildes (Clip 17, 26.12.2026)
-    hinten = " The background is the same stage with the same walls and stage lights as in the first shot."
+    hinten = f" The background is the same stage with the same walls and {'light' if ortslicht else 'stage lights'} as in the first shot."
     leer = f" The small stand beside {lead} is empty." if inst and not inst[2] else ""   # sonst stellt H3 eine zweite Geige daneben
     for k, ((art, start), x) in enumerate(zip(c["folge"], kam)):
         bild = x[1].format(wer=wer_alle, eins=lead)
-        licht = f" {LICHT[e].format(wer=lead)}{besonderes}" if not k else ""
+        licht = f" {lichter[e].format(wer=lead)}{besonderes}" if not k else ""
         if art == "stellt":
             text = (f"{bild}. {lead} lowers the {inst[1]} and holds the {inst[1]} until it touches its small stand, then lets go,"
                     f" and turns to the front with empty hands.{licht} The camera holds still.")

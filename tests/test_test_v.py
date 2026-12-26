@@ -55,5 +55,39 @@ class NebenfigurEnglisch(unittest.TestCase):
         self.assertEqual(1, o.n)
 
 
+class ShowLichter(unittest.TestCase):
+    def test_automatik(self):
+        import licht
+        self.assertTrue(licht.meiden({"style": "electronic dance", "briefing": "Wikingerfest mit Rave-Elementen am Feuer"}))
+        self.assertTrue(licht.meiden({"briefing": "Fest am Feuer, keine Neonlichter"}))
+        self.assertFalse(licht.meiden({"briefing": "Bar mit Neonlichtern"}))
+        self.assertFalse(licht.meiden({"bilder": [{"rolle": "scene", "steckbrief": "a club with neon signs"}]}))
+        self.assertFalse(licht.meiden({"videoart": "buehne"}))
+        self.assertTrue(licht.meiden({"videoart": "buehne", "licht": "aus"}))
+        self.assertFalse(licht.meiden({"licht": "an"}))
+
+    def test_streichen(self):
+        import licht
+        p = ("[Shot 1] Sven jumps and sings 'laser lights'. Cyan and magenta light beams flare up behind the fire. The camera pushes in. "
+             "Final state: Sven stands at the fire; the neon tubes are unlit; the fire burns.")
+        neu, weg = licht.streichen(p, ["Sven"])
+        self.assertEqual("[Shot 1] Sven jumps and sings 'laser lights'. The camera pushes in. "
+                         "Final state: Sven stands at the fire; the fire burns.", neu)
+        self.assertEqual(2, len(weg))
+
+    def test_figur_bleibt_und_warnt(self):
+        import licht
+        p = "[Shot 1] Sven dances under neon tubes. Golden sun beams fall through the window."
+        self.assertEqual((p, []), licht.streichen(p, ["Sven"]))
+        self.assertEqual(["neon tubes"], licht.funde(p))
+        w = pruefung.pruefen(p, figuren=["Sven"], showlicht_meiden=True)
+        self.assertIn("showlicht", [x["regel"] for x in w])
+
+    def test_regel_im_auftrag(self):
+        import planer
+        self.assertIn("LIGHT: every light", planer.figuren_text({"bilder": []}))
+        self.assertNotIn("LIGHT: every light", planer.figuren_text({"bilder": [], "licht": "an"}))
+
+
 if __name__ == "__main__":
     unittest.main()

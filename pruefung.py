@@ -98,7 +98,7 @@ def namen_reparieren(prompt: str, figuren: list[str] | None) -> tuple[str, list[
 def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[str] | None = None,
             steckbriefe: dict[str, str] | None = None, mikro_wahl: dict[str, str] | None = None,
             kein_mikro: bool = False, nebenfiguren: dict[str, str] | None = None,
-            ortsplan: list[dict] | None = None, look: str = "") -> list[dict]:
+            ortsplan: list[dict] | None = None, look: str = "", showlicht_meiden: bool = False) -> list[dict]:
     import steckbrief as sb
     import sprache
     import stil
@@ -110,6 +110,13 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
         warnungen.append({"regel": "stil", "stufe": "gelb", "fund": funde[0], "stellen": funde, "korrigierbar": True,
                           "text": f"Passt nicht zum gewählten Bild-Look „{stil.LOOKS[look][2 if sprache.englisch() else 1]}“: „{', '.join(funde)}“ – "
                                   "H3 mischt dann zwei Looks. 🔧 streicht die Angabe."})
+    if showlicht_meiden:   # Test V
+        import licht
+        lichter = licht.funde(prompt)
+        if lichter:
+            warnungen.append({"regel": "showlicht", "stufe": "gelb", "fund": lichter[0], "stellen": lichter, "korrigierbar": False,
+                              "text": f"Disco- oder Neonlicht im Prompt („{', '.join(lichter)}“), obwohl es nicht zum Ort gehört. "
+                                      "Bitte die Stelle streichen und nur Licht beschreiben, das es dort wirklich gibt."})
     for teil, ding, soll in sb.seiten_konflikte(prompt, ortsplan or [])[:1]:   # v1.30.0
         warnungen.append({"regel": "seite_plan", "stufe": "rot", "fund": teil[:60], "stellen": [teil[:60]], "korrigierbar": False,
                           "text": f"Widerspruch zum Ortsplan: „{ding}“ steht laut Plan {'links' if soll == 'left' else 'rechts'} – "

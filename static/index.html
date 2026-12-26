@@ -669,6 +669,8 @@ body.lokalEasy .chatHelfer{display:none}
     <p id="lookWarn" style="color:#ffcb60" role="status"></p>
     <button id="lookOnly" hidden class="knopf">Nur Bild-Look ändern</button>
     <input type="hidden" id="stil" value="">
+    <label for="licht">💡 Disco- und Neonlichter</label>
+    <select id="licht"><option value="auto">Automatisch: nur wenn Ort oder Briefing sie nennen</option><option value="aus">Nie: nur Licht, das zum Ort passt</option><option value="an">Erlaubt</option></select>
     </div><!-- /feldStil -->
     <div class="zeile">
       <div><label>Modell (leer = Maestro-Standard)</label><select id="modell"><option value="">Maestro-Standard</option></select></div>
@@ -2352,7 +2354,7 @@ $('abschnittKnopf').onclick = async () => {
 $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); abschnitteZeigen(); $('abschnittInfo').textContent = ''; });
 
 // --- Projekt speichern / öffnen
-const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner','videoart','buehne_instrument','buehne_gaeste','buehne_details',
+const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner','licht','videoart','buehne_instrument','buehne_gaeste','buehne_details',
   'tk_vorspann','tk_vorspann_unter','tk_abspann','tk_abspann_unter','tk_stil','tk_hintergrund','tk_textfarbe','tk_dauer'];
 // Der Entwurf gehört zum Formular, auch wenn noch kein Maestro-Projekt existiert.
 const kulFelder = {ortsplan:['ding','lage'], gegenstaende:['name','aussehen','lage','haltung']};
@@ -2497,6 +2499,7 @@ async function formularSetzen(d){
   if (art) { art.checked = true; artUmschalten(); }
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
     if (el.type === 'checkbox') el.checked = !!d[f]; else el.value = d[f]; });
+  if (!d.licht) $('licht').value = 'auto';
   if (!d.videoart) $('videoart').value = 'geschichte';   // ältere Projekte
   if (!d.buehne_gaeste) $('buehne_gaeste').value = 'unscharf';
   if (d.buehne_instrument === undefined) $('buehne_instrument').value = '';
@@ -2517,7 +2520,7 @@ async function formularSetzen(d){
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','videoart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','licht','videoart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
@@ -2585,7 +2588,7 @@ function briefingDaten(){
     name: $('name').value || (film ? '' : name($('song').value || '').replace(/\.[^.]+$/,'')),
     liedtext: film ? '' : $('liedtext').value, style: film ? '' : $('style').value, szenen: film ? $('szenen').value : '',
     ...buehneDaten(), figuren: bilder.filter(b => b.rolle === 'character'), orte: bilder.filter(b => !['character','object'].includes(b.rolle)),
-    ...bau.daten(), stil: stilWert() };
+    ...bau.daten(), stil: stilWert(), licht: $('licht').value };
 }
 let regieStand = '', regieProjekt = 0, regieAntwortStand='', regieZusatz='', regieVerlauf='';
 function regieElement(parent,tag,text='',klasse=''){
@@ -2881,7 +2884,7 @@ $('planKnopf').onclick = async () => {
   const film = projektArt() === 'kurzfilm';
   const daten = { ...kulDaten(), art: projektArt(), format:$('format').value, modell:$('modell').value, aufloesung:$('aufloesung').value,
     self_refiner: $('selfRefiner').checked,
-    briefing:$('briefing').value, ...bau.daten(), stil: stilWert(),
+    briefing:$('briefing').value, ...bau.daten(), stil: stilWert(), licht: $('licht').value,
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},

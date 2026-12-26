@@ -1009,3 +1009,5 @@ Keine Idee für Clip {}.	No idea for clip {}.
 {} Orte im Konzept, aber nur {} Ortsbild. H3 erfindet die übrigen.	{} places in the concept but only {} place image. H3 invents the others.
 {} Orte im Konzept, aber nur {} Ortsbilder. H3 erfindet die übrigen.	{} places in the concept but only {} place images. H3 invents the others.
 Hält etwas und hat zugleich freie Hände: Clip {}.	Holds something and has free hands at the same time: clip {}.
+Disco- und Neonlichter entfernt in Clip 	Disco and neon lights removed in clip 
+Disco- oder Neonlicht im Prompt („{}“), obwohl es nicht zum Ort gehört. Bitte die Stelle streichen und nur Licht beschreiben, das es dort wirklich gibt.	Disco or neon light in the prompt (“{}”) although it does not belong to the place. Please remove it and only describe light that really exists there.

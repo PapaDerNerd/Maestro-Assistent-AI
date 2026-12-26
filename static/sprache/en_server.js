@@ -691,6 +691,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The image model “$1” is not installed in Ollama. Please run in the command prompt: ollama pull $2 – or enter a different image model in Settings."
 ],
 [
+"Disco\\- oder Neonlicht im Prompt \\(„(.+?)“\\), obwohl es nicht zum Ort gehört\\. Bitte die Stelle streichen und nur Licht beschreiben, das es dort wirklich gibt\\.",
+"Disco or neon light in the prompt (“$1”) although it does not belong to the place. Please remove it and only describe light that really exists there."
+],
+[
 "Drei Hände nötig: Beim Spielen \\((.+?)\\) sind beide Hände belegt, im selben Shot steht aber „(.+?)“\\. H3 malt dann eine dritte Hand\\. 🔧 stellt den Gegenstand ab\\.",
 "Needs three hands: playing ($1) takes both hands, but the same shot also says “$2”. H3 then paints a third hand. 🔧 puts the object down."
 ],
@@ -1249,6 +1253,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro hat keine prepared_id geliefert:\\s*(.*)",
 "Maestro did not return a prepared_id: $1"
+],
+[
+"Disco\\- und Neonlichter entfernt in Clip\\s*(.*)",
+"Disco and neon lights removed in clip $1"
 ],
 [
 "FlashVSR 2× → 1080p für das Video aus A – (.*)",

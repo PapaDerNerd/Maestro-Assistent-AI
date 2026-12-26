@@ -722,3 +722,9 @@ gebogenes Ochsenhorn mit Silberrand	curved ox drinking horn with a silver rim
 large-v3-turbo (empfohlen, genau und schnell, braucht GPU)	large-v3-turbo (recommended, accurate and fast, needs GPU)
 medium (versteht bei lauter Musik zu wenig)	medium (misses too much with loud music)
 🏺 Ein Gegenstand sieht falsch oder jedes Mal anders aus	🏺 A prop looks wrong or different every time
+Nur Lichter, die zum Ort passen: Electronic oder Rave als Musikstil bringt keine Neonröhren, Laser oder bunten Lichtstrahlen mehr ins Bild. Unter „Stil“ stellst du das ein: Automatisch, Nie oder Erlaubt. Findet der Assistent trotzdem welche im Prompt, streicht er sie vor dem Rendern oder warnt dich.	Only lights that belong to the place: electronic or rave as a music style no longer adds neon tubes, lasers or colored beams. Set it under “Style”: automatic, never or allowed. If the assistant still finds some in a prompt, it removes them before rendering or warns you.
+Gesungene Zeilen bleiben beim automatischen Korrigieren wortgleich. Nebenfiguren bekommen ihr Aussehen wirklich auf Englisch beschrieben.	Sung lines stay word for word during automatic corrections. The look of supporting characters is now really described in English.
+💡 Disco- und Neonlichter	💡 Disco and neon lights
+Automatisch: nur wenn Ort oder Briefing sie nennen	Automatic: only if place or briefing mention them
+Nie: nur Licht, das zum Ort passt	Never: only light that belongs to the place
+Erlaubt	Allowed

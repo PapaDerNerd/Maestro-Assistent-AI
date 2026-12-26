@@ -183,3 +183,11 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Konzept von qwen3:8b: fünf Orte bei einem Ortsbild, sechs wortgleiche Ideen. Neu: `konzept.schwaechen` mit einem zweiten Versuch und Warnung.
 - Falle: Ohne `fertig` setzt ein Nachdreh den Endzustand des alten vorigen Prompts wieder davor (`uebergabe_einfuegen`).
 - Offen: Ergebnis des Nachdrehs von Clip 3, 7 bis 11, 19 und 20. Der zweite Konzeptversuch ist nicht mit echtem Ollama geprüft.
+
+## Test V: Show-Lichter (26.12.2026)
+
+- „Skal to the Gods“, beide Fassungen: Neonröhren und farbige Lichtstrahlen in einer Wikingerszene. Quelle war die planende KI (Look „cyan and magenta neon accents“, Ort-Steckbrief und Ortsbild des Strands mit Lichtstrahlen), abgeleitet aus „electronic dance“ und „Rave-Elemente“. H3 hat sie nicht erfunden.
+- Negativ-Prompt: H3 Fused rechnet mit `guidance_scale` 1.0, ein Negativ-Prompt hätte dort keine Wirkung. Verneinung im Prompt („the neon tubes are unlit“) brachte die Röhren sogar ins Bild.
+- Neu: `licht.py`. Regel für Konzept, Prompts, KI-Brücke und Briefing, danach `streichen` vor dem Render und Warnung `showlicht`. Automatisch erlaubt, wenn Briefing, Drehbuch oder Ort solche Lichter nennen, und beim Bühnenauftritt.
+- `personen_ersetzen` änderte gesungene Zeilen („roaring crowd“ → „roaring Viking Crew“). Zitate sind jetzt geschützt.
+- Offen: Wirkung mit echtem Ollama und im Render nicht geprüft.

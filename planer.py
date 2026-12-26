@@ -125,6 +125,9 @@ def figuren_text(projekt: dict, extern=False) -> str:
     import stil
     if stil.aktiv(projekt):   # v1.33.0: gewaehlter Stil als Vorgabe fuer Konzept und Prompts
         teile.append(stil.anweisung(projekt))
+    import licht
+    if licht.meiden(projekt):   # Test V: keine Neonröhren und Lichtstrahlen in der Wikingerszene
+        teile.append(licht.REGEL)
     plan = sb.ortsplan(projekt)
     if plan:   # v1.30.0: fester Ortsplan
         teile.append("FIXED LAYOUT of the location (never write another side): " + "; ".join(f"{e['ding']} {e['lage']}" for e in plan))

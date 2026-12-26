@@ -38,6 +38,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Schwache Konzepte von Ollama werden erkannt: gleiche Ideen in mehreren Clips, mehr Orte als Ortsbilder oder volle und zugleich freie Hände. Der Assistent versucht es einmal neu und warnt dich sonst vor dem Übernehmen.
 - Liedtext-Erkennung: „large-v3-turbo“ ist jetzt der Standard. Bei „Skal to the Gods“ erkennt es 20 statt 7 von 23 Zeilen. Kurze Musik-Hinweise in Klammern wie „(Single heavy drum hit)“ gelten nicht mehr als Liedtext.
 - Easy-Modus: Ist die Auswahl „Planen mit“ gesperrt, steht jetzt dabei, wo du die KI-Chats einschaltest.
+- Nur Lichter, die zum Ort passen: Electronic oder Rave als Musikstil bringt keine Neonröhren, Laser oder bunten Lichtstrahlen mehr ins Bild. Unter „Stil“ stellst du das ein: Automatisch, Nie oder Erlaubt. Findet der Assistent trotzdem welche im Prompt, streicht er sie vor dem Rendern oder warnt dich.
+- Gesungene Zeilen bleiben beim automatischen Korrigieren wortgleich. Nebenfiguren bekommen ihr Aussehen wirklich auf Englisch beschrieben.
 
 ## 2.3.1 (23.12.2026)
 

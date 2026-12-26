@@ -321,6 +321,15 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
     if geaendert_hand:
         melden("Hände geprüft: widersprüchliche Angaben (z. B. Geige spielen und zugleich ein Glas halten) korrigiert in Clip "
                + ", ".join(geaendert_hand) + ". Bitte im Prompt ansehen.")
+    import licht
+    if licht.meiden(projekt):   # Test V: Show-Lichter, die weder Ort noch Briefing nennen
+        ohne_licht = []
+        for i, p in enumerate(prompts):
+            p["video_prompt"], weg = licht.streichen(p.get("video_prompt", ""), planer.namen(projekt))
+            if weg:
+                ohne_licht.append(str(i + 1))
+        if ohne_licht:
+            melden("Disco- und Neonlichter entfernt in Clip " + ", ".join(ohne_licht) + ".")
     if stil.look(projekt):   # v1.33.0: Look-Woerter, die dem gewaehlten Bild-Look widersprechen, raus
         bereinigt = []
         for i, p in enumerate(prompts):

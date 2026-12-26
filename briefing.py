@@ -23,7 +23,7 @@ Das Briefing hat 6–10 Sätze und deckt ab:
 2. Story-Bogen: Anfang – Steigerung – Höhepunkt – Ende, passend zum Songaufbau (Intro, Strophen, Refrain, Bridge, Outro).
 3. Ort: EIN Hauptschauplatz (höchstens zwei), konkret beschrieben. Der Ort bleibt im ganzen Video gleich, außer der
    Song verlangt ausdrücklich einen Wechsel.
-4. Look: Licht, Farben, Kamera-Stil, Epoche/Ästhetik (z. B. 80er-VHS, Neon, warmes Abendlicht).
+4. Look: Licht, Farben, Kamera-Stil, Epoche/Ästhetik (z. B. 80er-VHS, warmes Abendlicht).
 5. Figuren: was sie tun, wie sie zueinander stehen. Nur die genannten Figuren verwenden; ihr Aussehen/ihre Kleidung
    NICHT neu erfinden (das kommt aus den Referenzbildern bzw. den Steckbriefen).
 6. Wiederkehrende Requisiten: höchstens 2–3, jeweils genau EIN Exemplar, mit fester Beschreibung.
@@ -45,6 +45,10 @@ def _daten_text(d: dict) -> str:
     import baukasten
     if vorgabe := baukasten.anweisung(d):
         teile.append(vorgabe)
+    import licht
+    if licht.meiden({**d, "bilder": [{"rolle": "scene", **o} for o in d.get("orte") or [] if isinstance(o, dict)]}):   # Test V
+        teile.append("LICHT: Nur Lichtquellen nennen, die zu Ort und Zeit gehören (Sonne, Feuer, Fackeln, Lampen). Elektronische Musik oder "
+                     "Rave bedeutet NICHT Neon, Laser, Scheinwerfer oder Discolicht. Solche Lichter gar nicht erwähnen, auch nicht als abwesend.")
     import stil
     if stil.briefing_text(d):   # v1.33.0
         teile.append(stil.briefing_text(d))
