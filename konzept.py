@@ -60,7 +60,7 @@ def shot_infos(projekt: dict, fenster: list[dict]) -> list[dict]:
     for f in fenster:
         s, e = float(f.get("start_seconds") or 0), float(f.get("end_seconds") or 0)
         lied = suno.fuer_fenster(ausrichtung, s, e)
-        nummern, szene = planer.szenen_fuer_shot(szenen, f["index"], len(fenster)) if szenen else ("", "")
+        nummern, szene = planer.szenen_fuer_shot(szenen, f["index"], len(fenster), projekt.get("szenen_plan")) if szenen else ("", "")
         infos.append({
             "nr": f["index"], "zeit": f"{s:.1f}-{e:.1f} s",
             "maestro_abschnitt": f.get("section_label") or "", "energie": f.get("energy") or "",

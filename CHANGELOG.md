@@ -48,6 +48,9 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Der Knopf „Plan erstellen lassen“ bleibt grau, bis alles Nötige da ist. Daneben steht, was noch fehlt, zum Beispiel ein Bild einer Figur. Vorher kam in diesem Fall nur eine englische Fehlermeldung aus Maestro.
 - Dialoge verteilen sich wieder auf alle Clips einer Szene. Bei kurzen Clips landete vorher der ganze Dialog im letzten. Neu unter „Clip-Länge“: „Möglichst lange Clips“ für ruhigere Bilder.
 - Beim Öffnen eines gespeicherten Projekts kommen Auflösung und Modell jetzt richtig zurück. Vorher wurde aus „Automatisch“ ein anderer Wert. Beim Wechsel des Formats bleibt außerdem die Stufe erhalten, zum Beispiel 720p.
+- Dialoge ohne Handlungsliste verteilen sich nach Sprechzeit auf die Clips, auch über mehrere Szenen hinweg. Vorher konnte der letzte Clip zu voll werden.
+- Clips, die länger sind, als Maestro empfiehlt, brauchen in der Freigabe einen eigenen Haken. Der Assistent berechnet keine Filme über 300 Sekunden mehr und prüft, ob Maestro die Clip-Länge wirklich übernommen hat.
+- Beim Zusammenschneiden läuft eine Einstellung nicht mehr in Zeitlupe, wenn darin gesungen oder gesprochen wird. Vorher passten die Lippen dort nicht mehr.
 
 ## 2.3.1 (23.12.2026)
 

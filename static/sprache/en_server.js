@@ -626,7 +626,10 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Maestro antwortet gerade nicht. Der Film rechnet weiter, der Assistent fragt gleich noch einmal.": "Maestro is not responding right now. The film keeps rendering, the assistant will ask again in a moment.",
 "Maestro antwortet wieder, der Auftrag ist verbunden.": "Maestro is responding again, the job is connected.",
 "Es ist kein Bild einer Figur ausgewählt. Bitte unter „Charaktere & Referenzbilder“ mindestens ein Bild anklicken.": "No character image is selected. Please click at least one image under “Characters & reference images”.",
-"Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.": "Please choose an H3 model with references under “Settings”."
+"Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.": "Please choose an H3 model with references under “Settings”.",
+"bleibt so, weil danach gesungen oder gesprochen wird und die Lippen sonst nicht mehr passen": "stays as it is because someone sings or speaks right after it and the lips would no longer match",
+"Das Drehbuch passt nicht in 300 Sekunden, das ist die längste erlaubte Filmlänge. Bitte kürzen oder auf zwei Filme aufteilen.": "The script does not fit into 300 seconds, the longest allowed film. Please shorten it or split it into two films.",
+"⚠ Clip-Länge": "⚠ Clip length"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -688,6 +691,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "⚠️ Ollama läuft nur zu (.+?) % auf der Grafikkarte, der Rest auf dem Prozessor – das Planen wird deutlich langsamer\\. Grafikspeicher freimachen \\(z\\. B\\. Maestro\\-Modell entladen\\) hilft\\.",
 "⚠️ Ollama is running only $1 % on the graphics card, the rest on the processor – planning gets much slower. Freeing video memory (e.g. unloading the Maestro model) helps."
+],
+[
+"Achtung: Maestro hat die Clips anders eingeteilt als gewünscht \\((.+?) Clips, höchstens (.+?) s\\)\\. Der Dialog passt nicht überall\\. Bitte Text kürzen oder eine kleinere Auflösung wählen\\.",
+"Note: Maestro split the clips differently than requested ($1 clips, at most $2 s). The dialogue does not fit everywhere. Please shorten the text or choose a smaller resolution."
 ],
 [
 "(.+?) steht laut vorigem Clip auf der anderen Bildseite – H3 springt dann\\. Gleiche Seite behalten oder das Hinübergehen zeigen \\(„walks across to the left side of the frame“\\)\\.",
@@ -784,6 +791,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "„the couple“ o\\. Ä\\. statt Namen – H3 erzeugt dafür evtl\\. ein zusätzliches Paar\\. 🔧 setzt „(.+?) and (.+?)“ ein\\.",
 "“the couple” or similar instead of names – H3 may create an extra couple for it. 🔧 inserts “$1 and $2”."
+],
+[
+"Die Clips sind mit (.+?) s länger, als Maestro empfiehlt \\((.+?) s\\)\\. Bitte in der Freigabe eigens bestätigen\\.",
+"The clips are $1 s long, more than Maestro recommends ($2 s). Please confirm this separately."
 ],
 [
 "Maestro skaliert hoch \\((.+?)\\), Auftrag (.+?) – beim ersten Mal lädt Maestro die FlashVSR\\-Gewichte herunter …",
@@ -1480,6 +1491,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Clip (.+?) ist fertig\\. Bitte ansehen\\.",
 "Clip $1 is finished. Please review it."
+],
+[
+"(.+?) s, Maestro empfiehlt höchstens (.+?) s",
+"$1 s, Maestro recommends at most $2 s"
 ],
 [
 "Berechne Startbild für Clip (.+?) von (.*)",

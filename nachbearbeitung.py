@@ -340,7 +340,12 @@ def anfaenge_pruefen(projekt: dict, clips: list[dict] | None = None, melden=meld
     if not ffmpeg:
         raise MaestroFehler("ffmpeg nicht gefunden (Einstellungen → ffmpeg-Pfad).")
     clips = clips if clips is not None else aktuelle_clips(projekt, melden)
-    return anfang.fuer_clips(ffmpeg, projekt, clips)
+    befunde = anfang.fuer_clips(ffmpeg, projekt, clips)
+    prompts = projekt.get("prompts") or []
+    for nr, b in befunde.items():   # Test Z4: keine Zeitlupe, wenn in dieser Einstellung gesungen oder gesprochen wird
+        eigener = prompts[nr - 1].get("video_prompt", "") if nr <= len(prompts) and isinstance(prompts[nr - 1], dict) else ""
+        befunde[nr] = {**b, "rede": anfang.mit_rede((nachdreh.uebernommene_fassung(projekt, nr - 1) or {}).get("prompt") or eigener)}
+    return befunde
 
 
 def einschuebe_setzen(projekt: dict, clips: list[dict], melden=print) -> int:

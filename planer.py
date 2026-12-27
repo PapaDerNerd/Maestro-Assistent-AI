@@ -667,8 +667,12 @@ def szenen_liste(text: str, figurennamen: list[str] | None = None) -> list[str]:
     return [sz["text"] or "Dialogszene" for sz in drehbuch.zerlegen(text, figurennamen)]
 
 
-def szenen_fuer_shot(szenen: list[str], nr: int, gesamt: int) -> tuple[str, str]:
-    """Verteilt die Szenen gleichmaessig auf die Shots. Gibt (Nummern, Text) zurueck."""
+def szenen_fuer_shot(szenen: list[str], nr: int, gesamt: int, plan: dict | None = None) -> tuple[str, str]:
+    """Verteilt die Szenen gleichmaessig auf die Shots, oder nach plan (drehbuch.zuordnen, passend zum Dialog).
+    Gibt (Nummern, Text) zurueck."""
+    if plan and szenen and len(plan) == gesamt and all(i < len(szenen) for t in plan.values() for i in t):
+        teile = plan.get(str(nr)) or []
+        return ", ".join(str(i + 1) for i in teile), " | ".join(szenen[i] for i in teile)
     if not szenen:
         return "", ""
     m = len(szenen)
@@ -750,7 +754,7 @@ def _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
     import drehbuch
     figuren = figuren_text(projekt) or "none"
     szenen = szenen_liste(projekt.get("szenen", ""), namen(projekt))
-    nummern, szene = szenen_fuer_shot(szenen, fenster["index"], gesamt)
+    nummern, szene = szenen_fuer_shot(szenen, fenster["index"], gesamt, projekt.get("szenen_plan"))
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
     dialog_block = ("DIALOGUE IN THIS CLIP (inserted automatically, word for word - do not write it yourself; "
                     "stage it: speaker clearly visible, face and mouth unobstructed, speaker looks at the listener (not into the camera), listener reacts, leave about "
@@ -884,7 +888,7 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     """Gemeinsam fuer Ollama und Claude-Bruecke: Dialoge woertlich einsetzen, Stimmen, Format."""
     szenen = szenen_liste(projekt.get("szenen", ""), namen(projekt))
     gesamt = len(projekt.get("fenster") or []) or 1
-    nummern, _ = szenen_fuer_shot(szenen, fenster["index"], gesamt)
+    nummern, _ = szenen_fuer_shot(szenen, fenster["index"], gesamt, projekt.get("szenen_plan"))
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
     ergebnis["_figuren"] = list(dict.fromkeys(namen(projekt) + [d["name"] for d in dialoge]))
     import steckbrief

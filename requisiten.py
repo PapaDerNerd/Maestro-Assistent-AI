@@ -335,6 +335,8 @@ def ablauf(p,nr,einzeln=False):
         ids=p.get("beat_stumm",{}).get(str(index+1),[]) if p.get("beats") and not s["dialoge"] else []
         for j,d in enumerate(s["dialoge"] or [None]*max(1,len(ids))):
             clip=ziele.pop(0) if d and ziele else ((index+1)*anzahl-1)//len(sz)+1
+            if not d and (dort:=[int(c) for c,t_ in (p.get("szenen_plan") or {}).items() if index in t_ and int(c)<=anzahl]):
+                clip=max(dort)
             if p.get("beats"):
                 clip=p.get("beat_slots",{}).get(f"{index+1}.{j+1}",clip)
                 takt=dict(zeile=j+1,dialog=d,nr=index+1,position=dict(pos),szene=t if not j else "")

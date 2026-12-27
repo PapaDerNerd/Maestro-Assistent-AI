@@ -149,22 +149,46 @@ def sprechdauer(dialoge: list[dict]) -> float:
     return sum(woerter(d["text"]) for d in dialoge) / SPRECHTEMPO
 
 
-def verteilen(szenen: list[dict], fenster: list[dict]) -> tuple[dict[int, list[dict]], list[str]]:
-    """Setzt die Dialoge jeder Szene in deren Clips, mit Blick auf die Sprechzeit.
-    Rueckgabe: {clip_nr: [dialog, ...]}, Warnungen."""
+def _gleichmaessig(m: int, n: int, nr: int) -> list[int]:
+    """Szenen (ab 0) in Clip nr, wenn alle Szenen gleich viel Platz bekommen."""
+    von = (nr - 1) * m // n
+    return list(range(von, min(max(von + 1, nr * m // n), m)))
+
+
+def _ausgewogen(szenen: list[dict], dauer: list[float]) -> list[list[tuple[int, dict | None]]] | None:
+    """Dialogzeilen und stumme Szenen der Reihe nach auf die Clips legen, so dass der vollste Clip möglichst leer bleibt."""
+    teile = [(k, d) for k, s in enumerate(szenen) for d in (s["dialoge"] or [None])]
+    n = len(dauer)
+    if len(teile) < n:
+        return None
+    zeit = [max(.5, sprechdauer([d])) if d else .5 for _, d in teile]
+    summe = [0.0]
+    for z in zeit:
+        summe.append(summe[-1] + z)
+    beste = [[(0.0, 0)] + [(float("inf"), 0)] * len(teile)]
+    for c in range(1, n + 1):
+        zeile = [(float("inf"), 0)] * (len(teile) + 1)
+        for bis in range(c, len(teile) - (n - c) + 1):
+            zeile[bis] = min(((max(beste[c - 1][von][0], (summe[bis] - summe[von]) / dauer[c - 1]), von)
+                              for von in range(c - 1, bis)), key=lambda w: w[0])
+        beste.append(zeile)
+    aus, bis = [], len(teile)
+    for c in range(n, 0, -1):
+        von = beste[c][bis][1]
+        aus.append(teile[von:bis])
+        bis = von
+    return aus[::-1]
+
+
+def zuordnen(szenen: list[dict], fenster: list[dict]) -> tuple[dict[int, list[dict]], dict[int, list[int]]]:
+    """Dialoge und Szenen (ab 0) je Clip. Zuerst gleichmäßig wie immer. Wird dabei ein Clip zu voll, nach Sprechzeit
+    (2.4.0 Test Z4): Drei Szenen mit 2, 9 und 9 Wörtern in zwei Clips ergaben sonst 2 und 18 Wörter."""
     n, m = len(fenster), len(szenen)
     plan: dict[int, list[dict]] = {f["index"]: [] for f in fenster}
-    warnungen: list[str] = []
     if not n or not m:
-        return plan, warnungen
-    # gleiche Zuordnung wie planer.szenen_fuer_shot: Clip -> Szenen
-    clips_je_szene: dict[int, list[int]] = {k: [] for k in range(m)}
-    for f in fenster:
-        nr = f["index"]
-        von = (nr - 1) * m // n
-        bis = max(von + 1, nr * m // n)
-        for k in range(von, min(bis, m)):
-            clips_je_szene[k].append(nr)
+        return plan, {}
+    im_clip = {f["index"]: _gleichmaessig(m, n, f["index"]) for f in fenster}
+    clips_je_szene = {k: [nr for nr, ks in im_clip.items() if k in ks] for k in range(m)}
     dauer = {f["index"]: max(1.0, float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0))) for f in fenster}
     for k, szene in enumerate(szenen):
         clips = clips_je_szene.get(k) or [min(n, k * n // m + 1)]
@@ -176,6 +200,22 @@ def verteilen(szenen: list[dict], fenster: list[dict]) -> tuple[dict[int, list[d
             while i < len(clips) - 1 and plan[clips[i]] and sprechdauer(plan[clips[i]] + [d]) > dauer[clips[i]] * 0.85:
                 i += 1
             plan[clips[i]].append(d)
+
+    def fuelle(p):
+        return max(sprechdauer(ds) / dauer[nr] for nr, ds in p.items())
+    if fuelle(plan) > 0.85 and (neu := _ausgewogen(szenen, [dauer[f["index"]] for f in fenster])):
+        anders = {f["index"]: [d for _, d in teile if d] for f, teile in zip(fenster, neu)}
+        if fuelle(anders) < fuelle(plan) - 1e-6:
+            return anders, {f["index"]: sorted({k for k, _ in teile}) for f, teile in zip(fenster, neu)}
+    return plan, im_clip
+
+
+def verteilen(szenen: list[dict], fenster: list[dict]) -> tuple[dict[int, list[dict]], list[str]]:
+    """Setzt die Dialoge jeder Szene in deren Clips, mit Blick auf die Sprechzeit.
+    Rueckgabe: {clip_nr: [dialog, ...]}, Warnungen."""
+    plan = zuordnen(szenen, fenster)[0]
+    dauer = {f["index"]: max(1.0, float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0))) for f in fenster}
+    warnungen: list[str] = []
     for nr, ds in plan.items():
         if ds and sprechdauer(ds) > dauer[nr] * 0.85:
             warnungen.append(f"Clip {nr}: {sum(woerter(d['text']) for d in ds)} Woerter Dialog brauchen ca. "

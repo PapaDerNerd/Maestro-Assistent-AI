@@ -210,3 +210,13 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Z2: Rückmeldung des Pika-Flex-Testers (RTX 4070, 12 GB): 720p mit 12 bis 14 s läuft bei ihm. Deckel von 10,1 s für Pika Flex entfernt. Hauptproblem war `drehbuch.verteilen`: eine für den Clip zu lange Zeile übersprang alle Clips, der ganze Dialog landete im letzten. Behoben und mit Test abgesichert.
 - Auto-tune in Maestro 4.6.1 lernt laut Quelltext Speicheraufteilung (Transformer-Budget, Head-Splitting). Ein Einfluss auf die Director-Clip-Länge über Agent Access wurde nicht gefunden.
 - Z3: Digioso meldete, dass die Videoauflösung beim Laden nicht zurückkommt. Nachgestellt im Browser: „Automatisch“ (leerer Wert) wurde beim Öffnen durch die Empfehlung ersetzt. Das Modell ging nach einem Neustart verloren, weil die Modellliste erst nach dem Verbinden gefüllt ist. Speichern, Neustart und Öffnen mit drei Kombinationen geprüft. „Laden“ in der Planliste füllt das Projektformular weiterhin nicht. Antwort von Digioso: 1080p, Knopf „Öffnen“. Ursache gefunden: Das Feld stand richtig auf 1920x1088, die farbige Auflösungsleiste zeigte nach dem Öffnen aber weiter die Empfehlung (`aufAmpelZeigen` lief zu früh). In Z3 behoben, mit Test Z und Z3 im Browser verglichen.
+
+## Test Z4: Dialog, Clip-Länge, Zeitlupe (27.12.2026)
+
+- Anlass: Codex-Prüfung von Z3. Bestätigt durch Ausführen: 2 und 18 Wörter statt 11 und 9, Film mit 303,75 s, Sprecherwechsel (0,3 s) fehlte in `cliplaenge.passt`.
+- `drehbuch.zuordnen` liefert Dialoge und Szenen je Clip. Erst gleichmäßig wie bisher, nur bei zu vollem Clip nach Sprechzeit. `projekt["szenen_plan"]` sorgt dafür, dass Konzept und Prompts dieselben Szenen im Clip sehen. `handlung.verteilen` bleibt eigenständig.
+- `clip_ueber_grenze`: eigener Haken in der Freigabe. Der Server prüft ihn beim Start des ganzen Films, beim Testclip fragt nur die Oberfläche nach.
+- `cliplaenge.nachpruefen` vergleicht mit den Clips, die Maestro wirklich liefert.
+- Ein aus dem Plan übernommenes Projekt zeigt wieder die gewünschte Länge in ganzen Sekunden. 94,79 s sperrte den Plan-Knopf.
+- Zeitlupe: In „Skal to the Gods Nordlicht“ wurde Clip 5 verlangsamt, obwohl Sven dort singt. Nach einem ungeplanten Schnitt bleibt der Anfang jetzt stehen, wenn danach gesungen oder gesprochen wird.
+- Offen: echter Render mit `director_max_shot_frames`. Ein ungeplanter Anfang von 1,2 s (Clip 1) wurde von der Prüfung nicht erkannt.

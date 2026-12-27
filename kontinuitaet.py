@@ -365,6 +365,13 @@ def kamera_beruhigen(p, text):
 
 def pruefe_freigabe(projekt, nur=None, zeit_ok=""):
     from mcp_client import MaestroFehler
+    ueber = projekt.get("clip_ueber_grenze")
+    if ueber and nur is None:
+        import handlung
+        if zeit_ok != handlung.stand(projekt):
+            raise MaestroFehler(handlung.msg(
+                f"Die Clips sind mit {ueber['clip']:.1f} s länger, als Maestro empfiehlt ({ueber['grenze']:.1f} s). Bitte in der Freigabe eigens bestätigen.",
+                f"The clips are {ueber['clip']:.1f} s long, more than Maestro recommends ({ueber['grenze']:.1f} s). Please confirm this separately."))
     if projekt.get("beats") or projekt.get("beat_required") or projekt.get("idee_original"):
         import handlung
         try:

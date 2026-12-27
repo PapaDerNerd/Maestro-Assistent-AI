@@ -118,13 +118,21 @@ def fuer_clips(ffmpeg: str, projekt: dict, clips: list[dict]) -> dict[int, dict]
     return aus
 
 
+def mit_rede(prompt: str) -> bool:
+    """Singt oder spricht jemand in der ersten Einstellung? Dann darf sie nicht langsamer laufen (Lippensync)."""
+    import re
+    import pruefung
+    erste = re.split(r"\[Shot 2\]", prompt or "", maxsplit=1)[0]
+    return "<d>" in erste or any(len(m.group(0).split()) > 2 for m in pruefung.GESUNGEN.finditer(erste))
+
+
 def filter_text(befund: dict | None) -> str:
     """ffmpeg-Filter: das erste gute Bild ueber den kaputten Anfang halten – Laenge und Lippensync bleiben gleich."""
-    if not befund:
+    if not befund or bleibt(befund):
         return ""
     ab = min(4.5, float(befund["bis"]) + 0.1)
     schnitt = befund.get("schnitt_danach")
-    if schnitt and ab > 1.0 and schnitt > ab and schnitt / (schnitt - ab) <= ZEITLUPE_MAX:
+    if schnitt and ab > 1.0 and schnitt > ab and schnitt / (schnitt - ab) <= ZEITLUPE_MAX and not befund.get("rede"):
         # v1.26.1: die erste gute Einstellung in Zeitlupe ueber die Luecke ziehen; ab dem naechsten Schnitt
         # laeuft alles wieder in Originalzeit (Lippensync der Nahaufnahmen bleibt).
         f = schnitt / (schnitt - ab)
@@ -132,8 +140,16 @@ def filter_text(befund: dict | None) -> str:
     return f"trim=start={ab:.2f},setpts=PTS-STARTPTS,tpad=start_mode=clone:start_duration={ab:.2f},"
 
 
+def bleibt(befund: dict) -> bool:
+    """2.4.0 Test Z4: Nach einem ungeplanten Schnitt wird sofort gesungen. Ein langes Standbild mit stummem Mund waere
+    schlimmer als die zusaetzliche Einstellung davor (Clip 5 in „Skal to the Gods Nordlicht“)."""
+    return bool(befund.get("rede")) and befund.get("art") == "schnitt" and float(befund.get("bis") or 0) > 1.0
+
+
 def art_text(befund: dict | None) -> str:
     """Wie der Anfang repariert wird (fuer die Meldung beim Schnitt)."""
+    if befund and bleibt(befund):
+        return "bleibt so, weil danach gesungen oder gesprochen wird und die Lippen sonst nicht mehr passen"
     f = filter_text(befund)
     return "die erste gute Einstellung läuft bis zum nächsten Schnitt in Zeitlupe" if "if(lt(T" in f \
         else "das erste gute Bild wird so lange gehalten"

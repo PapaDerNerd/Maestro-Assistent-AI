@@ -76,6 +76,12 @@ def letzte_fassung(projekt: dict, index: int) -> dict | None:
     return None
 
 
+def uebernommene_fassung(projekt: dict, index: int) -> dict | None:
+    """Der Nachdreh, der wirklich im Video steckt."""
+    return next((v for v in reversed(projekt.get("nachdreh_verlauf") or [])
+                 if v.get("clip_index") == index and v.get("status") == "uebernommen" and v.get("dateien")), None)
+
+
 def budget_stand(projekt: dict, index: int) -> dict:
     ab = int(projekt.get("budget_ab") or 0)   # Nachdrehs vor der letzten Freigabe zaehlen nicht mehr
     verlauf = [v for v in (projekt.get("nachdreh_verlauf") or [])[ab:] if v.get("job_id") and v.get("art") != "startbild"]

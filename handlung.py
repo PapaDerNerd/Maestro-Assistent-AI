@@ -153,11 +153,13 @@ def beleg(p, nr, gruppen):
     return aus
 
 
+def wechselzeit(reden):
+    """Kurze Pause bei jedem Sprecherwechsel."""
+    return .3*sum(a["name"]!=b["name"] for a,b in zip(reden,reden[1:]))
+
+
 def schaetzung(liste,reden):
-    rede = drehbuch.sprechdauer(reden)
-    zusatz = sum(reserve(a) for a in liste)
-    wechsel = sum(a["name"]!=b["name"] for a,b in zip(reden,reden[1:]))
-    return rede + zusatz + .3*wechsel
+    return drehbuch.sprechdauer(reden) + sum(reserve(a) for a in liste) + wechselzeit(reden)
 
 
 def zeit(liste,reden,dauer):

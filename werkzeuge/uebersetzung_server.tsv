@@ -1022,3 +1022,9 @@ Maestro kann mit diesem Modell keine Clips einteilen. {}	Maestro cannot split cl
 Maestro kann mit diesem Modell keine Clips einteilen. 	Maestro cannot split clips with this model. 
 Es ist kein Bild einer Figur ausgewählt. Bitte unter „Charaktere & Referenzbilder“ mindestens ein Bild anklicken.	No character image is selected. Please click at least one image under “Characters & reference images”.
 Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.	Please choose an H3 model with references under “Settings”.
+bleibt so, weil danach gesungen oder gesprochen wird und die Lippen sonst nicht mehr passen	stays as it is because someone sings or speaks right after it and the lips would no longer match
+Achtung: Maestro hat die Clips anders eingeteilt als gewünscht ({} Clips, höchstens {} s). Der Dialog passt nicht überall. Bitte Text kürzen oder eine kleinere Auflösung wählen.	Note: Maestro split the clips differently than requested ({} clips, at most {} s). The dialogue does not fit everywhere. Please shorten the text or choose a smaller resolution.
+Das Drehbuch passt nicht in 300 Sekunden, das ist die längste erlaubte Filmlänge. Bitte kürzen oder auf zwei Filme aufteilen.	The script does not fit into 300 seconds, the longest allowed film. Please shorten it or split it into two films.
+Die Clips sind mit {} s länger, als Maestro empfiehlt ({} s). Bitte in der Freigabe eigens bestätigen.	The clips are {} s long, more than Maestro recommends ({} s). Please confirm this separately.
+⚠ Clip-Länge	⚠ Clip length
+{} s, Maestro empfiehlt höchstens {} s	{} s, Maestro recommends at most {} s

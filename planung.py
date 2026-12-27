@@ -423,6 +423,8 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     tabelle = [z for z in planer.einstellungen_tabelle(vorbereitet) if z[0] != "seed"] + [
         ["Self Refiner", f"an ({zeiten.refiner_text()})" if projekt.get("self_refiner") else "aus"],
         ["seed", planer.director_seed(vorbereitet)]]
+    if ueber := projekt.get("clip_ueber_grenze"):
+        tabelle.append(["⚠ Clip-Länge", f"{ueber['clip']:.1f} s, Maestro empfiehlt höchstens {ueber['grenze']:.1f} s"])
     neben = steckbrief.nebenfiguren(projekt)
     mit_gruppe = [i + 1 for i, p in enumerate(projekt.get("prompts") or [])
                   if steckbrief.gruppe_im_prompt((p or {}).get("video_prompt", ""), neben)]
@@ -572,7 +574,8 @@ def plan_erstellen(eingabe: dict) -> None:
         except RuntimeError as e:
             raise MaestroFehler(str(e)) from e
         melden("Maestro bekommt nur die gewählten Abschnitte als Song.")
-    projekt.pop("max_shot_frames", None)
+    for k in ("max_shot_frames", "clip_ueber_grenze", "szenen_plan"):
+        projekt.pop(k, None)
     kontext = kontext_holen(projekt)
     fenster = planer.fenster_aus_kontext(kontext)
     if projekt.get("art") == "kurzfilm":
@@ -580,10 +583,12 @@ def plan_erstellen(eingabe: dict) -> None:
         if projekt.get("beats"):
             import handlung
             handlung.pruefen(projekt)
-        if cliplaenge.anpassen(projekt, kontext, fenster, drehbuch.zerlegen(projekt.get("szenen", ""), planer.namen(projekt)),
+        aufbau = drehbuch.zerlegen(projekt.get("szenen", ""), planer.namen(projekt))
+        if cliplaenge.anpassen(projekt, kontext, fenster, aufbau,
                                float(CONFIG.get("vram_gb") or 8), float(CONFIG.get("ram_gb") or 32), melden):
             kontext = kontext_holen(projekt)
             fenster = planer.fenster_aus_kontext(kontext)
+            cliplaenge.nachpruefen(projekt, aufbau, fenster, melden)
     projekt.update(context_id=kontext["context_id"], fenster=fenster, modell=kontext.get("model_type", projekt.get("modell")),
                    _kontext=kontext)
     melden(f"Maestro schlaegt {len(fenster)} Shots vor. Modell: {kontext.get('model_type')}")
@@ -599,6 +604,7 @@ def plan_erstellen(eingabe: dict) -> None:
             verteilung, warnungen = handlung.verteilen(projekt,struktur,fenster), []
         else:
             verteilung, warnungen = drehbuch.verteilen(struktur, fenster)
+            projekt["szenen_plan"] = {str(k): v for k, v in drehbuch.zuordnen(struktur, fenster)[1].items()}
         projekt["dialog_plan"] = {str(k): v for k, v in verteilung.items()}
         anzahl = sum(len(v) for v in verteilung.values())
         if anzahl:

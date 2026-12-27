@@ -346,7 +346,9 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #regieInfo{display:block;max-height:310px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #goBox .freigabeOK{display:flex;align-items:center;gap:14px;padding:15px 20px;margin:6px 0;border:2px solid var(--akzent);background:var(--jetzt-bg);border-radius:12px;font-size:17px;font-weight:700;color:var(--text);cursor:pointer}
 #goBox .freigabeOK:has(:checked){background:var(--ok-bg);border-color:var(--ok)}
-#goBox #okHaken{width:28px;height:28px;flex-shrink:0;accent-color:var(--akzent)}
+#goBox .freigabeOK[hidden]{display:none}
+#goBox #laengeBox{border-color:#e4a032;font-size:15px;font-weight:500;max-width:620px;text-align:left}
+#goBox #okHaken,#goBox #laengeHaken{width:28px;height:28px;flex-shrink:0;accent-color:var(--akzent)}
 #kBaukasten .bkKopf,#kBaukasten .bkBar,.bkTabs,.bkWahl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #kBaukasten button{font-family:inherit;font-size:.94rem;background:var(--zweit);color:var(--text);border:1px solid var(--rand2);border-radius:8px;cursor:pointer;padding:9px 13px}
 #kBaukasten button:hover:not(:disabled){border-color:var(--akzent)}
@@ -966,6 +968,7 @@ body.lokalEasy .chatHelfer{display:none}
     <div class="rechts" id="goBox">
       <p class="lookHinweis" role="status" hidden></p>
       <label class="freigabeOK"><input type="checkbox" id="okHaken"> Ich habe alles geprüft. OK, so rendern.</label>
+      <label class="freigabeOK" id="laengeBox" hidden><input type="checkbox" id="laengeHaken"> <span id="laengeText"></span></label>
       <button class="knopf gross" id="renderKnopf" disabled>▶ Rendern starten</button>
       <div class="hinweis" id="renderInfo" role="status" aria-live="polite" style="flex-basis:100%;text-align:right"></div>
     </div>
@@ -2535,6 +2538,7 @@ function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
   ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','licht','cliplaenge','videoart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  if (d.dauer) d.dauer = Math.min(300, Math.max(5, Math.round(p.dauer_wunsch || d.dauer)));   // berechnete Länge wie 94,79 s sperrt sonst den Plan-Knopf
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
@@ -3093,9 +3097,15 @@ function stimmStatusZeigen(id, daten){
   }
 }
 let zeitPlan;
+const ueberGrenze = () => zeitPlan?.clip_ueber_grenze;
+const laengeText = u => uiText(`Die Clips sind mit ${zahl1(u.clip)} s länger, als Maestro für dieses Modell und diese Bildgröße empfiehlt (${zahl1(u.grenze)} s). Das braucht mehr Grafikspeicher und kann abbrechen.`,
+  `The clips are ${u.clip} s long, more than Maestro recommends for this model and image size (${u.grenze} s). This needs more graphics memory and may fail.`);
+const zahl1 = z => Number(z).toLocaleString('de-DE', {minimumFractionDigits:1, maximumFractionDigits:1});
 function zeitFreigabe(clip){
+  const u=ueberGrenze();
+  if(u && (clip ? !confirm(laengeText(u)+'\n'+uiText('Testclip trotzdem in dieser Länge prüfen?','Check the test clip at this length anyway?')) : !$('laengeHaken').checked)) return null;
   const warn=(zeitPlan?.zeitbudget||[]).filter(w=>w.rot&&!w.hart&&(!clip||clip===w.clip));
-  if(!warn.length)return '';
+  if(!warn.length)return u?zeitPlan.zeitstand:'';
   return confirm(warn.map(w=>'Clip '+w.clip+' · '+w.text).join('\n')+'\n'+uiText('Bewusst trotzdem rendern? Nur für diesen geprüften Stand.','Render anyway? Only for this reviewed version.'))?zeitPlan.zeitstand:null;
 }
 function planZeigen(p){
@@ -3219,7 +3229,7 @@ function planZeigen(p){
     ? uiText('Endzustände und Übergänge in den Clipkarten prüfen.','Review final states and continuity in the clip cards.')
     : summe.rot + summe.gelb ? `Prompt-Check: ${summe.rot ? `<span class="w-rot">${summe.rot} × rot</span> ` : ''}${summe.gelb ? `<span class="w-gelb">${summe.gelb} × gelb</span>` : ''} · ${uiText('Details unter den Prompts.','See details below the prompts.')}` : '✅ Prompt-Check: keine bekannten Risiken gefunden.';
   $('okHaken').checked = false;
-  if ((p.prepared_id || '') !== (window.PREPARED_ID || '')) $('okHaken').checked = false; // neue Fassung = neu bestätigen
+  if ((p.prepared_id || '') !== (window.PREPARED_ID || '')) $('okHaken').checked = $('laengeHaken').checked = false; // neue Fassung = neu bestätigen
   window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen(); kette.wahlZeigen(p); startbild.zeigen(p); helfer.planZeigen(p);
 }
 // --- Testlauf
@@ -3522,7 +3532,11 @@ function renderKnopfPruefen(){
   const grund = pruefHinweis();
   if (grund) $('okHaken').checked = false;
   $('okHaken').disabled = !!grund;
-  $('renderKnopf').disabled = renderStartLaeuft || !!grund || !$('okHaken').checked;
+  const ueber = ueberGrenze();
+  $('laengeBox').hidden = !ueber;
+  if (ueber) $('laengeText').textContent = laengeText(ueber) + uiText(' Ich möchte es trotzdem so.',' I want it anyway.');
+  if (grund || !ueber) $('laengeHaken').checked = false;
+  $('renderKnopf').disabled = renderStartLaeuft || !!grund || !$('okHaken').checked || !!(ueber && !$('laengeHaken').checked);
   $('zurFreigabe').disabled = !!grund;
   $('testPruefen').disabled = !!grund;
   $('pruefKnopf').disabled = offeneTabellen.size > 0 || basisAnders() || !window.PLAN_DA || $('planKnopf').disabled;
@@ -3545,6 +3559,7 @@ for (const ev of ['change','input','click']) document.addEventListener(ev, () =>
   if (planBasis !== null && (basisAnders() || testBasis !== null || (window.PLAN_OK && $('okHaken').disabled))) renderKnopfPruefen();
 });
 $('okHaken').onchange = renderKnopfPruefen;
+$('laengeHaken').onchange = renderKnopfPruefen;
 $('pruefKnopf').onclick = () => pruefenStart();
 async function pruefenStart(umbenennung=null){
   if (basisAnders() || offeneTabellen.size || !window.PLAN_DA) return renderKnopfPruefen();
