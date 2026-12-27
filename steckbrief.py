@@ -550,6 +550,7 @@ def konflikte(prompt: str, briefe: dict[str, str]) -> list[dict]:
                 # v1.28.0: Kleidung einer Statue/Figur ("red painted coat") gehoert nicht der Person
                 pruef = re.sub(r"\b(?:statue|figure|sculpture|snowman|mannequin|doll)\b[^.;]*", " ", satz, flags=re.I)
                 pruef = re.sub(r"\b(?:painted|carved)\s+(?:[\w-]+\s+){0,2}", " ", pruef, flags=re.I)
+                pruef = re.sub(r"\b(?:on|at the) top of\b", " ", pruef, flags=re.I)
                 w = KLEIDUNG.search(pruef) if _kommt_vor(name, pruef) else None
                 if w and not re.search(r"\b(microphone|mic)\b", w.group(0), re.I):
                     funde.append({"name": name, "stelle": w.group(0), "satz": satz.strip()[:160]})
@@ -1070,7 +1071,7 @@ def dinge_satz(prompt: str, liste: list[dict], alle=False) -> str:
 
 
 # v1.30.2: jeder Gegenstand, den die Prompts mit "a single …" beschreiben – nicht mehr nur Statuen/Baeume
-VORSCHLAG = re.compile(r"\b(?:a|the) single ((?:(?!\bsingle\b)[^.;]){3,420}?)(?=\s+(?:stands?|is|are|was|were|sits?|hangs?|lies|leans?|"
+VORSCHLAG = re.compile(r"\b(?:a|the) single ((?:(?!\bsingle\b)[^.;]){3,420}?)(?=\s+(?:stands?|is|are|was|were|sits?|hangs?|lies|leans?|rests?|remains?|stays?|"
                        r"glows?|flickers?|shines?|sparkles?|turns?|rotates?|burns?|"
                        r"at (?:its|the)|on the (?:cobblestones|floor|ground))\b|;|\.\s|$)", re.I)
 LAGE_SATZ = re.compile(r"\s+((?:stands? |hangs? |sits? |lies |leans? )?(?:on the [\w ]{3,30}? )?(?:at|in front of|beside|next to|on|"
@@ -1090,7 +1091,7 @@ ADJ_WEG = {"single", "small", "large", "big", "tall", "old", "new", "decorated",
 def _kopf(besch: str) -> tuple[str, str]:
     """('small decorated fir tree with golden baubles' ) -> (Kopfwort 'tree', Kurzname 'fir tree')."""
     vorn = re.split(r"\s+(?:with|on|in|at|of|from|that|which|whose|under|behind|beside|near|and|is|are|was|were|stands?|"
-                    r"glows?|flickers?|shines?|sits?|hangs?)\b|,", besch, maxsplit=1)[0]
+                    r"glows?|flickers?|shines?|sits?|hangs?|lies|leans?|rests?|remains?|stays?)\b|,", besch, maxsplit=1)[0]
     worte = [w for w in re.findall(r"[A-Za-z][\w'-]*", vorn)]
     if not worte:
         return "", ""

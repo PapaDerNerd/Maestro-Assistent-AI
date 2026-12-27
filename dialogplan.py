@@ -284,6 +284,8 @@ def entwurf_fragen(client,p,text,melden=print):
 
 
 def belegt(p,de):
+    if requisiten.MOEBEL.fullmatch(de) or requisiten.haftend(kontinuitaet.quelle(p),de):
+        return False
     return bool(not requisiten.KOERPER.fullmatch(de) and de[:1].isupper() and re.fullmatch(r"[\w-]{2,61}",de) and de not in figuren(p)
                 and de.lower() not in requisiten.ORTE and re.search(r"\b"+re.escape(de)+r"\b",kontinuitaet.quelle(p)))
 
@@ -302,6 +304,12 @@ def entwurf(p,antwort):
         if not englisch(en):
             continue
         de=x.get("de")
+        if isinstance(de,str) and de not in liste and requisiten.haftend(kontinuitaet.quelle(p),de):
+            for z in (p["dynamik"] or {}).get("regie",[]):
+                if requisiten.haftend(z["szene"],de):
+                    z["hinweis"]=(z["hinweis"]+" "+(f"{de} sticks to a character. Add it to that character's look so it appears in every clip."
+                        if sprache.englisch() else f"„{de}“ klebt an einer Figur. Trag es bei ihr unter Aussehen ein, dann ist es in jedem Clip zu sehen.")).strip()
+            continue
         if isinstance(de,str) and not liste.get(de) and (de in liste or belegt(p,de)):
             # Gefäß statt Getränk. Nur neue Übersetzungen, keine Nutzerwerte.
             if de.casefold().endswith("becher") and re.search(r"\b(?:wine)?glass$",en,re.I):
@@ -321,6 +329,8 @@ def entwurf(p,antwort):
         if a and not en:
             en=next((x["en"] for x in antwort["positionen"] if isinstance(x,dict) and
                      all(x.get(k)==v for k,v in z.items()) and englisch(x.get("en"))),"")
+            if not en and requisiten.MOEBEL.fullmatch(a):   # Holztisch -> table, auch ohne Antwort von Ollama
+                en=next((e for d,e in requisiten.ORTE.items() if a.lower().endswith(d)),"")
             if en:
                 uebersetzt[a]=en
         z["wert"]=z["relation"]+" the "+en if en else ""

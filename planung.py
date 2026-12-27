@@ -280,6 +280,9 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
             kurz = g["name"].lower().removeprefix("the ")
             return g["name"] in bekannt or any(kurz in str(n or "").lower() for n in bekannt)
         vorschlag = [g for g in steckbrief.gegenstaende_vorschlagen(prompts) if not schon_da(g)]
+        # Test Z8: Was das Drehbuch bewegt, ist nicht fest. Was liegen bleibt, bekommt seinen Platz.
+        import requisiten
+        vorschlag = [g for g in vorschlag if requisiten.platz_uebernehmen(projekt, g)]
         if vorschlag:
             projekt["gegenstaende"] = list(projekt.get("gegenstaende") or []) + vorschlag
             melden("Feste Gegenstände erkannt: " + ", ".join(g["name"] for g in vorschlag)

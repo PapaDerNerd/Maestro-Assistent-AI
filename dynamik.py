@@ -63,8 +63,9 @@ def lesen(p,antwort,formular=False):
         for k in ("vor","nach"):
             s=x.get(k,"")
             if not isinstance(s,str) or (s and bewegung.unbrauchbar(s,planer.namen(p),reden)):
-                raise ValueError(f"Scene {z['nr']} · {k} – English actions only." if sprache.englisch()
-                                 else f"Szene {z['nr']} · {k} – Bitte nur englische Handlungen eintragen.")
+                zeigt="" if formular or not isinstance(s,str) else " ["+s[:120]+"]"
+                raise ValueError((f"Scene {z['nr']} · {k} – English actions only." if sprache.englisch()
+                                  else f"Szene {z['nr']} · {k} – Bitte nur englische Handlungen eintragen.")+zeigt)
             z[k]=s.strip(" .")
         if x.get("kamera") in KAMERAS:
             z["kamera"]=x["kamera"]

@@ -812,6 +812,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 has no look yet. Please enter it under “Supporting characters” and check the plan again."
 ],
 [
+"„(.+?)“ klebt an einer Figur\\. Trag es bei ihr unter Aussehen ein, dann ist es in jedem Clip zu sehen\\.",
+"$1 sticks to a character. Add it to that character's look so it appears in every clip."
+],
+[
 "Passt nicht zum gewählten Bild\\-Look „(.+?)“: „(.+?)“ – H3 mischt dann zwei Looks\\. 🔧 streicht die Angabe\\.",
 "Does not match the chosen visual look “$1”: “$2” – H3 then mixes two looks. 🔧 removes the term."
 ],

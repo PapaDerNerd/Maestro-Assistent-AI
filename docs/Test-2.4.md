@@ -244,3 +244,11 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Scheitert ffmpeg daran, schneidet der Assistent mit Standbildern noch einmal.
 - Ganzer Film mit den echten Clips geschnitten: kein Standbild ab drei Bildern, Gesamtlänge bildgenau, rund 90 s Rechenzeit in der Entwicklungsumgebung.
 - Grenze: Ein unbestellter Anfang ohne zusätzlichen Schnitt, etwa wenn H3 dafür eine geplante Einstellung weglässt, wird nicht erkannt.
+
+## Test Z8: Gegenstände im Dialogfilm (27.12.2026)
+
+- Anlass: Dialogfilm „Bernd und Dino“ mit echtem Ollama (Donut-Verhör im Café, 2 Clips). Dialoge gleichmäßig verteilt (3 + 3), Clip-Länge passend, Positionen richtig.
+- `VORSCHLAG` und `_kopf` kannten „rests“ nicht: Gegenstand „the plate rests“, Endzustand zerstört, eigener Plan abgelehnt. `requisiten.platz_uebernehmen` trägt den Platz ein und lässt bewegte Gegenstände weg.
+- „Holztisch“ kam als Requisite von Ollama („the single wooden table rests on the table“). „Zuckerstreusel kleben an seiner Schnauze“ landeten auf dem Tisch. Beides ausgeschlossen, bei Anhaftendem Hinweis auf das Aussehen.
+- Fehlalarme `tisch`, `sitzen`, `haltung`, `outfit` („on top of“) behoben.
+- Offen: Ollama lieferte zweimal eine unbrauchbare Regie-Handlung. Der abgelehnte Text steht jetzt im Protokoll. Der veraltete Hinweis „mindestens ein Bild“ nach dem Öffnen ist behoben.

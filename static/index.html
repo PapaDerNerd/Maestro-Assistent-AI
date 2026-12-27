@@ -2536,6 +2536,7 @@ async function formularSetzen(d){
   bilderZeigen(); szenenInfo(); if (typeof sunoInfo === 'function') sunoInfo();
   if (d.stil === undefined) $('stil').value = ''; stilZeigen(); lookInfo();
   bau.laden(d.baukasten);
+  planSperre();   // Test Z8: sonst steht dort noch „mindestens ein Bild“
   return fehlen;
 }
 function ausAltemProjekt(p){

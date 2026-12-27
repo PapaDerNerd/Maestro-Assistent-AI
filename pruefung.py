@@ -316,6 +316,8 @@ GEHEN = re.compile(rf"\b(?:walks?|walking|leads?|leading|steps?|stepping|runs?|r
 ABLEGEN = re.compile(r"\b(?:lays?|laying|places?|placing|puts?|putting|sets?|setting|drops?|dropping)\s+(?:down\s+)?(?:the|a|an|her|his|their|it)\b"
                      r"(?!\s+(?:own\s+)?(?:(?:left|right|other|free)\s+)?(?:hands?|head|forehead|arms?|cheek|fingers?|palm|chin|shoulders?)\b)[^.;]{0,80}?\b(?:on|onto|down)\b", re.I)
 TISCH_SITZ = re.compile(r"\b(?:sit|sits|sitting|seated|sit down|sits down)\b[^.;]{0,90}?\btable\b|\btable\b[^.;]{0,60}?\b(?:sit|sits|sitting|seated)\b", re.I)
+AUF_TISCH = re.compile(r"\b(?:sits?|sitting|seated)\s+(?:up\s+)?on (?:top of )?(?:the|a) (?:[\w-]+ ){0,5}table\b", re.I)   # Test Z8: sitzt auf dem Tisch
+STEHT_DA = r"\s+(?:(?:is|are|still|already)\s+)*(?:stands?|standing)\b"
 TISCH_OK = re.compile(r"behind the table edge|never (?:passing |pass |going |go )?through the table|knees (?:are )?under the table", re.I)
 TISCH_SATZ = "; knees under the tabletop, bodies fully behind the table edge, never passing through the table."
 SEITE = re.compile(r"\b(?:on|to|at) the (left|right)\b(?!\s+(?:end|edge|corner|half|hand|arm|shoulder)\b)"
@@ -392,7 +394,7 @@ def vorbeugung(prompt: str, figuren: list[str] | None = None) -> list[dict]:
                       "text": "Spiegelbild mit Figuren – H3 verdoppelt dabei gern eine Figur oder lässt die andere weg. Besser: „The mirror shows only dim candlelight, no reflected figures.“"})
             break
     for s in ([] if SITZ_OK.search(prompt or "") else _saetze(text)):
-        if SITZEN.search(s) and not SITZ_OK.search(s) and (sum(sb._kommt_vor(n, s) for n in namen) >= 2 or re.search(r"\b(both|together|side by side|they)\b", s, re.I)):
+        if SITZEN.search(s) and not SITZ_OK.search(s) and (sum(sb._kommt_vor(n, s) and not re.search(r"\b" + re.escape(n) + STEHT_DA, s, re.I) for n in namen) >= 2 or re.search(r"\b(both|together|side by side|they)\b", s, re.I)):
             w.append({"regel": "sitzen", "stufe": "gelb", "fund": SITZEN.search(s).group(0), "korrigierbar": False,
                       "text": "Mehrere Figuren sitzen, aber wo genau? H3 setzt sie dann mal gegenüber, mal nebeneinander. Genauer: „next to each other on the same bench, same side of the table, Raven on the left“ oder „across the table from each other“."})
             break
@@ -417,7 +419,7 @@ def vorbeugung(prompt: str, figuren: list[str] | None = None) -> list[dict]:
     if not TISCH_OK.search(prompt or ""):   # v1.26.0: Figur sitzt im Tisch
         for s in _saetze(text):
             m = TISCH_SITZ.search(s)
-            if m:
+            if m and not AUF_TISCH.search(s):
                 w.append({"regel": "tisch", "stufe": "gelb", "fund": m.group(0)[:60], "korrigierbar": True,
                           "text": "Figuren sitzen am Tisch ohne Angabe, wo ihr Körper endet – H3 lässt Beine oder Oberkörper dann gern durch die Tischplatte gehen. 🔧 ergänzt „knees under the tabletop, bodies fully behind the table edge, never passing through the table“."})
                 break
@@ -591,6 +593,14 @@ def haltung_sprung(prompt: str) -> str:
         return ""
     rest = (prompt or "")[m.end():]
     shot1 = re.split(r"Final state:|\[Shot 2\]", rest)[0]
+    import steckbrief as sb
+    # Test Z8: Steht nur die andere Figur, springt niemand auf.
+    tut = r"\b([A-ZÄÖÜ][\w-]*)\s+(?:(?:is|still|already)\s+)*(?:%s)"
+    unten = set(re.findall(tut % r"seated|sitting|sits|kneels|kneeling|lying|lies|crouches", m.group(1)))
+    andere = set(re.findall(tut % r"stands|standing", m.group(1))) - unten
+    if unten and andere:
+        shot1 = " ".join(s for s in re.split(r"(?<=[.!?])\s+", shot1)
+                         if any(sb._kommt_vor(n, s) for n in unten) or not any(sb._kommt_vor(n, s) for n in andere))
     oben = OBEN.search(shot1)
     if oben and not AUFSTEHEN.search(shot1[:oben.start() + 40]) and not UNTEN.search(shot1[:oben.start()]):
         return oben.group(0)
@@ -911,7 +921,7 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
         erledigt = []
         def _tisch(m):
             satz = m.group(0)
-            if not erledigt and TISCH_SITZ.search(satz):
+            if not erledigt and TISCH_SITZ.search(satz) and not AUF_TISCH.search(satz):
                 erledigt.append(1)
                 aenderungen.append({"regel": "tisch", "alt": satz.strip()[:60], "neu": "… never passing through the table."})
                 return re.sub(r"[.;]\s*$", "", satz.rstrip()) + TISCH_SATZ + (" " if satz.endswith(" ") else "")

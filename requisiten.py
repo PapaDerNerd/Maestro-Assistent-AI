@@ -62,7 +62,18 @@ def pronomen(p,name):
 # Körperteile sind nie Requisiten, auch wenn ein Modell sie als Gegenstand meldet.
 KOERPER = re.compile(r"\b(?:Arme?|Armen|Ärmchen|Hand|Hände|Händen|Händchen|Kopf|Blick|Beine?|Beinen|Fuß|Füße|Füßen|Stimme|Finger|Fingern|"
                      r"Mittelfinger|Zeigefinger|Auge|Augen|Mund|Maul|Schulter|Schultern|Faust|Fäuste|Atem|Brust|Bauch|Rücken|Schwanz|"
-                     r"Pfoten?|Krallen?|Nase|Zähne|Zunge|Gesicht|Grinsen|Lächeln|Haare?)",re.I)
+                     r"Pfoten?|Krallen?|Nase|Schnauze|Schnabel|Wangen?|Lippen?|Kinn|Stirn|Zähne|Zunge|Gesicht|Grinsen|Lächeln|Haare?)",re.I)
+
+
+MOEBEL = re.compile(r"[\w-]*(?:tisch|theke|tresen|regal|sofa|boden)",re.I)
+HAFTET = re.compile(r"\b(?:kleb(?:t|en)|haft(?:et|en)|häng(?:t|en))\s+(?:[\w-]+\s+)?(?:an|auf|in|um)\s+"
+                    r"(?:seine[rmn]?|ihre[rmn]?|dem|den|der|[A-ZÄÖÜ][\w-]+)\s+(?:"+KOERPER.pattern.removeprefix(r"\b")+r")\b",re.I)
+
+
+def haftend(text,de):
+    """Streusel an der Schnauze sind Aussehen, kein Gegenstand auf dem Tisch."""
+    teile=[t for t in re.split(r"[.!?;,]",text) if re.search(r"\b"+re.escape(de)+r"\b",t)]
+    return bool(teile) and all(HAFTET.search(t) for t in teile)
 
 
 def inventar(p):
@@ -143,6 +154,21 @@ def inventar(p):
             o.en, o.farbe = neu, ""
             o.muster = re.compile(r"\b(?:"+re.escape(o.de)+"|"+re.escape(neu)+"|"+kurz.get(o.de,o.muster.pattern)+r")\b",re.I)
     return obj
+
+
+def platz_uebernehmen(p, g):
+    """False, wenn das Drehbuch den Gegenstand bewegt. Sonst bekommt der Vorschlag g seinen festen Platz."""
+    kopf=(g.get("name") or "").casefold().split()[-1:]
+    treffer=[k for k,o in inventar(p).items() if kopf and (o.en or "").casefold().split()[-1:]==kopf]
+    if len(treffer)!=1:
+        return not treffer
+    n=len(p.get("fenster") or []) or len(p.get("dialog_plan") or {}) or 1
+    stand={x[f].get(treffer[0],"") for i in range(1,n+1) for x in ablauf(p,i,einzeln=True) for f in ("vor","nach")}-{""}
+    if len(stand)>1 or any(not s.startswith("on ") for s in stand):
+        return False
+    if stand and not g.get("lage"):
+        g["lage"]="is "+stand.pop()
+    return True
 
 
 def promptnamen(p):
