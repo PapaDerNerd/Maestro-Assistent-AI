@@ -48,6 +48,18 @@ jobs:
           del python-pfad.txt
           set "LocalAppData=%RUNNER_TEMP%\leer"
           set "ProgramFiles=%RUNNER_TEMP%\leer"
+          set "MAI_PYTHON_LADEN=nein"
           call python-finden.bat && exit /b 1
           echo Platzhalter erkannt
+          set "MAI_PYTHON_LADEN=ja"
+          mkdir "%RUNNER_TEMP%\Mein Ordner (Test)"
+          xcopy /e /i /q . "%RUNNER_TEMP%\Mein Ordner (Test)" >nul
+          cd /d "%RUNNER_TEMP%\Mein Ordner (Test)"
+          call python-finden.bat || exit /b 1
+          echo Eigenes Python: %PY%
+          %PY% -c "import ssl, sqlite3, ctypes, sys; print('eigenes', sys.version)" || exit /b 1
+          %PY% -m pip --version || exit /b 1
+          %PY% -c "import app; print('app laedt')" || exit /b 1
+          if exist python-paket.tar.gz exit /b 1
+          if exist python-neu exit /b 1
           exit /b 0

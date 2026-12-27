@@ -9,6 +9,8 @@ if not defined PY call :probe python
 if not defined PY for /d %%d in ("%LocalAppData%\Programs\Python\Python3*") do call :probe "%%d\python.exe"
 if not defined PY for /d %%d in ("%ProgramFiles%\Python3*") do call :probe "%%d\python.exe"
 if defined PY exit /b 0
+call "%~dp0python-laden.bat" && call :probe "%~dp0python\python.exe"
+if defined PY exit /b 0
 echo.
 echo Kein passendes Python gefunden. Gebraucht wird Python 3.10 oder neuer.
 echo   1. Von https://www.python.org/downloads/ installieren

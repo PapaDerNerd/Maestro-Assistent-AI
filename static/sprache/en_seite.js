@@ -727,5 +727,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "🎬 Clip-Länge": "🎬 Clip length",
 "Passend zum Dialog (Filmlänge wird angeglichen)": "Match the dialogue (film length is adjusted)",
 "Maestro entscheidet, Filmlänge bleibt fest": "Maestro decides, film length stays fixed",
-"Start: Der Assistent sucht jetzt selbst nach einem Python, das wirklich läuft, und fällt nicht mehr auf den leeren Windows-Platzhalter aus dem Store herein. Liegt Python woanders, reicht der Pfad in der Datei python-pfad.txt neben START.bat.": "Start: the assistant now looks for a Python that really runs and no longer falls for the empty Windows Store placeholder. If Python is somewhere else, put its path into the file python-pfad.txt next to START.bat."
+"Start: Der Assistent sucht jetzt selbst nach einem Python, das wirklich läuft, und fällt nicht mehr auf den leeren Windows-Platzhalter aus dem Store herein. Liegt Python woanders, reicht der Pfad in der Datei python-pfad.txt neben START.bat.": "Start: the assistant now looks for a Python that really runs and no longer falls for the empty Windows Store placeholder. If Python is somewhere else, put its path into the file python-pfad.txt next to START.bat.",
+"Kein Python auf dem PC? START.bat bietet jetzt an, ein eigenes Python nur für den Assistenten zu laden (etwa 21 MB). An Windows und anderen Programmen ändert sich nichts.": "No Python on your PC? START.bat now offers to download its own Python just for the assistant (about 21 MB). Windows and other programs are not changed."
 });

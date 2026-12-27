@@ -16,7 +16,7 @@ INSTALLATION
 4. Start Maestro Assistent AI -> Settings -> paste the client ID -> Save -> "Test connection".
    Green dot at the top right = ready.
 
-Requirements: Windows, Python 3.10+, Ollama with qwen3:8b, Pinokio with Maestro 4.1 or newer.
+Requirements: Windows, Python 3.10+ (if missing, START.bat offers to download its own), Ollama with qwen3:8b, Pinokio with Maestro 4.1 or newer.
 No extra packages needed. Lyric timing (Whisper) uses Maestro's own Python. For Whisper on the
 graphics card run Whisper-GPU-einrichten.bat once (approx. 1 GB).
 

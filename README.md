@@ -110,7 +110,7 @@ Der Assistent steuert [Maestro](https://github.com/Blizaine/Maestro) über Local
 |---|---|
 | Windows 10/11 mit NVIDIA-Grafikkarte | entwickelt und getestet mit RTX 4060 (8 GB VRAM), 32 GB RAM |
 | [Pinokio](https://pinokio.co) mit **Maestro 4.6** | Modell im Director-Modus: H3 Fused 4-Step (schnell) oder H3 Omni |
-| Python 3.10 oder neuer | nur Standardbibliothek, keine zusätzlichen Pakete |
+| Python 3.10 oder neuer | nur Standardbibliothek. Fehlt Python, lädt `START.bat` auf Wunsch ein eigenes nur für den Assistenten |
 | [Ollama](https://ollama.com) (empfohlen) | Text: `qwen3:8b` · Bild: `qwen3-vl:8b-instruct` |
 | ffmpeg | wird bei Pinokio automatisch gefunden |
 
@@ -198,7 +198,7 @@ invalidates the approval.
   report · learning time estimates and benchmark · German or English interface.
 
 **Requirements:** Windows 10/11 with an NVIDIA GPU (developed on an RTX 4060 8 GB, 32 GB RAM), Pinokio with
-Maestro 4.6, Python 3.10+ (standard library only), Ollama recommended (`qwen3:8b`, `qwen3-vl:8b-instruct`).
+Maestro 4.6, Python 3.10+ (standard library only; if missing, `START.bat` offers to download its own copy), Ollama recommended (`qwen3:8b`, `qwen3-vl:8b-instruct`).
 
 **Setup:** download the latest [release](https://github.com/PapaDerNerd/Maestro-Assistent-AI/releases/latest) and
 unpack it into its own folder → run `Desktop-Verknuepfung.bat` → in Maestro: Settings → Agent Access → approve on this
