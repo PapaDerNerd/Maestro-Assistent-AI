@@ -46,6 +46,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Kein Python auf dem PC? START.bat bietet jetzt an, ein eigenes Python nur für den Assistenten zu laden (etwa 21 MB). An Windows und anderen Programmen ändert sich nichts.
 - Liedtext und Whisper: Ein falsch gehörtes Wort im Intro verschiebt den Anfang der ersten Zeile nicht mehr. Vorher sang die Figur dadurch schon in Clips ohne Gesang.
 - Der Knopf „Plan erstellen lassen“ bleibt grau, bis alles Nötige da ist. Daneben steht, was noch fehlt, zum Beispiel ein Bild einer Figur. Vorher kam in diesem Fall nur eine englische Fehlermeldung aus Maestro.
+- Dialoge verteilen sich wieder auf alle Clips einer Szene. Bei kurzen Clips landete vorher der ganze Dialog im letzten. Neu unter „Clip-Länge“: „Möglichst lange Clips“ für ruhigere Bilder.
 
 ## 2.3.1 (23.12.2026)
 

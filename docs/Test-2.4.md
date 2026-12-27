@@ -207,3 +207,5 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Z: Whisper hörte im Intro von „Skal“ ein „the“ bei 1,3 s. Zeile 1 galt damit von 1,3 bis 45,7 s, Clips 1 bis 4 bekamen Lippensync. `suno._zusammenhang` zählt nur die größte Wortgruppe ohne Pause über 6 s.
 - Z: Tester ohne Bild einer Figur bekam „Director maximum shot frames must be an integer of at least 1.“ (Maestro nimmt dann das Frames-Modell). Knopf bleibt grau, Hinweis „Noch nötig“, verständliche Meldung vom Server.
 - Offen: `nebenfigur_uebersetzen` dichtet Requisiten dazu („all hold axes or spears“), obwohl der Text keine nennt.
+- Z2: Rückmeldung des Pika-Flex-Testers (RTX 4070, 12 GB): 720p mit 12 bis 14 s läuft bei ihm. Deckel von 10,1 s für Pika Flex entfernt. Hauptproblem war `drehbuch.verteilen`: eine für den Clip zu lange Zeile übersprang alle Clips, der ganze Dialog landete im letzten. Behoben und mit Test abgesichert.
+- Auto-tune in Maestro 4.6.1 lernt laut Quelltext Speicheraufteilung (Transformer-Budget, Head-Splitting). Ein Einfluss auf die Director-Clip-Länge über Agent Access wurde nicht gefunden.

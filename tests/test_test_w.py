@@ -44,7 +44,7 @@ class ClipLaenge(unittest.TestCase):
         neu = maestro(p["dauer"], p["max_shot_frames"])[1]
         self.assertTrue(cliplaenge.passt(p, s, neu))
         self.assertEqual(0, (p["max_shot_frames"] - 124) % 17)
-        self.assertLessEqual(p["max_shot_frames"], 243)
+        self.assertLessEqual(p["max_shot_frames"], 345)
         self.assertEqual(92, p["dauer_wunsch"])
         self.assertRegex(" ".join(log), "Achtung|Note")
         return p
@@ -72,7 +72,23 @@ class ClipLaenge(unittest.TestCase):
         kontext, liste = maestro(30)
         log = []
         self.assertFalse(cliplaenge.anpassen(p, kontext, liste, s, 12, 64, log.append))
-        self.assertRegex(" ".join(log), "(höchstens|at most) 10.1 s")
+        self.assertRegex(" ".join(log), r"(höchstens|at most) 1\d\.\d s")
+
+    def test_dialog_landet_nicht_im_letzten_clip(self):
+        text = "1. Suse and Erna stand on the deck.\n" + "\n".join(f"{NAMEN[i % 2]}: {SATZ}." for i in range(4))
+        plan, warn = drehbuch.verteilen(drehbuch.zerlegen(text, NAMEN), cliplaenge.fenster(5, 124))
+        self.assertEqual([1, 1, 1, 1, 0], [len(plan[i]) for i in range(1, 6)])
+        self.assertTrue(warn)   # die Zeilen bleiben für 5,2 s zu lang
+
+    def test_lange_clips(self):
+        for beats in (True, False):
+            p, s = film(skript(), 92, beats, cliplaenge="lang")
+            kontext, liste = maestro(92)
+            self.assertTrue(cliplaenge.anpassen(p, kontext, liste, s, 12, 64, lambda t: None))
+            neu = maestro(p["dauer"], p["max_shot_frames"])[1]
+            self.assertTrue(cliplaenge.passt(p, s, neu))
+            self.assertLess(len(neu), 11)
+            self.assertGreater(p["max_shot_frames"], 210)
 
     def test_parameter_geht_an_maestro(self):
         import planung

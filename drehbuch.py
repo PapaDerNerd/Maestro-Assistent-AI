@@ -171,7 +171,9 @@ def verteilen(szenen: list[dict], fenster: list[dict]) -> tuple[dict[int, list[d
         i = 0
         for d in szene["dialoge"]:
             # naechster Clip dieser Szene, in dem noch Sprechzeit frei ist (85 % der Clip-Laenge)
-            while i < len(clips) - 1 and sprechdauer(plan[clips[i]] + [d]) > dauer[clips[i]] * 0.85:
+            # Test Z2: nur weiterrücken, wenn der Clip schon Dialog hat. Eine Zeile, die für jeden Clip zu lang war, übersprang sonst
+            # alle Clips, und der ganze Dialog landete im letzten (Testbericht 25.12.2026, 5,2-Sekunden-Clips).
+            while i < len(clips) - 1 and plan[clips[i]] and sprechdauer(plan[clips[i]] + [d]) > dauer[clips[i]] * 0.85:
                 i += 1
             plan[clips[i]].append(d)
     for nr, ds in plan.items():

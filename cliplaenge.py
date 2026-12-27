@@ -87,8 +87,6 @@ def obergrenze(projekt: dict, maestro: int, vram: float, ram: float) -> int:
     sek, _ = aufloesung._sekunden(projekt.get("aufloesung") or "", projekt.get("modell") or "", vram, ram)
     if not isinstance(sek, (int, float)):
         return maestro
-    if "flex" in (projekt.get("modell") or "").lower():
-        sek = min(sek, 10.1)    # Maestro hat Pika Flex nicht gemessen: nicht bis ans Ende gehen
     return min(MAX, max(maestro, raster(sek * FPS + 1)))
 
 
@@ -110,6 +108,17 @@ def berechnen(projekt: dict, struktur: list[dict], hoechstens: int, wunsch: floa
     return beste and (beste[1], beste[2])
 
 
+def lange(projekt: dict, struktur: list[dict], hoechstens: int, wunsch: float) -> tuple[int, int] | None:
+    """Möglichst wenige, möglichst lange Clips (Wunsch eines Testers: längere Einstellungen wirken ruhiger)."""
+    teile = bloecke(projekt, struktur)
+    summe = max(wunsch, sum(b["zeit"] for b in teile))
+    for n in range(max(1, math.ceil(summe * FPS / raster(hoechstens))), max(1, len(teile)) + 1):
+        for bilder in range(max(MIN, raster(summe * FPS / n + SCHRITT - 1)), raster(hoechstens) + 1, SCHRITT):
+            if max((_bedarf(b) for b in teile), default=0) <= bilder / FPS * 1.001 and passt(projekt, struktur, fenster(n, bilder)):
+                return n, bilder
+    return None
+
+
 def maestro_grenze(kontext: dict, liste: list[dict]) -> int:
     for ort in (kontext.get("execution_profile"), (kontext.get("timeline") or {}).get("director_timeline")):
         for k in ("effective_max_frames", "native_maximum_frames"):
@@ -120,8 +129,9 @@ def maestro_grenze(kontext: dict, liste: list[dict]) -> int:
 
 def anpassen(projekt: dict, kontext: dict, liste: list[dict], struktur: list[dict], vram: float, ram: float, melden) -> bool:
     """True: Clip- und Filmlänge wurden im Projekt neu gesetzt, der Kontext muss neu geholt werden."""
-    if (projekt.get("art") != "kurzfilm" or projekt.get("cliplaenge") == "maestro" or not any(s["dialoge"] for s in struktur)
-            or "h3" not in str(kontext.get("model_type") or projekt.get("modell") or "").lower() or passt(projekt, struktur, liste)):
+    lang = projekt.get("cliplaenge") == "lang"
+    if (projekt.get("art") != "kurzfilm" or projekt.get("cliplaenge") == "maestro" or not (lang and struktur or any(s["dialoge"] for s in struktur))
+            or "h3" not in str(kontext.get("model_type") or projekt.get("modell") or "").lower() or (not lang and passt(projekt, struktur, liste))):
         return False
     import aussen
     if aussen.start(projekt):   # Wechsel nach draußen erzwingt eigene Clips: Zuordnung bleibt bei Maestros Raster
@@ -129,14 +139,15 @@ def anpassen(projekt: dict, kontext: dict, liste: list[dict], struktur: list[dic
     grenze = maestro_grenze(kontext, liste)
     oben = obergrenze({**projekt, "modell": kontext.get("model_type") or projekt.get("modell")}, grenze, vram, ram)
     wunsch = float(projekt.get("dauer") or 30)
-    wahl = berechnen(projekt, struktur, grenze, wunsch) or (berechnen(projekt, struktur, oben, wunsch) if oben > grenze else None)
+    wahl = (lange(projekt, struktur, oben, wunsch) if lang else None) or berechnen(projekt, struktur, grenze, wunsch) or (
+        berechnen(projekt, struktur, oben, wunsch) if oben > grenze else None)
     if not wahl:
-        lang = max(bloecke(projekt, struktur), key=_bedarf)
-        if _bedarf(lang) > oben / FPS:
-            wer = f" ({lang['name']})" if lang["name"] else ""
-            melden(_msg(f"Szene {lang['szene']}{wer} braucht etwa {_bedarf(lang):.0f} s, ein Clip darf hier höchstens {oben / FPS:.1f} s lang "
+        zeile = max(bloecke(projekt, struktur), key=_bedarf)
+        if _bedarf(zeile) > oben / FPS:
+            wer = f" ({zeile['name']})" if zeile["name"] else ""
+            melden(_msg(f"Szene {zeile['szene']}{wer} braucht etwa {_bedarf(zeile):.0f} s, ein Clip darf hier höchstens {oben / FPS:.1f} s lang "
                         "sein. Bitte die Zeile auf zwei Zeilen aufteilen, kürzen oder eine kleinere Auflösung wählen.",
-                        f"Scene {lang['szene']}{wer} needs about {_bedarf(lang):.0f} s, but a clip can be at most {oben / FPS:.1f} s here. "
+                        f"Scene {zeile['szene']}{wer} needs about {_bedarf(zeile):.0f} s, but a clip can be at most {oben / FPS:.1f} s here. "
                         "Please split or shorten the line or choose a smaller resolution."))
         return False
     n, bilder = wahl
