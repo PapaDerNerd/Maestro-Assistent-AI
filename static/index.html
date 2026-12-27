@@ -506,7 +506,11 @@ body.lokalEasy .chatHelfer{display:none}
     <button class="knopf zweit" style="margin:0" id="oeffnenKnopf">📂 Öffnen</button>
     <button class="knopf zweit" style="margin:0" id="duplizieren">Projekt duplizieren</button>
     <button class="knopf zweit" style="margin:0" id="neuKnopf">✚ Neu</button>
+    <button class="knopf zweit" style="margin:0" id="projektWeg">🗑 Löschen</button>
+    <button class="knopf zweit" style="margin:0" id="korbKnopf" hidden aria-expanded="false" aria-controls="korbListe"></button>
     <span class="hinweis">Speichern geht jederzeit unten in der Leiste (oder Strg+S).</span>
+    <div id="korbInfo" role="status" aria-live="polite" style="flex-basis:100%" hidden></div>
+    <div id="korbListe" style="flex-basis:100%" hidden></div>
   </div>
   <div class="layout2">
   <div class="hauptspalte">
@@ -2602,10 +2606,60 @@ $('oeffnenKnopf').onclick = async () => {
 };
 $('neuKnopf').onclick = async () => {
   if (!confirm('Formular leeren und ein neues Projekt beginnen? (Gespeicherte Projekte bleiben erhalten.)')) return;
+  await formularLeeren();
+};
+async function formularLeeren(){
   await formularSetzen({art: projektArt(), song:'', dauer:30, name:'', briefing:'', stil:'', liedtext:'', style:'', gesang:'', szenen:'', erfinden:false,
     tk_vorspann:'', tk_vorspann_unter:'', tk_abspann:'', tk_abspann_unter:'', tk_stil:'classic', tk_hintergrund:'#000000', tk_textfarbe:'#ffffff', tk_dauer:3, besetzung:{}, selfRefiner: !!window.SR_STANDARD});
   $('eingabenListe').value = ''; $('speicherInfo').textContent = 'Neues Projekt.';
+}
+// 2.4.0: Projekt löschen. Es wandert in den Papierkorb und lässt sich zurückholen.
+const ordnerName = s => (s || '').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60);
+function korbMeldung(text, id){
+  const box = $('korbInfo'); box.replaceChildren(document.createTextNode(text + ' ')); box.hidden = !text;
+  if (id) { const b = document.createElement('button'); b.className = 'knopf zweit klein'; b.textContent = uiText('↩ Rückgängig','↩ Undo'); b.onclick = () => korbHolen(id); box.append(b); }
+}
+async function korbLaden(){
+  const l = await api('/api/papierkorb').catch(() => []), k = $('korbKnopf'), box = $('korbListe');
+  k.hidden = !l.length; k.textContent = uiText('Papierkorb','Trash') + ' (' + l.length + ')';
+  if (!l.length) { box.hidden = true; k.setAttribute('aria-expanded','false'); }
+  box.replaceChildren(...l.map(e => {
+    const z = document.createElement('div'); z.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0';
+    const n = document.createElement('span'); n.textContent = e.name + ' · ' + uiText('gelöscht ','deleted ') + new Date(e.zeit * 1000).toLocaleString(SPR.aktiv === 'en' ? 'en-GB' : 'de-DE', {dateStyle:'short', timeStyle:'short'});
+    const b = document.createElement('button'); b.className = 'knopf zweit klein'; b.textContent = uiText('↩ Zurückholen','↩ Restore'); b.onclick = () => korbHolen(e.id);
+    z.append(n, b); return z; }));
+  if (l.length) { const b = document.createElement('button'); b.className = 'knopf zweit klein'; b.textContent = uiText('Papierkorb endgültig leeren','Empty trash permanently'); b.onclick = korbLeeren; box.append(b); }
+}
+async function korbHolen(id){
+  try { const r = await api('/api/projekt_zurueckholen', {id}); await eingabenListe(r.name); await projekteLaden(); kulQuellen();
+    korbMeldung(uiText('„' + r.name + '“ ist wieder da. Zum Weiterarbeiten auf „Öffnen“ klicken.','“' + r.name + '” is back. Click “Open” to continue.')); }
+  catch(e) { korbMeldung('❌ ' + e.message); }
+  korbLaden();
+}
+async function korbLeeren(){
+  const n = $('korbListe').children.length - 1;
+  if (!confirm(uiText('Papierkorb mit ' + n + (n === 1 ? ' Projekt' : ' Projekten') + ' endgültig leeren? Das lässt sich nicht rückgängig machen.','Permanently empty the trash with ' + n + (n === 1 ? ' project' : ' projects') + '? This cannot be undone.'))) return;
+  try { await api('/api/papierkorb_leeren', {bestaetigt:true}); korbMeldung(uiText('Der Papierkorb ist leer.','The trash is empty.')); } catch(e) { korbMeldung('❌ ' + e.message); }
+  korbLaden();
+}
+$('korbKnopf').onclick = () => { const box = $('korbListe'); box.hidden = !box.hidden; $('korbKnopf').setAttribute('aria-expanded', String(!box.hidden)); };
+$('projektWeg').onclick = async () => {
+  const n = $('eingabenListe').value;
+  if (!n) return korbMeldung(uiText('Bitte zuerst ein Projekt in der Liste wählen.','Please choose a project in the list first.'));
+  const offen = ordnerName($('name').value) === n;
+  if (!confirm(uiText('Projekt „' + n + '“ wirklich löschen?\n\nEs kommt in den Papierkorb und lässt sich zurückholen. Fertige Videos, Bilder und Songs bleiben erhalten.' + (offen ? '\n\nDas Projekt ist gerade geöffnet. Das Formular wird geleert, nicht gespeicherte Änderungen gehen verloren.' : ''),
+    'Really delete the project “' + n + '”?\n\nIt moves to the trash and can be restored. Finished videos, images and songs are kept.' + (offen ? '\n\nThis project is open. The form will be cleared and unsaved changes are lost.' : '')))) return;
+  $('projektWeg').disabled = true;
+  try {
+    const r = await api('/api/projekt_loeschen', {name:n, bestaetigt:true});
+    if (offen || r.offen) await formularLeeren();
+    await eingabenListe(offen || r.offen ? '' : ordnerName($('name').value)); await projekteLaden(); kulQuellen(); if (r.offen) await standHolen();
+    $('speicherInfo').textContent = '';
+    korbMeldung(uiText('„' + n + '“ liegt jetzt im Papierkorb.','“' + n + '” is now in the trash.'), r.id);
+  } catch(e) { korbMeldung('❌ ' + e.message); }
+  $('projektWeg').disabled = false; korbLaden();
 };
+setTimeout(korbLaden, 1500);
 
 // --- Plan
 // --- Briefing-Vorschlag aus dem Songtext (Ollama / Claude / Gemini)

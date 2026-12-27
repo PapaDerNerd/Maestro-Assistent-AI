@@ -1034,3 +1034,8 @@ die erste gute Einstellung läuft bis zum nächsten Schnitt etwas langsamer	the 
 Der Schnitt mit gefüllten Anfängen hat nicht geklappt. Ich versuche es noch einmal mit Standbildern …	Cutting with filled clip starts did not work. Trying again with still frames …
 „{}“ klebt an einer Figur. Trag es bei ihr unter Aussehen ein, dann ist es in jedem Clip zu sehen.	{} sticks to a character. Add it to that character's look so it appears in every clip.
  – steht an anderer Stelle im Clip. Reihenfolge oder Sprechzeile prüfen.	 – appears elsewhere in the clip. Check the order or the spoken line.
+Löschen nur nach Bestätigung.	Deleting needs your confirmation.
+An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder zuerst abbrechen.	A task or render is still running for this project. Please wait or cancel it first.
+Projekt nicht im Papierkorb gefunden.	Project not found in the trash.
+Es gibt schon ein Projekt „{}“. Bitte zuerst das vorhandene löschen.	A project named {} already exists. Please delete that one first.
+Das Projekt ist gerade in Benutzung, zum Beispiel im Explorer geöffnet. Bitte schließen und noch einmal versuchen.	The project is in use, for example open in Explorer. Please close it and try again.

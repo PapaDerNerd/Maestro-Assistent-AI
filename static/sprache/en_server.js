@@ -632,7 +632,11 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Diese Stelle gibt es nicht mehr.": "This passage no longer exists.",
 "die Lücke wird mit Bewegung aus derselben Einstellung gefüllt": "the gap is filled with movement from the same shot",
 "die erste gute Einstellung läuft bis zum nächsten Schnitt etwas langsamer": "the first good shot runs slightly slower up to the next cut",
-"Der Schnitt mit gefüllten Anfängen hat nicht geklappt. Ich versuche es noch einmal mit Standbildern …": "Cutting with filled clip starts did not work. Trying again with still frames …"
+"Der Schnitt mit gefüllten Anfängen hat nicht geklappt. Ich versuche es noch einmal mit Standbildern …": "Cutting with filled clip starts did not work. Trying again with still frames …",
+"Löschen nur nach Bestätigung.": "Deleting needs your confirmation.",
+"An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder zuerst abbrechen.": "A task or render is still running for this project. Please wait or cancel it first.",
+"Projekt nicht im Papierkorb gefunden.": "Project not found in the trash.",
+"Das Projekt ist gerade in Benutzung, zum Beispiel im Explorer geöffnet. Bitte schließen und noch einmal versuchen.": "The project is in use, for example open in Explorer. Please close it and try again."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -1026,6 +1030,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?)\\) – Maestro kann die Figur dann nicht ihrem Referenzbild zuordnen\\.",
 "$1) – Maestro then cannot match the character to its reference image."
+],
+[
+"Es gibt schon ein Projekt „(.+?)“\\. Bitte zuerst das vorhandene löschen\\.",
+"A project named $1 already exists. Please delete that one first."
 ],
 [
 "unbekannt \\((.+?) Frames\\); wird nach dem ersten fertigen Render gelernt",

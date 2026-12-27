@@ -113,6 +113,9 @@ def get(h, url):
         return h._json(planer.eingaben_liste())
     if url.path == "/api/projekte":
         return h._json(planer.projekte_liste())
+    if url.path == "/api/papierkorb":
+        import papierkorb
+        return h._json(papierkorb.liste())
     return NICHT
 
 
@@ -701,6 +704,27 @@ def post(h, url, body):
     if url.path == "/api/eingaben_speichern":
         daten = body.get("daten") or {}
         return h._json({"ok": True, "name": planer.eingaben_speichern(body.get("name") or daten.get("name", ""), daten)})
+    if url.path in ("/api/projekt_loeschen", "/api/papierkorb_leeren", "/api/projekt_zurueckholen"):
+        import papierkorb, sprache
+        if url.path != "/api/projekt_zurueckholen" and body.get("bestaetigt") is not True:
+            return h._json({"fehler": "Löschen nur nach Bestätigung."}, 400)
+        try:
+            if url.path == "/api/papierkorb_leeren":
+                return h._json({"ok": True, "anzahl": papierkorb.leeren()})
+            if url.path == "/api/projekt_zurueckholen":
+                return h._json({"ok": True, **papierkorb.zurueckholen(str(body.get("id") or ""))})
+            offen = bool(AKTUELL.get("name")) and planer.sicherer_name(AKTUELL["name"]) == body.get("name")
+            if offen and (ARBEIT.locked() or _projekt_rendert() or render.TEST.get("status") == "rendert"
+                          or (AKTUELL.get("kette") or {}).get("status") == "laeuft"):
+                return h._json({"fehler": "A task or render is still running for this project. Please wait or cancel it first." if sprache.englisch() else
+                                "An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder zuerst abbrechen."}, 409)
+            erg = papierkorb.loeschen(str(body.get("name") or ""))
+        except ValueError as e:
+            return h._json({"fehler": str(e)}, 400)
+        if offen:
+            AKTUELL.clear()
+            render.TEST.clear()
+        return h._json({"ok": True, "offen": offen, **erg})
     if url.path == "/api/eingaben_laden":
         name = body.get("name", "")
         return h._json({"eingaben": planer.eingaben_laden(name), "projekt": planer.projekt_laden(name)})

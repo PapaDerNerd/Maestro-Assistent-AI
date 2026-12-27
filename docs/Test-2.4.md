@@ -282,3 +282,9 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Gefunden und behoben: Jeder Plan aus 2.3.1 galt als „geändert“, weil sechs neue Felder fehlten. Duplizieren, Prüfen und Freigabe waren gesperrt (`NEUE_FELDER` in `index.html` und `planung.py`).
 - Rückweg: Sicherung über den Ordner entpackt, 2.3.1 läuft wieder, Projekte gleich.
 - Nicht geprüft: START.bat auf Windows nach dem Update und der Download direkt von GitHub (geht erst mit dem Release).
+
+## Test Z12: Projekt löschen (27.12.2026)
+
+- Wunsch des Nutzers. `papierkorb.py` verschiebt den Projektordner nach `daten/papierkorb` (Umbenennen, also ganz oder gar nicht). Updates fassen `daten` nicht an, Sicherungen enthalten es.
+- Läuft am geöffneten Projekt eine Aufgabe oder ein Render, wird nicht gelöscht. Ist das Projekt offen, wird das Formular geleert, sonst legte Strg+S es sofort wieder an.
+- Der Papierkorb wird nie von selbst geleert.

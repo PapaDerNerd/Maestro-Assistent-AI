@@ -62,6 +62,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Gegenstände, die nur daliegen, behalten Namen und Platz in jedem Clip. Tische und Theken gelten nicht mehr als beweglich. Weniger falsche gelbe Hinweise beim Sitzen auf dem Tisch.
 - Testbericht zur Piratenfolge: Körperteile sind keine Gegenstände, Richtung der Plätze wählbar, gehaltene Gegenstände behalten ihr Aussehen, Blickziel beim Sprechen, „Nahtlos“ mit Pika Flex über H3 Fused.
 - Antwortet Ollama bei der Regie auf Deutsch, wird übersetzt statt weggelassen.
+- Projekte löschen mit Rückfrage und Papierkorb.
 
 ## 2.3.1 (23.12.2026)
 
