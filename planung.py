@@ -110,6 +110,8 @@ def kontext_holen(projekt: dict, _neuversuch: bool = False) -> dict:
     if vorgabe := baukasten.anweisung(projekt):
         body["brief"] += "\n\n" + vorgabe
     body["params"] = {"seamless": False}
+    if kurzfilm and projekt.get("max_shot_frames"):   # Test W: Clip-Länge passend zum Dialog (cliplaenge.py)
+        body["params"]["director_max_shot_frames"] = int(projekt["max_shot_frames"])
     if projekt.get("self_refiner"):
         # Maestro 4.3: optionaler Self Refiner fuer H3 Fused Frames/References (Director-Parameter)
         body["params"]["video_self_refiner"] = 1
@@ -566,8 +568,18 @@ def plan_erstellen(eingabe: dict) -> None:
         except RuntimeError as e:
             raise MaestroFehler(str(e)) from e
         melden("Maestro bekommt nur die gewählten Abschnitte als Song.")
+    projekt.pop("max_shot_frames", None)
     kontext = kontext_holen(projekt)
     fenster = planer.fenster_aus_kontext(kontext)
+    if projekt.get("art") == "kurzfilm":
+        import cliplaenge
+        if projekt.get("beats"):
+            import handlung
+            handlung.pruefen(projekt)
+        if cliplaenge.anpassen(projekt, kontext, fenster, drehbuch.zerlegen(projekt.get("szenen", ""), planer.namen(projekt)),
+                               float(CONFIG.get("vram_gb") or 8), float(CONFIG.get("ram_gb") or 32), melden):
+            kontext = kontext_holen(projekt)
+            fenster = planer.fenster_aus_kontext(kontext)
     projekt.update(context_id=kontext["context_id"], fenster=fenster, modell=kontext.get("model_type", projekt.get("modell")),
                    _kontext=kontext)
     melden(f"Maestro schlaegt {len(fenster)} Shots vor. Modell: {kontext.get('model_type')}")

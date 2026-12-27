@@ -479,7 +479,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Handlung und englische Bewegung prüfen.": "Check action and English movement.",
 "Handlungen und Clipzuordnung prüfen.": "Check actions and clip assignment.",
 "Ungültige oder doppelte ID.": "Invalid or duplicate ID.",
-"Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.": "More clips than beats. Split scenes or shorten the film.",
 "Bestätigte Handlungen erfordern den vollständigen Clip.": "Confirmed actions require the full clip.",
 "Ollama hat die Ausgabe am Tokenlimit abgeschnitten.": "Ollama output truncated.",
 "Ungültiges JSON von Ollama.": "Invalid JSON from Ollama.",

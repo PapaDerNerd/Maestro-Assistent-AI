@@ -191,3 +191,12 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Neu: `licht.py`. Regel für Konzept, Prompts, KI-Brücke und Briefing, danach `streichen` vor dem Render und Warnung `showlicht`. Automatisch erlaubt, wenn Briefing, Drehbuch oder Ort solche Lichter nennen, und beim Bühnenauftritt.
 - `personen_ersetzen` änderte gesungene Zeilen („roaring crowd“ → „roaring Viking Crew“). Zitate sind jetzt geschützt.
 - Offen: Wirkung mit echtem Ollama und im Render nicht geprüft.
+
+## Test W: 5,2-Sekunden-Clips bei Kurzfilmen (27.12.2026)
+
+- Quelle: Bericht eines Testers (Fassungen O und S, Pika Flex, 9:16). Zwei Folgen ließen sich nicht planen: „Mehr Clips als Dialogtakte“ oder überfüllte Clips.
+- Ursache in Maestro 4.6.1: Pika Flex ist von den gemessenen Empfehlungen ausgenommen (`h3_duration_recommendations_enabled`). Es gilt die strengere Tabelle nach Pixeln und VRAM (`_H3_PRUNED_WINDOW_MEMORY_POLICY`). Mit Maestros Funktionen nachgerechnet: 832x480 ab 12 GB bis 14,4 s, 704x1280 bei 8 und 12 GB nur 5,2 s, 768x1344 bei 12 und 16 GB nur 5,2 s.
+- Gegenprobe mit den Zahlen aus dem Bericht: 25 s → 12,96 + 12,25 s, 60 s → 12 Clips, 92 s → 18 Clips.
+- Studio-Dauer und Benchmark haben keinen Einfluss. Zuständig ist im Director die Begrenzung je Modell; über Agent Access heißt sie `director_max_shot_frames` und wird nicht aus der Oberfläche übernommen.
+- Neu: `cliplaenge.py`. Passt der erste Plan, ändert sich nichts. Sonst berechnet es Clip- und Filmlänge aus dem Dialog, zuerst innerhalb von Maestros Grenze, danach bis zur Empfehlung für die Karte (Pika Flex höchstens 10,1 s) mit Warnung.
+- Offen: echter Render mit dem Parameter, und die Auflösung und Grafikkarte des Testers.

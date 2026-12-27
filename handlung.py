@@ -252,8 +252,13 @@ def verteilen(p, szenen, fenster):
             kosten=sum(reserve(a) for a in aktionen)
             gruppen.append((nr,j,d,max(.5,kosten+(drehbuch.sprechdauer([d]) if d else 0))))
     if len(gruppen)<len(fenster):
-        raise ValueError(msg("Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.",
-                             "More clips than beats. Split scenes or shorten the film."))
+        dauer=planer._clip_dauer(fenster[0])
+        raise ValueError(msg(f"Maestro liefert {len(fenster)} Clips zu etwa {dauer:.1f} s, das Drehbuch hat aber nur {len(gruppen)} Dialogtakte. "
+                             "Abhilfe: „Clip-Länge: Passend zum Dialog“ wählen, eine kleinere Auflösung nehmen (Maestro erlaubt dann längere Clips) "
+                             "oder Szenen aufteilen.",
+                             f"Maestro provides {len(fenster)} clips of about {dauer:.1f} s, but the script only has {len(gruppen)} beats. "
+                             "Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) "
+                             "or split scenes."))
     import aussen
     grenze=aussen.start(p)
     if grenze and len(fenster)<2:

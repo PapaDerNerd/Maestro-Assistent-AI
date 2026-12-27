@@ -729,3 +729,7 @@ Automatisch: nur wenn Ort oder Briefing sie nennen	Automatic: only if place or b
 Nie: nur Licht, das zum Ort passt	Never: only light that belongs to the place
 Erlaubt	Allowed
 Antwortet Maestro während des Renderns kurz nicht, bleibt der Film im Assistenten verbunden. Bisher galt er nach einem einzigen Aussetzer als „fertig (frühere Maestro-Verbindung)“, obwohl er noch lief.	If Maestro briefly does not respond while rendering, the film stays connected in the assistant. Until now a single dropout marked it as “finished (earlier Maestro connection)” although it was still running.
+Kurzfilm mit Dialog: Der Assistent stimmt Clip-Länge und Filmlänge auf den gesprochenen Text ab. Vorher lieferte Maestro bei manchen Modellen und Bildgrößen nur Clips von 5,2 Sekunden, und die Planung brach mit „Mehr Clips als Dialogtakte“ ab. Abschaltbar unter „Clip-Länge“.	Short film with dialogue: the assistant now matches clip length and film length to the spoken text. Before, Maestro returned only 5.2 second clips for some models and image sizes, and planning stopped with “More clips than beats”. Can be switched off under “Clip length”.
+🎬 Clip-Länge	🎬 Clip length
+Passend zum Dialog (Filmlänge wird angeglichen)	Match the dialogue (film length is adjusted)
+Maestro entscheidet, Filmlänge bleibt fest	Maestro decides, film length stays fixed

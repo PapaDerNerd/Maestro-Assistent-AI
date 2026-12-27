@@ -540,7 +540,9 @@ body.lokalEasy .chatHelfer{display:none}
       <div class="nur-musik" id="feldSong"><label>Song (aus deinem Medienordner)</label><div style="display:flex;gap:8px;align-items:center"><select id="song" style="flex:1"></select><button class="knopf zweit" style="margin:0;white-space:nowrap" id="songImport" title="Song in den Medienordner (Unterordner „Import“) kopieren">📥 Song importieren</button></div></div>
       <div class="nur-film" id="feldDauer"><label>Länge des Films (Sekunden, 5 bis 300)</label>
         <div style="display:flex;gap:6px"><input id="dauer" type="number" min="5" max="300" step="1" value="30">
-        <select id="dauerVorlage" style="width:auto"><option value="">Vorlage</option><option>15</option><option>30</option><option>60</option><option>90</option><option>120</option><option>180</option></select></div></div>
+        <select id="dauerVorlage" style="width:auto"><option value="">Vorlage</option><option>15</option><option>30</option><option>60</option><option>90</option><option>120</option><option>180</option></select></div>
+        <label for="cliplaenge">🎬 Clip-Länge</label>
+        <select id="cliplaenge"><option value="auto">Passend zum Dialog (Filmlänge wird angeglichen)</option><option value="maestro">Maestro entscheidet, Filmlänge bleibt fest</option></select></div>
 
     </div>
     <div class="nur-musik">
@@ -2354,7 +2356,7 @@ $('abschnittKnopf').onclick = async () => {
 $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); abschnitteZeigen(); $('abschnittInfo').textContent = ''; });
 
 // --- Projekt speichern / öffnen
-const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner','licht','videoart','buehne_instrument','buehne_gaeste','buehne_details',
+const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner','licht','cliplaenge','videoart','buehne_instrument','buehne_gaeste','buehne_details',
   'tk_vorspann','tk_vorspann_unter','tk_abspann','tk_abspann_unter','tk_stil','tk_hintergrund','tk_textfarbe','tk_dauer'];
 // Der Entwurf gehört zum Formular, auch wenn noch kein Maestro-Projekt existiert.
 const kulFelder = {ortsplan:['ding','lage'], gegenstaende:['name','aussehen','lage','haltung']};
@@ -2500,6 +2502,7 @@ async function formularSetzen(d){
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
     if (el.type === 'checkbox') el.checked = !!d[f]; else el.value = d[f]; });
   if (!d.licht) $('licht').value = 'auto';
+  if (!d.cliplaenge) $('cliplaenge').value = 'auto';
   if (!d.videoart) $('videoart').value = 'geschichte';   // ältere Projekte
   if (!d.buehne_gaeste) $('buehne_gaeste').value = 'unscharf';
   if (d.buehne_instrument === undefined) $('buehne_instrument').value = '';
@@ -2520,7 +2523,7 @@ async function formularSetzen(d){
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','licht','videoart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','licht','cliplaenge','videoart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
@@ -2892,7 +2895,7 @@ $('planKnopf').onclick = async () => {
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
-    Object.assign(daten, {...beatDaten(),requisit_namen:Object.fromEntries(Object.entries(beatProps||{}).filter(([,en])=>en)),dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
+    Object.assign(daten, {...beatDaten(),requisit_namen:Object.fromEntries(Object.entries(beatProps||{}).filter(([,en])=>en)),dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, cliplaenge:$('cliplaenge').value, szenen:$('szenen').value});
     if (!daten.briefing.trim() && !daten.szenen.trim()) { $('fehler').textContent = 'Bitte Story oder Szenen beschreiben.'; return; }
   } else {
     Object.assign(daten, {song:$('song').value, name:$('name').value || name($('song').value).replace(/\.[^.]+$/,''),

@@ -803,7 +803,6 @@ Handlungen und Clipzuordnung prüfen.	Check actions and clip assignment.
 Ungültige oder doppelte ID.	Invalid or duplicate ID.
 Voraussetzung {} fehlt, ist optional oder kommt zu spät.	Prerequisite {} missing, optional or too late.
  – fehlt, geändert oder verschoben.	 – missing, changed or moved.
-Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.	More clips than beats. Split scenes or shorten the film.
 Bestätigte Handlungen erfordern den vollständigen Clip.	Confirmed actions require the full clip.
 Szene {} fehlt oder ist doppelt.	Scene {} missing or duplicated.
 Ollama hat die Ausgabe am Tokenlimit abgeschnitten.	Ollama output truncated.

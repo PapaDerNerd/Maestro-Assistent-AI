@@ -209,6 +209,8 @@ def einzelclip(haupt: dict, idx: int, dauer: float, aufl: str, refiner: bool, oh
     test = {"art": "kurzfilm", "briefing": haupt.get("briefing") or "", "szenen": haupt.get("szenen") or "",
             "bilder": haupt.get("bilder") or [], "modell": haupt.get("modell") or "", "aufloesung": aufl,
             "dauer": dauer, "format": haupt.get("format", "16:9"), "self_refiner": refiner, "seed": None}
+    if haupt.get("max_shot_frames"):   # Test W: sonst teilt Maestro einen langen Dialogclip im Testlauf auf
+        test["max_shot_frames"] = haupt["max_shot_frames"]
     if haupt.get("baukasten"):
         test["baukasten"] = haupt["baukasten"]
     test["gegenstaende"] = steckbrief.gegenstaende(haupt)   # ihre Bilder sind Referenzen wie im ganzen Film
