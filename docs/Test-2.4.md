@@ -265,3 +265,10 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - `nahtlos.modell_fuer`: Rückfall auf `minimax_h3_fused_turbo`. Mit Pika Flex noch nicht gerendert.
 - Nicht nachgestellt: B3, B4 und B14 rot, obwohl sie wörtlich im Prompt stehen. Vergleich ignoriert jetzt Artikel und „single“, die Meldung unterscheidet „fehlt“ und „an anderer Stelle“. Projektdatei angefragt. Auch „the bushe“ ist nicht nachgestellt, wird im Ortsplan aber korrigiert.
 - Ortsbild „Piratenschiff“ bestimmt die Szene in jedem Clip. Für die Insel braucht der Tester ein Inselbild.
+
+## Test Z10: Regie auf Deutsch (27.12.2026)
+
+- Z8 mit echtem Ollama: Das ursprüngliche Donut-Drehbuch (Holztisch, Streusel an der Schnauze) ging ohne Handkorrektur durch, Maestro nahm den Plan an.
+- Es fehlten Bernds Zeigen und die Streusel. Protokoll zeigte die Ursache: qwen3:8b lieferte `vor` auf Deutsch, vermutlich wegen `language: German`.
+- Neue Regel mit Beispiel, Feld heißt jetzt `hint_language`. Direkt an qwen3:8b geprüft, 5 Szenen: 4 englisch, 1 deutsch. Dafür `dynamik.englisch_machen`. `ohne_platz` streicht reine Standortangaben.
+- Hinweis auf Anhaftendes kommt aus dem Drehbuch, nicht mehr aus der Ollama-Antwort.

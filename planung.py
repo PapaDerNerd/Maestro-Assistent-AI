@@ -670,6 +670,7 @@ def konzept_entwerfen(projekt: dict) -> None:
         except (ValueError, KeyError, OllamaFehler) as e:
             melden(("Check actions manually: " if sprache.englisch() else "Handlungen manuell prüfen: ")+str(e))
             projekt["dynamik"]=dynamik.lesen(projekt,{})
+        dialogplan.anhaftend(projekt)
         planer.projekt_speichern(projekt)
         return
     import buehne

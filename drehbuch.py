@@ -560,4 +560,8 @@ after first line (nach), kamera (empty for stationary dialogue, otherwise option
 gast (true only for another person present), hinweis (short review note in UI language).
 For silent rows put actions in vor. Keep the written order. Only add visible movements missing from
 fixed actions. Never duplicate fixed prop changes, speech, staging or technical instructions.
-Describe visible physical motion: actor, moving body part, direction, target and visible result. Never return numeric placeholders. Use exact cast and prop names. Empty strings for unnecessary fields. No tags, quotes or time codes."""
+Describe visible physical motion: actor, moving body part, direction, target and visible result. Never return numeric placeholders. Use exact cast and prop names. Empty strings for unnecessary fields. No tags, quotes or time codes.
+vor and nach are always English, also when the script is German. Translate only the movements written in szene, literally,
+one short sentence per movement starting with the character name. Never add poses, gestures or objects the script does not mention.
+Leave out where someone stands or sits. nach stays empty unless szene describes a movement that happens after speaking.
+Example: "Tom steht am Fenster und winkt Anna zu. Anna sitzt da und lacht." gives vor "Tom waves at Anna. Anna laughs." and nach ""."""

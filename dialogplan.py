@@ -293,12 +293,23 @@ def belegt(p,de):
                 and de.lower() not in requisiten.ORTE and re.search(r"\b"+re.escape(de)+r"\b",kontinuitaet.quelle(p)))
 
 
+def anhaftend(p):
+    """Test Z10: „Streusel kleben an seiner Schnauze“ gehört ins Aussehen. Aus dem Drehbuch gelesen, auch wenn Ollama es nicht nennt."""
+    for z in (p.get("dynamik") or {}).get("regie",[]):
+        for m in requisiten.HAFTET.finditer(z["szene"]):
+            wort=re.findall(r"[A-Z\u00c4\u00d6\u00dc][\w-]+",re.split(r"[.!?;,]",z["szene"][:m.start()])[-1])
+            if wort and wort[-1] not in figuren(p):
+                z["hinweis"]=(z["hinweis"]+" "+(f"{wort[-1]} sticks to a character. Add it to that character's look so it appears in every clip."
+                    if sprache.englisch() else f"„{wort[-1]}“ klebt an einer Figur. Trag es bei ihr unter Aussehen ein, dann ist es in jedem Clip zu sehen.")).strip()
+
+
 def entwurf(p,antwort):
     if not isinstance(antwort,dict) or not all(isinstance(antwort.get(k),list) for k in ("requisiten","positionen")):
         raise ValueError("Expected requisiten and positionen." if sprache.englisch() else "Im JSON fehlen requisiten oder positionen.")
     import dynamik
     p["dynamik"]=dynamik.lesen(p,antwort) if "regie" in antwort else {}
     liste=namen(p)
+    anhaftend(p)
     for x in antwort["requisiten"]:
         if not isinstance(x,dict) or not isinstance(x.get("en"),str):
             continue
@@ -307,12 +318,6 @@ def entwurf(p,antwort):
         if not englisch(en):
             continue
         de=x.get("de")
-        if isinstance(de,str) and de not in liste and requisiten.haftend(kontinuitaet.quelle(p),de):
-            for z in (p["dynamik"] or {}).get("regie",[]):
-                if requisiten.haftend(z["szene"],de):
-                    z["hinweis"]=(z["hinweis"]+" "+(f"{de} sticks to a character. Add it to that character's look so it appears in every clip."
-                        if sprache.englisch() else f"„{de}“ klebt an einer Figur. Trag es bei ihr unter Aussehen ein, dann ist es in jedem Clip zu sehen.")).strip()
-            continue
         if isinstance(de,str) and not liste.get(de) and (de in liste or belegt(p,de)):
             # Gefäß statt Getränk. Nur neue Übersetzungen, keine Nutzerwerte.
             if de.casefold().endswith("becher") and re.search(r"\b(?:wine)?glass$",en,re.I):
