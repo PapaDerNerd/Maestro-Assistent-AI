@@ -1818,19 +1818,27 @@ function modelleFuellen(defaults){
   suche(defaults);
   const sel = $('modell'); const alt = sel.value;
   sel.innerHTML = '<option value="">Maestro-Standard</option>' + [...gefunden].map(x => { const [id, n] = x.split('|'); return `<option value="${esc(id)}">${esc(n || id)}</option>`; }).join('');
-  sel.value = alt;
+  wertBehalten('modell', alt);
 }
 
 // --- Auflösungen mit VRAM-Ampel
 const PUNKT = {gruen:'🟢', gelb:'🟡', rot:'🔴'};
 let AUFL = [];
+// Ein gespeicherter Wert, den die Liste gerade nicht kennt, bleibt erhalten statt still zu verschwinden.
+function wertBehalten(id, wert){
+  const el = $(id); if (!wert) { el.value = ''; return; }
+  if (![...el.options].some(o => o.value === wert)) el.add(new Option(wert, wert));
+  el.value = wert;
+}
 async function aufloesungenLaden(){
-  const alt = $('aufloesung').value;
+  const alt = $('aufloesung').value, bereit = $('aufloesung').options.length > 0;
+  const stufe = AUFL.find(a => a.wert === alt)?.stufe;
   AUFL = await api(`/api/aufloesungen?format=${encodeURIComponent($('format').value)}&modell=${encodeURIComponent($('modell').value)}`);
   $('aufloesung').innerHTML = '<option value="">Automatisch (Maestro entscheidet)</option>' +
     AUFL.map(a => `<option value="${a.wert}">${PUNKT[a.ampel]} ${a.wert} · ${a.stufe}</option>`).join('');
   const empfohlen = AUFL.filter(a => a.ampel === 'gruen').pop();
-  $('aufloesung').value = AUFL.some(a => a.wert === alt) ? alt : (empfohlen ? empfohlen.wert : '');
+  const gleich = AUFL.find(a => a.wert === alt) || AUFL.find(a => a.stufe === stufe);   // Formatwechsel: gleiche Stufe behalten
+  $('aufloesung').value = bereit && !alt ? '' : (gleich || empfohlen)?.wert || '';
   aufAmpelZeigen();
 }
 function aufAmpelZeigen(){
@@ -2503,6 +2511,7 @@ async function formularSetzen(d){
   if (art) { art.checked = true; artUmschalten(); }
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
     if (el.type === 'checkbox') el.checked = !!d[f]; else el.value = d[f]; });
+  if (d.modell !== undefined) wertBehalten('modell', d.modell);   // Modelle stehen erst nach dem Verbinden in der Liste
   if (!d.licht) $('licht').value = 'auto';
   if (!d.cliplaenge) $('cliplaenge').value = 'auto';
   if (!d.videoart) $('videoart').value = 'geschichte';   // ältere Projekte
@@ -2512,7 +2521,7 @@ async function formularSetzen(d){
   artUmschalten();
   beatLaden(d);
   await aufloesungenLaden();
-  if (d.aufloesung) $('aufloesung').value = d.aufloesung;
+  if (d.aufloesung !== undefined && d.aufloesung !== null) { wertBehalten('aufloesung', d.aufloesung); aufAmpelZeigen(); }
   GEWAEHLT = {}; Object.entries(d.besetzung || {}).forEach(([p, g]) => GEWAEHLT[p] = {...g});
   kulLaden(d);
   ABSCHNITTE = d.abschnitte || []; AUSWAHL = new Set(d.auswahl || []); abschnitteZeigen();
