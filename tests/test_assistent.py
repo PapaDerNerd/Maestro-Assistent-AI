@@ -1927,7 +1927,7 @@ class SeitenUndTischTest(unittest.TestCase):
         b = anfang.bewerten(bilder)
         self.assertEqual((b["art"], b["bis"]), ("studio", 2.5))
         self.assertIsNone(anfang.bewerten([ort] * 51))
-        self.assertIn("if(lt(T", anfang.filter_text({**b, "schnitt_danach": 8.0}))
+        self.assertIn("minterpolate", anfang.filter_text({**b, "schnitt_danach": 8.0}))
         self.assertIn("tpad", anfang.filter_text({**b, "schnitt_danach": 3.5}))   # zu langsam -> Standbild
         self.assertIn("tpad", anfang.filter_text(b))
 

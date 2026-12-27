@@ -289,7 +289,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Mehrere Figuren und Bewegung, aber nirgends steht, wer links und wer rechts im Bild ist – H3 vertauscht dann gern die Seiten zwischen Clips. Z. B. „Viktor on the left side of the frame, Raven on the right“, auch im „Final state“.": "Several characters and movement, but nowhere does it say who is on the left and who on the right of the frame – H3 then likes to swap sides between clips. E.g. “Viktor on the left side of the frame, Raven on the right”, also in the “Final state”.",
 "Figuren sitzen am Tisch ohne Angabe, wo ihr Körper endet – H3 lässt Beine oder Oberkörper dann gern durch die Tischplatte gehen. 🔧 ergänzt „knees under the tabletop, bodies fully behind the table edge, never passing through the table“.": "Characters sit at a table without saying where their bodies end – H3 then likes to push legs or torso through the tabletop. 🔧 adds “knees under the tabletop, bodies fully behind the table edge, never passing through the table”.",
 "Clip, Zeitpunkt (ab) und Quell-Clip angeben.": "Specify the clip, the time (from) and the source clip.",
-"die erste gute Einstellung läuft bis zum nächsten Schnitt in Zeitlupe": "the first good shot runs in slow motion up to the next cut",
 "das erste gute Bild wird so lange gehalten": "the first good frame is held that long",
 "Feste Möbel: Sitzbank/Stühle am Tisch stehen jetzt in jedem Clip mit diesem Tisch.": "Fixed furniture: bench/chairs at the table now appear in every clip with that table.",
 "Übersetzung blieb deutsch": "the translation stayed German",
@@ -630,7 +629,10 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "bleibt so, weil danach gesungen oder gesprochen wird und die Lippen sonst nicht mehr passen": "stays as it is because someone sings or speaks right after it and the lips would no longer match",
 "Das Drehbuch passt nicht in 300 Sekunden, das ist die längste erlaubte Filmlänge. Bitte kürzen oder auf zwei Filme aufteilen.": "The script does not fit into 300 seconds, the longest allowed film. Please shorten it or split it into two films.",
 "⚠ Clip-Länge": "⚠ Clip length",
-"Diese Stelle gibt es nicht mehr.": "This passage no longer exists."
+"Diese Stelle gibt es nicht mehr.": "This passage no longer exists.",
+"die Lücke wird mit Bewegung aus derselben Einstellung gefüllt": "the gap is filled with movement from the same shot",
+"die erste gute Einstellung läuft bis zum nächsten Schnitt etwas langsamer": "the first good shot runs slightly slower up to the next cut",
+"Der Schnitt mit gefüllten Anfängen hat nicht geklappt. Ich versuche es noch einmal mit Standbildern …": "Cutting with filled clip starts did not work. Trying again with still frames …"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

@@ -499,7 +499,6 @@ Mehrere Figuren und Bewegung, aber nirgends steht, wer links und wer rechts im B
 Figuren sitzen am Tisch ohne Angabe, wo ihr Körper endet – H3 lässt Beine oder Oberkörper dann gern durch die Tischplatte gehen. 🔧 ergänzt „knees under the tabletop, bodies fully behind the table edge, never passing through the table“.	Characters sit at a table without saying where their bodies end – H3 then likes to push legs or torso through the tabletop. 🔧 adds “knees under the tabletop, bodies fully behind the table edge, never passing through the table”.
 Clip, Zeitpunkt (ab) und Quell-Clip angeben.	Specify the clip, the time (from) and the source clip.
 beginnt mit weißem Studio-Hintergrund (Referenzbild) bis {} s	starts with a white studio background (reference image) until {} s
-die erste gute Einstellung läuft bis zum nächsten Schnitt in Zeitlupe	the first good shot runs in slow motion up to the next cut
 das erste gute Bild wird so lange gehalten	the first good frame is held that long
 Clip {}: {} – {}.	Clip {}: {} – {}.
 Feste Möbel: Sitzbank/Stühle am Tisch stehen jetzt in jedem Clip mit diesem Tisch.	Fixed furniture: bench/chairs at the table now appear in every clip with that table.
@@ -1030,3 +1029,6 @@ Die Clips sind mit {} s länger, als Maestro empfiehlt ({} s). Bitte in der Frei
 . Was fehlt, steht unter dem Prompt und lässt sich zurückholen.	. The removed sentences are listed below the prompt and can be put back.
 Disco- oder Neonlicht im Prompt („{}“). Gewollt? Dann einfach so lassen. Sonst die Stelle ändern oder mit 🔧 den Satz streichen.	Disco or neon light in the prompt (“{}”). Intended? Then simply leave it. Otherwise change the passage or remove the sentence with 🔧.
 Diese Stelle gibt es nicht mehr.	This passage no longer exists.
+die Lücke wird mit Bewegung aus derselben Einstellung gefüllt	the gap is filled with movement from the same shot
+die erste gute Einstellung läuft bis zum nächsten Schnitt etwas langsamer	the first good shot runs slightly slower up to the next cut
+Der Schnitt mit gefüllten Anfängen hat nicht geklappt. Ich versuche es noch einmal mit Standbildern …	Cutting with filled clip starts did not work. Trying again with still frames …

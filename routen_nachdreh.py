@@ -164,7 +164,7 @@ def post(h, url, body):
             import galerie as _galerie
             from zustand import CONFIG as _cfg
             ordner = _galerie.ordner(_cfg)
-            extra = [{"nr": int(v.get("clip_index", 0)) + 1, "datei": ordner / v["dateien"][-1]}
+            extra = [{"nr": int(v.get("clip_index", 0)) + 1, "datei": ordner / v["dateien"][-1], "prompt": v.get("prompt") or ""}
                      for v in AKTUELL.get("nachdreh_verlauf") or []
                      if v.get("status") == "fertig" and v.get("dateien") and (ordner / v["dateien"][-1]).is_file()]
             import einblendung

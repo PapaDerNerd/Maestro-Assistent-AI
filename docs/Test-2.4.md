@@ -235,3 +235,12 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Codex wollte ein Ortsbild nicht als Figurenbild zählen. Gesperrt wird weiter nur ganz ohne Bild, denn Videos ohne Personen sind erlaubt. Ohne Figurenbild erscheint ein Hinweis.
 - `python-laden.bat` startet das neue Python einmal, bevor es den vorhandenen Ordner umbenennt, und nimmt die Umbenennung bei einem Fehler zurück.
 - `python-finden.bat`: `call` verschluckt Prozentzeichen in Argumenten, deshalb laufen Pfade über eine Variable. CI prüft vier Ordnernamen mit &, !, Umlaut und %.
+
+## Test Z7: falsche Clip-Anfänge (27.12.2026)
+
+- Anlass: „Skal to the Gods Nordlicht“. Clip 1 (1,2 s leeres Deck) wurde nicht erkannt, weil ein späterer Schnitt stärker war. Das Standbild am Anfang von Clip 14 (14 Bilder) fiel dem Nutzer als Ruckler auf.
+- `anfang.ungeplant`: mehr Schnitte als im Prompt und der erste mindestens 0,5 s vor dem geplanten. An 26 echten Clips geprüft: findet 1 (beide Fassungen), 5, 9 (zwei Bilder), 14, 16, 21, sonst keinen.
+- `anfang.weg`: bis 0,75 s rückwärts laufende Bewegung, darüber Strecken mit `minterpolate` bis zum nächsten Schnitt (höchstens Faktor 2), sonst Standbild. Bei Gesang oder Rede wie in Z4, kurze Lücken bis 1,1 s ebenfalls rückwärts.
+- Scheitert ffmpeg daran, schneidet der Assistent mit Standbildern noch einmal.
+- Ganzer Film mit den echten Clips geschnitten: kein Standbild ab drei Bildern, Gesamtlänge bildgenau, rund 90 s Rechenzeit in der Entwicklungsumgebung.
+- Grenze: Ein unbestellter Anfang ohne zusätzlichen Schnitt, etwa wenn H3 dafür eine geplante Einstellung weglässt, wird nicht erkannt.

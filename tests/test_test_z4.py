@@ -90,7 +90,7 @@ class AnfangMitGesang(unittest.TestCase):
     B = {"art": "schnitt", "bis": 2.8, "schnitt_danach": 7.0}
 
     def test_keine_zeitlupe(self):
-        self.assertIn("if(lt(T", anfang.filter_text(self.B))
+        self.assertIn("minterpolate", anfang.filter_text(self.B))
         self.assertEqual("", anfang.filter_text({**self.B, "rede": True}))
         self.assertIn("tpad", anfang.filter_text({**self.B, "art": "studio", "rede": True}))
         self.assertIn("Lippen", anfang.art_text({**self.B, "rede": True}))

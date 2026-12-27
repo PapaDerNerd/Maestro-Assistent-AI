@@ -57,6 +57,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Ältere Projekte behalten beim Öffnen ihr bisheriges Verhalten bei Lichtern und Clip-Länge. Der Assistent weist darauf hin, wo du das ändern kannst.
 - Ohne Bild einer Figur erscheint vor dem Planen ein Hinweis. Steht eine gespeicherte Auflösung nicht zur Auswahl, sagt der Assistent das jetzt.
 - Eigenes Python: Ein vorhandener Ordner „python“ wird umbenannt statt gelöscht. Ordnernamen mit Prozentzeichen funktionieren. Updates lassen python-pfad.txt in Ruhe.
+- Falsche Clip-Anfänge: Der Assistent vergleicht die Schnitte im Clip mit den geplanten und findet so auch kurze unbestellte Einstellungen am Anfang, sogar einzelne Bilder.
+- Beim Zusammenschneiden füllt er solche Lücken mit Bewegung aus der richtigen Einstellung statt mit einem Standbild. Das ruckelte bisher sichtbar. Wird dort gesungen oder gesprochen, bleibt alles im Takt.
 
 ## 2.3.1 (23.12.2026)
 

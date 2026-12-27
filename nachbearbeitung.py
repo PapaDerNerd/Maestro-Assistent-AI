@@ -340,12 +340,13 @@ def anfaenge_pruefen(projekt: dict, clips: list[dict] | None = None, melden=meld
     if not ffmpeg:
         raise MaestroFehler("ffmpeg nicht gefunden (Einstellungen → ffmpeg-Pfad).")
     clips = clips if clips is not None else aktuelle_clips(projekt, melden)
-    befunde = anfang.fuer_clips(ffmpeg, projekt, clips)
     prompts = projekt.get("prompts") or []
-    for nr, b in befunde.items():   # Test Z4: keine Zeitlupe, wenn in dieser Einstellung gesungen oder gesprochen wird
-        eigener = prompts[nr - 1].get("video_prompt", "") if nr <= len(prompts) and isinstance(prompts[nr - 1], dict) else ""
-        befunde[nr] = {**b, "rede": anfang.mit_rede((nachdreh.uebernommene_fassung(projekt, nr - 1) or {}).get("prompt") or eigener)}
-    return befunde
+    mit = []
+    for c in clips:   # der Prompt sagt, welche Schnitte geplant waren und ob gleich gesungen oder gesprochen wird
+        i = int(c["nr"]) - 1
+        eigener = prompts[i].get("video_prompt", "") if i < len(prompts) and isinstance(prompts[i], dict) else ""
+        mit.append({**c, "prompt": (nachdreh.uebernommene_fassung(projekt, i) or {}).get("prompt") or eigener})
+    return anfang.fuer_clips(ffmpeg, projekt, mit)
 
 
 def einschuebe_setzen(projekt: dict, clips: list[dict], melden=print) -> int:
@@ -379,7 +380,8 @@ def video_neu_schneiden(uebergang: str = "", blende: float = 0) -> None:
             befunde = {}
         for c in clips:
             if c["nr"] in befunde:
-                c["anfang"] = anfang.filter_text(befunde[c["nr"]])
+                c["anfang"] = anfang.filter_text(befunde[c["nr"]], str(c["nr"]))
+                c["anfang_einfach"] = anfang.filter_text(befunde[c["nr"]], einfach=True)
                 melden(f"Clip {c['nr']}: {anfang.text(befunde[c['nr']])} – {anfang.art_text(befunde[c['nr']])}.")
     einschuebe_setzen(projekt, clips, melden)
     neu = [str(c["nr"]) for c in clips if c["nachdreh"]]
@@ -388,7 +390,15 @@ def video_neu_schneiden(uebergang: str = "", blende: float = 0) -> None:
     if uebergang in schnitt.UEBERGAENGE:
         projekt["uebergang"] = {"art": uebergang, "dauer": float(blende or 0.3)}
     wahl = projekt.get("uebergang") or {"art": "hart", "dauer": 0.3}
-    ziel = schnitt.zusammenschneiden(CONFIG, projekt, clips, ordner, melden, wahl["art"], wahl["dauer"])
+    try:
+        ziel = schnitt.zusammenschneiden(CONFIG, projekt, clips, ordner, melden, wahl["art"], wahl["dauer"])
+    except MaestroFehler:
+        if not any(c.get("anfang") != c.get("anfang_einfach") for c in clips):
+            raise
+        melden("Der Schnitt mit gefüllten Anfängen hat nicht geklappt. Ich versuche es noch einmal mit Standbildern …")
+        for c in clips:
+            c["anfang"] = c.get("anfang_einfach")
+        ziel = schnitt.zusammenschneiden(CONFIG, projekt, clips, ordner, melden, wahl["art"], wahl["dauer"])
     projekt.setdefault("schnitte", []).append({"datei": ziel.name, "zeit": time.time(), "nachdrehs": neu})
     protokoll.eintragen(projekt, "schnitt", f"Video neu geschnitten: {ziel.name}", uebergang=wahl, nachdrehs=neu)
     planer.projekt_speichern(projekt)

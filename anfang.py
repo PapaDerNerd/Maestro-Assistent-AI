@@ -7,6 +7,9 @@ ueberblendet (Testclip 21). Erkannt wird das an den ersten 3,5 s des Clips (10 B
 - Ueberblendung: Bild 0 -> 1,5 s veraendert sich >= 1,6x so stark wie 1,5 s -> 3,0 s (und mindestens 30)
 Eingestellt an den 26 Clips des Projekts und zwei Testclips: trifft Clip 4, 9 und den grauen Testclip,
 keinen der uebrigen (Blitze in Clip 20 bleiben mit 22,9 unter der Schwelle).
+Test Z7 (27.12.2026): Ist der Prompt bekannt, zählt der Vergleich mit den geplanten Schnitten. H3 schneidet eher zu spät als zu früh:
+Hat ein Clip mehr Schnitte als geplant und liegt der erste deutlich vor dem geplanten, war die Einstellung davor nicht bestellt.
+Geeicht an 27 Clips von „Skal to the Gods Nordlicht“: findet 1, 5, 9 (2 Bilder), 14, 16 und 21, keinen der übrigen.
 Ohne numpy, damit es mit jeder Python-Installation des Assistenten laeuft.
 """
 from __future__ import annotations
@@ -17,6 +20,8 @@ from pathlib import Path
 
 B, H, FPS, DAUER = 48, 27, 10, 5.0   # v1.26.0: 5 s (weisser Studio-Anfang dauerte bis 3,6 s)
 HELL, HELL_ANTEIL = 200, 0.35
+RUECKWAERTS_MAX = 0.75   # bis hierhin fällt rückwärts laufende Bewegung nicht auf; schon 14 stehende Bilder wirkten wie ein Ruckler
+BILDER = 24              # Bilder pro Sekunde im Schnitt
 ZEITLUPE_MAX = 2.0   # hoechstens halbe Geschwindigkeit, sonst Standbild   # Studio-Hintergrund der Figuren-Referenz: viele fast weisse Pixel
 SCHNITT_MIN, SCHNITT_FAKTOR = 25.0, 5.0
 BLENDE_MIN, BLENDE_FAKTOR = 30.0, 1.6
@@ -72,23 +77,52 @@ def _studio_anfang(bilder: list[bytes]) -> dict | None:
     return None
 
 
-def naechster_schnitt(ffmpeg: str, datei: Path, ab: float) -> float | None:
-    """Zeit des ersten Bildschnitts nach 'ab' (+0,5 s) im ganzen Clip (ffmpeg-Szenenerkennung)."""
+def schnitte(ffmpeg: str, datei: Path) -> tuple[list[float], float]:
+    """(Zeiten aller Bildschnitte im Clip, Länge des Clips) mit der Szenenerkennung von ffmpeg, bildgenau."""
     import re
     r = subprocess.run([ffmpeg, "-nostdin", "-hide_banner", "-i", str(datei), "-vf", "select='gt(scene,0.2)',showinfo",
-                        "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
-    zeiten = [float(z) for z in re.findall(r"pts_time:([\d.]+)", r.stderr or "")]
-    return next((round(z, 3) for z in sorted(zeiten) if z > ab + 0.5), None)
+                        "-an", "-f", "null", "-"], capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=180)
+    aus: list[float] = []
+    for z in sorted(float(z) for z in re.findall(r"pts_time:([\d.]+)", r.stderr or "")):
+        if not aus or z - aus[-1] > 0.15:   # ein Schnitt kann über zwei Bilder gehen
+            aus.append(round(z, 3))
+    m = re.search(r"Duration: (\d+):(\d+):([\d.]+)", r.stderr or "")
+    return aus, (int(m[1]) * 3600 + int(m[2]) * 60 + float(m[3])) if m else 0.0
 
 
-def pruefen(ffmpeg: str, datei: Path) -> dict | None:
-    befund = bewerten(_bilder(ffmpeg, datei))
-    if befund and befund["bis"] > 1.0:   # v1.26.1: fuer die Zeitlupe bis zum naechsten Schnitt
-        try:
-            befund["schnitt_danach"] = naechster_schnitt(ffmpeg, datei, float(befund["bis"]))
-        except (OSError, subprocess.SubprocessError):
-            pass
-    return befund
+def geplant(prompt: str) -> list[float]:
+    import re
+    return [int(a) * 60 + float(b) for a, b in re.findall(r"\[Shot \d+\] At (\d\d):(\d\d(?:\.\d+)?)", prompt or "")]
+
+
+def ungeplant(zeiten: list[float], prompt: str) -> float | None:
+    """Zeitpunkt, an dem die erste bestellte Einstellung wirklich beginnt, oder None."""
+    plan = geplant(prompt)
+    if not zeiten or zeiten[0] > 3.0 or len(zeiten) <= len(plan) or (plan and zeiten[0] > plan[0] - 0.5):
+        return None
+    return zeiten[0]
+
+
+def messen(ffmpeg: str, datei: Path) -> dict:
+    zeiten, laenge = schnitte(ffmpeg, datei)
+    return {"v": 3, "roh": bewerten(_bilder(ffmpeg, datei)), "schnitte": zeiten, "laenge": round(laenge, 3)}
+
+
+def befund(messung: dict, prompt: str = "") -> dict | None:
+    """Messung und Prompt zusammen beurteilen."""
+    roh, zeiten = messung.get("roh"), messung.get("schnitte") or []
+    if roh and roh["art"] == "studio":
+        b = dict(roh)
+    elif prompt:
+        t = ungeplant(zeiten, prompt)
+        b = {"art": "schnitt", "bis": round(t, 2), "genau": t} if t is not None else \
+            dict(roh) if roh and roh["art"] == "blende" and not any(z <= 3.0 for z in zeiten) else None
+    else:
+        b = dict(roh) if roh else None
+    if b:
+        b["schnitt_danach"] = next((z for z in zeiten if z > float(b["bis"]) + 0.5), None)
+        b["laenge"] = messung.get("laenge") or 0
+    return b
 
 
 def text(befund: dict | None) -> str:
@@ -102,19 +136,19 @@ def text(befund: dict | None) -> str:
 
 
 def fuer_clips(ffmpeg: str, projekt: dict, clips: list[dict]) -> dict[int, dict]:
-    """{Clip-Nr: Befund} fuer die Clips mit auffaelligem Anfang. Ergebnisse je Datei im Projekt zwischengespeichert."""
+    """{Clip-Nr: Befund} fuer die Clips mit auffaelligem Anfang. Messungen je Datei im Projekt zwischengespeichert.
+    Clips dürfen "prompt" mitbringen, dann zählen die geplanten Schnitte."""
     speicher = projekt.setdefault("anfang_pruefung", {})
     aus = {}
     for c in clips:
         name = Path(c["datei"]).name
-        alt = speicher.get(name)
-        if name not in speicher or alt is not None and "v" not in alt:   # v1.26.1: neue Pruefung (Studio, Zeitlupe)
+        if (speicher.get(name) or {}).get("v") != 3:
             try:
-                speicher[name] = {**(pruefen(ffmpeg, Path(c["datei"])) or {}), "v": 2}
+                speicher[name] = messen(ffmpeg, Path(c["datei"]))
             except (OSError, subprocess.SubprocessError):
                 continue
-        if speicher[name].get("art"):
-            aus[int(c["nr"])] = speicher[name]
+        if b := befund(speicher[name], c.get("prompt") or ""):
+            aus[int(c["nr"])] = {**b, "rede": mit_rede(c.get("prompt") or "")}
     return aus
 
 
@@ -126,18 +160,47 @@ def mit_rede(prompt: str) -> bool:
     return "<d>" in erste or any(len(m.group(0).split()) > 2 for m in pruefung.GESUNGEN.finditer(erste))
 
 
-def filter_text(befund: dict | None) -> str:
-    """ffmpeg-Filter: das erste gute Bild ueber den kaputten Anfang halten – Laenge und Lippensync bleiben gleich."""
-    if not befund or bleibt(befund):
+def _ab(b: dict) -> float:
+    """Erstes gutes Bild. Bildgenau gemessen: ein Bild nach dem Schnitt, sonst 0,1 s Reserve."""
+    return min(4.5, float(b["genau"]) + 1.02 / BILDER if b.get("genau") is not None else float(b["bis"]) + 0.1)
+
+
+def weg(b: dict) -> str:
+    """Womit die Lücke am Anfang gefüllt wird: 'rueckwaerts', 'strecken' oder 'standbild'."""
+    ab, ende = _ab(b), float(b.get("schnitt_danach") or b.get("laenge") or 0)
+    platz = ende - ab
+    if platz <= 0:
+        return "standbild"
+    if ab <= RUECKWAERTS_MAX or b.get("rede") and ab <= 1.1 and b["art"] != "studio":
+        return "rueckwaerts" if platz > ab + 0.2 else "standbild"
+    if b.get("rede"):
+        return "standbild"
+    return "strecken" if ende / platz <= ZEITLUPE_MAX else "standbild"
+
+
+def filter_text(b: dict | None, marke: str = "0", einfach: bool = False) -> str:
+    """ffmpeg-Filter: den kaputten Anfang mit Bewegung aus der ersten guten Einstellung füllen. Länge und Lippensync bleiben gleich.
+    Kurze Lücken laufen rückwärts in die Einstellung hinein, längere strecken sie mit Zwischenbildern bis zum nächsten Schnitt.
+    marke: eindeutiger Name je Clip, einfach=True: nur Standbild (falls ffmpeg die Filter nicht kennt)."""
+    if not b or bleibt(b):
         return ""
-    ab = min(4.5, float(befund["bis"]) + 0.1)
-    schnitt = befund.get("schnitt_danach")
-    if schnitt and ab > 1.0 and schnitt > ab and schnitt / (schnitt - ab) <= ZEITLUPE_MAX and not befund.get("rede"):
-        # v1.26.1: die erste gute Einstellung in Zeitlupe ueber die Luecke ziehen; ab dem naechsten Schnitt
-        # laeuft alles wieder in Originalzeit (Lippensync der Nahaufnahmen bleibt).
-        f = schnitt / (schnitt - ab)
-        return f"trim=start={ab:.3f},setpts='if(lt(T\\,{schnitt:.3f})\\,(T-{ab:.3f})*{f:.4f}\\,T)/TB',"
-    return f"trim=start={ab:.2f},setpts=PTS-STARTPTS,tpad=start_mode=clone:start_duration={ab:.2f},"
+    ab, art = _ab(b), "standbild" if einfach else weg(b)
+    if art == "standbild":
+        return f"trim=start={ab:.3f},setpts=PTS-STARTPTS,tpad=start_mode=clone:start_duration={ab:.3f},"
+    k, ein = f"anf{marke}", 1 / BILDER
+    if art == "rueckwaerts":
+        return (f"split=2[{k}a][{k}b];[{k}a]trim=start={ab + ein:.3f}:end={2 * ab + ein:.3f},reverse,setpts=PTS-STARTPTS,fps={BILDER},"
+                f"tpad=stop_mode=clone:stop=2,trim=duration={ab:.3f},setpts=PTS-STARTPTS[{k}c];"
+                f"[{k}b]trim=start={ab:.3f},setpts=PTS-STARTPTS[{k}d];[{k}c][{k}d]concat=n=2:v=1:a=0,")
+    ende = b.get("schnitt_danach")
+    bis = float(ende or b["laenge"])
+    # minterpolate liefert die letzten Bilder nicht mehr, deshalb zwei Bilder Reserve statt stehender Bilder am Ende
+    strecken = (f"setpts=(PTS-STARTPTS)*{bis / (bis - ab - 2 * ein):.5f},minterpolate=fps={BILDER}:mi_mode=mci:mc_mode=aobmc:vsbmc=1:scd=none,"
+                f"tpad=stop_mode=clone:stop=8,trim=duration={bis:.3f},setpts=PTS-STARTPTS")
+    if not ende:
+        return f"trim=start={ab:.3f},{strecken},"
+    return (f"split=2[{k}a][{k}b];[{k}a]trim=start={ab:.3f}:end={bis - ein / 2:.3f},{strecken}[{k}c];"
+            f"[{k}b]trim=start={bis - ein / 2:.3f},setpts=PTS-STARTPTS[{k}d];[{k}c][{k}d]concat=n=2:v=1:a=0,")
 
 
 def bleibt(befund: dict) -> bool:
@@ -150,6 +213,6 @@ def art_text(befund: dict | None) -> str:
     """Wie der Anfang repariert wird (fuer die Meldung beim Schnitt)."""
     if befund and bleibt(befund):
         return "bleibt so, weil danach gesungen oder gesprochen wird und die Lippen sonst nicht mehr passen"
-    f = filter_text(befund)
-    return "die erste gute Einstellung läuft bis zum nächsten Schnitt in Zeitlupe" if "if(lt(T" in f \
-        else "das erste gute Bild wird so lange gehalten"
+    return {"rueckwaerts": "die Lücke wird mit Bewegung aus derselben Einstellung gefüllt",
+            "strecken": "die erste gute Einstellung läuft bis zum nächsten Schnitt etwas langsamer",
+            "standbild": "das erste gute Bild wird so lange gehalten"}[weg(befund)] if befund else ""
