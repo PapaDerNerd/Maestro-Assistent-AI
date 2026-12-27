@@ -158,6 +158,23 @@ def _abgleich(lied: list[str], erkannt: list[str]) -> list[tuple[int, int]]:
     return paare[::-1]
 
 
+ZEILE_PAUSE = 6.0   # s; so lange kann eine Pause innerhalb einer gesungenen Zeile höchstens dauern
+
+
+def _zusammenhang(t: list[float] | None) -> list[float] | None:
+    """Test Z: ein falsch gehörtes „the“ im Intro (1,3 s) zog die erste Zeile auf 44 s Länge, und vier stumme Clips bekamen Lippensync
+    (Skal, 27.12.2026). Nur die größte Wortgruppe ohne lange Pause zählt, bei Gleichstand die spätere."""
+    if not t:
+        return t
+    paare = sorted(zip(t[::2], t[1::2]))
+    gruppen = [[paare[0]]]
+    for p in paare[1:]:
+        if p[0] - gruppen[-1][-1][1] > ZEILE_PAUSE:
+            gruppen.append([])
+        gruppen[-1].append(p)
+    return [x for p in max(reversed(gruppen), key=len) for x in p]
+
+
 def zuordnen(zeilen: list[dict], woerter: list[dict], dauer: float | None = None) -> dict:
     """zeilen: [{text,...}], woerter: [{wort,start,ende}] von Whisper.
     Gibt Zeilen mit start/ende (Sekunden) zurueck. sicher = von Whisper gehoert,
@@ -178,7 +195,7 @@ def zuordnen(zeilen: list[dict], woerter: list[dict], dauer: float | None = None
     ergebnis = []
     for i, z in enumerate(zeilen):
         anzahl = len([w for w in z["text"].split() if _norm(w)])
-        t = zeiten.get(i)
+        t = _zusammenhang(zeiten.get(i))
         # einzelne Zufallstreffer (z. B. "the") nicht als Zeile werten: mind. 2 Woerter oder ganze Zeile
         sicher = bool(t) and (len(t) // 2 >= min(2, anzahl))
         ergebnis.append({**z, "start": min(t) if sicher else None, "ende": max(t) if sicher else None,
