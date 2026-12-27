@@ -272,3 +272,12 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Es fehlten Bernds Zeigen und die Streusel. Protokoll zeigte die Ursache: qwen3:8b lieferte `vor` auf Deutsch, vermutlich wegen `language: German`.
 - Neue Regel mit Beispiel, Feld heißt jetzt `hint_language`. Direkt an qwen3:8b geprüft, 5 Szenen: 4 englisch, 1 deutsch. Dafür `dynamik.englisch_machen`. `ohne_platz` streicht reine Standortangaben.
 - Hinweis auf Anhaftendes kommt aus dem Drehbuch, nicht mehr aus der Ollama-Antwort.
+- Z10 auf dem PC des Nutzers: Drehbuch unverändert geplant, Zeigen, Blick und Streusel im Prompt, Plan von Maestro angenommen, Dauer 1,5 Minuten.
+
+## Update-Test 2.3.1 auf 2.4.0 (27.12.2026)
+
+- Linux, Chromium, Ordnername mit Leerzeichen, & und Umlaut. Einmal mit Daten im Programmordner, einmal mit festem Datenordner.
+- 2.3.1 gestartet, Kurzfilm, Musikvideo, geplantes Projekt und Darsteller angelegt, über „Update einspielen“ aktualisiert, Neustart von selbst.
+- Projekte, Einstellungen und Darsteller bytegleich. Sicherung vollständig. Alle Felder nach dem Öffnen gleich, Licht und Clip-Länge wie früher. Alter Plan mit Prompt sichtbar.
+- Rückweg: Sicherung über den Ordner entpackt, 2.3.1 läuft wieder, Projekte gleich.
+- Nicht geprüft: START.bat auf Windows nach dem Update und der Download direkt von GitHub (geht erst mit dem Release).

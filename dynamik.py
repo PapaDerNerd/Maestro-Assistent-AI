@@ -97,6 +97,12 @@ def ohne_platz(text,namen):
     return " ".join(aus)
 
 
+def ohne_technik(hinweis):
+    """Ollama wiederholt im Hinweis gern Kamera und Endzustand aus den Vorgaben. Das hilft beim Prüfen nicht."""
+    return " ".join(s for s in re.split(r"(?<=[.!?])\s+",hinweis.strip()) if s and not re.search(
+        r"\\b(?:camera|locked-off|two-shot|three-quarter|Final state)\\b|remains in place",s,re.I))
+
+
 def englisch_machen(p,rows,client):
     """Test Z10: qwen3 antwortet manchmal deutsch. Dann übersetzen statt die Handlung zu verlieren."""
     import planer
@@ -187,6 +193,7 @@ def planen(p,client,config,melden):
                             englisch_machen(p, passend, client)
                         teil = lesen(p, {"regie": passend})["regie"]
                         fertig[nr] = next(z for z in teil if z["nr"] == nr)
+                        fertig[nr]["hinweis"] = ohne_technik(fertig[nr]["hinweis"])
                     except ValueError as exc:
                         fehler.append(str(exc))
             except (ValueError, OllamaFehler) as exc:

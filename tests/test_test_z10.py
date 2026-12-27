@@ -63,6 +63,11 @@ class Regie(unittest.TestCase):
         self.assertEqual("Dino stands up.", dynamik.ohne_platz("Dino stands up.", n))
         self.assertEqual("Bernd sits down on the chair and laughs.", dynamik.ohne_platz("Bernd sits down on the chair and laughs.", n))
 
+    def test_hinweis_ohne_technik(self):
+        self.assertEqual("Teller im Blick behalten.", dynamik.ohne_technik(
+            "Static locked-off camera at eye level. Teller im Blick behalten. Final state: the plate rests on the table, Bernd remains in place."))
+        self.assertEqual("", dynamik.ohne_technik(""))
+
     def test_hinweis_streusel(self):
         p = projekt()
         dialogplan.entwurf(p, dict(requisiten=[], positionen=[], orte=[], bogen="", regie=[dict(nr=1, vor="", nach="", gast=False, kamera="", hinweis="")]))
