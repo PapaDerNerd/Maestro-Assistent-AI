@@ -100,7 +100,7 @@ def ohne_platz(text,namen):
 def ohne_technik(hinweis):
     """Ollama wiederholt im Hinweis gern Kamera und Endzustand aus den Vorgaben. Das hilft beim Prüfen nicht."""
     return " ".join(s for s in re.split(r"(?<=[.!?])\s+",hinweis.strip()) if s and not re.search(
-        r"\\b(?:camera|locked-off|two-shot|three-quarter|Final state)\\b|remains in place",s,re.I))
+        r"\b(?:camera|locked-off|two-shot|three-quarter|Final state)\b|remains in place",s,re.I))
 
 
 def englisch_machen(p,rows,client):

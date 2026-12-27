@@ -915,6 +915,10 @@ def erneut_pruefen(geaendert: list, umbenennung=None) -> None:
     _vorbereiten_sicher(projekt, prompts)
 
 
+# Felder, die es in Plänen vor 2.4.0 noch nicht gab, mit dem damaligen Verhalten (wie NEUE_FELDER in index.html)
+NEUE_FELDER = dict(licht="an", cliplaenge="maestro", videoart="geschichte", buehne_instrument="", buehne_gaeste="unscharf", buehne_details="")
+
+
 def variante(body, kopie):
     """Eigenständiger Entwurf ohne übertragbare Renderfreigabe."""
     from copy import deepcopy
@@ -925,7 +929,9 @@ def variante(body, kopie):
     if not kopie and not (basis and AKTUELL.get("prompts")):
         raise ValueError("Keine Prompts vorhanden.")
     if basis:
-        alt = json.loads(basis)
+        alt = {**NEUE_FELDER, **json.loads(basis)}
+        if not set(NEUE_FELDER) & set(daten):   # Aufruf ohne die neuen Felder
+            alt = json.loads(basis)
         if (AKTUELL.get("formularstand") and basis != AKTUELL["formularstand"]) or (
                 alt.get("name") and alt["name"] != AKTUELL.get("name")):
             raise ValueError("Projekt geändert. Bitte erneut öffnen.")

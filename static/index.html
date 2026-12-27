@@ -3534,7 +3534,15 @@ arbeit.statistik();
 const offeneTabellen = new Set();
 let planBasis = null, korrekturOffen = false, testBasis = null;
 const entwurf = () => JSON.stringify(formularDaten());
-const basisAnders = () => planBasis !== null && planBasis !== entwurf();
+// 2.4.0: Pläne aus 2.3.1 kennen diese Felder noch nicht. Mit dem damaligen Verhalten gelten sie als unverändert (wie planung.NEUE_FELDER).
+const NEUE_FELDER = {licht:'an', cliplaenge:'maestro', videoart:'geschichte', buehne_instrument:'', buehne_gaeste:'unscharf', buehne_details:''};
+const basisAnders = () => {
+  if (planBasis === null || planBasis === entwurf()) return false;
+  let alt; try { alt = JSON.parse(planBasis); } catch(e) { return true; }
+  if (Object.keys(NEUE_FELDER).every(k => k in alt)) return true;
+  const sortiert = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  return sortiert({...NEUE_FELDER, ...alt}) !== sortiert(formularDaten());
+};
 const testStand = () => JSON.stringify([window.PREPARED_ID,$('testClip').value,$('testAufl').value,$('testKurz').checked,$('testRefiner').checked]);
 function pruefHinweis(){
   if (basisAnders()) return uiText('Projekt geändert. Bitte das Konzept neu erstellen.','Project changed. Create the concept again.');

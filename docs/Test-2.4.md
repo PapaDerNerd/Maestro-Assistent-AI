@@ -279,5 +279,6 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Linux, Chromium, Ordnername mit Leerzeichen, & und Umlaut. Einmal mit Daten im Programmordner, einmal mit festem Datenordner.
 - 2.3.1 gestartet, Kurzfilm, Musikvideo, geplantes Projekt und Darsteller angelegt, über „Update einspielen“ aktualisiert, Neustart von selbst.
 - Projekte, Einstellungen und Darsteller bytegleich. Sicherung vollständig. Alle Felder nach dem Öffnen gleich, Licht und Clip-Länge wie früher. Alter Plan mit Prompt sichtbar.
+- Gefunden und behoben: Jeder Plan aus 2.3.1 galt als „geändert“, weil sechs neue Felder fehlten. Duplizieren, Prüfen und Freigabe waren gesperrt (`NEUE_FELDER` in `index.html` und `planung.py`).
 - Rückweg: Sicherung über den Ordner entpackt, 2.3.1 läuft wieder, Projekte gleich.
 - Nicht geprüft: START.bat auf Windows nach dem Update und der Download direkt von GitHub (geht erst mit dem Release).

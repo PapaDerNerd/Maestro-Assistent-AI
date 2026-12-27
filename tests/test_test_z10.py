@@ -74,5 +74,35 @@ class Regie(unittest.TestCase):
         self.assertIn("Zuckerstreusel", p["dynamik"]["regie"][0]["hinweis"])
 
 
+class AlterPlan(unittest.TestCase):
+    """Update-Test 2.3.1 auf 2.4.0: Ein Plan ohne die neuen Felder gilt nicht als geändert."""
+
+    def test_felder_gleich(self):
+        import json
+        import re
+        from pathlib import Path
+        import planung
+        html = (Path(__file__).resolve().parent.parent / "static/index.html").read_text(encoding="utf-8")
+        js = dict(re.findall(r"(\w+):'([^']*)'", re.search(r"const NEUE_FELDER = \{([^}]*)\}", html)[1]))
+        self.assertEqual(planung.NEUE_FELDER, js)
+
+    def test_look_aendern(self):
+        import json
+        from unittest.mock import patch
+        import planer
+        import planung
+        alt = dict(name="Alt", art="kurzfilm", stil="")
+        for extra, ok in ((planung.NEUE_FELDER, True), (dict(planung.NEUE_FELDER, licht="aus"), False)):
+            p = dict(name="Alt", formularstand=json.dumps(alt), prompts=[dict(video_prompt="x")], clips_anzeige=[dict(video_prompt="x")], plan={})
+            with patch.object(planung, "AKTUELL", p), patch.object(planer, "projekt_speichern"), patch.object(planer, "eingaben_speichern"):
+                lauf = lambda: planung.variante(dict(daten=dict(alt, **extra), basis=json.dumps(alt)), False)
+                if ok:
+                    lauf()
+                    self.assertEqual("an", json.loads(p["formularstand"])["licht"])
+                else:
+                    with self.assertRaises(ValueError):
+                        lauf()
+
+
 if __name__ == "__main__":
     unittest.main()
