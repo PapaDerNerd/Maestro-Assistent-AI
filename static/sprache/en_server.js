@@ -624,7 +624,9 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Bitte das Aussehen in einem kurzen Satzteil ohne Punkt beschreiben.": "Please describe the look in one short phrase without a full stop.",
 "Dieser Gegenstand kommt in keinem Prompt vor.": "This prop does not appear in any prompt.",
 "Maestro antwortet gerade nicht. Der Film rechnet weiter, der Assistent fragt gleich noch einmal.": "Maestro is not responding right now. The film keeps rendering, the assistant will ask again in a moment.",
-"Maestro antwortet wieder, der Auftrag ist verbunden.": "Maestro is responding again, the job is connected."
+"Maestro antwortet wieder, der Auftrag ist verbunden.": "Maestro is responding again, the job is connected.",
+"Es ist kein Bild einer Figur ausgewählt. Bitte unter „Charaktere & Referenzbilder“ mindestens ein Bild anklicken.": "No character image is selected. Please click at least one image under “Characters & reference images”.",
+"Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.": "Please choose an H3 model with references under “Settings”."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -1072,6 +1074,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Where is $1 in shot 1? Name a fixed landmark."
 ],
 [
+"Maestro kann mit diesem Modell keine Clips einteilen\\.\\s*(.*)",
+"Maestro cannot split clips with this model. $1"
+],
+[
 "Maestro analysiert den Song \\((.+?)\\) – Beat und Länge \\.\\.\\.",
 "Maestro is analysing the song ($1) – beat and length ..."
 ],
@@ -1094,6 +1100,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Voraussetzung (.+?) fehlt, ist optional oder kommt zu spät\\.",
 "Prerequisite $1 missing, optional or too late."
+],
+[
+"Maestro kann mit diesem Modell keine Clips einteilen\\. (.*)",
+"Maestro cannot split clips with this model. $1"
 ],
 [
 "Clip (.+?): (.+?) – das erste gute Bild wird so lange gehalten\\.",

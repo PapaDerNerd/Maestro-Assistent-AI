@@ -200,3 +200,10 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Studio-Dauer und Benchmark haben keinen Einfluss. Zuständig ist im Director die Begrenzung je Modell; über Agent Access heißt sie `director_max_shot_frames` und wird nicht aus der Oberfläche übernommen.
 - Neu: `cliplaenge.py`. Passt der erste Plan, ändert sich nichts. Sonst berechnet es Clip- und Filmlänge aus dem Dialog, zuerst innerhalb von Maestros Grenze, danach bis zur Empfehlung für die Karte (Pika Flex höchstens 10,1 s) mit Warnung.
 - Offen: echter Render mit dem Parameter, und die Auflösung und Grafikkarte des Testers.
+
+## Test X bis Z (27.12.2026)
+
+- X/Y: `python-finden.bat`, `python-laden.bat` (Tester: leerer Windows-Platzhalter). CI prüft Platzhalter, Pfaddatei und eigenes Python unter Windows.
+- Z: Whisper hörte im Intro von „Skal“ ein „the“ bei 1,3 s. Zeile 1 galt damit von 1,3 bis 45,7 s, Clips 1 bis 4 bekamen Lippensync. `suno._zusammenhang` zählt nur die größte Wortgruppe ohne Pause über 6 s.
+- Z: Tester ohne Bild einer Figur bekam „Director maximum shot frames must be an integer of at least 1.“ (Maestro nimmt dann das Frames-Modell). Knopf bleibt grau, Hinweis „Noch nötig“, verständliche Meldung vom Server.
+- Offen: `nebenfigur_uebersetzen` dichtet Requisiten dazu („all hold axes or spears“), obwohl der Text keine nennt.

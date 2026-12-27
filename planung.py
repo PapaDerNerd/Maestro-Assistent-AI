@@ -128,6 +128,10 @@ def kontext_holen(projekt: dict, _neuversuch: bool = False) -> dict:
         if "video_self_refiner" in text and projekt.get("self_refiner"):
             raise MaestroFehler("Maestro lehnt den Self Refiner ab (" + text[:300] + "). Bitte das Häkchen "
                                 "„Self Refiner“ entfernen – die Funktion braucht Maestro 4.3 und ein H3-Fused-Modell.") from e
+        if "maximum shot frames" in text:   # Test Z: ohne Referenzbild nimmt Maestro das Frames-Modell, und das kennt hier keine Clip-Länge
+            raise MaestroFehler("Maestro kann mit diesem Modell keine Clips einteilen. " + (
+                "Es ist kein Bild einer Figur ausgewählt. Bitte unter „Charaktere & Referenzbilder“ mindestens ein Bild anklicken."
+                if not bilder_refs else "Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.")) from e
         if any(x in text.lower() for x in ("asset not found", "unknown asset", "not been imported")) and not _neuversuch:
             melden("Maestro kennt die hochgeladenen Dateien nicht mehr, lade einmal neu hoch ...")
             planer.upload_cache_leeren()

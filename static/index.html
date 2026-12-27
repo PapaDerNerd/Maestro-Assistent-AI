@@ -63,6 +63,8 @@ a.knopf{text-decoration:none;display:inline-block}
 button.knopf.gross{font-size:16px;padding:12px 26px;background:var(--ok);color:var(--auf-ok);border-color:var(--ok)}
 button.knopf.gross:hover:not(:disabled){background:color-mix(in srgb,var(--ok) 85%,#fff);color:var(--auf-ok)}
 button:disabled{opacity:.45;cursor:not-allowed}
+#planKnopf.fehltnoch{opacity:.45;cursor:not-allowed}
+#planFehlt.warnt{color:var(--text);font-weight:600}
 .bilder{--kachel:170px;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--kachel),1fr));gap:10px;height:420px;min-height:160px;max-height:85vh;overflow-y:auto;overflow-x:hidden;padding:4px;resize:vertical}
 .bild{position:relative;border:1px solid var(--rand);border-radius:8px;padding:6px;font-size:12px;background:var(--feld);min-width:0}
 .bild>div{overflow-wrap:anywhere;line-height:1.3}
@@ -813,7 +815,7 @@ body.lokalEasy .chatHelfer{display:none}
     <span class="ungespeichert" id="ungespeichert"></span>
     <span class="hinweis" id="speicherInfo" role="status" aria-live="polite"></span>
     <div class="rechts">
-      <span class="hinweis">Es wird noch nichts gerendert.</span>
+      <span class="hinweis" id="planFehlt">Es wird noch nichts gerendert.</span>
       <span id="kPlaner" class="planer-wahl"><label class="hinweis" for="planerWahl">Planen mit</label>
       <select id="planerWahl" style="width:auto"><option value="ollama">Ollama (lokal, automatisch)</option><option value="claude">Claude (claude.ai, kostenlos per Kopieren)</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini (gemini.google.com, kostenlos per Kopieren)</option></select><small class="hinweis" id="planerAuto"></small></span>
       <button class="knopf" id="planKnopf">Plan erstellen lassen →</button>
@@ -2858,7 +2860,31 @@ $('briefingAntwortNehmen').onclick = async () => {
 };
 $('briefingBrueckeZu').onclick = () => { $('briefingBruecke').style.display = 'none'; };
 
+// Test Z: Was fehlt noch zum Planen? Der Knopf bleibt grau, bis alles da ist (Wunsch eines Testers: ohne Figur kam nur ein englischer
+// Fehler aus Maestro). „disabled“ bleibt frei, denn daran erkennt der Easy-Modus, dass die KI arbeitet.
+function planFehlt(){
+  const film = projektArt() === 'kurzfilm', aus = [];
+  if (!film && !$('song').value) aus.push([uiText('Song','Song'),'feldSong']);
+  if (film && (!$('dauer').value || !$('dauer').checkValidity())) aus.push([uiText('Länge (5 bis 300 Sekunden)','Length (5 to 300 seconds)'),'feldDauer']);
+  if (!Object.keys(GEWAEHLT).length) aus.push([uiText('mindestens ein Bild einer Figur','at least one image of a character'),'kBesetzung']);
+  if (film ? !$('briefing').value.trim() && !$('szenen').value.trim() : !buehneAktiv() && !$('briefing').value.trim())
+    aus.push([film ? uiText('Story oder Szenen','Story or scenes') : uiText('kurzes Briefing','short brief'),'kBriefing']);
+  return aus;
+}
+function planSperre(){
+  const fehlt = EASY?.aktiv ? [] : planFehlt(), k = $('planKnopf'), info = $('planFehlt');
+  k.classList.toggle('fehltnoch', fehlt.length > 0);
+  k.setAttribute('aria-disabled', fehlt.length > 0);
+  info.textContent = fehlt.length ? uiText('Noch nötig: ','Still needed: ') + fehlt.map(x => x[0]).join(' · ') : uiText('Es wird noch nichts gerendert.','Nothing is rendered yet.');
+  info.classList.toggle('warnt', fehlt.length > 0);
+}
 $('planKnopf').onclick = async () => {
+  const fehltNoch = planFehlt();
+  if (fehltNoch.length) {
+    $('fehler').textContent = uiText('Noch nötig: ','Still needed: ') + fehltNoch.map(x => x[0]).join(' · ');
+    if (!EASY.aktiv) { const ziel = $(fehltNoch[0][1]); const kl = ziel.closest('details'); if (kl) kl.open = true; ziel.scrollIntoView({behavior:'smooth',block:'center'}); planSperre(); }
+    return;
+  }
   if(EASY.aktiv && projektArt()==='kurzfilm' && !nurLook()){
     $('fehler').textContent='';
     let bereit=false;
@@ -2925,6 +2951,7 @@ $('planKnopf').onclick = async () => {
 // Profi, Seite 1: Unten rechts steht immer der nächste Schritt. Neu planen wird danach zum Nebenknopf links davon.
 function leisteSetzen(){
   if (EASY?.aktiv) return;
+  planSperre();
   const zu = id => $(id).style.display !== 'none', konzept = zu('konzeptKarte'), chat = zu('claudeKarte');
   const fertig = !konzept && !chat && $('listeNachPlan').hidden && !!window.PLAN_DA && !basisAnders();
   const plan = $('planKnopf'), w = $('leisteWeiter');
@@ -2937,6 +2964,7 @@ function leisteSetzen(){
 }
 $('leisteWeiter').onclick = () => { if ($('leisteWeiter').dataset.ziel === 'konzept') $('konzeptOk').click(); else zuSeite('pruefung'); };
 for (const ev of ['input','change','click']) $('projekt').addEventListener(ev, () => setTimeout(leisteSetzen));
+setInterval(() => { if (!EASY?.aktiv && !document.hidden) planSperre(); }, 1500);   // auch nach dem Laden eines Projekts
 for (const id of ['konzeptKarte','claudeKarte','listeNachPlan','planKnopf']) new MutationObserver(leisteSetzen).observe($(id), {attributes:true, attributeFilter:['style','hidden','disabled']});
 
 let verfolgTimer = null;
