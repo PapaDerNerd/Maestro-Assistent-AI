@@ -652,6 +652,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Hello $1! Attached is the reference image “$2” of a location (“$3”). Project type: $4 (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK === $5"
 ],
 [
+"Maestro liefert (.+?) Clips zu etwa (.+?) s, das Drehbuch hat aber nur (.+?) Dialogtakte\\. Abhilfe: „Clip\\-Länge: Passend zum Dialog“ wählen, eine kleinere Auflösung nehmen \\(Maestro erlaubt dann längere Clips\\) oder Szenen aufteilen\\.",
+"Maestro provides $1 clips of about $2 s, but the script only has $3 beats. Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) or split scenes."
+],
+[
 "„(.+?)“ ohne festes Aussehen – H3 gibt solchen Personen gern das Outfit der Hauptfigur \\(Doppelgänger\\)\\. Besser die Gruppe beim Namen nennen \\(z\\. B\\. „Party Friends“\\) und unter „Nebenfiguren“ ihr Aussehen festlegen\\.",
 "“$1” without a fixed look – H3 likes to give such people the main character’s outfit (doubles). Better name the group (e.g. “Party Friends”) and set its look under “Supporting characters”."
 ],
@@ -662,6 +666,14 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Ein anderes Programm belegt den Grafikspeicher \\((.+?) von (.+?) GB\\)\\. Bitte Spiele und andere große Programme schließen und dann noch einmal starten\\. Es wurde nichts gerendert und kein Nachdreh verbraucht\\.",
 "Another program is using the graphics memory ($1 of $2 GB). Please close games and other large programs, then start again. Nothing was rendered and no reshoot was used."
+],
+[
+"Maestro provides (.+?) clips of about (.+?) s, but the script only has (.+?) beats\\. Fix: set “Clip length” to match the dialogue, use a smaller resolution \\(Maestro then allows longer clips\\) or split scenes\\.",
+"Maestro provides $1 clips of about $2 s, but the script only has $3 beats. Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) or split scenes."
+],
+[
+"Achtung: Maestro empfiehlt für dieses Modell und diese Bildgröße höchstens (.+?) s je Clip\\. Längere Clips brauchen mehr Grafikspeicher\\. Bricht der Render ab, bitte eine kleinere Auflösung wählen\\.",
+"Note: for this model and image size Maestro recommends at most $1 s per clip. Longer clips need more graphics memory. If the render fails, please choose a smaller resolution."
 ],
 [
 "Nebenfiguren halten ein ähnliches Requisit wie die Hauptfigur \\(„(.+?)“\\) – H3 vertauscht sie dann leicht\\. Deutlich anders beschreiben \\(andere Farbe/Form, z\\. B\\. „plain brown ceramic mugs“\\)\\.",
@@ -694,6 +706,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Disco\\- oder Neonlicht im Prompt \\(„(.+?)“\\), obwohl es nicht zum Ort gehört\\. Bitte die Stelle streichen und nur Licht beschreiben, das es dort wirklich gibt\\.",
 "Disco or neon light in the prompt (“$1”) although it does not belong to the place. Please remove it and only describe light that really exists there."
+],
+[
+"Szene (.+?)(.+?) braucht etwa (.+?) s, ein Clip darf hier höchstens (.+?) s lang sein\\. Bitte die Zeile auf zwei Zeilen aufteilen, kürzen oder eine kleinere Auflösung wählen\\.",
+"Scene $1$2 needs about $3 s, but a clip can be at most $4 s here. Please split or shorten the line or choose a smaller resolution."
 ],
 [
 "Drei Hände nötig: Beim Spielen \\((.+?)\\) sind beide Hände belegt, im selben Shot steht aber „(.+?)“\\. H3 malt dann eine dritte Hand\\. 🔧 stellt den Gegenstand ab\\.",
@@ -828,6 +844,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "GitHub unreachable after three attempts ($1). Please install the ZIP manually."
 ],
 [
+"Clip\\-Länge an den Dialog angepasst: (.+?) Clips zu je (.+?) s, Film (.+?) s \\(gewünscht waren (.+?) s\\)\\.",
+"Clip length adapted to the dialogue: $1 clips of $2 s each, film $3 s (requested: $4 s)."
+],
+[
 "Maestro liefert den Projektstand nicht \\((.+?)\\) – nehme die Clips aus dem Ausgabeordner\\.",
 "Maestro does not return the project status ($1) – taking the clips from the output folder."
 ],
@@ -854,6 +874,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Ort „(.+?)“ konnte nicht übersetzt werden \\((.+?)\\) – bitte einen Ort\\-Steckbrief eintragen\\.",
 "Location “$1” could not be translated ($2) – please enter a location sheet."
+],
+[
+"Clip length adapted to the dialogue: (.+?) clips of (.+?) s each, film (.+?) s \\(requested: (.+?) s\\)\\.",
+"Clip length adapted to the dialogue: $1 clips of $2 s each, film $3 s (requested: $4 s)."
 ],
 [
 "Menschengruppen in (.+?) Clips – Self Refiner empfohlen \\(Gesichter deutlich besser, (.+?)\\)",
