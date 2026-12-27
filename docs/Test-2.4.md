@@ -252,3 +252,5 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - „Holztisch“ kam als Requisite von Ollama („the single wooden table rests on the table“). „Zuckerstreusel kleben an seiner Schnauze“ landeten auf dem Tisch. Beides ausgeschlossen, bei Anhaftendem Hinweis auf das Aussehen.
 - Fehlalarme `tisch`, `sitzen`, `haltung`, `outfit` („on top of“) behoben.
 - Offen: Ollama lieferte zweimal eine unbrauchbare Regie-Handlung. Der abgelehnte Text steht jetzt im Protokoll. Der veraltete Hinweis „mindestens ein Bild“ nach dem Öffnen ist behoben.
+- Render (ca. 18 Minuten, 960x544, 2 x 10,1 s): Figuren, Teller, Tisch und Streusel in beiden Clips gleich, nur der genannte Sprecher bewegt den Mund. Clip 1 begann mit vier Bildern des Referenzbildes auf Weiß. Test Z7 fand die Stelle und füllte sie beim Schnitt rückwärts.
+- Offen: Die Prüfung der Clip-Anfänge läuft bei normalen Filmen erst beim neuen Schnitt. Das von Maestro verbundene Video zeigt das Aufblitzen.
