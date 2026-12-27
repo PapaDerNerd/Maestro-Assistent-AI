@@ -227,3 +227,11 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - `licht.verboten` liefert Lichtarten statt ja oder nein. `streichen` entfernt nur Sätze, in denen Licht das Subjekt ist und nur leuchtet. Schilder und alles, was etwas bewirkt, bleiben mit gelbem Hinweis (`showlicht`). 🔧 streicht einzeln, „alle korrigieren“ lässt solche Stellen in Ruhe.
 - `licht_weg` je Clip mit Shot-Nummer, `/api/licht_behalten` holt zurück und verhindert ein erneutes Streichen.
 - Offen: Lauf mit echtem Ollama und mehreren Genres.
+
+## Test Z6: Projekt öffnen, Bilder, Python (27.12.2026)
+
+- `/api/modelle` holt die Modelle ohne Neustart der Maestro-Sitzung, sobald die Einrichtungsprüfung Maestro als verbunden meldet.
+- Projekte ohne `licht` oder `cliplaenge` öffnen mit `an` und `maestro`. Neue Projekte bleiben bei `auto`.
+- Codex wollte ein Ortsbild nicht als Figurenbild zählen. Gesperrt wird weiter nur ganz ohne Bild, denn Videos ohne Personen sind erlaubt. Ohne Figurenbild erscheint ein Hinweis.
+- `python-laden.bat` startet das neue Python einmal, bevor es den vorhandenen Ordner umbenennt, und nimmt die Umbenennung bei einem Fehler zurück.
+- `python-finden.bat`: `call` verschluckt Prozentzeichen in Argumenten, deshalb laufen Pfade über eine Variable. CI prüft vier Ordnernamen mit &, !, Umlaut und %.

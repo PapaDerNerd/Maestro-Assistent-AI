@@ -18,4 +18,5 @@ __pycache__/
 *.bak
 *.tmp
 python-pfad.txt
+python-alt-*/
 python/

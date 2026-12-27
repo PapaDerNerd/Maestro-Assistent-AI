@@ -53,6 +53,10 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Beim Zusammenschneiden läuft eine Einstellung nicht mehr in Zeitlupe, wenn darin gesungen oder gesprochen wird. Vorher passten die Lippen dort nicht mehr.
 - Die Regel gegen Disco- und Neonlichter streicht nur noch reine Beleuchtung. Gegenstände und Handlungen wie „Ein Laser schneidet die Tür auf“ oder ein leuchtendes Schild bleiben. Unklare Stellen meldet der Assistent gelb, und du entscheidest.
 - Unter dem Prompt steht, welche Beleuchtung entfernt wurde. „Wieder einfügen“ holt den Satz zurück. Bei Nachtclub, Raumschiff oder Science-Fiction sind solche Lichter von selbst erlaubt, und „Nachtclub ohne Laser“ verbietet nur die Laser.
+- Beim Start füllt sich die Modellliste von selbst, sobald Maestro verbunden ist.
+- Ältere Projekte behalten beim Öffnen ihr bisheriges Verhalten bei Lichtern und Clip-Länge. Der Assistent weist darauf hin, wo du das ändern kannst.
+- Ohne Bild einer Figur erscheint vor dem Planen ein Hinweis. Steht eine gespeicherte Auflösung nicht zur Auswahl, sagt der Assistent das jetzt.
+- Eigenes Python: Ein vorhandener Ordner „python“ wird umbenannt statt gelöscht. Ordnernamen mit Prozentzeichen funktionieren. Updates lassen python-pfad.txt in Ruhe.
 
 ## 2.3.1 (23.12.2026)
 

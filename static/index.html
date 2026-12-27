@@ -1819,7 +1819,9 @@ function modelleFuellen(defaults){
     if (typeof o.model_type === 'string') gefunden.add(o.model_type + (o.name ? '|' + o.name : ''));
     Object.values(o).forEach(suche); };
   suche(defaults);
+  modelleFuellen.da = gefunden.size > 0;
   const sel = $('modell'); const alt = sel.value;
+  if (!gefunden.size) return;
   sel.innerHTML = '<option value="">Maestro-Standard</option>' + [...gefunden].map(x => { const [id, n] = x.split('|'); return `<option value="${esc(id)}">${esc(n || id)}</option>`; }).join('');
   wertBehalten('modell', alt);
 }
@@ -1853,6 +1855,8 @@ function aufAmpelZeigen(){
     $('aufloesung').value = b.dataset.aufl; $('aufloesung').dispatchEvent(new Event('change', {bubbles:true})); });
   $('aufAmpel').className = 'ampel ' + (a ? a.ampel : 'gelb');
   $('aufAmpel').textContent = a ? ({gruen:'grün'})[a.ampel] || a.ampel : 'auto';
+  const eigene = !a && $('aufloesung').value;   // Test Z6: gespeicherte Größe, die hier nicht zur Auswahl steht
+  if (eigene) { $('aufAmpel').textContent = '?'; $('aufText').textContent = uiText(eigene + ' steht für dieses Format nicht zur Auswahl. Maestro bekommt den Wert trotzdem. Im Zweifel oben eine Größe wählen.', eigene + ' is not offered for this format. Maestro still gets this value. If in doubt, choose a size above.'); return; }
   $('aufText').textContent = a ? a.text : 'Maestro wählt selbst (meist 1280x704). Für 8 GB besser eine grüne Auflösung wählen.';
 }
 $('format').onchange = aufloesungenLaden;
@@ -2579,9 +2583,14 @@ $('oeffnenKnopf').onclick = async () => {
     if(!d.kulisse_leer && !d.kulisse_fest && r.projekt && (r.projekt.ortsplan?.length||r.projekt.gegenstaende?.length))
       Object.assign(d,{ortsplan:r.projekt.ortsplan,gegenstaende:r.projekt.gegenstaende,ortsplan_bild:r.projekt.ortsplan_bild});
     d.beatProps=r.projekt?.requisit_namen||d.beatProps||{};
+    // Test Z6: Projekte aus der Zeit vor diesen Einstellungen planen weiter wie damals
+    const frueher = d.licht === undefined || (d.art === 'kurzfilm' && d.cliplaenge === undefined);
+    if (d.licht === undefined) d.licht = 'an';
+    if (d.cliplaenge === undefined) d.cliplaenge = 'maestro';
     const fehlen = await formularSetzen(d);
     $('speicherInfo').textContent = `📂 „${n}“ geöffnet` + (d.gespeichert ? ` (Stand ${d.gespeichert})` : ' (aus dem letzten Plan übernommen)') +
-      (fehlen.length ? ` ⚠️ ${fehlen.length} Bild(er) nicht mehr im Medienordner: ` + fehlen.map(name).join(', ') : '');
+      (fehlen.length ? ` ⚠️ ${fehlen.length} Bild(er) nicht mehr im Medienordner: ` + fehlen.map(name).join(', ') : '') +
+      (frueher ? uiText(' · Älteres Projekt: Lichter und Clip-Länge bleiben wie früher. Ändern kannst du das unter „Stil“ und „Clip-Länge“.',' · Older project: lights and clip length stay as before. You can change them under “Style” and “Clip length”.') : '');
     {   // In beiden Modi den zugehörigen Plan öffnen
       await projekteLaden().catch(() => {});
       if ([...$('projektListe').options].some(o => o.value === n)) { $('projektListe').value = n; await $('ladenKnopf').onclick(); }
@@ -2879,7 +2888,7 @@ function planFehlt(){
   const film = projektArt() === 'kurzfilm', aus = [];
   if (!film && !$('song').value) aus.push([uiText('Song','Song'),'feldSong']);
   if (film && (!$('dauer').value || !$('dauer').checkValidity())) aus.push([uiText('Länge (5 bis 300 Sekunden)','Length (5 to 300 seconds)'),'feldDauer']);
-  if (!Object.keys(GEWAEHLT).length) aus.push([uiText('mindestens ein Bild einer Figur','at least one image of a character'),'kBesetzung']);
+  if (!Object.keys(GEWAEHLT).length) aus.push([uiText('mindestens ein Bild','at least one image'),'kBesetzung']);
   if (film ? !$('briefing').value.trim() && !$('szenen').value.trim() : !buehneAktiv() && !$('briefing').value.trim())
     aus.push([film ? uiText('Story oder Szenen','Story or scenes') : uiText('kurzes Briefing','short brief'),'kBriefing']);
   return aus;
@@ -2888,7 +2897,9 @@ function planSperre(){
   const fehlt = EASY?.aktiv ? [] : planFehlt(), k = $('planKnopf'), info = $('planFehlt');
   k.classList.toggle('fehltnoch', fehlt.length > 0);
   k.setAttribute('aria-disabled', fehlt.length > 0);
-  info.textContent = fehlt.length ? uiText('Noch nötig: ','Still needed: ') + fehlt.map(x => x[0]).join(' · ') : uiText('Es wird noch nichts gerendert.','Nothing is rendered yet.');
+  info.textContent = fehlt.length ? uiText('Noch nötig: ','Still needed: ') + fehlt.map(x => x[0]).join(' · ') :
+    !Object.values(GEWAEHLT).some(g => g.rolle === 'character') && !EASY?.aktiv ? uiText('⚠️ Kein Bild einer Figur gewählt. Personen sehen dann in jedem Clip anders aus.','⚠️ No character image selected. People will look different in every clip.') :
+    uiText('Es wird noch nichts gerendert.','Nothing is rendered yet.');
   info.classList.toggle('warnt', fehlt.length > 0);
 }
 $('planKnopf').onclick = async () => {
@@ -5432,6 +5443,7 @@ async function einrichtungPruefen(still){
   const verb = p.find(x => x.id === 'maestro_verbindung'), oll = p.find(x => x.id === 'ollama');
   if (verb && verb.stufe === 'gruen') {   // Kopfzeile gleich beim Start richtig, ohne die Maestro-Sitzung neu zu starten
     $('vpunkt').classList.add('an'); $('vtext').textContent = 'Maestro verbunden' + (oll && oll.stufe === 'gruen' ? ' · Ollama bereit' : ' · Ollama AUS');
+    if ($('modell').options.length < 2 || !modelleFuellen.da) api('/api/modelle').then(m => modelleFuellen(m.defaults)).catch(() => {});   // Test Z6
   }
   const rot = p.filter(x => x.stufe === 'rot');
   $('einrichtungBanner').style.display = rot.length ? '' : 'none';
