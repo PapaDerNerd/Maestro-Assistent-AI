@@ -726,5 +726,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Kurzfilm mit Dialog: Der Assistent stimmt Clip-Länge und Filmlänge auf den gesprochenen Text ab. Vorher lieferte Maestro bei manchen Modellen und Bildgrößen nur Clips von 5,2 Sekunden, und die Planung brach mit „Mehr Clips als Dialogtakte“ ab. Abschaltbar unter „Clip-Länge“.": "Short film with dialogue: the assistant now matches clip length and film length to the spoken text. Before, Maestro returned only 5.2 second clips for some models and image sizes, and planning stopped with “More clips than beats”. Can be switched off under “Clip length”.",
 "🎬 Clip-Länge": "🎬 Clip length",
 "Passend zum Dialog (Filmlänge wird angeglichen)": "Match the dialogue (film length is adjusted)",
-"Maestro entscheidet, Filmlänge bleibt fest": "Maestro decides, film length stays fixed"
+"Maestro entscheidet, Filmlänge bleibt fest": "Maestro decides, film length stays fixed",
+"Start: Der Assistent sucht jetzt selbst nach einem Python, das wirklich läuft, und fällt nicht mehr auf den leeren Windows-Platzhalter aus dem Store herein. Liegt Python woanders, reicht der Pfad in der Datei python-pfad.txt neben START.bat.": "Start: the assistant now looks for a Python that really runs and no longer falls for the empty Windows Store placeholder. If Python is somewhere else, put its path into the file python-pfad.txt next to START.bat."
 });

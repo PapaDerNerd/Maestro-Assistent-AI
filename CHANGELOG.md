@@ -42,6 +42,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Gesungene Zeilen bleiben beim automatischen Korrigieren wortgleich. Nebenfiguren bekommen ihr Aussehen wirklich auf Englisch beschrieben.
 - Antwortet Maestro während des Renderns kurz nicht, bleibt der Film im Assistenten verbunden. Bisher galt er nach einem einzigen Aussetzer als „fertig (frühere Maestro-Verbindung)“, obwohl er noch lief.
 - Kurzfilm mit Dialog: Der Assistent stimmt Clip-Länge und Filmlänge auf den gesprochenen Text ab. Vorher lieferte Maestro bei manchen Modellen und Bildgrößen nur Clips von 5,2 Sekunden, und die Planung brach mit „Mehr Clips als Dialogtakte“ ab. Abschaltbar unter „Clip-Länge“.
+- Start: Der Assistent sucht jetzt selbst nach einem Python, das wirklich läuft, und fällt nicht mehr auf den leeren Windows-Platzhalter aus dem Store herein. Liegt Python woanders, reicht der Pfad in der Datei python-pfad.txt neben START.bat.
 
 ## 2.3.1 (23.12.2026)
 

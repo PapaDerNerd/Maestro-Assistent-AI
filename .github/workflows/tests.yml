@@ -30,3 +30,24 @@ jobs:
           PYTHONIOENCODING: utf-8
           PYTHONUTF8: "1"
         run: python -m unittest discover -s tests -v
+      - name: START.bat findet Python
+        shell: cmd
+        run: |
+          mkdir "%RUNNER_TEMP%\stub"
+          copy "%SystemRoot%\System32\where.exe" "%RUNNER_TEMP%\stub\python.exe" >nul
+          copy "%SystemRoot%\System32\where.exe" "%RUNNER_TEMP%\stub\py.exe" >nul
+          for /f "delims=" %%i in ('python -c "import sys; print(sys.executable)"') do set "ECHT=%%i"
+          call python-finden.bat || exit /b 1
+          echo Normal: %PY%
+          %PY% -c "print('ok')" || exit /b 1
+          > python-pfad.txt echo %ECHT%
+          set "PATH=%RUNNER_TEMP%\stub;%SystemRoot%\System32"
+          call python-finden.bat || exit /b 1
+          echo Mit Pfaddatei: %PY%
+          %PY% -c "print('ok')" || exit /b 1
+          del python-pfad.txt
+          set "LocalAppData=%RUNNER_TEMP%\leer"
+          set "ProgramFiles=%RUNNER_TEMP%\leer"
+          call python-finden.bat && exit /b 1
+          echo Platzhalter erkannt
+          exit /b 0
