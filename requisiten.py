@@ -62,7 +62,9 @@ def pronomen(p,name):
 # Körperteile sind nie Requisiten, auch wenn ein Modell sie als Gegenstand meldet.
 KOERPER = re.compile(r"\b(?:Arme?|Armen|Ärmchen|Hand|Hände|Händen|Händchen|Kopf|Blick|Beine?|Beinen|Fuß|Füße|Füßen|Stimme|Finger|Fingern|"
                      r"Mittelfinger|Zeigefinger|Auge|Augen|Mund|Maul|Schulter|Schultern|Faust|Fäuste|Atem|Brust|Bauch|Rücken|Schwanz|"
-                     r"Pfoten?|Krallen?|Nase|Schnauze|Schnabel|Wangen?|Lippen?|Kinn|Stirn|Zähne|Zunge|Gesicht|Grinsen|Lächeln|Haare?)",re.I)
+                     r"Pfoten?|Krallen?|Nase|Schnauze|Schnabel|Wangen?|Lippen?|Kinn|Stirn|Zähne|Zunge|Gesicht|Grinsen|Lächeln|Haare?|"
+                     r"hands?|arms?|fingers?|thumbs?|fists?|heads?|eyes?|eyebrows?|ears?|legs?|knees?|foot|feet|mouth|lips?|face|cheeks?|chin|"
+                     r"forehead|shoulders?|elbows?|hips?|tail|paws?|claws?|snout|tongue|teeth|hair|voice|smile|grin|gaze)",re.I)
 
 
 MOEBEL = re.compile(r"[\w-]*(?:tisch|theke|tresen|regal|sofa|boden)",re.I)
@@ -137,6 +139,8 @@ def inventar(p):
     # Bereits englische Drehbücher benötigen keine Übersetzung im Konzept.
     for m in re.finditer(r"\b(?:a single|one)\s+([\w-]+(?:\s+(?!(?:and|in|to|on|at|from|with|for)\b)[\w-]+){0,6})",text):
         en=m[1].lower()
+        if KOERPER.fullmatch(en.split()[0]) or KOERPER.fullmatch(en.split()[-1]):
+            continue   # "with one hand" ist kein Gegenstand
         if not any(o.genannt(en) for o in obj.values()) and not re.search(NEIN,text[:m.start()],re.I):
             obj[en]=Objekt(en,en,re.compile(r"\b"+re.escape(en)+r"\b",re.I))
     for n in kandidaten:
@@ -639,7 +643,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             if halter in figuren:
                 frei=next(n for n in figuren if n!=halter)
                 handmikro=any(b.get("label")==frei and b.get("mikro")=="hand" for b in p.get("bilder") or [])
-                if not handmikro and frei+" has empty hands" not in ende:
+                haelt=any(b.get("label")==frei and (b.get("ausruestung") or "").strip() for b in p.get("bilder") or []) or any(
+                    re.search(re.escape(frei)+r"\b[^.]*\b(?:holds?|holding|carries|carrying|presses|clutches)\b",a.get("en") or "",re.I) for a in p.get("beats") or [])
+                if not handmikro and not haelt and frei+" has empty hands" not in ende:
                     ende.append(frei+" has empty hands")
         # Sichtbare Phasen zählen, unabhängig von Requisit, Sprache und Besetzung.
         # Aufnehmen vom Möbel hat drei Phasen: zeigen, innehalten, anheben.
@@ -722,6 +728,9 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             blick=handlung.am_takt(p,x)
             if x["dialog"] and len(figuren)==2 and not handlung.abgewandt(blick,figuren):
                 vor.append(" and ".join(figuren)+" face each other in three-quarter profile, not the camera")
+            elif x["dialog"] and name and (ziel:=next((m[1] for a in reversed(blick) if (m:=re.match(re.escape(name)+
+                    r"\b.*\b(?:looks?|glances?|stares?|gazes?|peers?) (?:\w+ly )?((?:at|towards?|into) the [\w -]{2,40})$",handlung.satz(a).strip(" ."),re.I))),"")):
+                vor.append(name+" keeps the eyes "+re.sub(r"^(?:at|towards?|into)","on",ziel)+" while speaking")   # Test Z9: sonst Blick in die Kamera
         elif i==0 and len(figuren)==2 and any(t["dialog"] for t in takte) and not handlung.blickwechsel(p,nr):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if kurz:

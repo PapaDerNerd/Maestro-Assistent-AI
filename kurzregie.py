@@ -513,12 +513,24 @@ def planen(client, p, fortschritt=None):
     return liste, ruhend
 
 
+def gehalten(name, p):
+    """Test Z9: Jemand hält den Gegenstand oder drückt ihn an sich. „never moves“ wäre dann falsch."""
+    kern = name.strip().split()[-1:]
+    if not kern:
+        return False
+    rx = re.compile(r"\b(?:hält|drückt|umklammert|holds?|holding|press(?:es|ing)|clutch(?:es|ing)|carrying)\b[^.,;]{0,40}?(?<!\w)(?:"
+                    + re.escape(name.strip()) + "|" + re.escape(kern[0]) + r")(?!\w)", re.I)
+    return any(rx.search(t) for t in [*(a.get("en") or "" for a in p.get("beats") or []), *teilsaetze(p.get("szenen") or "")])
+
+
 def bewegt(name, p):
     """True, wenn das Drehbuch den Gegenstand bewegt. Dann ist er kein fester Gegenstand."""
     kern = name.strip().split()[-1:] if name.strip() else []
     if not kern or not p.get("szenen"):
         return False
     wort = re.compile(r"(?<!\w)(?:" + re.escape(name.strip()) + "|" + re.escape(kern[0]) + r")(?!\w)", re.I)
+    if gehalten(name, p):
+        return True
     if any(wort.search(a.get("en") or "") and BEWEGT.search(a.get("en") or "") for a in p.get("beats") or []):
         return True
     return any(wort.search(t) and BEWEGT.search(t) for t in teilsaetze(p["szenen"]))

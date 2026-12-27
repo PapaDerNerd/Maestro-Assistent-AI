@@ -964,6 +964,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro would render this clip at $1 instead of $2. Nothing was started."
 ],
 [
+"(.*?) – steht an anderer Stelle im Clip\\. Reihenfolge oder Sprechzeile prüfen\\.",
+"$1 – appears elsewhere in the clip. Check the order or the spoken line."
+],
+[
 "Prüfsumme stimmt nicht \\(erwartet (.+?)…, erhalten (.+?)…\\) – nichts eingespielt\\.",
 "Checksum does not match (expected $1…, got $2…) – nothing installed."
 ],

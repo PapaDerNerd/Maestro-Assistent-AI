@@ -254,3 +254,14 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Offen: Ollama lieferte zweimal eine unbrauchbare Regie-Handlung. Der abgelehnte Text steht jetzt im Protokoll. Der veraltete Hinweis „mindestens ein Bild“ nach dem Öffnen ist behoben.
 - Render (ca. 18 Minuten, 960x544, 2 x 10,1 s): Figuren, Teller, Tisch und Streusel in beiden Clips gleich, nur der genannte Sprecher bewegt den Mund. Clip 1 begann mit vier Bildern des Referenzbildes auf Weiß. Test Z7 fand die Stelle und füllte sie beim Schnitt rückwärts.
 - Offen: Die Prüfung der Clip-Anfänge läuft bei normalen Filmen erst beim neuen Schnitt. Das von Maestro verbundene Video zeigt das Aufblitzen.
+
+## Test Z9: Bericht zur Piratenfolge, Test mit Z2 (27.12.2026)
+
+- Bestätigt vom Tester (RTX 4070, 12 GB, Pika Flex, 720p): 11 Zeilen richtig verteilt, Clips mit 14,4 s laufen, Sprache wortgenau (faster-whisper).
+- „with one hand“ wurde über `a single|one …` in `requisiten.inventar` zur Requisite. `KOERPER` kennt jetzt englische Körperteile.
+- „steht da und blickt auf Palmen“ wurde in `ortsangaben` zu „on“. Blickverben beenden jetzt die Ortsangabe. Richtung frei wählbar, wenn der Anker nicht in `requisiten.ORTE` steht (`z["frei"]`).
+- „in keinem Prompt“ hieß: `kurzregie.bewegt` hatte den Gegenstand aussortiert. Gehaltenes bleibt mit Aussehen drin (`beweglich`).
+- `blickwechsel` übersah Adverbien („looks seriously towards“), dadurch „look at each other“ trotz Blick zum Gebüsch.
+- `nahtlos.modell_fuer`: Rückfall auf `minimax_h3_fused_turbo`. Mit Pika Flex noch nicht gerendert.
+- Nicht nachgestellt: B3, B4 und B14 rot, obwohl sie wörtlich im Prompt stehen. Vergleich ignoriert jetzt Artikel und „single“, die Meldung unterscheidet „fehlt“ und „an anderer Stelle“. Projektdatei angefragt. Auch „the bushe“ ist nicht nachgestellt, wird im Ortsplan aber korrigiert.
+- Ortsbild „Piratenschiff“ bestimmt die Szene in jedem Clip. Für die Insel braucht der Tester ein Inselbild.

@@ -3380,7 +3380,8 @@ $('testOk').onclick = async () => {
 function markWrap(ta){
   if (ta.parentElement.classList.contains('markwrap')) return ta.parentElement.querySelector('.markback');
   const w = document.createElement('div'); w.className = 'markwrap';
-  ta.parentNode.insertBefore(w, ta); const b = document.createElement('div'); b.className = 'markback';
+  ta.parentNode.insertBefore(w, ta); const b = document.createElement('div'); b.className = 'markback'; b.setAttribute('aria-hidden','true');   // Test Z9: Vorlese- und KI-Browser lasen den Prompt doppelt
+ 
   w.appendChild(b); w.appendChild(ta);
   ta.addEventListener('scroll', () => b.scrollTop = ta.scrollTop);
   if (window.ResizeObserver) new ResizeObserver(() => markStil(ta, b)).observe(ta);
@@ -4842,7 +4843,7 @@ function ortAuswahlZeigen(p){
     ding.setAttribute('aria-label',l.textContent+' · '+uiText('Ortselement','Landmark'));
     sel.add(new Option(uiText('Position wählen','Choose position'),''));
     ding.add(new Option(uiText('Ortselement wählen','Choose landmark'),''));
-    const liste=[...(z.auswahl||[])];
+    const liste=[...(z.auswahl||[])], fest=z.frei?'':z.relation;   // Test Z9
     if((!z.anker && !z.relation)||['foreground','background'].includes(z.anker)){
       for(const [en,de] of ebenen)liste.push({en,de,rel:[en.includes('side')?'on':'in'],ebene:true});
       if(!e.value&&!z.wert && !felder.some(f=>f.z.figur===z.figur)){
@@ -4856,19 +4857,19 @@ function ortAuswahlZeigen(p){
       const o=liste.find(x=>x.en===ding.value);
       sel.options.length=1;
       for(const [rel,wort] of relationen){
-        if(o?.ebene ? rel===o.rel[0] : z.relation ? rel===z.relation : !o?.rel || o.rel.includes(rel) || rel.startsWith('to the ')){
+        if(o?.ebene ? rel===o.rel[0] : fest ? rel===fest : !o?.rel || o.rel.includes(rel) || rel===wert || rel.startsWith('to the ')){
           sel.add(new Option(de?wort:rel,rel));
         }
       }
-      sel.value=z.relation||wert||'';
+      sel.value=fest||wert||'';
       if(sel.selectedIndex<0)sel.value='';
-      sel.disabled=!!z.relation||!ding.value;
+      sel.disabled=!!fest||!ding.value;
     }
     e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position, z. B. hinter der Theke','Position, e.g. behind the counter');
     e.setAttribute('aria-label',l.textContent+' · Maestro English');
     const sync=()=>{
       const [rel,ort]=e.value.trim().split(' the ');
-      sel.value=z.relation||rel||'';
+      sel.value=fest||rel||'';
       if(sel.selectedIndex<0)sel.value='';
       ding.value=ort||'';
       if(ding.selectedIndex<0)ding.value='';
@@ -4880,8 +4881,9 @@ function ortAuswahlZeigen(p){
       f.quelle=null;
       for(const folge of felder.slice(i+1)){
         if(folge.z.figur!==z.figur)continue;
-        if(folge.quelle!==f && folge.e.value.trim())break;
-        if(folge.z.relation&&!e.value.trim().startsWith(folge.z.relation+' the '))break;
+        const gleich=z.frei&&folge.z.frei&&folge.z.anker===z.anker&&folge.e.value===(folge.z.wert||'')&&folge.z.wert===z.wert;
+        if(folge.quelle!==f && !gleich && folge.e.value.trim())break;
+        if(folge.z.relation&&!folge.z.frei&&!e.value.trim().startsWith(folge.z.relation+' the '))break;
         if(folge.z.anker && folge.z.anker!==z.anker)break;
         if(folge.z.anker && folge.z.auswahl && ding.value && !folge.z.auswahl.some(o=>o.en===ding.value))break;
         folge.e.value=e.value.trim();folge.quelle=f;folge.sync();
@@ -5541,7 +5543,7 @@ function dingZeigen(){
   const orte = (window.PLAN_BILDER || []).filter(b => b.rolle === 'scene');
   $('dingTab').innerHTML = DINGE.length ? '<tr><th>Name / Bild</th><th>Aussehen (Englisch)</th><th>Lage und Haltung (Englisch)</th><th></th></tr>' +
     DINGE.map((g, i) => `<tr data-i="${i}"><td style="min-width:150px"><input data-ding="name" value="${esc(g.name)}" placeholder="the Santa statue">
-        <span class="hinweis">${g.clips && g.clips.length ? t('Clips') + ' ' + esc(g.clips.join(', ')) : t('in keinem Prompt')}</span>
+        <span class="hinweis">${g.clips && g.clips.length ? t('Clips') + ' ' + esc(g.clips.join(', ')) : t('in keinem Prompt')}${g.beweglich ? '<br>'+uiText('Wird im Drehbuch gehalten. Das Aussehen steht in jedem Clip, der Platz ergibt sich aus der Handlung.','Held in the script. Its look appears in every clip, its place follows the action.') : ''}</span>
         ${g.bild_da ? `<br><img src="/api/vorschau?pfad=${encodeURIComponent(g.bild)}" style="width:70px;height:70px;object-fit:cover;border-radius:5px;margin-top:4px" title="${esc(g.bild)}">` : ''}</td>
       <td><textarea data-ding="aussehen" style="min-height:70px" placeholder="a single life-size carved wooden Santa Claus statue on a round wooden base, …">${esc(g.aussehen)}</textarea></td>
       <td><input data-ding="lage" value="${esc(g.lage)}" placeholder="at the stall's right front corner">

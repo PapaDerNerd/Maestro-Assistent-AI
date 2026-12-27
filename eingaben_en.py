@@ -29,9 +29,18 @@ def deutsch(text):
     return bool(prompt_sprache.deutsch(text) or re.search("[äöüß]", text, re.I))
 
 
-def phrase(client, art, text):
+NEBEN = {"neben": "beside", "vor": "in front of", "hinter": "behind", "bei": "by", "links von": "to the left of", "rechts von": "to the right of",
+         "next to": "beside", **{x: x for x in ("beside", "in front of", "behind", "by", "to the left of", "to the right of")}}
+
+
+def phrase(client, art, text, namen=()):
     """Englische Fassung. Bereits englische Positionen kosten keinen Aufruf."""
     text = " ".join(str(text or "").split()).strip(" .")
+    if art == "position":   # Test Z9: „neben Suse_Schrubber“ braucht keine Übersetzung
+        for n in namen:
+            m = re.fullmatch(r"(.+?) " + re.escape(n), text, re.I)
+            if m and m[1].casefold() in NEBEN:
+                return NEBEN[m[1].casefold()] + " " + n
     if not text or (art == "position" and POSITION.fullmatch(text) and not prompt_sprache.deutsch(text)):
         return text
     if art == "position" and text.casefold() in BILD:
@@ -119,13 +128,13 @@ def motive(client, zeilen):
     return aus
 
 
-def konzept(client, k):
+def konzept(client, k, namen=()):
     if isinstance(k.get("motive"), list):
         k["motive"] = motive(client, k["motive"])
     if k.get("ortsbezug"):
         k["ortsbezug"] = phrase(client, "place", k["ortsbezug"])
     if isinstance(k.get("positionen"), list):
-        k["positionen"] = [phrase(client, "position", x) if isinstance(x, str) else x for x in k["positionen"]]
+        k["positionen"] = [phrase(client, "position", x, namen) if isinstance(x, str) else x for x in k["positionen"]]
 
 
 def ortsplan(client, d):

@@ -184,8 +184,8 @@ def modell_fuer(mcp, projekt: dict) -> str:
     modell = str((projekt.get("einstellungen") or {}).get("model_type") or projekt.get("modell") or "")
     frei = {m.get("model_type") for m in (mcp.aufruf("get_creation_defaults", timeout=60) or {}).get("models") or []
             if m.get("is_downloaded") and "video.frames" in (m.get("workflows") or [])}
-    # Das Gegenstück zum Referenzmodell nutzt bei H3 Fused dieselbe Datei
-    return next((m for m in (modell.replace("_ref2va", "", 1), modell) if m and m in frei), "")
+    # Das Gegenstück zum Referenzmodell nutzt bei H3 Fused dieselbe Datei. Test Z9: Fehlt es (Pika Flex), geht H3 Fused.
+    return next((m for m in (modell.replace("_ref2va", "", 1), modell, *(("minimax_h3_fused_turbo",) if "_h3" in modell else ())) if m and m in frei), "")
 
 
 def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:

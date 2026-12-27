@@ -1009,7 +1009,10 @@ def gegenstaende(projekt: dict) -> list[dict]:
             if projekt.get("beats"):
                 import kurzregie
                 if kurzregie.bewegt(name, projekt):
-                    continue   # wird im Drehbuch genommen oder getauscht, also kein fester Gegenstand
+                    # wird im Drehbuch genommen oder getauscht, also kein fester Gegenstand.
+                    if kurzregie.gehalten(name, projekt) and not g.get("vorschlag"):   # Test Z9: das selbst eingetragene Aussehen bleibt, Platz und „never moves“ nicht
+                        aus.append({"name": name, "aussehen": aussehen, "lage": "", "haltung": "", "bild": str(g.get("bild") or ""), "beweglich": True})
+                    continue
             aus.append({"name": name, "aussehen": aussehen, "lage": planer.eine_zeile(g.get("lage")).strip().rstrip("."),
                         "haltung": planer.eine_zeile(g.get("haltung")).strip().rstrip("."), "bild": str(g.get("bild") or "")})
     return aus
@@ -1062,6 +1065,9 @@ def dinge_satz(prompt: str, liste: list[dict], alle=False) -> str:
             t += "; it " + (lage if verb else "stands " + lage)
         if haltung:
             t += f", {haltung}"
+        if g.get("beweglich"):
+            teile.append(t + "; it exists exactly once in the whole scene")
+            continue
         t += "; it never moves and exists exactly once in the whole scene"
         # "bar stools" und "tables": eine Mehrzahl gibt es nicht "genau einmal"
         if re.search(r"(?:[^s'u]s|ches|shes|xes)$", g["name"].strip(), re.I) and not re.search(r"\b(?:canvas|christmas|gas|glass|chaos|atlas)$", g["name"].strip(), re.I):
@@ -1160,6 +1166,7 @@ def ortsplan(projekt: dict) -> list[dict]:
     for e in projekt.get("ortsplan") or []:
         if isinstance(e, dict):
             d, l = planer.eine_zeile(e.get("ding")).strip(), planer.eine_zeile(e.get("lage")).strip().rstrip(".")
+            d = re.sub(r"(?i)\bbushe\b", "bush", d)   # Tippfehler aus der Übersetzung
             if d and l and not ist_deutsch(d + " " + l):
                 aus.append({"ding": d if re.match(r"(?i)the\b", d) else "the " + d, "lage": l})
     return aus

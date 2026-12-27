@@ -63,7 +63,7 @@ def gegenstaende_liste() -> list[dict]:
         voll = next((x for x in alle if x["name"] == g.get("name")), None)
         in_clips = [i + 1 for i, p in enumerate(clips) if voll and steckbrief._ding_kommt_vor(voll, (p or {}).get("video_prompt", ""), alle)]
         aus.append({"name": g.get("name", ""), "aussehen": g.get("aussehen", ""), "lage": g.get("lage", ""),
-                    "haltung": g.get("haltung", ""), "bild": g.get("bild", ""), "clips": in_clips,
+                    "haltung": g.get("haltung", ""), "bild": g.get("bild", ""), "clips": in_clips, "beweglich": bool(voll and voll.get("beweglich")),
                     "bild_da": bool(g.get("bild")) and Path(str(g.get("bild"))).is_file(),
                     "haltung_standard": steckbrief.HALTUNG_STANDARD.get(steckbrief.ding_hauptwort(g) if voll else "", "")})
     return aus
@@ -542,7 +542,7 @@ def post(h, url, body):
         if AKTUELL.get("hybrid"):
             import dialogplan, eingaben_en
             try:
-                eingaben_en.konzept(ollama(), body.get("konzept") or {})
+                eingaben_en.konzept(ollama(), body.get("konzept") or {}, planer.namen(AKTUELL))
                 dialogplan.pruefen(AKTUELL,body.get("konzept") or {})
             except (ValueError, OllamaFehler) as e:
                 return h._json({"fehler":str(e)},400)
