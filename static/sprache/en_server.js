@@ -629,7 +629,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.": "Please choose an H3 model with references under “Settings”.",
 "bleibt so, weil danach gesungen oder gesprochen wird und die Lippen sonst nicht mehr passen": "stays as it is because someone sings or speaks right after it and the lips would no longer match",
 "Das Drehbuch passt nicht in 300 Sekunden, das ist die längste erlaubte Filmlänge. Bitte kürzen oder auf zwei Filme aufteilen.": "The script does not fit into 300 seconds, the longest allowed film. Please shorten it or split it into two films.",
-"⚠ Clip-Länge": "⚠ Clip length"
+"⚠ Clip-Länge": "⚠ Clip length",
+"Diese Stelle gibt es nicht mehr.": "This passage no longer exists."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -713,10 +714,6 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The image model “$1” is not installed in Ollama. Please run in the command prompt: ollama pull $2 – or enter a different image model in Settings."
 ],
 [
-"Disco\\- oder Neonlicht im Prompt \\(„(.+?)“\\), obwohl es nicht zum Ort gehört\\. Bitte die Stelle streichen und nur Licht beschreiben, das es dort wirklich gibt\\.",
-"Disco or neon light in the prompt (“$1”) although it does not belong to the place. Please remove it and only describe light that really exists there."
-],
-[
 "Szene (.+?)(.+?) braucht etwa (.+?) s, ein Clip darf hier höchstens (.+?) s lang sein\\. Bitte die Zeile auf zwei Zeilen aufteilen, kürzen oder eine kleinere Auflösung wählen\\.",
 "Scene $1$2 needs about $3 s, but a clip can be at most $4 s here. Please split or shorten the line or choose a smaller resolution."
 ],
@@ -735,6 +732,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro lehnt den Self Refiner ab \\((.+?)\\)\\. Bitte das Häkchen „Self Refiner“ entfernen – die Funktion braucht Maestro 4\\.3 und ein H3\\-Fused\\-Modell\\.",
 "Maestro rejects the Self Refiner ($1). Please untick “Self Refiner” – the feature needs Maestro 4.3 and an H3 Fused model."
+],
+[
+"Disco\\- oder Neonlicht im Prompt \\(„(.+?)“\\)\\. Gewollt\\? Dann einfach so lassen\\. Sonst die Stelle ändern oder mit 🔧 den Satz streichen\\.",
+"Disco or neon light in the prompt (“$1”). Intended? Then simply leave it. Otherwise change the passage or remove the sentence with 🔧."
 ],
 [
 "Hochskalieren dauert länger als (.+?) – der Assistent wartet nicht mehr\\. Maestro rechnet evtl\\. weiter: bitte in Maestro nachsehen\\.",
@@ -1031,6 +1032,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Whisper fehlgeschlagen \\((.+?)\\)\\. Textstellen werden nur geschaetzt\\.",
 "Whisper failed ($1). Lyric positions are only estimated."
+],
+[
+"(.*?)\\. Was fehlt, steht unter dem Prompt und lässt sich zurückholen\\.",
+"$1. The removed sentences are listed below the prompt and can be put back."
 ],
 [
 "Lippensync: Clips (.+?) lassen den Sänger jetzt ausdrücklich singen\\.",

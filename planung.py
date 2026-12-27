@@ -203,7 +203,7 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
         "label": p.get("label", ""), "video_prompt": p["video_prompt"],
         "image_prompt": p.get("image_prompt", ""), "prompt_de": p.get("prompt_de", ""),
         "image_de": p.get("image_de", ""), "sprachfehler": p.get("sprachfehler", []),
-        "sprachstellen": p.get("sprachstellen", {}),
+        "sprachstellen": p.get("sprachstellen", {}), "licht_weg": p.get("licht_weg") or [],
         "zeilen": (AKTUELL.get("_shot_infos", {}).get(f["index"]) or {}).get("zeilen") or [],
         "idee": konzept.shot_idee(AKTUELL.get("konzept") or {}, f["index"]),
         "dialoge": [drehbuch.zeilentext(d) for d in (AKTUELL.get("dialog_plan") or {}).get(str(f["index"]), [])],
@@ -328,14 +328,16 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
         melden("Hände geprüft: widersprüchliche Angaben (z. B. Geige spielen und zugleich ein Glas halten) korrigiert in Clip "
                + ", ".join(geaendert_hand) + ". Bitte im Prompt ansehen.")
     import licht
-    if licht.meiden(projekt):   # Test V: Show-Lichter, die weder Ort noch Briefing nennen
+    if nicht := licht.verboten(projekt):   # Test V: Show-Lichter, die weder Ort noch Briefing nennen
         ohne_licht = []
         for i, p in enumerate(prompts):
-            p["video_prompt"], weg = licht.streichen(p.get("video_prompt", ""), planer.namen(projekt))
+            alt = p.get("video_prompt", "")
+            p["video_prompt"], weg = licht.streichen(alt, planer.namen(projekt), nicht, projekt.get("licht_behalten") or [])
             if weg:
                 ohne_licht.append(str(i + 1))
+                p["licht_weg"] = licht.merken(alt, weg, p.get("licht_weg"))
         if ohne_licht:
-            melden("Disco- und Neonlichter entfernt in Clip " + ", ".join(ohne_licht) + ".")
+            melden("Disco- und Neonlichter entfernt in Clip " + ", ".join(ohne_licht) + ". Was fehlt, steht unter dem Prompt und lässt sich zurückholen.")
     if stil.look(projekt):   # v1.33.0: Look-Woerter, die dem gewaehlten Bild-Look widersprechen, raus
         bereinigt = []
         for i, p in enumerate(prompts):

@@ -80,7 +80,7 @@ class ShowLichter(unittest.TestCase):
         p = "[Shot 1] Sven dances under neon tubes. Golden sun beams fall through the window."
         self.assertEqual((p, []), licht.streichen(p, ["Sven"]))
         self.assertEqual(["neon tubes"], licht.funde(p))
-        w = pruefung.pruefen(p, figuren=["Sven"], showlicht_meiden=True)
+        w = pruefung.pruefen(p, figuren=["Sven"], showlicht=(__import__("licht").ALLE,))
         self.assertIn("showlicht", [x["regel"] for x in w])
 
     def test_regel_im_auftrag(self):

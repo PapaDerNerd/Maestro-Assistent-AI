@@ -220,3 +220,10 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Ein aus dem Plan übernommenes Projekt zeigt wieder die gewünschte Länge in ganzen Sekunden. 94,79 s sperrte den Plan-Knopf.
 - Zeitlupe: In „Skal to the Gods Nordlicht“ wurde Clip 5 verlangsamt, obwohl Sven dort singt. Nach einem ungeplanten Schnitt bleibt der Anfang jetzt stehen, wenn danach gesungen oder gesprochen wird.
 - Offen: echter Render mit `director_max_shot_frames`. Ein ungeplanter Anfang von 1,2 s (Clip 1) wurde von der Prüfung nicht erkannt.
+
+## Test Z5: Lichtregel (27.12.2026)
+
+- Anlass: Codex-Prüfung. „A laser cuts the door open“ und „A neon sign points to the exit“ wurden gestrichen, „Nachtclub ohne Laser“ erlaubte Laser.
+- `licht.verboten` liefert Lichtarten statt ja oder nein. `streichen` entfernt nur Sätze, in denen Licht das Subjekt ist und nur leuchtet. Schilder und alles, was etwas bewirkt, bleiben mit gelbem Hinweis (`showlicht`). 🔧 streicht einzeln, „alle korrigieren“ lässt solche Stellen in Ruhe.
+- `licht_weg` je Clip mit Shot-Nummer, `/api/licht_behalten` holt zurück und verhindert ein erneutes Streichen.
+- Offen: Lauf mit echtem Ollama und mehreren Genres.

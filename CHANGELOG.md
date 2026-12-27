@@ -51,6 +51,8 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Dialoge ohne Handlungsliste verteilen sich nach Sprechzeit auf die Clips, auch über mehrere Szenen hinweg. Vorher konnte der letzte Clip zu voll werden.
 - Clips, die länger sind, als Maestro empfiehlt, brauchen in der Freigabe einen eigenen Haken. Der Assistent berechnet keine Filme über 300 Sekunden mehr und prüft, ob Maestro die Clip-Länge wirklich übernommen hat.
 - Beim Zusammenschneiden läuft eine Einstellung nicht mehr in Zeitlupe, wenn darin gesungen oder gesprochen wird. Vorher passten die Lippen dort nicht mehr.
+- Die Regel gegen Disco- und Neonlichter streicht nur noch reine Beleuchtung. Gegenstände und Handlungen wie „Ein Laser schneidet die Tür auf“ oder ein leuchtendes Schild bleiben. Unklare Stellen meldet der Assistent gelb, und du entscheidest.
+- Unter dem Prompt steht, welche Beleuchtung entfernt wurde. „Wieder einfügen“ holt den Satz zurück. Bei Nachtclub, Raumschiff oder Science-Fiction sind solche Lichter von selbst erlaubt, und „Nachtclub ohne Laser“ verbietet nur die Laser.
 
 ## 2.3.1 (23.12.2026)
 

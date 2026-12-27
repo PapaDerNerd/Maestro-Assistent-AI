@@ -1009,7 +1009,6 @@ Keine Idee für Clip {}.	No idea for clip {}.
 {} Orte im Konzept, aber nur {} Ortsbilder. H3 erfindet die übrigen.	{} places in the concept but only {} place images. H3 invents the others.
 Hält etwas und hat zugleich freie Hände: Clip {}.	Holds something and has free hands at the same time: clip {}.
 Disco- und Neonlichter entfernt in Clip 	Disco and neon lights removed in clip 
-Disco- oder Neonlicht im Prompt („{}“), obwohl es nicht zum Ort gehört. Bitte die Stelle streichen und nur Licht beschreiben, das es dort wirklich gibt.	Disco or neon light in the prompt (“{}”) although it does not belong to the place. Please remove it and only describe light that really exists there.
 Maestro antwortet gerade nicht. Der Film rechnet weiter, der Assistent fragt gleich noch einmal.	Maestro is not responding right now. The film keeps rendering, the assistant will ask again in a moment.
 Maestro antwortet wieder, der Auftrag ist verbunden.	Maestro is responding again, the job is connected.
 Clip-Länge an den Dialog angepasst: {} Clips zu je {} s, Film {} s (gewünscht waren {} s).	Clip length adapted to the dialogue: {} clips of {} s each, film {} s (requested: {} s).
@@ -1028,3 +1027,6 @@ Das Drehbuch passt nicht in 300 Sekunden, das ist die längste erlaubte Filmlän
 Die Clips sind mit {} s länger, als Maestro empfiehlt ({} s). Bitte in der Freigabe eigens bestätigen.	The clips are {} s long, more than Maestro recommends ({} s). Please confirm this separately.
 ⚠ Clip-Länge	⚠ Clip length
 {} s, Maestro empfiehlt höchstens {} s	{} s, Maestro recommends at most {} s
+. Was fehlt, steht unter dem Prompt und lässt sich zurückholen.	. The removed sentences are listed below the prompt and can be put back.
+Disco- oder Neonlicht im Prompt („{}“). Gewollt? Dann einfach so lassen. Sonst die Stelle ändern oder mit 🔧 den Satz streichen.	Disco or neon light in the prompt (“{}”). Intended? Then simply leave it. Otherwise change the passage or remove the sentence with 🔧.
+Diese Stelle gibt es nicht mehr.	This passage no longer exists.

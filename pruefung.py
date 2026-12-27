@@ -98,7 +98,7 @@ def namen_reparieren(prompt: str, figuren: list[str] | None) -> tuple[str, list[
 def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[str] | None = None,
             steckbriefe: dict[str, str] | None = None, mikro_wahl: dict[str, str] | None = None,
             kein_mikro: bool = False, nebenfiguren: dict[str, str] | None = None,
-            ortsplan: list[dict] | None = None, look: str = "", showlicht_meiden: bool = False) -> list[dict]:
+            ortsplan: list[dict] | None = None, look: str = "", showlicht: tuple = ()) -> list[dict]:
     import steckbrief as sb
     import sprache
     import stil
@@ -110,13 +110,14 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
         warnungen.append({"regel": "stil", "stufe": "gelb", "fund": funde[0], "stellen": funde, "korrigierbar": True,
                           "text": f"Passt nicht zum gewählten Bild-Look „{stil.LOOKS[look][2 if sprache.englisch() else 1]}“: „{', '.join(funde)}“ – "
                                   "H3 mischt dann zwei Looks. 🔧 streicht die Angabe."})
-    if showlicht_meiden:   # Test V
+    if showlicht and showlicht[0]:   # Test V; Test Z5: nur ausgeschlossene Arten, Behaltenes nicht erneut melden
         import licht
-        lichter = licht.funde(prompt)
+        lichter = licht.funde(prompt, *showlicht)
         if lichter:
-            warnungen.append({"regel": "showlicht", "stufe": "gelb", "fund": lichter[0], "stellen": lichter, "korrigierbar": False,
-                              "text": f"Disco- oder Neonlicht im Prompt („{', '.join(lichter)}“), obwohl es nicht zum Ort gehört. "
-                                      "Bitte die Stelle streichen und nur Licht beschreiben, das es dort wirklich gibt."})
+            warnungen.append({"regel": "showlicht", "stufe": "gelb", "fund": lichter[0], "stellen": lichter, "einzeln": True,
+                              "korrigierbar": bool(licht.streichen(prompt, figuren or [], *showlicht, alles=True)[1]),
+                              "text": f"Disco- oder Neonlicht im Prompt („{', '.join(lichter)}“). Gewollt? Dann einfach so lassen. "
+                                      "Sonst die Stelle ändern oder mit 🔧 den Satz streichen."})
     for teil, ding, soll in sb.seiten_konflikte(prompt, ortsplan or [])[:1]:   # v1.30.0
         warnungen.append({"regel": "seite_plan", "stufe": "rot", "fund": teil[:60], "stellen": [teil[:60]], "korrigierbar": False,
                           "text": f"Widerspruch zum Ortsplan: „{ding}“ steht laut Plan {'links' if soll == 'left' else 'rechts'} – "
@@ -279,7 +280,7 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
                           "text": f"„the couple“ o. Ä. statt Namen – H3 erzeugt dafür evtl. ein zusätzliches Paar. 🔧 setzt „{zwei[0]} and {zwei[1]}“ ein."
                           if zwei else "„the couple“ o. Ä. statt Namen – H3 erzeugt dafür evtl. ein zusätzliches Paar. Bitte die Figuren mit Namen nennen."})
     for w in warnungen:
-        w["korrigierbar"] = w.get("regel") in AUTO and w.get("korrigierbar", True)
+        w["korrigierbar"] = w.get("regel") in AUTO | {"showlicht"} and w.get("korrigierbar", True)
     return warnungen
 
 

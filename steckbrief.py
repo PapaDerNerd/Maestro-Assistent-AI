@@ -98,7 +98,7 @@ def ohne_mikro(projekt: dict) -> bool:
 def pruef_extras(projekt: dict) -> dict:
     return {"mikro_wahl": mikro(projekt), "kein_mikro": ohne_mikro(projekt), "nebenfiguren": nebenfiguren(projekt),
             "ortsplan": ortsplan(projekt), "look": stil.look(projekt),
-            "showlicht_meiden": __import__("licht").meiden(projekt)}
+            "showlicht": (__import__("licht").verboten(projekt), projekt.get("licht_behalten") or [])}
 
 
 def orte(projekt: dict) -> dict[str, str]:

@@ -656,6 +656,11 @@ def post(h, url, body):
             if ruhig != erg["prompt"]:
                 erg["aenderungen"].append(dict(regel="kontinuitaet",alt="Camera",neu="−"))
                 erg["prompt"] = ruhig
+        if "showlicht" in (body.get("regeln") or []):   # Test Z5: nur auf Klick, nie mit „alle“
+            import licht
+            erg["prompt"], raus = licht.streichen(erg["prompt"], planer.namen(AKTUELL), licht.verboten(AKTUELL),
+                                                  AKTUELL.get("licht_behalten") or [], alles=True)
+            erg["aenderungen"] += [{"regel": "showlicht", "alt": x, "neu": ""} for x in raus]
         if not body.get("regeln") or "haende_voll" in body["regeln"]:
             import haende
             erg["prompt"], aen = haende.reparieren(erg["prompt"], planer.namen(AKTUELL))
@@ -679,6 +684,16 @@ def post(h, url, body):
                             "warnungen": drehbuch.sprachwarnungen(AKTUELL, p["video_prompt"])})
         finally:
             ARBEIT.release()
+    if url.path == "/api/licht_behalten":   # Test Z5: gestrichene Beleuchtung war doch gewollt
+        satz, i = " ".join(str(body.get("satz") or "").split()), int(body.get("nr") or 0) - 1
+        listen = [k[i] for k in (AKTUELL.get("prompts") or [], AKTUELL.get("clips_anzeige") or []) if 0 <= i < len(k)]
+        if not satz or not any(x["satz"] == satz for k in listen for x in k.get("licht_weg") or []):
+            return h._json({"fehler": "Diese Stelle gibt es nicht mehr."}, 400)
+        AKTUELL["licht_behalten"] = list(dict.fromkeys((AKTUELL.get("licht_behalten") or []) + [satz]))
+        for k in listen:
+            k["licht_weg"] = [x for x in k.get("licht_weg") or [] if x["satz"] != satz]
+        planer.projekt_speichern(AKTUELL)
+        return h._json({"ok": True})
     if url.path == "/api/prompt_check":
         return h._json(kontinuitaet.bericht(AKTUELL,body.get("nr"),body.get("prompt",""),body.get("vorher"))["hinweise"] +
                        drehbuch.dialog_check(AKTUELL, body.get("nr"), body.get("prompt", "")) + promptcheck.pruefen(body.get("prompt", ""), float(body.get("dauer") or 10),

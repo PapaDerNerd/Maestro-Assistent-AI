@@ -46,9 +46,12 @@ def _daten_text(d: dict) -> str:
     if vorgabe := baukasten.anweisung(d):
         teile.append(vorgabe)
     import licht
-    if licht.meiden({**d, "bilder": [{"rolle": "scene", **o} for o in d.get("orte") or [] if isinstance(o, dict)]}):   # Test V
+    ort = {**d, "bilder": [{"rolle": "scene", **o} for o in d.get("orte") or [] if isinstance(o, dict)]}
+    if licht.meiden(ort):   # Test V
         teile.append("LICHT: Nur Lichtquellen nennen, die zu Ort und Zeit gehören (Sonne, Feuer, Fackeln, Lampen). Elektronische Musik oder "
                      "Rave bedeutet NICHT Neon, Laser, Scheinwerfer oder Discolicht. Solche Lichter gar nicht erwähnen, auch nicht als abwesend.")
+    elif namen := licht.ausgeschlossen(ort):
+        teile.append(f"LICHT: Der Nutzer schließt aus: {namen}. Gar nicht erwähnen, auch nicht als abwesend.")
     import stil
     if stil.briefing_text(d):   # v1.33.0
         teile.append(stil.briefing_text(d))

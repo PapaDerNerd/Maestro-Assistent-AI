@@ -676,7 +676,7 @@ body.lokalEasy .chatHelfer{display:none}
     <button id="lookOnly" hidden class="knopf">Nur Bild-Look ändern</button>
     <input type="hidden" id="stil" value="">
     <label for="licht">💡 Disco- und Neonlichter</label>
-    <select id="licht"><option value="auto">Automatisch: nur wenn Ort oder Briefing sie nennen</option><option value="aus">Nie: nur Licht, das zum Ort passt</option><option value="an">Erlaubt</option></select>
+    <select id="licht"><option value="auto">Automatisch: nur wenn sie zu Ort oder Briefing passen</option><option value="aus">Nie: nur Licht, das zum Ort passt</option><option value="an">Erlaubt</option></select>
     </div><!-- /feldStil -->
     <div class="zeile">
       <div><label>Modell (leer = Maestro-Standard)</label><select id="modell"><option value="">Maestro-Standard</option></select></div>
@@ -3163,7 +3163,7 @@ function planZeigen(p){
       + shotStand(c)
       + (c.anschluss ? '<p class="w-gelb">'+uiText('Übergang prüfen. Der vorige Endzustand fehlt oder weicht im ersten Shot ab.','Check continuity. The previous final state is missing or different in the first shot.')+'</p>' : '')
       + '</div><label>'+uiText('Titel','Title')+'</label>'+`<input data-feld="label" value="${esc(c.label)}">
-      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="hinweis" data-token></div><div class="warnliste">${warnHtml(c.warnungen)}</div>
+      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="hinweis" data-token></div><div class="warnliste">${warnHtml(c.warnungen)}</div>${lichtWeg(c)}
       ${sprachHinweis(c,'video_prompt')}
       ${c.image_prompt ? '<label>'+t('Bildprompt')+'</label><textarea data-feld="image_prompt">'+esc(c.image_prompt)+'</textarea>' : ''}
       ${sprachHinweis(c,'image_prompt')}</div>
@@ -3494,11 +3494,27 @@ function tokenStand(box,text,entwurf=false){
     (entwurf?uiText(' · vor Maestro-Ergänzungen',' · before Maestro additions'):'');
 }
 function warnHtml(liste, mitKnoepfen = true){
-  const auto = (liste || []).filter(w => w.korrigierbar).length;
+  const auto = (liste || []).filter(w => w.korrigierbar && !w.einzeln).length;
   return (liste || []).map(w => `<div class="w-${w.stufe}"${w.stellen && w.stellen.length ? ` data-stelle="${esc(JSON.stringify(w.stellen))}" title="Klicken: Stelle im Prompt markieren"` : ''}>${w.stufe === 'rot' ? '🔴' : '🟡'} <span>${esc(w.text)}</span>${w.fund ? ` <i>(„${esc(w.fund)}“)</i>` : ''}${mitKnoepfen && w.sprachziel ? ` <button class="knopf zweit" data-sprachziel="${esc(w.sprachziel)}" data-zeile="${w.zeile}" data-fund="${esc(w.fund)}">${uiText('Ändern auf','Change to')} [${esc(w.sprachziel)}]</button>` : ''}${mitKnoepfen && w.korrigierbar ? ` <button class="knopf zweit" style="margin:0 0 0 4px;padding:0 6px;font-size:11px" data-fix="${w.regel}" title="Nur diese Stelle korrigieren">🔧</button>` : ''}</div>`).join('')
     + (mitKnoepfen && auto ? `<button class="knopf zweit" style="margin:4px 0 0;padding:3px 10px;font-size:12px" data-fix="alle">🔧 ${auto > 1 ? 'Alle ' + auto + ' Stellen' : 'Stelle'} automatisch korrigieren</button>` : '')
     + (mitKnoepfen && (liste || []).some(w => !w.korrigierbar) ? '<div class="hinweis" style="font-size:11px">Ohne 🔧: bitte selbst entscheiden und ändern.</div>' : '');
 }
+// Test Z5: gestrichene Beleuchtung zeigen und auf Wunsch zurückholen
+function lichtWeg(c){
+  return (c.licht_weg || []).map(({satz:s, shot}) => `<div class="hinweis lichtWeg">💡 ${uiText('Entfernt, weil es nicht zum Ort passt:','Removed because it does not fit the place:')} „${esc(s)}“ <button class="knopf zweit" style="padding:0 8px;font-size:11px" data-licht="${esc(s)}" data-shot="${Number(shot) || 1}">↩ ${uiText('Wieder einfügen','Put it back')}</button></div>`).join('');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-licht]'); if (!b) return;
+  const tr = b.closest('tr'), ta = tr.querySelector('textarea[data-feld="video_prompt"]'), satz = b.dataset.licht;
+  b.disabled = true;
+  try { await api('/api/licht_behalten', {nr: tr.dataset.nr, satz}); }
+  catch(x) { b.disabled = false; b.after(' ❌ ' + x.message); return; }
+  const shot = ta.value.indexOf('[Shot ' + b.dataset.shot + ']'), ab = Math.max(0, shot);
+  const rest = ta.value.slice(ab).search(/Final state:/i), ende = rest < 0 ? -1 : ab + rest, neu = satz.replace(/[.\s]*$/, '. ');   // vor dem Endzustand seines Shots
+  ta.value = ende < 0 ? ta.value.trimEnd() + ' ' + neu.trim() : ta.value.slice(0, ende) + neu + ta.value.slice(ende);
+  ta.dispatchEvent(new Event('input', {bubbles:true}));
+  b.closest('.lichtWeg').textContent = '💡 ' + uiText('Wieder eingefügt. Danach „Änderungen prüfen lassen“ wählen.','Put back. Then choose “Check changes”.');
+});
 // Freigabe gilt nur für die geprüfte Fassung, auch nach Speichern oder Moduswechsel.
 const uiText = (de,en) => SPR.aktiv === 'en' ? en : de;
 arbeit.statistik();
