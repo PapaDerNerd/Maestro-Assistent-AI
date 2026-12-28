@@ -26,6 +26,14 @@ def kurzname(name: str) -> str:
     return "" if not teile else " ".join(teile) if len(teile) > 1 and re.match(r"\d", teile[1]) else teile[0]
 
 
+REGIE_IM_DIALOG = re.compile(r"\([^()]*[^\W\d_][^()]*\)")
+
+
+def ohne_regie(rede: str) -> str:
+    """„Schwach… aber hell. (sieht Rick an) Morgen …“: Die Klammer ist Regie und wird nicht gesprochen. Anlass: Zufall_Begegnung, 28.12.2026."""
+    return " ".join(re.sub(r"\s+([.,!?…])", r"\1", REGIE_IM_DIALOG.sub(" ", str(rede or ""))).split())
+
+
 def texte(text: str) -> list[str]:
     """Zeilen wie 'Text: schoene Tage euch allen' - werden NICHT von H3 gerendert, sondern spaeter eingeblendet."""
     return [m.group(2).strip().strip(ANFUEHRUNG).strip() for z in (text or "").splitlines()
@@ -131,7 +139,7 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
                     bekannte.add(key)
         if (not hat_nummer or nummer_rede) and m and (kl or _ist_dialog(m.group(1), m.group(2), bekannte)
                                        or (szenen and im_szenentext(m.group(1), szenen[-1]["text"]))):
-            rede = m.group(2).strip().strip(ANFUEHRUNG).strip()
+            rede = ohne_regie(m.group(2)).strip(ANFUEHRUNG).strip()
             if rede:
                 if not szenen or nummer_rede:
                     szenen.append({"text": "", "dialoge": []})

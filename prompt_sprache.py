@@ -60,6 +60,24 @@ def fundstellen(text, namen=()):
     return list(dict.fromkeys(funde))
 
 
+# Falsche Freunde: Ollama machte aus der Wunderkerze eine „wonder candle“, H3 zeigte eine normale Kerze (28.12.2026).
+BEGRIFFE = (
+    (re.compile(r"wunderkerze", re.I), re.compile(r"(?<![\w-])kerzen?\b", re.I),
+     re.compile(r"\b(?:(?:wonder|miracle|magic|sparkling|sparkler|sparkle|star|birthday) )?candle(s?)\b|\b(?:handheld )?sparkler(s?)\b", re.I), "handheld sparkler"),
+    (re.compile(r"tisch(?:fontäne|feuerwerk|vulkan)", re.I), None,
+     re.compile(r"\b(?:small |tiny |mini )?(?:table|tabletop|desktop|desk)[ -]?(?:top )?(?:fountain|firework|volcano|sparkler)(s?)\b(?! fountain)", re.I),
+     "small tabletop firework fountain"),
+)
+
+
+def begriffe(quelle, en):
+    """Setzt die richtigen englischen Wörter ein, wenn der deutsche Begriff in der Quelle steht."""
+    for wort, ausser, falsch, richtig in BEGRIFFE:
+        if en and wort.search(quelle or "") and not (ausser and ausser.search(quelle)):
+            en = falsch.sub(lambda m: richtig + ("s" if any(g for g in m.groups()) else ""), en)
+    return en
+
+
 def deutsch(text, namen=()):
     return bool(fundstellen(text, namen))
 

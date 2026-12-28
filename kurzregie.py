@@ -9,6 +9,7 @@ import re
 import bewegung
 import drehbuch
 import handlung
+import prompt_sprache
 import regieliste
 import steckbrief
 
@@ -564,6 +565,7 @@ def planen(client, p, fortschritt=None):
         bekannt = set()
         for i, (teil, _) in enumerate(paare):
             saetze, typ, danach = fertig.get(i + 1, ([], _typ(teil, ""), ""))
+            saetze, danach = [prompt_sprache.begriffe(text, x) for x in saetze], prompt_sprache.begriffe(text, danach)
             en = gemeinsam(". ".join(saetze), namen)
             # Ohne "ihr/sein" im Drehbuch rät das Modell das Geschlecht. Dann gilt das Pronomen aus der Besetzung.
             pron = (p.get("pronomen") or {}).get(paare[i][1])

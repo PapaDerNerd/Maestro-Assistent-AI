@@ -889,6 +889,9 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     szenen = szenen_liste(projekt.get("szenen", ""), namen(projekt))
     gesamt = len(projekt.get("fenster") or []) or 1
     nummern, _ = szenen_fuer_shot(szenen, fenster["index"], gesamt, projekt.get("szenen_plan"))
+    import drehbuch
+    for d in (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []:
+        d["text"] = drehbuch.ohne_regie(d["text"])   # Pläne vor 2.4.1 enthielten Regieklammern noch als Rede
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
     ergebnis["_figuren"] = list(dict.fromkeys(namen(projekt) + [d["name"] for d in dialoge]))
     import steckbrief

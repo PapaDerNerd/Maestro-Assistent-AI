@@ -4811,6 +4811,13 @@ function sprecherPruefen(db){
     box.replaceChildren();
     if (projektArt() !== 'kurzfilm') continue;
     if (EASY.aktiv && id === 'sprecherText') continue; // Bildzuordnung folgt in Schritt 3
+    for (const r of db.dialoge.flatMap(d=>d.text.match(/\([^()]*\p{L}[^()]*\)/gu)||[])){
+      const z = document.createElement('p');
+      z.className = 'hinweis';
+      z.textContent = uiText('ℹ '+r+' steht mitten im Dialog und wird nicht gesprochen. Soll man es sehen, schreib es als eigene Zeile.',
+        'ℹ '+r+' is inside the dialogue and will not be spoken. To show it, write it on its own line.');
+      box.append(z);
+    }
     for (const n of new Set([...db.fremde,...db.unklar])){
       const zeile = document.createElement('div');
       zeile.className = 'w-gelb';

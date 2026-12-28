@@ -61,6 +61,20 @@ class Bericht(unittest.TestCase):
         self.assertEqual("", handlung.leerlauf([], [], 14.4))
 
 
+    def test_regie_im_dialog(self):
+        s = drehbuch.zerlegen("1. Bar.\nSven (rufend): Schwach… aber hell. (sieht Rick an) Morgen!\nRick: (lacht)\nRick: Um 8 (20) Uhr.", ["Rick", "Sven"])
+        self.assertEqual(["Schwach… aber hell. Morgen!", "Um 8 (20) Uhr."], [d["text"] for d in s[0]["dialoge"]])
+        self.assertEqual("rufend", s[0]["dialoge"][0]["emotion"])
+
+    def test_begriffe(self):
+        from prompt_sprache import begriffe
+        self.assertEqual("Rick gives Sven a burning handheld sparkler", begriffe("eine brennende Wunderkerze", "Rick gives Sven a burning wonder candle"))
+        self.assertEqual("two handheld sparklers", begriffe("zwei Wunderkerzen", "two sparklers"))
+        self.assertEqual("lights a small tabletop firework fountain", begriffe("eine winzige Tischfontäne", "lights a tiny table fountain"))
+        self.assertEqual("a candle", begriffe("eine Kerze", "a candle"))
+        self.assertEqual("a candle and a sparkler", begriffe("eine Kerze und eine Wunderkerze", "a candle and a sparkler"))
+        self.assertEqual("a handheld sparkler", begriffe("Wunderkerze", begriffe("Wunderkerze", "a miracle candle")))
+
     def test_dateiname(self):
         for pfad, soll in ((r"C:\B\Suse_Schrubber_ Singlevorlage_00_5.png", "Suse_Schrubber"), ("x/Erna_Nudelklotz.png", "Erna_Nudelklotz"),
                            ("Tom Meier.jpg", "Tom Meier"), ("ChatGPT Image 3.png", ""), ("IMG_2231.jpg", ""), ("", "")):

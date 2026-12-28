@@ -59,7 +59,7 @@ def abgewandt(aktionen,figuren):
 def pruefen(p, entwurf=False):
     if p.get("szenen") and (p.get("idee_original") or p.get("beats")):
         def dialoge(szenen):
-            return [(d["name"].casefold(), drehbuch._rede_norm(d["text"]))
+            return [(d["name"].casefold(), drehbuch._rede_norm(drehbuch.ohne_regie(d["text"])))
                     for sz in szenen for d in sz["dialoge"]]
         aktuell = dialoge(struktur(p))
         original = p.get("idee_original") or ""

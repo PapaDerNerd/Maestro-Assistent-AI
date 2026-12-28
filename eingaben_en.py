@@ -66,7 +66,7 @@ def phrase(client, art, text, namen=()):
                 raise
             return text
         en = " ".join(str(r.get("english_translation") or "").split()).strip(" .\"'") if isinstance(r, dict) else ""
-        en = re.sub(r"\bGlühwein\b", "mulled wine", en, flags=re.I)
+        en = prompt_sprache.begriffe(text, re.sub(r"\bGlühwein\b", "mulled wine", en, flags=re.I))
         if art == "place":
             en = re.sub(r"^The (?:\w+ )?(?:location|place|set) is:?\s*", "", en, flags=re.I)
             en = re.sub(r"^(?:a|an|the) ", "", en, flags=re.I)

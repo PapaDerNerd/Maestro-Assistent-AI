@@ -3,6 +3,7 @@ import json
 import re
 import drehbuch
 import kontinuitaet
+import prompt_sprache
 import requisiten
 import sprache
 
@@ -314,7 +315,7 @@ def entwurf(p,antwort):
         if not isinstance(x,dict) or not isinstance(x.get("en"),str):
             continue
         en = re.sub(r"^(?:(?:a|the) )?single ", "", x["en"].strip(), flags=re.I)
-        en = re.sub(r"\bGlühwein\b", "mulled wine", en, flags=re.I)
+        en = prompt_sprache.begriffe(str(x.get("de") or ""), re.sub(r"\bGlühwein\b", "mulled wine", en, flags=re.I))
         if not englisch(en):
             continue
         de=x.get("de")

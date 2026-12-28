@@ -15,3 +15,10 @@ Mit der projekt.json zum Bericht: Das Drehbuch nannte Suse_Schrubber und Erna_Nu
 - `kurzregie.kulisse_satz`: Teilsätze ohne Figur und ohne Bewegung kommen je Clip in den Prompt. Deutsche Sätze übersetzt Ollama einmal (`kulissen_en`). Vorher fehlten Schiff, Fußspuren und „leer“ bei der Truhe.
 - Das ganze Drehbuch mit richtigen Namen nachgebaut (ohne KI): 29 Bewegungen, keine Ortszeile darunter, Blickziel in Clip 1, 2, 5 und 6.
 - Offen: Render steht aus. Schwert bleibt laut Prompt ab Clip 2 in der Hand, in Szene 13 wird es noch einmal gezogen (steht so im Drehbuch).
+
+# Test 2.4.1-C
+
+Anlass: Kurzfilm „Zufall_Begegnung“ (nahtlos, 5 Clips). Sven sprach bei 0:43 die Regieklammer mit, die Wunderkerze war eine normale Kerze.
+
+- `drehbuch.ohne_regie`: Klammern mit Text in Dialogzeilen fallen aus der Rede, die Seite weist darauf hin. Reine Zahlen in Klammern bleiben.
+- `prompt_sprache.begriffe`: Wunderkerze = handheld sparkler, Tischfontäne/Tischfeuerwerk/Tischvulkan = small tabletop firework fountain.
