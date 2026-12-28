@@ -18,7 +18,7 @@ Fertig. Nahtloses Rendern, Stimmen angleichen, automatische Bewegungen und Ortsw
 
 ## 2.4.0 · Bühnenauftritt, Dialoge und Clips neu drehen
 
-Fertig zum Test. Bühnenauftritt mit Gesangserkennung, Clip-Länge nach Dialog, Hände- und Lichtprüfung, mehrere Clips neu drehen, falsche Clip-Anfänge reparieren. Details im [CHANGELOG](CHANGELOG.md).
+Fertig. Bühnenauftritt mit Gesangserkennung, Clip-Länge nach Dialog, Hände- und Lichtprüfung, mehrere Clips neu drehen, falsche Clip-Anfänge reparieren. Details im [CHANGELOG](CHANGELOG.md).
 
 ## 2.5.0 · Mehr lokale KI
 

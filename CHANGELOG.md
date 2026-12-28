@@ -2,7 +2,7 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.0 (in Arbeit)
+## 2.4.0 (28.12.2026)
 
 - Startbild ansehen: Vor dem Rendern zeigt der Assistent das erste Bild von Clip 1 mit Ort und Figuren. Vorschau ohne Einfluss auf den Film.
 - Zufalls-Drehbuch für Tests von 10 Sekunden mit Figuren und Orten aus der Darsteller-Bibliothek.
