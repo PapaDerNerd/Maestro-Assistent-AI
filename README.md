@@ -107,12 +107,14 @@ Der Assistent steuert [Maestro](https://github.com/Blizaine/Maestro) über Local
 | Stil, Bild-Look, Modell und Auflösung | Englische Prompts für Maestro mit deutscher Übersetzung |
 | ![Freigabe mit Grafikspeicher-Ampel und Renderzeit](docs/screenshots/07-freigabe.jpg) | ![Fertiger Film, einzelne Clips neu drehen](docs/screenshots/08-ergebnis.jpg) |
 | Freigabe mit Grafikspeicher-Ampel und Renderzeit | Fertiger Film, einzelne Clips neu drehen |
-| ![Zeitleiste eines Musikvideos mit Song-Abschnitten](docs/screenshots/09-zeitleiste-musikvideo.jpg) | ![Export für YouTube und Shorts](docs/screenshots/10-export.jpg) |
+| ![Zeitleiste eines Musikvideos mit Song-Abschnitten](docs/screenshots/09-zeitleiste-musikvideo.jpg) | ![Export für YouTube und Shorts mit Vorschau](docs/screenshots/10-export.jpg) |
 | Zeitleiste eines Musikvideos mit Song-Abschnitten | Export für YouTube und Shorts |
 | ![Galerie mit allen Videos und Bildern](docs/screenshots/11-galerie.jpg) | ![Werkstatt: Stimmen und Bilder erzeugen](docs/screenshots/12-werkstatt.jpg) |
 | Galerie mit allen Videos und Bildern | Werkstatt: Stimmen und Bilder erzeugen |
+| ![Bühnenauftritt vor Gästen mit Instrument](docs/screenshots/13-buehnenauftritt.jpg) | ![Mehrere Clips auf einmal neu drehen](docs/screenshots/14-clips-neu-drehen.jpg) |
+| Bühnenauftritt vor Gästen, auf Wunsch mit Instrument | Mehrere Clips auf einmal neu drehen |
 
-*Die Screenshots stammen aus Version 2.3.1. In 2.4 sind einzelne Knöpfe dazugekommen.*
+*Die Screenshots stammen aus Version 2.4.0.*
 
 ## Voraussetzungen
 

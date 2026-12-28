@@ -6126,7 +6126,7 @@ document.querySelector('nav button[data-seite="einstellungen"]').addEventListene
 function hinweiseKuerzen(){
   document.querySelectorAll('#projekt p.hinweis, #freigabe p.hinweis, #render p.hinweis').forEach(p => {
     if (p.dataset.lang || p.id || p.querySelector('input,select,button,a') || p.textContent.length < 200) return;
-    const voll = p.innerHTML, m = p.textContent.match(/^.{40,}?[.!?:](\s|$)/);
+    const voll = p.innerHTML, m = p.textContent.match(/^.{40,}?(?<!\b(?:z|B|d|h|u|a|ca|bzw|evtl|Std|Min|e|g|i))[.!?:](\s|$)/);   // nicht mitten in „z. B.“ kürzen
     if (!m) return;
     p.dataset.lang = '1';
     const kurz = esc(m[0].trim()) + ' <a href="#" class="mehr">ⓘ mehr</a>';
