@@ -209,7 +209,7 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Offen: `nebenfigur_uebersetzen` dichtet Requisiten dazu („all hold axes or spears“), obwohl der Text keine nennt.
 - Z2: Rückmeldung des Pika-Flex-Testers (RTX 4070, 12 GB): 720p mit 12 bis 14 s läuft bei ihm. Deckel von 10,1 s für Pika Flex entfernt. Hauptproblem war `drehbuch.verteilen`: eine für den Clip zu lange Zeile übersprang alle Clips, der ganze Dialog landete im letzten. Behoben und mit Test abgesichert.
 - Auto-tune in Maestro 4.6.1 lernt laut Quelltext Speicheraufteilung (Transformer-Budget, Head-Splitting). Ein Einfluss auf die Director-Clip-Länge über Agent Access wurde nicht gefunden.
-- Z3: Digioso meldete, dass die Videoauflösung beim Laden nicht zurückkommt. Nachgestellt im Browser: „Automatisch“ (leerer Wert) wurde beim Öffnen durch die Empfehlung ersetzt. Das Modell ging nach einem Neustart verloren, weil die Modellliste erst nach dem Verbinden gefüllt ist. Speichern, Neustart und Öffnen mit drei Kombinationen geprüft. „Laden“ in der Planliste füllt das Projektformular weiterhin nicht. Antwort von Digioso: 1080p, Knopf „Öffnen“. Ursache gefunden: Das Feld stand richtig auf 1920x1088, die farbige Auflösungsleiste zeigte nach dem Öffnen aber weiter die Empfehlung (`aufAmpelZeigen` lief zu früh). In Z3 behoben, mit Test Z und Z3 im Browser verglichen.
+- Z3: Ein Tester meldete, dass die Videoauflösung beim Laden nicht zurückkommt. Nachgestellt im Browser: „Automatisch“ (leerer Wert) wurde beim Öffnen durch die Empfehlung ersetzt. Das Modell ging nach einem Neustart verloren, weil die Modellliste erst nach dem Verbinden gefüllt ist. Speichern, Neustart und Öffnen mit drei Kombinationen geprüft. „Laden“ in der Planliste füllt das Projektformular weiterhin nicht. Antwort des Testers: 1080p, Knopf „Öffnen“. Ursache gefunden: Das Feld stand richtig auf 1920x1088, die farbige Auflösungsleiste zeigte nach dem Öffnen aber weiter die Empfehlung (`aufAmpelZeigen` lief zu früh). In Z3 behoben, mit Test Z und Z3 im Browser verglichen.
 
 ## Test Z4: Dialog, Clip-Länge, Zeitlupe (27.12.2026)
 
@@ -288,3 +288,8 @@ Nach Test M: Der Zwischenspeicher der Songabschnitte hing nur am Rohtext und lie
 - Wunsch des Nutzers. `papierkorb.py` verschiebt den Projektordner nach `daten/papierkorb` (Umbenennen, also ganz oder gar nicht). Updates fassen `daten` nicht an, Sicherungen enthalten es.
 - Läuft am geöffneten Projekt eine Aufgabe oder ein Render, wird nicht gelöscht. Ist das Projekt offen, wird das Formular geleert, sonst legte Strg+S es sofort wieder an.
 - Der Papierkorb wird nie von selbst geleert.
+
+## Test Z13: Export mit Vorschau (28.12.2026)
+
+- Wunsch des Nutzers. Die Liste zeigte nur Dateinamen, selbst geschnittene Filme fehlten, und nach einem neuen Schnitt blieb das alte Maestro-Video gewählt.
+- `export.auswahl` liefert alle fertigen Videos, `/api/export/info` gibt sie als `videos` aus. Einzelne Clips, Exporte und hochskalierte Fassungen fehlen absichtlich.

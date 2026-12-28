@@ -63,6 +63,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 - Testbericht zur Piratenfolge: Körperteile sind keine Gegenstände, Richtung der Plätze wählbar, gehaltene Gegenstände behalten ihr Aussehen, Blickziel beim Sprechen, „Nahtlos“ mit Pika Flex über H3 Fused.
 - Antwortet Ollama bei der Regie auf Deutsch, wird übersetzt statt weggelassen.
 - Projekte löschen mit Rückfrage und Papierkorb.
+- Export und Hochskalieren mit Vorschaufenster und Auswahl aus allen fertigen Videos.
 
 ## 2.3.1 (23.12.2026)
 

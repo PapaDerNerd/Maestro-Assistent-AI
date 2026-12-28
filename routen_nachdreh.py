@@ -31,7 +31,7 @@ def get(h, url):
         from zustand import CONFIG
         ordner = galerie.ordner(CONFIG)
         exporte = [e for e in (AKTUELL.get("exporte") or []) if (ordner / str(e.get("video"))).is_file()]
-        return h._json({"quellen": export.quellen(AKTUELL, ordner), "wahl": AKTUELL.get("export_wahl") or {},
+        return h._json({"quellen": export.quellen(AKTUELL, ordner), "videos": export.auswahl(CONFIG, AKTUELL), "wahl": AKTUELL.get("export_wahl") or {},
                         "exporte": exporte[-5:][::-1], "formate": export.FORMATE, "shorts_modi": export.SHORTS_MODI,
                         "hochskalieren": export.HOCHSKALIEREN})
     if url.path == "/api/gegenstand/namen":

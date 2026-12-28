@@ -68,7 +68,7 @@ Der Assistent steuert [Maestro](https://github.com/Blizaine/Maestro) über Local
 - **Falsche Clip-Anfänge** findet der Assistent und füllt sie beim neuen Schnitt mit Bewegung.
 - **🔗 Nahtlose Kurzfilme:** Jeder Clip beginnt mit dem letzten Bild des vorigen, einzelne Clips lassen sich neu drehen.
 - **🎙 Stimmen angleichen:** Jede Figur klingt im ganzen Film gleich.
-- **Export** für YouTube und Shorts (FlashVSR 2× auf 1080p, −14 LUFS, Vorschaubild).
+- **Export** für YouTube und Shorts (FlashVSR 2× auf 1080p, −14 LUFS, Vorschaubild), mit Vorschau und freier Videoauswahl.
 - **Werkstatt:** Bild erzeugen, Bild bearbeiten, Stimme erzeugen.
 - **📥 Import** von Bildern und Songs per Knopf oder Drag & Drop, **Projekt duplizieren** für Varianten (z. B. Stilvergleich),
   **Projekt löschen** mit Rückfrage und Papierkorb.

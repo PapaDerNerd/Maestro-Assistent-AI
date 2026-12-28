@@ -1190,6 +1190,11 @@ body.lokalEasy .chatHelfer{display:none}
       <label style="margin:0;display:flex;gap:6px;align-items:center">aus Sekunde <input type="number" id="exSek" min="0" step="0.5" placeholder="auto" style="width:80px"></label>
       <button class="knopf" id="exStart">📤 Exportieren</button>
     </div>
+    <div id="exVorschau" hidden style="display:none;gap:14px;flex-wrap:wrap;align-items:flex-start;margin:10px 0">
+      <video id="exVideo" controls preload="metadata" style="width:min(520px,100%);max-height:320px;background:#000;border-radius:8px"></video>
+      <div style="flex:1;min-width:220px"><b id="exVideoName" style="overflow-wrap:anywhere"></b><p class="hinweis" id="exVideoInfo" role="status"></p>
+        <button class="knopf zweit klein" style="margin:0" id="exStelle"></button></div>
+    </div>
     <div class="fluss" id="exFluss"></div>
     <p class="hinweis" id="exHinweis"></p>
     <p class="hinweis" id="exDauer"></p>
@@ -5343,7 +5348,7 @@ const EX_HINWEIS = {
 function exWahlZeigen(){
   $('exShortsBox').style.display = $('exFormat').value === 'shorts' ? '' : 'none';
   $('exHinweis').textContent = EX_HINWEIS[$('exHoch').value] || '';
-  exFlussZeigen(); exDauerZeigen();
+  exFlussZeigen(); exDauerZeigen(); exVorschauZeigen();
 }
 async function exDauerZeigen(){
   $('exDauer').textContent = '';
@@ -5377,13 +5382,30 @@ function exFlussZeigen(){
     box(true, '✅ Fertig', 'in der Galerie')
   ].join(pfeil);
 }
+// Test Z13: Vorschau des gewählten Videos. Von selbst gewählt ist das neueste des Projekts, eine eigene Wahl bleibt.
+let EX_VIDEOS = [], EX_WAHL = '';
+const exDatum = z => new Date(z * 1000).toLocaleString(SPR.aktiv === 'en' ? 'en-GB' : 'de-DE', {dateStyle:'short', timeStyle:'short'});
+const exArt = v => v.art === 'schnitt' ? uiText('Neu geschnitten','Re-cut') : v.art === 'maestro' ? uiText('Von Maestro','From Maestro') : v.name.replace(/\.[^.]+$/, '');
+function exVorschauZeigen(){
+  const n = $('exQuelle').value, v = EX_VIDEOS.find(x => x.name === n), box = $('exVorschau'), film = $('exVideo');
+  box.hidden = !v; box.style.display = v ? 'flex' : 'none';
+  if (!v) { film.pause(); film.removeAttribute('src'); film.dataset.name = ''; return; }
+  const text = () => $('exVideoInfo').textContent = [exDatum(v.zeit), v.mb + ' MB', ...(film.duration > 0 && isFinite(film.duration) ? [Math.floor(film.duration / 60) + ':' + String(Math.floor(film.duration % 60)).padStart(2,'0') + ' min', film.videoWidth + '×' + film.videoHeight] : [])].join(' · ');
+  $('exVideoName').textContent = v.name;
+  $('exStelle').textContent = uiText('🖼 Diese Stelle als Vorschaubild','🖼 Use this moment as thumbnail');
+  if (film.dataset.name !== n) { film.dataset.name = n; film.onloadedmetadata = text; film.src = medienUrl(n); $('exSek').value = ''; }
+  text();
+}
+$('exStelle').onclick = () => { $('exSek').value = (Math.round($('exVideo').currentTime * 10) / 10); $('exBild').checked = true; exFlussZeigen(); };
 async function exportInfo(){
   try {
     const d = await api('/api/export/info');
-    const alt = $('exQuelle').value;
-    $('exQuelle').innerHTML = d.quellen.length ? d.quellen.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
-      : '<option value="">– noch kein fertiges Video: erst „✂ … neu zusammenschneiden“ –</option>';
-    if (alt && d.quellen.includes(alt)) $('exQuelle').value = alt;
+    EX_VIDEOS = d.videos || [];
+    const zeile = v => `<option value="${esc(v.name)}">${esc(exArt(v) + ' · ' + exDatum(v.zeit))}</option>`, gruppe = (g, titel) => { const l = EX_VIDEOS.filter(v => v.gruppe === g); return l.length ? `<optgroup label="${esc(titel)}">${l.map(zeile).join('')}</optgroup>` : ''; };
+    const eigene = EX_VIDEOS.filter(v => v.gruppe === 'projekt');
+    $('exQuelle').innerHTML = (eigene.length ? '' : `<option value="">${esc(uiText('– Video wählen –','– Choose a video –'))}</option>`)
+      + gruppe('projekt', uiText('Dieses Projekt','This project')) + gruppe('andere', uiText('Andere fertige Videos','Other finished videos'));
+    if (EX_WAHL && EX_VIDEOS.some(v => v.name === EX_WAHL)) $('exQuelle').value = EX_WAHL; else { EX_WAHL = ''; $('exQuelle').selectedIndex = 0; }
     const w = d.wahl || {};
     if (w.format) $('exFormat').value = w.format;
     if (w.shorts_modus) $('exShorts').value = w.shorts_modus;
@@ -5400,13 +5422,15 @@ async function exportInfo(){
   exWahlZeigen();
 }
 $('exFormat').onchange = exWahlZeigen; $('exHoch').onchange = exWahlZeigen;
-['exShorts','exLaut','exBild','exQuelle'].forEach(id => $(id).addEventListener('change', exFlussZeigen));
+['exShorts','exLaut','exBild'].forEach(id => $(id).addEventListener('change', exFlussZeigen));
+$('exQuelle').onchange = () => { EX_WAHL = $('exQuelle').value; exWahlZeigen(); };
 $('exStart').onclick = async () => {
-  if (!$('exQuelle').value) { $('exStatus').textContent = 'Bitte zuerst das Video neu zusammenschneiden.'; return; }
+  if (!$('exQuelle').value) { $('exStatus').textContent = uiText('Bitte zuerst ein Video wählen.','Please choose a video first.'); return; }
   const o = {quelle: $('exQuelle').value, format: $('exFormat').value, shorts_modus: $('exShorts').value,
              hochskalieren: $('exHoch').value, lautheit: $('exLaut').checked, vorschaubild: $('exBild').checked,
              vorschau_sekunde: $('exSek').value === '' ? null : +$('exSek').value};
-  const text = `Export starten?\n\n• ${$('exFormat').selectedOptions[0].text}${o.format === 'shorts' ? ' – ' + $('exShorts').selectedOptions[0].text : ''}\n• ${$('exHoch').selectedOptions[0].text}\n• Lautheit: ${o.lautheit ? '−14 LUFS' : 'unverändert'}\n• Vorschaubild: ${o.vorschaubild ? 'ja' : 'nein'}` + (o.hochskalieren !== 'aus' ? '\n\nDas Hochskalieren belegt Maestro und die Grafikkarte, bis es fertig ist.' : '');
+  $('exVideo').pause();
+  const text = `Export starten?\n\n• ${o.quelle}\n• ${$('exFormat').selectedOptions[0].text}${o.format === 'shorts' ? ' – ' + $('exShorts').selectedOptions[0].text : ''}\n• ${$('exHoch').selectedOptions[0].text}\n• Lautheit: ${o.lautheit ? '−14 LUFS' : 'unverändert'}\n• Vorschaubild: ${o.vorschaubild ? 'ja' : 'nein'}` + (o.hochskalieren !== 'aus' ? '\n\nDas Hochskalieren belegt Maestro und die Grafikkarte, bis es fertig ist.' : '');
   if (!confirm(text)) return;
   try {
     await api('/api/export', o);

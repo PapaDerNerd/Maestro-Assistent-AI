@@ -11,7 +11,7 @@ Die letzte Übergabe war vom 26.12.2026 (Test T, `dd9a671`). Dieses Dokument ers
 | Entwicklung | **`feature/2.4.0`**, Test Z3 (`ec80459`), enthält 2.3.1. Noch kein Pull Request |
 | Tests | 538 lokal grün, CI grün (Windows, Python 3.10 und 3.12) |
 | Maestro beim Nutzer | 4.6.1, RTX 4060 mit 8 GB, 32 GB RAM |
-| Tester | Digioso (16 GB), ein weiterer mit RTX 4070 (12 GB, Pika Flex) |
+| Tester | einer mit 16 GB, ein weiterer mit RTX 4070 (12 GB, Pika Flex) |
 | Veröffentlichung 2.4 | offen, nur nach ausdrücklichem „veröffentlichen“ des Nutzers |
 
 Einstieg:
@@ -77,7 +77,7 @@ Bitte jeweils mit Datei und Zeile, einem konkreten Beispiel und der Einschätzun
 ## 7. Geplant nach 2.4 (Meinung willkommen, nichts davon ist beauftragt, außer Punkt 1)
 
 1. **2.5: LM Studio und Strata** neben Ollama, vom Nutzer für 2.5 bestätigt. Ein gemeinsamer Anschluss für OpenAI-kompatible Server. Beide lassen sich vor dem Render per Befehl entladen (Strata: `POST /unload`, LM Studio: `POST /api/v1/models/unload`). Strata prüft ein JSON-Schema nur nachträglich, erzwingt es aber nicht.
-2. **Vlog-Modus mit LTX-2.5:** Eine Person spricht in die Kamera. Stimme per TTS als Tonspur, ein oder mehrere Startbilder, Clips bis etwa 20 s (Angabe von Digioso, 1080p, 16 GB). Die Steuerung über Agent Access ist ungeprüft.
+2. **Vlog-Modus mit LTX-2.5:** Eine Person spricht in die Kamera. Stimme per TTS als Tonspur, ein oder mehrere Startbilder, Clips bis etwa 20 s (Angabe eines Testers, 1080p, 16 GB). Die Steuerung über Agent Access ist ungeprüft.
 3. **Storyboard** mit einem Startbild je Clip, auch als Grundlage für LTX in Kurzfilmen.
 
 ## 8. Feste Regeln
