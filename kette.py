@@ -25,6 +25,7 @@ import schutz
 import steckbrief
 import zeiten
 from mcp_client import MaestroFehler
+from ollama_client import OllamaFehler
 from zustand import AKTUELL, AUFGABE, CONFIG, mcp, melden, ollama
 
 MODI = ("pause", "durch")
@@ -143,6 +144,33 @@ def _hoechstens_ein_auftrag() -> None:
         raise MaestroFehler("Es laeuft schon ein Rendern.")
 
 
+def sprache_vorab(p: dict, haengend: list[int]) -> dict:
+    """Prompts der Clips mit Startbild schon vor Clip 1 prüfen und deutsche Reste übersetzen.
+    Test 2.4.1-A brach erst bei Clip 2 mit „Englische Fassung fehlt“ ab, da war Clip 1 schon gerendert."""
+    import prompt_sprache
+    aus = {}
+    for ci in haengend:
+        text = nahtlos.startbild_prompt(p, ci)
+        namen = nahtlos.alle_namen(p, text)
+        try:
+            nahtlos.pruefe_prompt(p, ci, text)
+            continue
+        except ValueError as e:
+            grund = str(e)
+        neu = None
+        for einzeln in (False, True):
+            try:
+                neu = prompt_sprache.uebersetzen(ollama(), text, "English", namen, einzeln)
+                aus[str(ci)] = nahtlos.pruefe_prompt(p, ci, neu or "")
+                break
+            except (ValueError, OSError, OllamaFehler):
+                neu = None
+        if not neu:
+            raise MaestroFehler(grund)
+        melden(_msg(f"Clip {ci + 1}: deutsche Reste im Prompt übersetzt.", f"Clip {ci + 1}: translated leftover German in the prompt."))
+    return aus
+
+
 def anlegen(prepared_id: str, modus: str, neu: list, zeit_ok: str = "") -> dict:
     """Freigabe prüfen und die Kette anlegen. Startet noch keinen Auftrag. Rückgabe: Stand vorher, falls der Start scheitert."""
     p = AKTUELL
@@ -173,11 +201,12 @@ def anlegen(prepared_id: str, modus: str, neu: list, zeit_ok: str = "") -> dict:
         laengster = max(nahtlos.bilder(nachbearbeitung.clip_dauer(p, i)) for i in haengend)
         if laengster > 243 and (grund := nahtlos.laenge_pruefen(mcp(), p, laengster)):   # bis 10,1 s teilt Maestro nicht
             raise MaestroFehler(grund)
+    fertige_prompts = sprache_vorab(p, haengend)
     vorher = {k: copy.deepcopy(p.get(k)) for k in ("kette", "job_id", "status", "nachdreh", "nachdreh_verlauf", "einschuebe")}
     for k in ("verwaist", "abgebrochen", "job_ende", "job_id", "job_antwort", "nachdreh", "_nahtlos", "einschuebe"):
         p.pop(k, None)
     p["nachdreh_verlauf"] = []   # Fassungen eines früheren Renders gehören nicht in diesen Film
-    p["kette"] = dict(modus=modus, neu=frisch, prompts={}, status="laeuft", clip=1, zeit_ok=zeit_ok)
+    p["kette"] = dict(modus=modus, neu=frisch, prompts=fertige_prompts, status="laeuft", clip=1, zeit_ok=zeit_ok)
     p.update(status="rendert", job_start=time.time())
     LIVE.clear()
     return vorher
@@ -227,7 +256,7 @@ def _referenz_prompt(ci: int, prompt: str, zeit_ok: str = "") -> None:
     if rede(neu) != rede(alt["video_prompt"]):
         raise MaestroFehler(_msg("Der gesprochene Text muss unverändert bleiben.", "Keep the spoken lines unchanged."))
     if prompt_sprache.deutsch(re.sub(r"<d>.*?</d>", " ", neu), planer.namen(p)):
-        raise MaestroFehler(prompt_sprache.FEHLER)
+        raise MaestroFehler(prompt_sprache.fehler_text(neu, planer.namen(p), ci + 1))
     p["prompts"][ci] = {**alt, "video_prompt": neu, "prompt_de": ""}
     try:
         kontinuitaet.pruefe_freigabe(p, nur=ci + 1, zeit_ok=zeit_ok)

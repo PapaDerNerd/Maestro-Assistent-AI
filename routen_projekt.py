@@ -747,7 +747,8 @@ def post(h, url, body):
             import lernzeit
             AKTUELL["zeitprognose"]=lernzeit.prognose(lernzeit.projektzeit(AKTUELL))
             if not AKTUELL["zeitprognose"]["n"]:
-                AKTUELL["renderzeit"]=planer.renderzeit_schaetzen(AKTUELL.get("fenster") or [])
+                AKTUELL["renderzeit"]=planer.renderzeit_schaetzen(AKTUELL.get("fenster") or [], 1.0, (AKTUELL.get("einstellungen") or {}).get("resolution") or AKTUELL.get("aufloesung") or "",
+                                                                    AKTUELL.get("modell") or "")
         from planung import aktualisiere_zustaende, clip_details
         clips = AKTUELL.get("clips_anzeige") or []
         for i,c in enumerate(clips):

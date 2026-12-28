@@ -20,6 +20,18 @@ FEHLER = "Englische Fassung fehlt. Bitte den Prompt korrigieren und erneut prüf
 KEIN_DE = "Deutsche Übersetzung fehlt. Ollama prüfen und erneut prüfen lassen."
 
 
+def fehler_text(text, namen=(), clip=0):
+    """FEHLER mit Clipnummer und den gefundenen Wörtern, damit man die Stelle nicht suchen muss."""
+    import handlung
+    stellen = [s[:90] for s in fundstellen(re.sub(r"<d>.*?</d>", ". ", text or "", flags=re.S), namen)][:3]
+    if not stellen:
+        return FEHLER
+    wo = "; ".join(f"„{s}“" for s in stellen)
+    vorn = f"Clip {clip}: " if clip else ""
+    return vorn + handlung.msg(f"Deutscher Text im englischen Prompt: {wo}. Bitte dort ändern und erneut prüfen lassen.",
+                               f"German text in the English prompt: {wo}. Please change it there and check again.")
+
+
 def muster(namen):
     extras = sorted({n.strip() for n in namen if n and n.strip()}, key=len, reverse=True)
     if not extras:

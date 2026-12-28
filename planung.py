@@ -450,7 +450,8 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     projekt.update(
         plan=plan, vorbereitet=vorbereitet, prepared_id=vorbereitet.get("prepared_id"),
         tabelle=tabelle, einstellungen=einstellungen, ampel=[farbe, text],
-        renderzeit=planer.renderzeit_schaetzen(fenster, zeiten.refiner_faktor()[0] if projekt.get("self_refiner") else 1.0), status="wartet_auf_ok",
+        renderzeit=planer.renderzeit_schaetzen(fenster, zeiten.refiner_faktor()[0] if projekt.get("self_refiner") else 1.0,
+                                                einstellungen.get("resolution") or projekt.get("aufloesung") or "", projekt.get("modell") or ""), status="wartet_auf_ok",
         frames=sum(int(f.get("native_duration_frames") or f.get("duration_frames") or 0) for f in fenster),
     )
     projekt["zeitprognose"] = lernzeit.prognose(lernzeit.projektzeit(projekt))

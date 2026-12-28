@@ -1035,8 +1035,18 @@ def director_seed(vorbereitet):
     return seed if seed not in (None, "", "-1") else "Director −1 · zufällig je Clip, kein fester Seed"
 
 
-def renderzeit_schaetzen(fenster: list[dict], faktor: float = 1.0) -> str:
-    stats = _json_laden(STATS_DATEI, [])
+def bildpunkte(aufloesung) -> int:
+    m = re.fullmatch(r"(\d{3,4})x(\d{3,4})", str(aufloesung or ""))
+    return int(m[1]) * int(m[2]) if m else 0
+
+
+def renderzeit_schaetzen(fenster: list[dict], faktor: float = 1.0, aufloesung: str = "", modell: str = "") -> str:
+    """Test 2.4.1-A: geschätzt 50 Minuten, gebraucht 99. Ein kleiner Testclip zählte wie ein 720p-Film. Jetzt zählen Größe und Modell."""
+    stats, punkte = _json_laden(STATS_DATEI, []), bildpunkte(aufloesung)
+    genau = [s for s in stats if punkte and s.get("pixel") == punkte and s.get("modell", "") == modell]
+    aehnlich = [dict(s, sek_pro_frame=s["sek_pro_frame"] * punkte / s["pixel"])
+                for s in stats if punkte and s.get("pixel") and s.get("modell", "") == modell]
+    stats = genau or aehnlich or stats
     frames = sum(int(f.get("native_duration_frames") or f.get("duration_frames") or 0) for f in fenster)
     if not stats:
         return f"unbekannt ({frames} Frames); wird nach dem ersten fertigen Render gelernt"
@@ -1044,18 +1054,21 @@ def renderzeit_schaetzen(fenster: list[dict], faktor: float = 1.0) -> str:
     spf = werte[len(werte) // 2]
     minuten = frames * spf * faktor / 60
     zusatz = f", mit Self Refiner ×{faktor:.2f}" if faktor != 1.0 else ""
+    if punkte and not genau:
+        zusatz += ", grob: diese Größe wurde noch nicht gerendert"
     if minuten >= 60:   # v1.31.0: "ca. 6 Std. 38 Min." statt "398 Minuten"
         std, rest = divmod(round(minuten), 60)
         return f"ca. {std} Std. {rest} Min. ({frames} Frames, Basis: {len(werte)} fruehere Renders{zusatz})"
     return f"ca. {minuten:.0f} Minuten ({frames} Frames, Basis: {len(werte)} fruehere Renders{zusatz})"
 
 
-def renderzeit_merken(sekunden: float, frames: int) -> None:
+def renderzeit_merken(sekunden: float, frames: int, aufloesung: str = "", modell: str = "") -> None:
     if frames <= 0 or sekunden <= 0:
         return
     stats = _json_laden(STATS_DATEI, [])
     stats.append({"datum": datetime.now().isoformat(timespec="seconds"),
-                  "sek_pro_frame": sekunden / frames, "frames": frames})
+                  "sek_pro_frame": sekunden / frames, "frames": frames,
+                  **({"pixel": bildpunkte(aufloesung), "modell": modell} if bildpunkte(aufloesung) else {})})
     _json_speichern(STATS_DATEI, stats[-30:])
 
 

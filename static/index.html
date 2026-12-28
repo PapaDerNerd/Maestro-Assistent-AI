@@ -151,7 +151,7 @@ body.film .nur-film{display:block}body.film td.nur-film,body.film th.nur-film{di
 .s-blau{background:#22d3ee;color:#04121a}.s-grau{background:var(--grau);color:#e6edf3}
 .s-lila{background:#a78bfa33;color:#c4b5fd;border-color:#a78bfa66}.s-rot{background:#ff6b6b22;color:#ff8a8a;border-color:#ff6b6b55;margin-left:auto}
 .galerie{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;margin-top:10px}
-.markwrap{position:relative}.markback{position:absolute;inset:0;pointer-events:none;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;scrollbar-width:none}.markback mark{color:transparent;border-radius:3px}.markback .m-gelb{background:#ffc94a55;box-shadow:0 0 0 1px #ffc94a}.markback .m-rot{background:#ff6b6b66;box-shadow:0 0 0 1px #ff6b6b}.markwrap textarea{position:relative;background:transparent!important}.markwrap{background:var(--feld);border-radius:6px}
+.markwrap{position:relative}.markhost{position:absolute;inset:0;pointer-events:none}.markwrap textarea{position:relative;background:transparent!important}.markwrap{background:var(--feld);border-radius:6px}
 .warnliste div[data-stelle]{cursor:pointer}.warnliste div[data-stelle]:hover{text-decoration:underline}
 .korrlog{font-size:12px;margin-top:4px}
 .warnliste{font-size:12px;margin-top:4px}.warnliste div{margin:2px 0}.w-rot{color:var(--w-rot)}.w-gelb{color:var(--w-gelb)}
@@ -3481,11 +3481,14 @@ $('testOk').onclick = async () => {
 };
 
 function markWrap(ta){
-  if (ta.parentElement.classList.contains('markwrap')) return ta.parentElement.querySelector('.markback');
+  if (ta.parentElement.classList.contains('markwrap')) return ta.parentElement.querySelector('.markhost').shadowRoot.firstElementChild;
   const w = document.createElement('div'); w.className = 'markwrap';
-  ta.parentNode.insertBefore(w, ta); const b = document.createElement('div'); b.className = 'markback'; b.setAttribute('aria-hidden','true');   // Test Z9: Vorlese- und KI-Browser lasen den Prompt doppelt
- 
-  w.appendChild(b); w.appendChild(ta);
+  ta.parentNode.insertBefore(w, ta); const host = document.createElement('div'); host.className = 'markhost'; host.setAttribute('aria-hidden','true');
+  // Test 2.4.1-A: KI-Browser lasen die Markierungsebene weiter als zweiten Prompt. Im Shadow-DOM gehört ihr Text nicht mehr zur Seite.
+  host.attachShadow({mode:'open'}).innerHTML = `<div class="markback"></div><style>.markback{position:absolute;inset:0;pointer-events:none;user-select:none;color:transparent;white-space:pre-wrap;overflow-wrap:break-word;overflow:hidden;scrollbar-width:none}
+mark{color:transparent;border-radius:3px}.m-gelb{background:#ffc94a55;box-shadow:0 0 0 1px #ffc94a}.m-rot{background:#ff6b6b66;box-shadow:0 0 0 1px #ff6b6b}</style>`;
+  const b = host.shadowRoot.firstElementChild;
+  w.appendChild(host); w.appendChild(ta);
   ta.addEventListener('scroll', () => b.scrollTop = ta.scrollTop);
   if (window.ResizeObserver) new ResizeObserver(() => markStil(ta, b)).observe(ta);
   return b;
@@ -4899,7 +4902,8 @@ function szenenInfo(){
     + (n > shots ? 'Mehr Szenen als Shots: Szenen werden zusammengefasst. ' : n ? 'Die Szenen werden gleichmäßig auf die Shots verteilt. ' : 'Ohne Szenenliste erfindet die KI die Szenen aus der Story. ');
   if (db.dialoge.length) {
     t += `💬 ${woerter} Wörter ≈ ${Math.round(sprech)} s Sprechzeit`;
-    t += sprech > d * 0.6 ? ' ⚠️ Das ist viel für die Filmlänge, besser kürzen oder den Film länger machen.' : ' – passt.';
+    t += sprech <= d * 0.6 ? ' – passt.' : $('cliplaenge')?.value === 'auto' ? uiText(' – mehr, als in diese Filmlänge passt. Der Film wird bei „Passend zum Dialog“ automatisch länger.',' – more than fits this film length. With “Match the dialogue” the film becomes longer automatically.') :
+      ' ⚠️ Das ist viel für die Filmlänge, besser kürzen oder den Film länger machen.';
   }
   if (n > shots * 2) t += ` ⚠️ ${n} Szenen für ${shots} Clips ist zu viel: pro Clip höchstens 2 Momente, sonst wird es hektisch und Dinge gehen verloren. Szenen zusammenfassen oder den Film länger machen.`;
   if (db.szenen.some(z => /text erscheint|schriftzug|einblendung|untertitel|titel erscheint|logo/i.test(z)))

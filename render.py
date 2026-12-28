@@ -247,8 +247,9 @@ def einzelclip(haupt: dict, idx: int, dauer: float, aufl: str, refiner: bool, oh
     if dauer < voll - 0.3:
         p["video_prompt"], weg = prompt_kuerzen(p["video_prompt"], dauer)
     import prompt_sprache
-    if prompt_sprache.pruefen(ollama(), p, planer.namen(haupt) + list(steckbrief.nebenfiguren(haupt))):
-        raise MaestroFehler(prompt_sprache.FEHLER)
+    namen = planer.namen(haupt) + list(steckbrief.nebenfiguren(haupt))
+    if prompt_sprache.pruefen(ollama(), p, namen):
+        raise MaestroFehler(prompt_sprache.fehler_text(p["video_prompt"], namen, idx + 1))
     plan = planer.plan_bauen(kontext, tf, [p])
     vorbereitet = mcp().aufruf("prepare_authored_generation", {
         "context_id": kontext["context_id"], "plan": plan, "request_id": planer.neue_request_id("test-prepare")})
@@ -339,7 +340,7 @@ def testlauf_status() -> dict:
             neu = galerie.neue_videos(CONFIG, TEST["start"])
             TEST.update(status="fertig", video=neu[-1] if neu else "", dauer_sek=round(time.time() - TEST["start"]))
             if TEST.get("frames") and not (TEST.get("variante") or {}).get("self_refiner"):
-                planer.renderzeit_merken(TEST["dauer_sek"], TEST["frames"])     # Refiner-Laeufe verfaelschen die Grundschaetzung
+                planer.renderzeit_merken(TEST["dauer_sek"], TEST["frames"], (TEST.get("variante") or {}).get("aufloesung") or "", AKTUELL.get("modell") or "")     # Refiner-Laeufe verfaelschen die Grundschaetzung
             m = re.search(r"seed(\d+)", TEST.get("video") or "")
             AKTUELL.setdefault("testlaeufe", []).append({"clip": TEST.get("clip"), "video": TEST.get("video"), "dauer_sek": TEST["dauer_sek"],
                                                          "job_id": TEST.get("job_id"), "zeit": time.time(), **(TEST.get("variante") or {}),
@@ -493,7 +494,8 @@ def job_status() -> dict:
         projekt["job_ende"] = time.time()
         dauer = time.time() - projekt.get("job_start", time.time())
         lernzeit.job(projekt["job_id"],True)
-        planer.renderzeit_merken(dauer, projekt.get("frames", 0))
+        planer.renderzeit_merken(dauer / (zeiten.refiner_faktor()[0] if projekt.get("self_refiner") else 1.0), projekt.get("frames", 0), (projekt.get("einstellungen") or {}).get("resolution") or projekt.get("aufloesung") or "",
+                                  projekt.get("modell") or "")
         protokoll.eintragen(projekt, "render", f"Render fertig nach {deutsch.dauer(dauer)}", dauer_s=round(dauer),
                             frames=projekt.get("frames", 0))
         planer.projekt_speichern(projekt)

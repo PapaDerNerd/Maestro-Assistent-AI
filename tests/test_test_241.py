@@ -97,6 +97,60 @@ class Bericht(unittest.TestCase):
             m.aufruf("x")
         self.assertIn("Pinokio", str(e.exception))
 
+    def test_deutsch_vor_clip_1(self):
+        import kette
+        from unittest.mock import patch
+        prompt = nahtlos.ANKER + "\n\nintegrated_multimodal_description: [Shot 1] {} Suse (S1) says, <d>[German] Leer.</d>"
+        p = dict(bilder=[dict(label="Suse", rolle="character", pfad="")], prompts=[dict(video_prompt="<d>[German] Leer.</d>")] * 3)
+        texte = {1: prompt.format("Suse looks at the bush."), 2: prompt.format("Das Schiff liegt im Hintergrund.")}
+        with patch.object(nahtlos, "startbild_prompt", side_effect=lambda _, ci: texte[ci]), patch.object(kette, "melden"):
+            ki = Mock(json_chat=Mock(return_value=dict(texte=["The ship lies in the background."])))
+            with patch.object(kette, "ollama", return_value=ki):
+                neu = kette.sprache_vorab(p, [1, 2])
+            self.assertEqual(["2"], list(neu))
+            self.assertIn("The ship lies in the background.", neu["2"])
+            self.assertIn("<d>[German] Leer.</d>", neu["2"])
+            with patch.object(kette, "ollama", return_value=Mock(json_chat=Mock(return_value={}))), self.assertRaises(MaestroFehler) as e:
+                kette.sprache_vorab(p, [1, 2])
+        self.assertIn("Clip 3", str(e.exception))
+        self.assertIn("Das Schiff liegt im Hintergrund", str(e.exception))
+
+    def test_zu_wenig_text_passend(self):
+        rede = [dict(name="Suse", text="Da läuft jemand weg. Ich höre es genau, Suse, dort zwischen den Palmen.")]
+        self.assertEqual("", handlung.leerlauf([], rede, 10.1, True))
+        self.assertTrue(handlung.leerlauf([], rede, 14.4))
+        self.assertNotEqual(handlung.leerlauf([], rede, 14.4), handlung.leerlauf([], rede, 14.4, True))
+
+    def test_renderzeit_nach_groesse(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        import planer
+        f = [dict(duration_frames=240)]
+        with tempfile.TemporaryDirectory() as d, patch.object(planer, "STATS_DATEI", Path(d) / "r.json"):
+            planer.renderzeit_merken(240, 240, "544x960", "h3")
+            self.assertIn("ca. 4 Minuten", planer.renderzeit_schaetzen(f, 1.0, "544x960", "h3"))
+            self.assertIn("ca. 7 Minuten", planer.renderzeit_schaetzen(f, 1.0, "704x1280", "h3"))
+            planer.renderzeit_merken(600, 240, "704x1280", "h3")
+            self.assertIn("ca. 10 Minuten", planer.renderzeit_schaetzen(f, 1.0, "704x1280", "h3"))
+            self.assertIn("ca. 4 Minuten", planer.renderzeit_schaetzen(f, 1.0, "544x960", "h3"))
+
+    def test_verteilte_bewegung_sperrt_nicht(self):
+        import kontinuitaet
+        import planer
+        a, b = "Suse", "Erna"
+        t = f"1. {a} compares the map.\n{b}: Gibt es was zu essen?"
+        p = dict(art="kurzfilm", hybrid=True, szenen=t, briefing="", format="9:16", beat_script=t, konzept=dict(motive=[], shots=[]),
+                 bilder=[dict(label=x, rolle="character", pfad=x) for x in (a, b)], fenster=[dict(index=1, start_seconds=0, end_seconds=10.1)],
+                 beats=[dict(id="B1", szene=1, nach=0, text="x", en=f"{a} looks at the map. {a} looks at the footprints", zeit="teil", pflicht=True, voraus=[], gast=False)])
+        p["dialog_plan"] = {str(k): v for k, v in handlung.verteilen(p, handlung.struktur(p), p["fenster"]).items()}
+        handlung.budget(p)
+        prompt = planer.kurzfilm_nachbearbeiten({}, p, p["fenster"][0])["video_prompt"]
+        stufen = lambda x: [w["stufe"] for w in kontinuitaet.bericht(p, 1, x)["hinweise"] if "B1" in str(w)]
+        self.assertEqual([], stufen(prompt))
+        self.assertNotIn("rot", stufen(prompt.replace(f"{a} looks at the map.", f"{a} looks at the map. {b} smiles.")))
+        self.assertIn("rot", stufen(prompt.replace(f"{a} looks at the map.", "")))
+
     def test_dateiname(self):
         for pfad, soll in ((r"C:\B\Suse_Schrubber_ Singlevorlage_00_5.png", "Suse_Schrubber"), ("x/Erna_Nudelklotz.png", "Erna_Nudelklotz"),
                            ("Tom Meier.jpg", "Tom Meier"), ("ChatGPT Image 3.png", ""), ("IMG_2231.jpg", ""), ("", "")):

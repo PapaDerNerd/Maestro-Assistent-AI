@@ -183,12 +183,18 @@ def zeit(liste,reden,dauer):
                f"Speech {rede:.1f} s, estimated total {bedarf:.1f} s in {dauer:.1f} s. Consider {clips} clips")+grenze,rede>dauer or bedarf>=1.5*dauer or math.isclose(bedarf,1.5*dauer)
 
 
-def leerlauf(liste,reden,dauer):
+def leerlauf(liste,reden,dauer,passend=False):
     """Test Z11 (28.12.2026): 14,4-s-Clips mit einem kurzen Satz. Die Figuren füllten die Zeit mit Wiederholungen und Fantasiesprache."""
     rede=drehbuch.sprechdauer(reden) if reden else 0
     frei=dauer-rede-sum(reserve(a) for a in liste)
-    if not rede or dauer<8 or rede>=dauer*.5 or frei<4:
+    # Gemessen: 32 bis 40 % Rede ergab Fantasiesprache, 45 % und mehr war sauber (Filme vom 28.12.2026)
+    if not rede or dauer<8 or rede>=dauer*.42 or frei<4:
         return ""
+    if passend:
+        return msg(f"nur etwa {rede:.0f} s Text auf {dauer:.0f} s. Alle Clips sind gleich lang, die Szene mit den meisten Bewegungen gibt die Länge vor. "
+                   "Kürze dort die Bewegungen, dann werden alle Clips kürzer.",
+                   f"only about {rede:.0f} s of speech in {dauer:.0f} s. All clips have the same length, set by the scene with the most movements. "
+                   "Shorten the movements there and all clips get shorter.")
     return msg(f"nur etwa {rede:.0f} s Text auf {dauer:.0f} s. Die Figur kann die Zeit mit Wiederholungen oder Fantasiesprache füllen. "
                "Besser: Clip-Länge „Passend zum Dialog“ und eine kürzere Filmlänge in Schritt 2.",
                f"only about {rede:.0f} s of speech in {dauer:.0f} s. The character may fill the time with repeated or made-up words. "
@@ -209,7 +215,7 @@ def budget(p):
         text,rot=zeit(beats,[g["dialog"] for g in gruppen if g["dialog"]],planer._clip_dauer(f))
         if text:
             result.append(dict(clip=nr,text=text,rot=rot,hart=drehbuch.sprechdauer([g["dialog"] for g in gruppen if g["dialog"]])>planer._clip_dauer(f)))
-        elif leer:=leerlauf(beats,[g["dialog"] for g in gruppen if g["dialog"]],planer._clip_dauer(f)):
+        elif leer:=leerlauf(beats,[g["dialog"] for g in gruppen if g["dialog"]],planer._clip_dauer(f),(p.get("cliplaenge") or "auto")=="auto"):
             result.append(dict(clip=nr,text=leer,rot=False,hart=False,leer=True))
     if [r["id"] for r in zuordnung]!=[a["id"] for a in p["beats"]]:
         raise ValueError(msg("Handlungen und Clipzuordnung prüfen.", "Check actions and clip assignment."))
@@ -252,6 +258,11 @@ def abdeckung(p,nr,texte,hinweis):
         if pos<0:
             label=a["id"]+" · "+a["text"]
             woanders=im_clip(texte,ziel,satz(a))
+            stuecke=[s for s in re.split(r"\.\s+",satz(a)) if s.strip()]
+            if len(stuecke)>1 and all(im_clip([teil],s) for s in stuecke):
+                # Test 2.4.1-A: „vergleicht Karte und Spuren“ wurde zu zwei Sätzen, zwischen denen etwas anderes stand. Das sperrt nicht mehr.
+                hinweis(i,"",label+" – steht im Prompt, nur in anderer Reihenfolge."," ".join((label,"– is in the prompt, only in a different order.")),False)
+                continue
             hinweis(i,"",label+(" – steht an anderer Stelle im Clip. Reihenfolge oder Sprechzeile prüfen." if woanders else " – fehlt, geändert oder verschoben."),
                     label+(" – appears elsewhere in the clip. Check the order or the spoken line." if woanders else " – missing, changed or moved."),a["pflicht"])
         else:

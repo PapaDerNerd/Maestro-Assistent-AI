@@ -136,6 +136,12 @@ def endbild_prompt(projekt: dict, ci: int, n: int) -> str:
     return t.replace("\n\noverall_soundscape:", " The movement settles gradually and the clip ends exactly on <Picture 2>.\n\noverall_soundscape:", 1)
 
 
+def alle_namen(projekt: dict, prompt: str = "") -> list[str]:
+    """Wie bei der Prüfung vor der Freigabe: Besetzung, Nebenfiguren und Sprecher. Namen gelten nie als deutsche Wörter."""
+    return (planer.namen(projekt) + list(steckbrief.nebenfiguren(projekt))
+            + re.findall(r"([\w'-]+)\s+\(S\d+\)\s+(?:says|exclaims|whispers)", prompt))
+
+
 def pruefe_prompt(projekt: dict, ci: int, prompt: str) -> str:
     """Der Text ist frei bearbeitbar. Startbild-Zeile und Dialog müssen erhalten bleiben."""
     import prompt_sprache
@@ -146,8 +152,9 @@ def pruefe_prompt(projekt: dict, ci: int, prompt: str) -> str:
     soll = re.findall(r"<d>.*?</d>", projekt["prompts"][ci]["video_prompt"], re.S)
     if re.findall(r"<d>.*?</d>", prompt, re.S) != soll:
         raise ValueError(handlung.msg("Der gesprochene Text muss unverändert bleiben.", "Keep the spoken lines unchanged."))
-    if prompt_sprache.deutsch(re.sub(r"<d>.*?</d>", " ", prompt, flags=re.S), planer.namen(projekt)):
-        raise ValueError(prompt_sprache.FEHLER)
+    namen = alle_namen(projekt, prompt)
+    if prompt_sprache.deutsch(re.sub(r"<d>.*?</d>", ". ", prompt, flags=re.S), namen):
+        raise ValueError(prompt_sprache.fehler_text(prompt, namen, ci + 1))
     return prompt
 
 

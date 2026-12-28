@@ -2,8 +2,13 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test D)
+## 2.4.1 (Test E)
 
+- Deutsche Reste in den Prompts werden bei nahtlosen Filmen schon vor Clip 1 gefunden und übersetzt. Klappt das nicht, nennt die Meldung Clip und Textstelle.
+- Eine Bewegung, die im Prompt auf mehrere Sätze verteilt ist, sperrt den Plan nicht mehr.
+- Die Renderzeit wird nach Auflösung und Modell geschätzt. Bisher zählte ein kleiner Testclip wie ein 720p-Film, dadurch war die Schätzung viel zu kurz.
+- Bei „Passend zum Dialog“ widersprechen sich die Hinweise zur Filmlänge nicht mehr, und der Hinweis auf zu wenig Text kommt erst, wenn es wirklich kritisch ist.
+- KI-Browser lesen den Prompt nicht mehr doppelt.
 - Läuft Maestro noch nicht, sagt der Assistent das klar. Die lange Fehlermeldung im schwarzen Fenster beim Neuladen der Seite ist weg.
 - Regieanweisungen in Klammern mitten im Dialog, etwa „(sieht Rick entschlossen an)“, werden nicht mehr mitgesprochen.
 - Wunderkerze und Tischfontäne kommen richtig im Prompt an. Bisher wurde daraus eine normale Kerze oder ein Tischbrunnen.

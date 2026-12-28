@@ -713,6 +713,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "According to the previous clip, $1 is on the other side of the frame – H3 then jumps. Keep the same side or show the crossing (“walks across to the left side of the frame”)."
 ],
 [
+"nur etwa (.+?) s Text auf (.+?) s\\. Alle Clips sind gleich lang, die Szene mit den meisten Bewegungen gibt die Länge vor\\. Kürze dort die Bewegungen, dann werden alle Clips kürzer\\.",
+"only about $1 s of speech in $2 s. All clips have the same length, set by the scene with the most movements. Shorten the movements there and all clips get shorter."
+],
+[
 "Die Antwort ist kein gültiges JSON \\(Zeile (.+?), Spalte (.+?)\\)\\. Bitte die Antwort vollständig kopieren – notfalls die KI bitten: „Bitte nur den JSON\\-Block erneut senden\\.“",
 "The answer is not valid JSON (line $1, column $2). Please copy the answer completely – if necessary ask the AI: “Please send only the JSON block again.”"
 ],
@@ -907,6 +911,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Stimme von (.+?) wird angeglichen\\. Beim ersten Mal lädt Maestro dafür Modelle herunter …",
 "Matching the voice of $1. Maestro downloads models for this the first time …"
+],
+[
+"Deutscher Text im englischen Prompt: (.+?)\\. Bitte dort ändern und erneut prüfen lassen\\.",
+"German text in the English prompt: $1. Please change it there and check again."
 ],
 [
 "Liedtext auf die Auswahl umgerechnet: (.+?) Zeilen liegen in den gewählten Abschnitten\\.",
@@ -1265,6 +1273,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Holds something and has free hands at the same time: clip $1."
 ],
 [
+"(.*?) – steht im Prompt, nur in anderer Reihenfolge\\.",
+"$1 – is in the prompt, only in a different order."
+],
+[
 "Nachdreh\\-Reihe fertig: (.+?) von (.+?) Clips neu gedreht",
 "Reshoot series done: $1 of $2 clips reshot"
 ],
@@ -1299,6 +1311,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Ortsplan: Seitenangaben angeglichen in Clip\\s*(.*)",
 "Layout plan: sides adjusted in clip $1"
+],
+[
+"(.*?), grob: diese Größe wurde noch nicht gerendert",
+"$1, rough: this size has not been rendered yet"
 ],
 [
 "Nebenfiguren bekommen ein festes Aussehen:\\s*(.*)",
@@ -1343,6 +1359,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Disco\\- und Neonlichter entfernt in Clip\\s*(.*)",
 "Disco and neon lights removed in clip $1"
+],
+[
+"Clip (.+?): deutsche Reste im Prompt übersetzt\\.",
+"Clip $1: translated leftover German in the prompt."
 ],
 [
 "FlashVSR 2× → 1080p für das Video aus A – (.*)",
@@ -2035,6 +2055,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?), dann\\s*(.*)",
 "$1, then $2"
+],
+[
+"Clip (.+?):\\s*(.*)",
+"Clip $1: $2"
 ],
 [
 "Fehler: (.*)",

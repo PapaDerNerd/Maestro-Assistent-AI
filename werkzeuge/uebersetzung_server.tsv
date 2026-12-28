@@ -1051,3 +1051,12 @@ The same person has two names: {}. Maestro would show them twice. Please click �
 tisch(?:fontäne|feuerwerk|vulkan)	-
 Maestro läuft noch nicht. Bitte in Pinokio starten und warten, bis die Oberfläche da ist.	Maestro is not running yet. Please start it in Pinokio and wait until its page is open.
 Maestro is not running yet. Please start it in Pinokio and wait until its page is open.	-
+Deutscher Text im englischen Prompt: {}. Bitte dort ändern und erneut prüfen lassen.	German text in the English prompt: {}. Please change it there and check again.
+German text in the English prompt: {}. Please change it there and check again.	-
+Clip {}: deutsche Reste im Prompt übersetzt.	Clip {}: translated leftover German in the prompt.
+Clip {}: translated leftover German in the prompt.	-
+nur etwa {} s Text auf {} s. Alle Clips sind gleich lang, die Szene mit den meisten Bewegungen gibt die Länge vor. Kürze dort die Bewegungen, dann werden alle Clips kürzer.	only about {} s of speech in {} s. All clips have the same length, set by the scene with the most movements. Shorten the movements there and all clips get shorter.
+only about {} s of speech in {} s. All clips have the same length, set by the scene with the most movements. Shorten the movements there and all clips get shorter.	-
+, grob: diese Größe wurde noch nicht gerendert	, rough: this size has not been rendered yet
+ – steht im Prompt, nur in anderer Reihenfolge.	 – is in the prompt, only in a different order.
+Clip {}: 	Clip {}: 

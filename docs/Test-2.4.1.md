@@ -22,3 +22,11 @@ Anlass: Kurzfilm „Zufall_Begegnung“ (nahtlos, 5 Clips). Sven sprach bei 0:43
 
 - `drehbuch.ohne_regie`: Klammern mit Text in Dialogzeilen fallen aus der Rede, die Seite weist darauf hin. Reine Zahlen in Klammern bleiben.
 - `prompt_sprache.begriffe`: Wunderkerze = handheld sparkler, Tischfontäne/Tischfeuerwerk/Tischvulkan = small tabletop firework fountain.
+
+# Test 2.4.1-E
+
+Anlass: Bericht vom 28.12.2026 zu Test A (11 Clips zu 10,1 s, Pika Flex, 720p).
+
+- „Englische Fassung fehlt“ bei Clip 2: `kette.sprache_vorab` prüft alle Startbild-Prompts vor Clip 1, übersetzt Reste und nennt sonst Clip und Stelle. Das auslösende Wort ist ohne projekt.json unbekannt.
+- Bewegung rot, obwohl vorhanden: Stehen alle Teilsätze vor derselben Sprechzeile, ist der Hinweis gelb. Eine einzelne Bewegung an falscher Stelle bleibt rot. Der Originalfall (B14) ließ sich nicht nachstellen.
+- Renderzeit: Film vom 28.12. war auf 50 min geschätzt und brauchte 99 min. `renderzeiten.json` merkt jetzt Pixel und Modell.
