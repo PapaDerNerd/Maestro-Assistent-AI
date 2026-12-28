@@ -700,6 +700,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "⚠️ Ollama is running only $1 % on the graphics card, the rest on the processor – planning gets much slower. Freeing video memory (e.g. unloading the Maestro model) helps."
 ],
 [
+"nur etwa (.+?) s Text auf (.+?) s\\. Die Figur kann die Zeit mit Wiederholungen oder Fantasiesprache füllen\\. Besser: Clip\\-Länge „Passend zum Dialog“ und eine kürzere Filmlänge in Schritt 2\\.",
+"only about $1 s of speech in $2 s. The character may fill the time with repeated or made-up words. Better: clip length “Match the dialogue” and a shorter film in step 2."
+],
+[
 "Achtung: Maestro hat die Clips anders eingeteilt als gewünscht \\((.+?) Clips, höchstens (.+?) s\\)\\. Der Dialog passt nicht überall\\. Bitte Text kürzen oder eine kleinere Auflösung wählen\\.",
 "Note: Maestro split the clips differently than requested ($1 clips, at most $2 s). The dialogue does not fit everywhere. Please shorten the text or choose a smaller resolution."
 ],
@@ -738,6 +742,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro lehnt den Self Refiner ab \\((.+?)\\)\\. Bitte das Häkchen „Self Refiner“ entfernen – die Funktion braucht Maestro 4\\.3 und ein H3\\-Fused\\-Modell\\.",
 "Maestro rejects the Self Refiner ($1). Please untick “Self Refiner” – the feature needs Maestro 4.3 and an H3 Fused model."
+],
+[
+"(.*?)\\. Bitte in Schritt 2 bei „Clip\\-Länge“ „Passend zum Dialog“ oder eine kleinere Auflösung wählen und neu planen, oder „Wie bisher“ rendern\\.",
+"$1. Choose “Match the dialogue” for the clip length in step 2 or a smaller resolution and plan again, or render “As before”."
 ],
 [
 "Disco\\- oder Neonlicht im Prompt \\(„(.+?)“\\)\\. Gewollt\\? Dann einfach so lassen\\. Sonst die Stelle ändern oder mit 🔧 den Satz streichen\\.",
@@ -862,6 +870,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Auftrag für (.+?) ist fertig: kopieren, bei (.+?) einfügen und die Antwort hier wieder einfügen\\.",
 "The request for $1 is ready: copy it, paste it at $2 and paste the answer back here."
+],
+[
+"(.+?) s sind für einen nahtlosen Clip auf dieser Grafikkarte und in dieser Auflösung zu lang",
+"$1 s is too long for a seamless clip on this graphics card at this resolution"
 ],
 [
 "GitHub nach drei Versuchen nicht erreichbar \\((.+?)\\)\\. Bitte das ZIP von Hand einspielen\\.",
@@ -1518,6 +1530,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) s, Maestro empfiehlt höchstens (.+?) s",
 "$1 s, Maestro recommends at most $2 s"
+],
+[
+"(.*?), Maestro schafft hier (.+?) s am Stück",
+"$1; Maestro manages $2 s in one piece here"
 ],
 [
 "Berechne Startbild für Clip (.+?) von (.*)",

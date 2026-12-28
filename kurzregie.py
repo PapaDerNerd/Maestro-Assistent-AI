@@ -59,7 +59,7 @@ TYPEN = ("action", "attempt", "failure", "reaction", "search", "discovery", "tra
 def _mehrere(text, namen):
     """Satz mit mehreren Figuren als Subjekt: 'Tom und Mia sitzen …'"""
     return bool(re.match(r"(?:beide|die beiden|both|they)\b", text, re.I) or
-                any(re.match(re.escape(n.split()[0]) + r"(?: [A-ZÄÖÜ][\w-]+)*(?:, [A-ZÄÖÜ][\w-]+)* (?:und|and) [A-ZÄÖÜ]", text, re.I)
+                any(re.match(re.escape(drehbuch.kurzname(n)) + r"(?: [A-ZÄÖÜ][\w-]+)*(?:, [A-ZÄÖÜ][\w-]+)* (?:und|and) [A-ZÄÖÜ]", text, re.I)
                     for n in namen if n))
 
 
@@ -91,7 +91,7 @@ def teilsaetze(text, namen=()):
         for trenner, stueck in zip(stuecke[1::2], stuecke[2::2]):
             woerter = stueck.split()
             erstes = woerter[0] if woerter else ""
-            name = next((n for n in personen if re.match(re.escape(n.split()[0]) + r"\b", stueck, re.I)), "")
+            name = next((n for n in personen if re.match(re.escape(drehbuch.kurzname(n)) + r"\b", stueck, re.I)), "")
             neu = (_verb(erstes) or (_mehrere(stueck, personen) and any(_plural(w) for w in woerter[1:5])) or (mehrere and _plural(erstes)) or bool(SCHEITERN.search(stueck))
                    or bool((name or ARTIKEL.match(stueck)) and any(_verb(w) for w in woerter[1:4])))
             if neu and stueck.strip():
@@ -108,7 +108,7 @@ UMSTAND = re.compile(r"(?:dann|danach|plötzlich|jetzt|nun|dort|hier|da|dabei|da
 
 def mit_subjekt(teile, namen):
     """[(Teilsatz mit ausgeschriebenem Subjekt, Figur oder "")] – 'wühlt in der Tasche' -> 'Tom wühlt in der Tasche'."""
-    aus, wer = [], ""
+    aus, wer, person = [], "", ""
     paar = [n for n in namen if n]
     for teil in teile:
         if len(paar) == 2:   # "die beiden" sagt der KI und dem Videomodell nicht, wer gemeint ist
@@ -122,12 +122,22 @@ def mit_subjekt(teile, namen):
         if wer and _plural(woerter[0]) and _mehrere(wer + " X", namen):
             aus.append((wer + " " + teil, ""))
             continue
-        figur = next((n for n in namen if n and re.match(re.escape(n.split()[0]) + r"(?![\w'-])", teil, re.I)), "")
+        figur = next((n for n in namen if n and re.match(re.escape(drehbuch.kurzname(n)) + r"(?![\w'-])", teil, re.I)), "")
         i = next((k for k, w in enumerate(woerter[:5]) if _verb(w)), None)
+        # „Das Schiff liegt vor Anker. Sie zieht das Schwert.“ meint die zuletzt genannte Figur, nicht das Schiff.
+        if i == 1 and person and re.match(r"(?:er|sie|he|she)\b", teil, re.I) and aus and not aus[-1][1] and RUHE.search(aus[-1][0]) \
+                and sum(any(re.search(r"(?<!\w)" + re.escape(drehbuch.kurzname(n)) + r"(?!\w)", x, re.I) for x, _ in aus) for n in paar) == 1:
+            teil, figur, woerter = person + teil[len(woerter[0]):], person, (person + teil[len(woerter[0]):]).split()
+            wer = person
+            aus.append((teil, figur))
+            continue
+        if i == 0 and person and wer and not any(n and wer.casefold().startswith(drehbuch.kurzname(n).casefold()) for n in namen) \
+                and aus and RUHE.search(aus[-1][0]):   # nach einer ruhenden Sache handelt wieder die Figur
+            wer = person
         if i == 0:
             if wer:
                 teil = wer + " " + teil
-            figur = next((n for n in namen if n and wer.casefold().startswith(n.split()[0].casefold())), "")
+            figur = next((n for n in namen if n and wer.casefold().startswith(drehbuch.kurzname(n).casefold())), "")
         elif figur:
             wer = " ".join(woerter[:i]) if i else figur
         elif i and ARTIKEL.match(teil):
@@ -137,6 +147,7 @@ def mit_subjekt(teile, namen):
             wer = woerter[0]   # weitere Figur oder Sache ohne Artikel: "Joker seilt sich ab"
         elif not SCHEITERN.search(teil):
             wer = ""
+        person = figur or person
         aus.append((teil, figur))
     return aus
 
@@ -151,7 +162,7 @@ def gast_steht(teil, namen):
     """'Joker steht oben auf einem Steg' – Joker gehört nicht zur Besetzung, sein Platz muss in den Prompt."""
     wort = teil.split()[0] if teil.split() else ""
     return bool(wort[:1].isupper() and not UMSTAND.match(wort) and not ARTIKEL.match(teil) and not _mehrere(teil, namen)
-                and not any(n and n.split()[0].casefold() == wort.casefold() for n in namen)
+                and not any(n and re.match(re.escape(drehbuch.kurzname(n)) + r"(?![\w'-])", teil, re.I) for n in namen)
                 and len(teil.split()) > 2 and STEHT.fullmatch(teil.split()[1]))
 
 
@@ -161,7 +172,7 @@ def hinsetzen(teil, wer, namen):
     if not wer or not (re.search(r"\bsetzt sich\b.*\bgegenüber\b", teil, re.I) or
                        re.search(r"\bsits (?:down )?(?:opposite|across from)\b", teil, re.I)):
         return None
-    ziel = next((n for n in andere if re.search(r"(?<!\w)" + re.escape(n.split()[0]) + r"(?!\w)", teil, re.I)),
+    ziel = next((n for n in andere if re.search(r"(?<!\w)" + re.escape(drehbuch.kurzname(n)) + r"(?!\w)", teil, re.I)),
                 andere[0] if len(andere) == 1 else "")
     return ([f"{wer} pulls out the empty chair opposite {ziel} and sits down on it"], "action", "") if ziel else None
 
@@ -207,11 +218,27 @@ def neuer_platz(en, figur):
 UEBERSCHRIFT = re.compile(r"^\s*(?:Reaktion|Aktion|Handlung|Ende|Schluss|Finale|Reaction|Action|Ending|End)\s*:\s*", re.I)
 
 
+KULISSE = re.compile(r"\b(?:trees|palms|bushes|rocks|waves|clouds|stones|plants|leaves|flowers|houses|walls|lights|stars|mountains|hills|dunes|"
+                     r"barrels|boxes|crates|windows|doors|steps|stairs|ruins|woods|shelves|tables|chairs|shells|boats|ships|coconuts)\b"
+                     r"(?=\s*(?:$|[,;.]|(?:and|with|of|in|on|at|near|behind|along|around|under|between|by|beside|above|below)\b))", re.I)
+# Englische Mehrzahl: „The two women walk along the beach“ ist eine Handlung, kein Ort
+MEHRZAHL = re.compile(r"^(?:they|both|(?:the )?(?:two|three|four)(?: \w+){1,2}|the \w+(?:s|men|women|people)|[A-Z][\w-]*(?: [A-Z\d][\w-]*)? and [A-Z][\w-]*(?: [A-Z\d][\w-]*)?) "
+                      r"(?:\w+ly )?(?:walk|run|go|come|look|turn|stare|gaze|dig|open|take|pick|put|pull|push|jump|climb|lift|carry|hold|point|leave|"
+                      r"enter|follow|search|hide|laugh|smile|nod|shake|eat|drink|dance|fight|kneel|arrive|approach|stop|step|reach|sneak|hug|wave|have landed)\b", re.I)
+
+
 def _nur_ort(teil, namen=()):
     """Ortsangabe oder Ausgangslage. Darf ohne Handlung bleiben."""
     if KAMERA.search(teil):
         return not kamerafahrt(teil)
     if gast_steht(teil, namen):
+        return False
+    # „On the beach between the palm trees“: Mehrzahl in einer Ortsangabe ist kein Verb
+    if not any(n and re.search(r"(?<!\w)" + re.escape(drehbuch.kurzname(n)) + r"(?!\w)", teil, re.I) for n in namen):
+        rest = KULISSE.sub(" ", teil)
+        if rest != teil and not any(_verb(w) for w in rest.split()) and not MEHRZAHL.search(teil):
+            return True
+    if MEHRZAHL.search(teil) and not RUHE.search(teil):
         return False
     woerter = teil.split()
     # "steht auf" und "bleibt plötzlich stehen" sind Bewegungen, "bleibt allein in der Gasse stehen" nicht
@@ -226,7 +253,9 @@ def _nur_ort(teil, namen=()):
 def namen_angleichen(satz, namen):
     """'Harley Quinn' und 'Harley' heißen im Prompt genau wie in der Besetzung. Sonst entsteht eine zweite Figur."""
     for n in sorted((x for x in namen if x), key=len, reverse=True):
-        kopf = n.split()[0]
+        kopf = drehbuch.kurzname(n)
+        if " " in kopf:   # „Figur 1“ hat keine Kurzform
+            continue
         satz = re.sub(r"(?<![\w'-])" + (r"(?i:" if kopf.islower() else "(?:") + re.escape(kopf) + r")(?:[ -][A-ZÄÖÜ][\w-]+)*(?![\w-])",
                       lambda m, n=n: n if m[0].split()[0].casefold() == kopf.casefold()
                       and not any(x != n and x.split()[0].casefold() in m[0].casefold().split() for x in namen if x) else m[0],
@@ -373,7 +402,7 @@ def _uebergaben(paare, namen, obj):
         aus.append(paare[k])
         if wer and _typ(teil, "") == "transfer":
             andere = [n for n in namen if n and n != wer]
-            ziel = next((n for n in andere if re.search(r"(?<!\w)" + re.escape(n.split()[0]) + r"(?!\w)", teil, re.I)),
+            ziel = next((n for n in andere if re.search(r"(?<!\w)" + re.escape(drehbuch.kurzname(n)) + r"(?!\w)", teil, re.I)),
                         andere[0] if len(andere) == 1 else "")
             treffer = [o for o in obj.values() if o.genannt(teil)] or (list(obj.values()) if len(obj) == 1 else [])
             if ziel and len(treffer) == 1:

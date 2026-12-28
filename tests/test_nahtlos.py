@@ -109,7 +109,7 @@ class AblaufTest(unittest.TestCase):
         self.assertEqual((body["workflow"], body["model_type"], body["resolution"], body["duration_seconds"]),
                          ("video.frames", "minimax_h3_fused_turbo", "544x960", 8.0))
         self.assertEqual(body["references"][0]["asset"], "asset:1")
-        self.assertEqual(body["params"], {"multi_prompts_gen_type": 2})   # sonst rendert Maestro nur die erste Zeile
+        self.assertEqual(body["params"], {"multi_prompts_gen_type": 2, "sliding_window_size": round(body["duration_seconds"] * 24)})   # sonst rendert Maestro nur die erste Zeile
         self.assertNotIn("submit_authored_generation", [n for n, _ in m.rufe])   # Prüfen rendert nichts
         for falsch in ("", "v0"):
             with self.assertRaises(ValueError):

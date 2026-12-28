@@ -42,6 +42,10 @@ def blickwechsel(p,nr):
                for a in clipaktionen(p,nr))
 
 
+def schaut(aktionen):
+    return any(blickwechsel(dict(beats=[a]),1) for a in aktionen)
+
+
 def abgewandt(aktionen,figuren):
     for a in aktionen:
         if not blickwechsel(dict(beats=[a]),1):
@@ -179,6 +183,18 @@ def zeit(liste,reden,dauer):
                f"Speech {rede:.1f} s, estimated total {bedarf:.1f} s in {dauer:.1f} s. Consider {clips} clips")+grenze,rede>dauer or bedarf>=1.5*dauer or math.isclose(bedarf,1.5*dauer)
 
 
+def leerlauf(liste,reden,dauer):
+    """Test Z11 (28.12.2026): 14,4-s-Clips mit einem kurzen Satz. Die Figuren füllten die Zeit mit Wiederholungen und Fantasiesprache."""
+    rede=drehbuch.sprechdauer(reden) if reden else 0
+    frei=dauer-rede-sum(reserve(a) for a in liste)
+    if not rede or dauer<8 or rede>=dauer*.5 or frei<4:
+        return ""
+    return msg(f"nur etwa {rede:.0f} s Text auf {dauer:.0f} s. Die Figur kann die Zeit mit Wiederholungen oder Fantasiesprache füllen. "
+               "Besser: Clip-Länge „Passend zum Dialog“ und eine kürzere Filmlänge in Schritt 2.",
+               f"only about {rede:.0f} s of speech in {dauer:.0f} s. The character may fill the time with repeated or made-up words. "
+               "Better: clip length “Match the dialogue” and a shorter film in step 2.")
+
+
 def budget(p):
     import planer,requisiten
     result=[]
@@ -193,6 +209,8 @@ def budget(p):
         text,rot=zeit(beats,[g["dialog"] for g in gruppen if g["dialog"]],planer._clip_dauer(f))
         if text:
             result.append(dict(clip=nr,text=text,rot=rot,hart=drehbuch.sprechdauer([g["dialog"] for g in gruppen if g["dialog"]])>planer._clip_dauer(f)))
+        elif leer:=leerlauf(beats,[g["dialog"] for g in gruppen if g["dialog"]],planer._clip_dauer(f)):
+            result.append(dict(clip=nr,text=leer,rot=False,hart=False,leer=True))
     if [r["id"] for r in zuordnung]!=[a["id"] for a in p["beats"]]:
         raise ValueError(msg("Handlungen und Clipzuordnung prüfen.", "Check actions and clip assignment."))
     p["beat_plan"]=zuordnung

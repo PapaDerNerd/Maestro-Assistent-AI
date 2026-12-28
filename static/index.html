@@ -1982,10 +1982,18 @@ $('songImport').onclick = () => { const f = document.createElement('input'); f.t
 ['dragover','dragenter'].forEach(ev => $('bilder').addEventListener(ev, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); $('bilder').classList.add('ziehen'); } }));
 ['dragleave','drop'].forEach(ev => $('bilder').addEventListener(ev, () => $('bilder').classList.remove('ziehen')));
 $('bilder').addEventListener('drop', async e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); await importieren(e.dataTransfer.files, $('importInfo')); });
+// 2.4.1: „Suse_Schrubber.png“ heißt gleich Suse_Schrubber. Sonst Figur_1 mit Unterstrich, damit die Nummer am Namen bleibt.
+function namenVorschlag(p, rolle){
+  const n=name(p).replace(/\.[^.]+$/,'').trim();
+  if(rolle!=='character'||!/^\p{Lu}[\p{L}'-]{1,19}(?:[ _]\p{Lu}[\p{L}'-]{1,19}){0,2}$/u.test(n)||
+     /(?:^|[ _-])(?:image|bild|foto|photo|picture|img|screenshot|bildschirmfoto|chatgpt|gemini|download|unbenannt|untitled|figur|character|person|charakter|turnaround|sheet|referenz|reference|final|neu|new|copy|kopie)(?:$|[ _-])/i.test(n)||
+     Object.values(GEWAEHLT).some(g=>(g.label||'').toLowerCase()===n.toLowerCase()))return '';
+  return n;
+}
 function bildUmschalten(p){
   if (GEWAEHLT[p]) delete GEWAEHLT[p];
   else { const rolle = GRUPPE_ROLLE[bildGruppeVon(p)], n = Object.values(GEWAEHLT).filter(g => g.rolle === rolle).length + 1;
-         GEWAEHLT[p] = {label: `${rolle==='scene'?uiText('Ort','Place'):rolle==='object'?uiText('Gegenstand','Object'):t('Figur')} ${n}`, rolle, beschreibung:''}; }   // v1.21.5: im Englisch-Modus „Character 1“
+         GEWAEHLT[p] = {label: namenVorschlag(p, rolle) || `${rolle==='scene'?uiText('Ort','Place'):rolle==='object'?uiText('Gegenstand','Object'):t('Figur')}_${n}`, rolle, beschreibung:''}; }   // v1.21.5: im Englisch-Modus „Character 1“
   bilderZeigen();
 }
 function sichtbareBilder(){
@@ -2053,7 +2061,7 @@ function ausruestungTrennen(g){
 // Hinter einer Theke darf das Referenzbild keine Beine zeigen (bestätigt: Testvideo 22.12.2026).
 function zuschnittNoetig(p,g){
   if(g.rolle!=='character'||projektArt()!=='kurzfilm'||/Oberk(ö|oe)rper/i.test(p)||!g.label)return false;
-  const n=g.label.trim().split(/\s+/)[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+  const n=g.label.trim().match(/^\S+(?:\s+\d\S*)?/)[0].replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   return new RegExp('(?<![\\p{L}\\d])'+n+'(?![\\p{L}\\d])[^.!?\\n]*\\b(?:hinter (?:der|dem|einer|einem|seiner|ihrer) (?:\\p{L}+ )?\\p{L}*(?:theke|tresen|bar|pult|schalter)|behind (?:the|a|an|his|her) (?:\\w+ )?(?:counter|bar|desk))(?!\\p{L})','iu').test($('szenen').value);
 }
 let ZUSCHNITT=null;
@@ -4685,7 +4693,7 @@ $('vorlage').onchange = () => {
   if ($('szenen').value.trim() && !confirm('Das Drehbuch-Feld ist nicht leer. Durch die Vorlage ersetzen?')) return;
   const n = echteNamen();
   DREHBUCH_VORHER = $('szenen').value; $('rueckKnopf').style.display = '';
-  $('szenen').value = v.replaceAll('{A}', n[0] || 'Figur 1').replaceAll('{B}', n[1] || 'Figur 2');
+  $('szenen').value = v.replaceAll('{A}', n[0] || 'Figur_1').replaceAll('{B}', n[1] || 'Figur_2');
   $('umschreibInfo').textContent = 'Vorlage eingefügt. Ersetze die Platzhalter durch deine Handlung; die Namen stammen aus der Besetzung.';
   szenenInfo();
 };
@@ -4737,10 +4745,10 @@ function drehbuchZerlegen(text, namen = figurenNamen()){
       fehler.push(nr+1); continue;
     }
     if (!nummer && m) {
-      const name = m[1].trim(), key=name.toLowerCase(), first=key.split(/\s+/)[0];
-      const cast=namen.filter(n=>n.toLowerCase().split(/\s+/)[0]===first);
+      const name = m[1].trim(), key=name.toLowerCase(), erstes=n=>n.toLowerCase().match(/^\S+(?:\s+\d\S*)?/)?.[0]||'', first=erstes(key);
+      const cast=namen.filter(n=>erstes(n)===first);
       const voices=new Set(text.split('\n').map(z=>z.trim().match(SPRECHER_ZEILE)?.[1]?.trim().toLowerCase())
-        .filter(n=>n&&n.split(/\s+/)[0]===first));
+        .filter(n=>n&&erstes(n)===first));
       const bekannt = namen.includes(key)||(cast.length===1&&voices.size===1&&(key===first||cast[0].toLowerCase()===first));
       const imText = /^\p{Lu}/u.test(name) && name.split(/\s+/).length <= 2 &&
         !/^(kamera|ort|szene|ton|licht|musik|zeit|aktion|regie|stimmung|dialog|beschreibung|camera|sound|scene)$/i.test(name) &&
@@ -5121,7 +5129,7 @@ function konzeptEasy(p){
     }
     if(orte.length)neu('p',t('Plätze zu Beginn · ','Starting positions · ')+orte.map(o=>o.text).join(', '),'hinweis');
   }
-  for(const w of p.zeitbudget||[])neu('p',w.hart?w.text:t('Clip '+w.clip+' ist recht voll. Es kann gehetzt wirken. Mehr Ruhe gibt eine längere Filmlänge in Schritt 2.','Clip '+w.clip+' is quite full and may feel rushed. A longer film in step 2 gives it more room.'),w.hart?'w-rot':'w-gelb');
+  for(const w of p.zeitbudget||[])neu('p',w.leer?'Clip '+w.clip+' · '+w.text:w.hart?w.text:t('Clip '+w.clip+' ist recht voll. Es kann gehetzt wirken. Mehr Ruhe gibt eine längere Filmlänge in Schritt 2.','Clip '+w.clip+' is quite full and may feel rushed. A longer film in step 2 gives it more room.'),w.hart?'w-rot':'w-gelb');
   konzeptAuf(offen);
 }
 $('konzeptWieder').onclick=async()=>{   // übernommenes Konzept ändern, ohne neu zu planen

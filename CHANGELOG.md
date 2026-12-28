@@ -2,6 +2,16 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.4.1 (Test A)
+
+- Nahtlose Kurzfilme gehen jetzt auch mit Clips über 10 Sekunden. Bisher brach der Render nach Clip 1 ab. Schafft deine Grafikkarte die Länge nicht am Stück, sagt der Assistent das schon vor dem ersten Clip.
+- Ein angeklicktes Bild wie „Suse_Schrubber.png“ gibt der Figur gleich ihren Namen. Sonst heißt sie „Figur_1“ statt „Figur 1“. Auch alte Projekte mit „Figur 1“ und „Figur 2“ verwechseln die beiden nicht mehr.
+- Hinweis, wenn ein Clip viel länger ist als sein Text. Die Figuren füllen die Zeit sonst gern mit Wiederholungen oder Fantasiesprache.
+- Englische Ortszeilen im Drehbuch gelten nicht mehr als Bewegung, und Sätze wie „The two women walk along the beach“ gehen nicht mehr verloren.
+- Nach einem Satz über das Schiff zieht wieder die Figur das Schwert und nicht das Schiff.
+- Wer zum Busch schaut, blickt beim Sprechen weiter dorthin.
+- Figuren mit eigenem Bild tauchen nicht mehr zusätzlich als Nebenfigur ohne Bild auf.
+
 ## 2.4.0 (28.12.2026)
 
 - Startbild ansehen: Vor dem Rendern zeigt der Assistent das erste Bild von Clip 1 mit Ort und Figuren. Vorschau ohne Einfluss auf den Film.

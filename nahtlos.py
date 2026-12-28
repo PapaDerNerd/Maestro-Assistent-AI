@@ -188,6 +188,37 @@ def modell_fuer(mcp, projekt: dict) -> str:
     return next((m for m in (modell.replace("_ref2va", "", 1), modell, *(("minimax_h3_fused_turbo",) if "_h3" in modell else ())) if m and m in frei), "")
 
 
+def zerlegt(kontext: dict, anzahl: int) -> str:
+    """Grund, wenn Maestro den Clip trotz Fensterlänge in Abschnitte teilt (zu wenig Grafikspeicher für diese Länge), sonst leer."""
+    zeit = kontext.get("timeline") if isinstance(kontext, dict) and isinstance(kontext.get("timeline"), dict) else {}
+    fenster = zeit.get("window_count")
+    if not isinstance(fenster, int) or fenster < 2:
+        return ""
+    grenze = zeit.get("window_frames")
+    s = f"{anzahl / FPS:.1f}"
+    bis = f"{grenze / FPS:.1f}" if isinstance(grenze, int) else ""
+    return handlung.msg(f"{s} s sind für einen nahtlosen Clip auf dieser Grafikkarte und in dieser Auflösung zu lang"
+                        + (f", Maestro schafft hier {bis} s am Stück" if bis else "") + ". Bitte in Schritt 2 bei „Clip-Länge“ „Passend zum Dialog“ "
+                        "oder eine kleinere Auflösung wählen und neu planen, oder „Wie bisher“ rendern.",
+                        f"{s} s is too long for a seamless clip on this graphics card at this resolution"
+                        + (f"; Maestro manages {bis} s in one piece here" if bis else "") + ". Choose “Match the dialogue” for the clip length "
+                        "in step 2 or a smaller resolution and plan again, or render “As before”.")
+
+
+def laenge_pruefen(mcp, projekt: dict, anzahl: int) -> str:
+    """Vor dem ersten Clip fragen, ob Maestro diese Länge am Stück schafft. Rendert nichts. Fragen ohne Antwort halten nichts auf."""
+    body = {"workflow": "video.frames", "brief": "Length check", "duration_seconds": anzahl / FPS, "params": {"sliding_window_size": anzahl}}
+    if modell := modell_fuer(mcp, projekt):
+        body["model_type"] = modell
+    aufl = str((projekt.get("einstellungen") or {}).get("resolution") or "")
+    if re.fullmatch(r"\d{3,4}x\d{3,4}", aufl):
+        body["resolution"] = aufl
+    try:
+        return zerlegt(mcp.aufruf("get_creation_context", {"body": body}, timeout=120), anzahl)
+    except MaestroFehler:
+        return ""
+
+
 def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
     n = projekt.get("_nahtlos")
     if not n:
@@ -198,7 +229,8 @@ def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
     # 2 = ein Prompt mit Absätzen. Ohne diese Angabe rendert Maestro nur die erste Zeile, also ohne jede Handlung
     # (Testclip vom 23.12.2026, Seed 940076495). Maestros eigene Oberfläche setzt den Wert selbst.
     body = {"workflow": "video.frames", "brief": prompt, "duration_seconds": n["bilder"] / FPS,
-            "params": {"multi_prompts_gen_type": 2},
+            # 2.4.1: Ohne die Fensterlänge zerlegt Maestro Clips über 10,1 s in zwei Abschnitte und lehnt den Plan ab
+            "params": {"multi_prompts_gen_type": 2, "sliding_window_size": n["bilder"]},
             "references": [{"id": "startbild", "type": "image", "role": "first frame",
                             "asset": planer.hochladen(mcp, Path(n["bild"]), melden)}]}
     if n.get("ende"):   # Maestro nimmt das erste Bild als Start und das letzte als Ende
@@ -210,6 +242,8 @@ def vorbereiten(mcp, projekt: dict, prompt: str, melden=print) -> dict:
     kontext = mcp.aufruf("get_creation_context", {"body": body}, timeout=120)
     if not isinstance(kontext, dict) or not kontext.get("context_id"):
         raise MaestroFehler("Unerwartete Antwort von Maestro: " + str(kontext)[:400])
+    if grund := zerlegt(kontext, n["bilder"]):
+        raise MaestroFehler(grund)
     fertig = mcp.aufruf("prepare_authored_generation", {
         "context_id": kontext["context_id"], "plan": {"context_id": kontext["context_id"], "prompt": prompt},
         "request_id": planer.neue_request_id("nahtlos-prepare")}, timeout=120)

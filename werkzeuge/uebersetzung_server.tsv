@@ -1039,3 +1039,9 @@ An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder 
 Projekt nicht im Papierkorb gefunden.	Project not found in the trash.
 Es gibt schon ein Projekt „{}“. Bitte zuerst das vorhandene löschen.	A project named {} already exists. Please delete that one first.
 Das Projekt ist gerade in Benutzung, zum Beispiel im Explorer geöffnet. Bitte schließen und noch einmal versuchen.	The project is in use, for example open in Explorer. Please close it and try again.
+nur etwa {} s Text auf {} s. Die Figur kann die Zeit mit Wiederholungen oder Fantasiesprache füllen. Besser: Clip-Länge „Passend zum Dialog“ und eine kürzere Filmlänge in Schritt 2.	only about {} s of speech in {} s. The character may fill the time with repeated or made-up words. Better: clip length “Match the dialogue” and a shorter film in step 2.
+only about {} s of speech in {} s. The character may fill the time with repeated or made-up words. Better: clip length “Match the dialogue” and a shorter film in step 2.	-
+. Bitte in Schritt 2 bei „Clip-Länge“ „Passend zum Dialog“ oder eine kleinere Auflösung wählen und neu planen, oder „Wie bisher“ rendern.	. Choose “Match the dialogue” for the clip length in step 2 or a smaller resolution and plan again, or render “As before”.
+. Choose “Match the dialogue” for the clip length in step 2 or a smaller resolution and plan again, or render “As before”.	-
+{} s sind für einen nahtlosen Clip auf dieser Grafikkarte und in dieser Auflösung zu lang	{} s is too long for a seamless clip on this graphics card at this resolution
+, Maestro schafft hier {} s am Stück	; Maestro manages {} s in one piece here

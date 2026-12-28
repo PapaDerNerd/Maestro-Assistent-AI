@@ -263,6 +263,17 @@ def nebenfiguren(projekt: dict) -> dict[str, str]:
     return {n: planer.eine_zeile(t) for n, t in aus.items() if n and n not in haupt and planer.eine_zeile(t)}
 
 
+def _besetzt(projekt: dict, name: str) -> bool:
+    """Gehört der Name zu einer besetzten Figur? „Suse Schrubber“ = Bild „Suse_Schrubber.png“, auch wenn sie in der Besetzung Figur_1 heißt."""
+    glatt = lambda t: re.sub(r"[\s_-]+", " ", str(t or "")).strip().casefold()
+    kern = glatt(name)
+    for b in figuren(projekt):
+        for voll in (glatt(b.get("label")), glatt(re.split(r"[\\/]", str(b.get("pfad") or ""))[-1].rsplit(".", 1)[0])):
+            if kern and (kern == voll or " " in voll and kern == voll.split()[0] and not voll.split()[1][:1].isdigit()):
+                return True
+    return False
+
+
 def nebenfiguren_konzept(projekt: dict) -> list[tuple[str, str]]:
     """[(Name, Konzeptbeschreibung)] aller Konzept-Figuren ohne eigenes Referenzbild."""
     haupt = {b.get("label") for b in figuren(projekt)}
@@ -270,13 +281,13 @@ def nebenfiguren_konzept(projekt: dict) -> list[tuple[str, str]]:
     for f in ((projekt.get("konzept") or {}).get("figuren") or []):
         name = str((f or {}).get("name") if isinstance(f, dict) else str(f).partition(":")[0]).strip()
         text = str((f or {}).get("beschreibung") if isinstance(f, dict) else str(f).partition(":")[2]).strip()
-        if name and name not in haupt:
+        if name and name not in haupt and not _besetzt(projekt, name):
             aus.append((name, text))
     # Auftritte aus der Handlungsliste, z. B. "Joker lowers himself". Ohne Aussehen erfindet H3 die Figur.
     bekannt = {n.casefold() for n in haupt | {n for n, _ in aus} if n}
     for a in projekt.get("beats") or []:
         name = gast_name(a)
-        if name and name.casefold() not in bekannt:
+        if name and name.casefold() not in bekannt and not _besetzt(projekt, name):
             bekannt.add(name.casefold())
             aus.append((name, ""))
     return aus

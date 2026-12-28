@@ -169,6 +169,10 @@ def anlegen(prepared_id: str, modus: str, neu: list, zeit_ok: str = "") -> dict:
     if len(frisch) < len(p["prompts"]) - 1 and not nahtlos.modell_fuer(mcp(), p):
         raise MaestroFehler(_msg("Maestro hat zu deinem Modell kein installiertes Modell für Startbilder. Bitte in Maestro „H3 Fused 4-Step“ laden.",
                                  "Maestro has no installed start image model matching yours. Please download “H3 Fused 4-Step” in Maestro."))
+    if haengend := [i for i in range(1, len(p["prompts"])) if i not in frisch]:
+        laengster = max(nahtlos.bilder(nachbearbeitung.clip_dauer(p, i)) for i in haengend)
+        if laengster > 243 and (grund := nahtlos.laenge_pruefen(mcp(), p, laengster)):   # bis 10,1 s teilt Maestro nicht
+            raise MaestroFehler(grund)
     vorher = {k: copy.deepcopy(p.get(k)) for k in ("kette", "job_id", "status", "nachdreh", "nachdreh_verlauf", "einschuebe")}
     for k in ("verwaist", "abgebrochen", "job_ende", "job_id", "job_antwort", "nachdreh", "_nahtlos", "einschuebe"):
         p.pop(k, None)

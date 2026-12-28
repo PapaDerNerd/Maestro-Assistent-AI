@@ -20,6 +20,12 @@ ANFUEHRUNG = '"„“”»«\''
 EINBLENDUNG = re.compile(r"^\s*(text|einblendung|titel|schrift)\s*:\s*(.+)$", re.I)
 
 
+def kurzname(name: str) -> str:
+    """Erstes Wort als Kurzform („Suse“ für „Suse Schrubber“). „Figur 1“ und „Figur 2“ bleiben ganz, sonst gelten beide als dieselbe Person."""
+    teile = str(name or "").split()
+    return "" if not teile else " ".join(teile) if len(teile) > 1 and re.match(r"\d", teile[1]) else teile[0]
+
+
 def texte(text: str) -> list[str]:
     """Zeilen wie 'Text: schoene Tage euch allen' - werden NICHT von H3 gerendert, sondern spaeter eingeblendet."""
     return [m.group(2).strip().strip(ANFUEHRUNG).strip() for z in (text or "").splitlines()
@@ -94,7 +100,7 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
         if m and not NUMMER.match(roh.strip()):
             n = m[1].strip().casefold()
             if n:
-                aliases.setdefault(n.split()[0],set()).add(n)
+                aliases.setdefault(kurzname(n),set()).add(n)
     for roh in text.splitlines():
         zeile = roh.strip()
         if not zeile:
@@ -116,8 +122,8 @@ def zerlegen(text: str, namen: list[str] | None = None) -> list[dict]:
         m = DIALOG.match(kl[1]+":"+kl[3] if kl else inhalt)
         if not hat_nummer and m and m[1].strip():
             key = m[1].strip().casefold()
-            kurz = key.split()[0]
-            kandidaten = [n for n in (namen or []) if n.strip() and n.strip().casefold().split()[0]==kurz]
+            kurz = kurzname(key)
+            kandidaten = [n for n in (namen or []) if n.strip() and kurzname(n.casefold())==kurz]
             if key not in schreibweise and len(kandidaten)==1 and len(aliases.get(kurz,()))==1:
                 kandidat = kandidaten[0].strip()
                 if kurz in (key,kandidat.casefold()):

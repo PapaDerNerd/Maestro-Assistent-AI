@@ -726,10 +726,12 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             vor.insert(0,"The very first frame already shows "+" and ".join(verortet)+" together at their assigned positions in the scene, already in motion")
         if p.get("beats") and handlung.blickwechsel(p,nr):
             blick=handlung.am_takt(p,x)
+            if not handlung.schaut(blick):   # 2.4.1: Wer vorher im Clip zum Busch blickt, schaut beim Sprechen weiter dorthin
+                blick=[a for t in takte[:i] for a in handlung.am_takt(p,t)+handlung.am_takt(p,t,True) if handlung.schaut([a]) and re.search(r"\b(?:at|towards?|into) the [\w -]+$",handlung.satz(a).strip(" ."),re.I)][-1:] or blick
             if x["dialog"] and len(figuren)==2 and not handlung.abgewandt(blick,figuren):
                 vor.append(" and ".join(figuren)+" face each other in three-quarter profile, not the camera")
-            elif x["dialog"] and name and (ziel:=next((m[1] for a in reversed(blick) if (m:=re.match(re.escape(name)+
-                    r"\b.*\b(?:looks?|glances?|stares?|gazes?|peers?) (?:\w+ly )?((?:at|towards?|into) the [\w -]{2,40})$",handlung.satz(a).strip(" ."),re.I))),"")):
+            elif x["dialog"] and name and (ziel:=next((m[1] for a in reversed(blick) if (m:=re.match(r"(?:both\b|(?:[\w -]+ and )?"+re.escape(name)+r"\b|"+re.escape(name)+r" and )"+
+                    r".*\b(?:looks?|glances?|stares?|gazes?|peers?) (?:\w+ly )?((?:at|towards?|into) the [\w -]{2,40})$",handlung.satz(a).strip(" ."),re.I))),"")):
                 vor.append(name+" keeps the eyes "+re.sub(r"^(?:at|towards?|into)","on",ziel)+" while speaking")   # Test Z9: sonst Blick in die Kamera
         elif i==0 and len(figuren)==2 and any(t["dialog"] for t in takte) and not handlung.blickwechsel(p,nr):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
@@ -760,7 +762,7 @@ def geruest(p,nr,shots,dauer,aktionen=None):
                     k:v for k,v in zustand_am_ende.items() if anfang["anfang"].get(k)!=v})
             else:
                 schluss=[s for s in position if not any(s.casefold().startswith(n+" ") for n in weg)]+[
-                    s for s in ende if s.split()[0].casefold() not in regieliste.abwesend(zustand_am_ende)] or aussen.ende(p,(gruppe.get("nachher") or [x])[-1]["nr"],zustand_am_ende) or ["The scene remains steady"]
+                    s for s in ende if not any(re.match(re.escape(n)+r"(?![\w-])",s,re.I) for n in regieliste.abwesend(zustand_am_ende))] or aussen.ende(p,(gruppe.get("nachher") or [x])[-1]["nr"],zustand_am_ende) or ["The scene remains steady"]
         if draussen:
             vor=auftritt_klaeren(vor,draussen,[n for n in figuren if n not in draussen] if i==0 else [])
         if x["nr"] in aussen.szenen(p):
