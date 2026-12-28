@@ -13,6 +13,8 @@ import unicodedata
 STYLE_PRAEFIXE = re.compile(r"^\s*(style of music|styles?|stil|genre|tags|musikstil)\s*[:=]\s*(.+)$", re.I)
 IGNORIEREN = re.compile(r"^\s*(exclude(d)? styles?|negative|title|titel|lyrics|songtext|liedtext)\s*[:=]", re.I)
 TAG = re.compile(r"^\s*\[([^\]]+)\]\s*$")
+UNSICHTBAR = re.compile("[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]")   # Suno setzt sie beim Kopieren vor „[Verse 1]“
+MUSIK_ENDE = re.compile(r"\b(?:drop|hits?|solo|riff|kicks?|rolls?|fills?|breakdown|build-?up|fade(?:s|\s+out)?|instrumental|outro|intro)\s*$", re.I)
 TAG_IN_ZEILE = re.compile(r"\[[^\]]*\]")
 
 # Abschnittsnamen vereinheitlichen
@@ -40,20 +42,32 @@ def ist_abschnitt(tag: str) -> bool:
     return any(re.search(muster, t) for muster, _ in ABSCHNITTE)
 
 
+def beschreibt_nur(tag: str, davor: dict) -> bool:
+    """„[Chorus]“ und direkt darunter „[Explosive 138 BPM festival drop with ...]“: Das zweite beschreibt nur die Musik.
+    Bis 24.12.2026 wurde daraus ein eigenes „Instrumental“, obwohl dort der Refrain gesungen wird (Dam Dam Dudi)."""
+    if not davor["tag"] or davor["zeilen"] or len(tag.split()) < 5:
+        return False
+    # „[Final Chorus with ...]“ bleibt ein Abschnitt, „[Beat drops out, ...]“ nicht
+    return not re.search(r"\b(?:chorus|refrain|hook|verse|strophe|bridge|intro|outro)\b", " ".join(tag.split()[:3]), re.I)
+
+
 def ist_anweisung(zeile: str) -> bool:
     """Ganze Zeile in Klammern mit Beschreibung (Instrumente, BPM ...) statt kurzer Backing-Vocals wie (oh oh)."""
     z = zeile.strip()
     if not (z.startswith("(") and z.endswith(")")):
         return False
     inhalt = z[1:-1]
-    return len(inhalt.split()) > 4 or "," in inhalt or re.search(r"\d", inhalt) is not None
+    if len(inhalt.split()) >= 3 and MUSIK_ENDE.search(inhalt) and not re.search(r"\b(?:the|a|my|your|you|we|i|me|to|it)\b", inhalt, re.I):
+        return True   # „(Full power party drop)“, aber nicht „(feel the drop)“
+    return (len(inhalt.split()) > 4 or "," in inhalt or re.search(r"\d", inhalt) is not None
+            or re.match(r"\s*(?:fast |loud |soft |final |electronic )?(?:drums?|snare|synth|guitars?|fiddle|violin|piano|instrumental|bass|beat) \w+", inhalt, re.I) is not None)
 
 
 def zerlegen(text: str, style_feld: str = "") -> dict:
     style = [style_feld.strip()] if style_feld and style_feld.strip() else []
     abschnitte: list[dict] = []
     aktuell = {"tag": "", "typ": "", "zeilen": []}
-    for roh in (text or "").splitlines():
+    for roh in UNSICHTBAR.sub("", text or "").splitlines():
         zeile = roh.strip()
         if not zeile:
             continue
@@ -67,7 +81,7 @@ def zerlegen(text: str, style_feld: str = "") -> dict:
         m = TAG.match(zeile)
         if m:
             tag = m.group(1).strip()
-            if not ist_abschnitt(tag):
+            if not ist_abschnitt(tag) or beschreibt_nur(tag, aktuell):
                 # Gesangs-/Stil-Hinweis wie [Deep Roaring Vocals]: kein neuer Abschnitt
                 aktuell.setdefault("hinweise", []).append(tag)
                 continue
@@ -144,6 +158,23 @@ def _abgleich(lied: list[str], erkannt: list[str]) -> list[tuple[int, int]]:
     return paare[::-1]
 
 
+ZEILE_PAUSE = 6.0   # s; so lange kann eine Pause innerhalb einer gesungenen Zeile höchstens dauern
+
+
+def _zusammenhang(t: list[float] | None) -> list[float] | None:
+    """Test Z: ein falsch gehörtes „the“ im Intro (1,3 s) zog die erste Zeile auf 44 s Länge, und vier stumme Clips bekamen Lippensync
+    (Skal, 27.12.2026). Nur die größte Wortgruppe ohne lange Pause zählt, bei Gleichstand die spätere."""
+    if not t:
+        return t
+    paare = sorted(zip(t[::2], t[1::2]))
+    gruppen = [[paare[0]]]
+    for p in paare[1:]:
+        if p[0] - gruppen[-1][-1][1] > ZEILE_PAUSE:
+            gruppen.append([])
+        gruppen[-1].append(p)
+    return [x for p in max(reversed(gruppen), key=len) for x in p]
+
+
 def zuordnen(zeilen: list[dict], woerter: list[dict], dauer: float | None = None) -> dict:
     """zeilen: [{text,...}], woerter: [{wort,start,ende}] von Whisper.
     Gibt Zeilen mit start/ende (Sekunden) zurueck. sicher = von Whisper gehoert,
@@ -164,7 +195,7 @@ def zuordnen(zeilen: list[dict], woerter: list[dict], dauer: float | None = None
     ergebnis = []
     for i, z in enumerate(zeilen):
         anzahl = len([w for w in z["text"].split() if _norm(w)])
-        t = zeiten.get(i)
+        t = _zusammenhang(zeiten.get(i))
         # einzelne Zufallstreffer (z. B. "the") nicht als Zeile werten: mind. 2 Woerter oder ganze Zeile
         sicher = bool(t) and (len(t) // 2 >= min(2, anzahl))
         ergebnis.append({**z, "start": min(t) if sicher else None, "ende": max(t) if sicher else None,
@@ -231,6 +262,18 @@ def _luecken_fuellen(zeilen: list[dict]) -> None:
                 zeilen[k]["start"] = round(vorher + (k - i) * schritt, 2)
                 zeilen[k]["ende"] = round(vorher + (k - i + 1) * schritt, 2)
                 zeilen[k]["geschaetzt"] = True
+        elif vorher is not None and nachher is not None:
+            # Lange Lücke: Das Solo liegt meist zwischen Bridge und letztem Refrain. Ganze Abschnitte daher ans Ende der Lücke legen.
+            a = j - 1
+            while a > i and zeilen[a - 1].get("abschnitt") == zeilen[j - 1].get("abschnitt"):
+                a -= 1
+            sicher = sorted(max(0.8, z["ende"] - z["start"]) for z in zeilen if z["sicher"])
+            tempo = min(6.0, max(1.5, sicher[len(sicher) // 2] * 1.25)) if sicher else 4.0
+            if (zeilen[j - 1].get("abschnitt") not in (None, zeilen[i - 1].get("abschnitt"), zeilen[j].get("abschnitt"))
+                    and (j - a) * tempo <= nachher - vorher):
+                for k in range(a, j):
+                    s = nachher - (j - k) * tempo
+                    zeilen[k].update(start=round(s, 2), ende=round(s + tempo, 2), geschaetzt=True)
         i = j
 
 

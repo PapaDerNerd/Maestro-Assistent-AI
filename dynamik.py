@@ -63,8 +63,9 @@ def lesen(p,antwort,formular=False):
         for k in ("vor","nach"):
             s=x.get(k,"")
             if not isinstance(s,str) or (s and bewegung.unbrauchbar(s,planer.namen(p),reden)):
-                raise ValueError(f"Scene {z['nr']} · {k} – English actions only." if sprache.englisch()
-                                 else f"Szene {z['nr']} · {k} – Bitte nur englische Handlungen eintragen.")
+                zeigt="" if formular or not isinstance(s,str) else " ["+s[:120]+"]"
+                raise ValueError((f"Scene {z['nr']} · {k} – English actions only." if sprache.englisch()
+                                  else f"Szene {z['nr']} · {k} – Bitte nur englische Handlungen eintragen.")+zeigt)
             z[k]=s.strip(" .")
         if x.get("kamera") in KAMERAS:
             z["kamera"]=x["kamera"]
@@ -75,6 +76,52 @@ def lesen(p,antwort,formular=False):
         if not x and not z["hinweis"]:
             z["hinweis"]="Missing AI response. Check actions." if sprache.englisch() else "KI-Antwort fehlt. Handlung prüfen."
     return dict(bogen=str(antwort.get("bogen") or "")[:700],regie=quelle)
+
+
+UEBERSETZEN = "Translate these physical actions into short English sentences. Preserve every subject and verb. Add nothing. Return only en."
+
+
+def ohne_platz(text,namen):
+    """„Bernd stands behind the table and points at …“ -> „Bernd points at …“. Den Platz setzt der Assistent selbst."""
+    if not namen:
+        return text
+    wer=r"(?P<n>"+"|".join(map(re.escape,sorted(namen,key=len,reverse=True)))+")"
+    platz=r"\s+(?:is\s+)?(?:stands|sits|standing|sitting|seated)\b(?!\s+(?:up|down)\b)"
+    aus=[]
+    for satz in re.split(r"(?<=[.!?])\s+",text.strip()):
+        m=re.match(wer+platz+r"[^,.;]*?\s+and\s+(?P<rest>[a-z]+s\b.*)",satz)
+        if m:
+            aus.append(m["n"]+" "+m["rest"])
+        elif not re.fullmatch(wer+platz+r"[^,;]*?[.!]?",satz):
+            aus.append(satz)
+    return " ".join(aus)
+
+
+def ohne_technik(hinweis):
+    """Ollama wiederholt im Hinweis gern Kamera und Endzustand aus den Vorgaben. Das hilft beim Prüfen nicht."""
+    return " ".join(s for s in re.split(r"(?<=[.!?])\s+",hinweis.strip()) if s and not re.search(
+        r"\b(?:camera|locked-off|two-shot|three-quarter|Final state)\b|remains in place",s,re.I))
+
+
+def englisch_machen(p,rows,client):
+    """Test Z10: qwen3 antwortet manchmal deutsch. Dann übersetzen statt die Handlung zu verlieren."""
+    import planer
+    import prompt_sprache
+    from ollama_client import OllamaFehler
+    namen=planer.namen(p)
+    for x in rows:
+        for k in ("vor","nach"):
+            s=x.get(k)
+            if not isinstance(s,str) or not s.strip():
+                continue
+            if prompt_sprache.deutsch(s,namen):
+                try:
+                    en=client.json_chat(UEBERSETZEN,json.dumps(dict(action=s[:400]),ensure_ascii=False),schema(en="string"),temperatur=0,max_ausgabe=300).get("en")
+                except (OllamaFehler,ValueError,AttributeError):
+                    continue
+                if isinstance(en,str) and en.strip():
+                    s=en
+            x[k]=ohne_platz(s,namen)
 
 
 def planen(p,client,config,melden):
@@ -103,7 +150,7 @@ def planen(p,client,config,melden):
     melden("Analysing story and payoff" if sprache.englisch() else "Handlungsbogen und Pointe prüfen")
     kontext=dict(idee=p.get("idee_original") or p.get("briefing") or "",figuren=planer.namen(p),
                  referenzen=[str(b.get("steckbrief",""))[:300] for b in p.get("bilder",[]) if b.get("rolle")=="character"],
-                 props=p.get("requisit_namen",{}),language="English" if sprache.englisch() else "German")
+                 props=p.get("requisit_namen",{}),hint_language="English" if sprache.englisch() else "German")
     bogen=""
     for start in range(0,len(quelle),12):
         bogen=frage("Summarize setup, intent, obstacles, reactions and payoff in UI language in 3 short sentences. "
@@ -142,8 +189,11 @@ def planen(p,client,config,melden):
                                        else f"Szene {nr} fehlt oder ist doppelt."))
                         continue
                     try:
+                        if not p.get("beats"):
+                            englisch_machen(p, passend, client)
                         teil = lesen(p, {"regie": passend})["regie"]
                         fertig[nr] = next(z for z in teil if z["nr"] == nr)
+                        fertig[nr]["hinweis"] = ohne_technik(fertig[nr]["hinweis"])
                     except ValueError as exc:
                         fehler.append(str(exc))
             except (ValueError, OllamaFehler) as exc:

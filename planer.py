@@ -87,7 +87,7 @@ def hat_gesang(p):
 
 
 def mikro_relevant(p):
-    if hat_gesang(p) or any(b.get("mikro") in ("hand","staender") for b in p.get("bilder") or []):
+    if hat_gesang(p) or any(b.get("mikro") in ("hand","staender","buehne") for b in p.get("bilder") or []):
         return True
     text = [p.get("briefing"),p.get("szenen"),p.get("style")]
     text.extend(b.get(k) for b in p.get("bilder") or [] for k in ("beschreibung","steckbrief"))
@@ -125,6 +125,9 @@ def figuren_text(projekt: dict, extern=False) -> str:
     import stil
     if stil.aktiv(projekt):   # v1.33.0: gewaehlter Stil als Vorgabe fuer Konzept und Prompts
         teile.append(stil.anweisung(projekt))
+    import licht
+    if vorgabe := licht.regel(projekt):   # Test V: keine Neonröhren und Lichtstrahlen in der Wikingerszene
+        teile.append(vorgabe)
     plan = sb.ortsplan(projekt)
     if plan:   # v1.30.0: fester Ortsplan
         teile.append("FIXED LAYOUT of the location (never write another side): " + "; ".join(f"{e['ding']} {e['lage']}" for e in plan))
@@ -287,6 +290,10 @@ H3_REGELN = """How MiniMax H3 prompts work (official Maestro guide, condensed):
 - HANDS: if a character holds a prop AND holds someone's hand, put the prop in the OUTER hand and name both hands
   and the sides, e.g. "Raven stands on the left of the frame, the rose in her right hand (outer hand); her left
   hand holds Tom's right hand". Never one hand for both – H3 then lets the prop float or fuses the hands.
+- TWO HANDS ONLY: give every character a hand plan per shot. Playing an instrument (violin, guitar, piano, drums …) needs
+  BOTH hands: then glass, microphone and phone stand on a named surface, never in a hand. Singing with a hand-held
+  microphone or drinking means the instrument lies on a named surface. A prop is EITHER in a hand OR on a surface,
+  never both. To change, show it: "Rick sets the glass on the bar, then lifts the violin under his chin".
 - POSTURE HANDOVER: each clip starts in exactly the posture and place where the previous clip's last "Final state"
   left the characters (seated stays seated, kneeling stays kneeling). If they should stand or walk, show it first
   ("Raven and Tom rise from the table, then walk …"). A jump in posture is only allowed with a change of location.
@@ -660,8 +667,12 @@ def szenen_liste(text: str, figurennamen: list[str] | None = None) -> list[str]:
     return [sz["text"] or "Dialogszene" for sz in drehbuch.zerlegen(text, figurennamen)]
 
 
-def szenen_fuer_shot(szenen: list[str], nr: int, gesamt: int) -> tuple[str, str]:
-    """Verteilt die Szenen gleichmaessig auf die Shots. Gibt (Nummern, Text) zurueck."""
+def szenen_fuer_shot(szenen: list[str], nr: int, gesamt: int, plan: dict | None = None) -> tuple[str, str]:
+    """Verteilt die Szenen gleichmaessig auf die Shots, oder nach plan (drehbuch.zuordnen, passend zum Dialog).
+    Gibt (Nummern, Text) zurueck."""
+    if plan and szenen and len(plan) == gesamt and all(i < len(szenen) for t in plan.values() for i in t):
+        teile = plan.get(str(nr)) or []
+        return ", ".join(str(i + 1) for i in teile), " | ".join(szenen[i] for i in teile)
     if not szenen:
         return "", ""
     m = len(szenen)
@@ -711,6 +722,8 @@ def prompt_schreiben(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
                          + _k.als_text(projekt["konzept"])
                          + "\nIDEA FOR THIS SHOT (German, translate the idea into the prompt): "
                          + (_k.shot_idee(projekt["konzept"], fenster["index"]) or "-") + "\n")
+    if projekt.get("_buehne_regeln"):
+        konzept_block += projekt["_buehne_regeln"] + "\n"
     nutzer = f"""SONG / BRIEFING:
 {projekt['briefing']}
 MUSIC STYLE: {sz.get('style') or '-'}
@@ -741,7 +754,7 @@ def _prompt_kurzfilm(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
     import drehbuch
     figuren = figuren_text(projekt) or "none"
     szenen = szenen_liste(projekt.get("szenen", ""), namen(projekt))
-    nummern, szene = szenen_fuer_shot(szenen, fenster["index"], gesamt)
+    nummern, szene = szenen_fuer_shot(szenen, fenster["index"], gesamt, projekt.get("szenen_plan"))
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
     dialog_block = ("DIALOGUE IN THIS CLIP (inserted automatically, word for word - do not write it yourself; "
                     "stage it: speaker clearly visible, face and mouth unobstructed, speaker looks at the listener (not into the camera), listener reacts, leave about "
@@ -875,7 +888,7 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     """Gemeinsam fuer Ollama und Claude-Bruecke: Dialoge woertlich einsetzen, Stimmen, Format."""
     szenen = szenen_liste(projekt.get("szenen", ""), namen(projekt))
     gesamt = len(projekt.get("fenster") or []) or 1
-    nummern, _ = szenen_fuer_shot(szenen, fenster["index"], gesamt)
+    nummern, _ = szenen_fuer_shot(szenen, fenster["index"], gesamt, projekt.get("szenen_plan"))
     dialoge = (projekt.get("dialog_plan") or {}).get(str(fenster["index"])) or []
     ergebnis["_figuren"] = list(dict.fromkeys(namen(projekt) + [d["name"] for d in dialoge]))
     import steckbrief
@@ -895,7 +908,8 @@ def kurzfilm_nachbearbeiten(ergebnis: dict, projekt: dict, fenster: dict) -> dic
     geruest = requisiten.ablauf(projekt,fenster["index"])
     if geruest:
         import dynamik, handlung
-        ergebnis["_blickwechsel"]=handlung.blickwechsel(projekt,fenster["index"])
+        # Mit nur einer Figur gibt es keinen Blickkontakt. Der Satz lud H3 ein, ein Gegenüber zu erfinden.
+        ergebnis["_blickwechsel"]=handlung.blickwechsel(projekt,fenster["index"]) or len([n for n in namen(projekt) if n])==1 and not any(b.get("gast") for b in projekt.get("beats") or [])
         ergebnis["_gast"]=any(a.get("gast") for a in handlung.clipaktionen(projekt,fenster["index"])) or any(dynamik.takt(projekt,x).get("gast") for x in requisiten.ablauf(projekt,fenster["index"],einzeln=True))
         shots = requisiten.geruest(projekt,fenster["index"],shots,_clip_dauer(fenster),ergebnis.get("aktionen"))
         ergebnis["_dialogtakt"] = True

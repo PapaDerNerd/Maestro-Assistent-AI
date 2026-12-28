@@ -32,7 +32,8 @@ def ortsangaben(text,namen):
         m=re.search(r"\b"+name+r"\s+(steht|sitzt|geht|tritt|stellt sich)\b([^.!?;,\n]*)",text,re.I)
         if not m:
             continue
-        treffer=list(re.finditer(r"\b("+ "|".join(REL) +r")\s+(?:(?:der|die|den|dem|das|einem|einer|einen)\s+)?(?:[a-zäöüß-]+\s+){0,3}([A-ZÄÖÜ][\w-]*)\b",m[2]))
+        wo=re.split(r"\s+und\s+(?:[a-zäöüß]+\s+)?(?=(?:blickt|schaut|sieht|guckt|starrt|späht|zeigt|deutet|zielt|lauscht)\b)",m[2])[0]
+        treffer=list(re.finditer(r"\b("+ "|".join(REL) +r")\s+(?:(?:der|die|den|dem|das|einem|einer|einen)\s+)?(?:[a-zäöüß-]+\s+){0,3}([A-ZÄÖÜ][\w-]*)\b",wo))
         for ort in treffer:
             if ort[2].casefold() in {n.casefold() for n in namen}:
                 continue
@@ -68,6 +69,8 @@ def kulissenanker(p):
     for e in steckbrief.ortsplan(p):
         yield e["ding"], e["lage"]
     for e in steckbrief.gegenstaende(p):
+        if e.get("beweglich"):
+            continue
         yield e["name"], e["lage"] + " " + e["aussehen"] + " " + e["haltung"]
 
 
@@ -284,8 +287,20 @@ def entwurf_fragen(client,p,text,melden=print):
 
 
 def belegt(p,de):
+    if requisiten.MOEBEL.fullmatch(de) or requisiten.haftend(kontinuitaet.quelle(p),de):
+        return False
     return bool(not requisiten.KOERPER.fullmatch(de) and de[:1].isupper() and re.fullmatch(r"[\w-]{2,61}",de) and de not in figuren(p)
                 and de.lower() not in requisiten.ORTE and re.search(r"\b"+re.escape(de)+r"\b",kontinuitaet.quelle(p)))
+
+
+def anhaftend(p):
+    """Test Z10: „Streusel kleben an seiner Schnauze“ gehört ins Aussehen. Aus dem Drehbuch gelesen, auch wenn Ollama es nicht nennt."""
+    for z in (p.get("dynamik") or {}).get("regie",[]):
+        for m in requisiten.HAFTET.finditer(z["szene"]):
+            wort=re.findall(r"[A-Z\u00c4\u00d6\u00dc][\w-]+",re.split(r"[.!?;,]",z["szene"][:m.start()])[-1])
+            if wort and wort[-1] not in figuren(p):
+                z["hinweis"]=(z["hinweis"]+" "+(f"{wort[-1]} sticks to a character. Add it to that character's look so it appears in every clip."
+                    if sprache.englisch() else f"„{wort[-1]}“ klebt an einer Figur. Trag es bei ihr unter Aussehen ein, dann ist es in jedem Clip zu sehen.")).strip()
 
 
 def entwurf(p,antwort):
@@ -294,6 +309,7 @@ def entwurf(p,antwort):
     import dynamik
     p["dynamik"]=dynamik.lesen(p,antwort) if "regie" in antwort else {}
     liste=namen(p)
+    anhaftend(p)
     for x in antwort["requisiten"]:
         if not isinstance(x,dict) or not isinstance(x.get("en"),str):
             continue
@@ -321,6 +337,8 @@ def entwurf(p,antwort):
         if a and not en:
             en=next((x["en"] for x in antwort["positionen"] if isinstance(x,dict) and
                      all(x.get(k)==v for k,v in z.items()) and englisch(x.get("en"))),"")
+            if not en and requisiten.MOEBEL.fullmatch(a):   # Holztisch -> table, auch ohne Antwort von Ollama
+                en=next((e for d,e in requisiten.ORTE.items() if a.lower().endswith(d)),"")
             if en:
                 uebersetzt[a]=en
         z["wert"]=z["relation"]+" the "+en if en else ""
@@ -333,6 +351,8 @@ def entwurf(p,antwort):
         for x in gruppe:
             if x["wert"] and x["anker"] not in ("foreground","background"):
                 elemente.setdefault(x["wert"].partition(" the ")[2],(x["anker"],["vor","neben","hinter"]))
+        # Test Z9: Nur Theke, Tisch und andere Möbel prüft das Drehbuch später nach. Sonst darf man die Richtung ändern.
+        z["frei"]=bool(z["relation"]) and z["anker"].lower() not in requisiten.ORTE
         z["auswahl"]=[dict(en=k,de=name,rel=[REL[r] for r in rels
             if not (r=="auf" and z["verb"]=="stands" and k in ("sofa","chair","bench","bed"))])
             for k,(name,rels) in elemente.items()]
@@ -405,11 +425,13 @@ def pruefen(p,k):
     if bude:
         werte=[re.sub(r"^(behind|in front of) the "+re.escape(bude)+"$",r"\1 the counter",w.strip()) if isinstance(w,str) else w for w in werte]
         k=dict(k,ortsbezug="inside the "+bude)
+    namen_figuren=figuren(p)
     for z,wert in zip(zeilen,werte):
         if not isinstance(wert,str):
             fehler()
-        m=re.fullmatch(r"(behind|in front of|at|beside|on|by|in|to the left of|to the right of) the (.+)",wert.strip())
-        if not m or not englisch(m[2]) or (z["relation"] and z["relation"]!=m[1]):
+        m=re.fullmatch(r"(behind|in front of|at|beside|on|by|in|to the left of|to the right of) (?:the )?(.+)",wert.strip())
+        neben=bool(m) and m[2] in namen_figuren and m[2]!=z["figur"] and m[1] not in ("on","in")
+        if not m or not (neben or (" the " in wert and englisch(m[2]))) or (z["relation"] and not z.get("frei") and z["relation"]!=m[1]):
             info = f'Clip {z["clip"]} · Shot {z["shot"]} · {z["figur"]}'
             raise ValueError(info + (" – Check position." if sprache.englisch() else " – Bitte Position prüfen."))
         stand.setdefault(str(z["clip"]),{}).setdefault(str(z["shot"]),{})[z["figur"]]=z["verb"]+" "+wert.strip()

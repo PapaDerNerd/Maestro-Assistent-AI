@@ -138,7 +138,9 @@ def bildgroesse(pfad: Path) -> tuple[int, int] | None:
     """Breite/Hoehe aus PNG-, JPEG- oder WEBP-Kopf lesen (ohne Zusatzpakete)."""
     try:
         with open(pfad, "rb") as f:
-            kopf = f.read(64 * 1024)
+            kopf = f.read(32)
+            if kopf[:2] == b"\xff\xd8":
+                return _jpeg_groesse(f)
     except OSError:
         return None
     if kopf[:8] == b"\x89PNG\r\n\x1a\n":
@@ -152,27 +154,46 @@ def bildgroesse(pfad: Path) -> tuple[int, int] | None:
         if art == b"VP8L":
             b = kopf[21:25]
             return 1 + (((b[1] & 0x3F) << 8) | b[0]), 1 + (((b[3] & 0x0F) << 10) | (b[2] << 2) | ((b[1] & 0xC0) >> 6))
-    if kopf[:2] == b"\xff\xd8":
-        i = 2
-        while i + 9 < len(kopf):
-            if kopf[i] != 0xFF:
-                i += 1
-                continue
-            marker = kopf[i + 1]
-            laenge = int.from_bytes(kopf[i + 2:i + 4], "big")
-            if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
-                return int.from_bytes(kopf[i + 7:i + 9], "big"), int.from_bytes(kopf[i + 5:i + 7], "big")
-            i += 2 + laenge
     return None
 
 
-def zielaufloesung(groesse: tuple[int, int] | None, lange_seite: int = 1024) -> str | None:
-    """Gleiches Seitenverhaeltnis wie das Ausgangsbild (sonst schneidet/erfindet das Modell neu), Vielfache von 16."""
+def _jpeg_groesse(f) -> tuple[int, int] | None:
+    """Von Abschnitt zu Abschnitt springen. KI-Bilder tragen vorn oft ueber 64 KB Herkunftsdaten (C2PA)."""
+    f.seek(2)
+    while True:
+        c = f.read(1)
+        while c and c != b"\xff":
+            c = f.read(1)
+        while c == b"\xff":   # Fuellbytes
+            c = f.read(1)
+        if not c or c[0] in (0xD9, 0xDA):   # Dateiende oder Beginn der Bilddaten
+            return None
+        if c[0] == 0x01 or 0xD0 <= c[0] <= 0xD8:   # Marken ohne Laenge
+            continue
+        laenge = int.from_bytes(f.read(2), "big")
+        if laenge < 2:
+            return None
+        if 0xC0 <= c[0] <= 0xCF and c[0] not in (0xC4, 0xC8, 0xCC):
+            d = f.read(5)
+            return (int.from_bytes(d[3:5], "big"), int.from_bytes(d[1:3], "big")) if len(d) == 5 else None
+        f.seek(laenge - 2, 1)
+
+
+def zielaufloesung(groesse: tuple[int, int] | None, lange_seite: int = 1024, spiel: int = 128) -> str | None:
+    """Gleiches Seitenverhaeltnis wie das Ausgangsbild, Vielfache von 16. Was nicht passt, fuellt Maestro mit grauen
+    Balken auf, deshalb gewinnt die Groesse mit dem kleinsten Rand (bei Gleichstand die groessere)."""
     if not groesse or not all(groesse):
         return None
     b, h = groesse
-    faktor = lange_seite / max(b, h)
-    return f"{max(256, round(b * faktor / 16) * 16)}x{max(256, round(h * faktor / 16) * 16)}"
+    beste = None
+    for lang in range(lange_seite, lange_seite - spiel - 1, -16):
+        faktor = lang / max(b, h)
+        zb, zh = max(256, round(b * faktor / 16) * 16), max(256, round(h * faktor / 16) * 16)
+        skala = min(zb / b, zh / h)
+        rand = max(zb - int(b * skala + 1e-6), zh - int(h * skala + 1e-6))
+        if beste is None or rand < beste[0]:
+            beste = (rand, f"{zb}x{zh}")
+    return beste[1]
 
 
 BEREICHE = {"clothing": "clothing (outfit)", "hair": "hairstyle", "background": "background",
@@ -263,6 +284,9 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
         body["model_type"] = modell
     zeilen = [["Ausgangsbild", str(pfad) + (f" ({groesse[0]}×{groesse[1]})" if groesse else "")],
               ["Änderung (an Maestro)", anweisung], ["Deutsch", check["prompt_de"] or prompt_sprache.KEIN_DE], ["Speichern als", str(ziel)]]
+    if not aufloesung:
+        zeilen.append(["Hinweis", "Die Bildgröße ließ sich nicht lesen. Maestro erzeugt dann ein quadratisches Bild, eventuell mit grauen Balken. "
+                                  "Speichere das Bild am besten vorher als PNG oder JPG."])
     if mehrfach and not ort:
         zeilen.append(["Hinweis", "Breites Bild (vermutlich mehrere Ansichten) – das Layout bleibt erhalten. "
                                   "Für ein einzelnes Ganzkörper-Referenzbild danach in einem zweiten Schritt "

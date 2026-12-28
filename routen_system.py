@@ -115,6 +115,8 @@ def get(h, url):
         q = parse_qs(url.query)
         return h._json(aufloesung.liste(q.get("format", [""])[0], q.get("modell", [""])[0],
                                            float(CONFIG["vram_gb"]), float(CONFIG["ram_gb"])))
+    if url.path == "/api/modelle":   # Test Z6: Modellliste beim Start, ohne die Maestro-Sitzung neu zu starten
+        return h._json({"defaults": mcp().aufruf("get_creation_defaults", timeout=60)})
     if url.path == "/api/auslastung":
         st = mcp().aufruf("get_status", timeout=15)
         st = st if isinstance(st, dict) else {}

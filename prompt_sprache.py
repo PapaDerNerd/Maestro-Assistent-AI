@@ -38,6 +38,16 @@ EN_WORT = dict(becher="cup", glühweinbecher="mulled wine cup", stolz="proudly",
                theke="counter", schnee="snow", empört="indignantly", fröhlich="cheerfully", hebt="lifts", greift="reaches")
 
 
+# v2.4.0: einzelnes deutsches Eigenschaftswort im englischen Satz („the bernsteinfarbene drink“)
+FARBEN = dict(bernstein="amber", gold="golden", silber="silver", kupfer="copper", bronze="bronze", creme="cream-colored",
+              sand="sand-colored", lachs="salmon", flieder="lilac", honig="honey-colored", elfenbein="ivory", rost="rust-colored",
+              champagner="champagne-colored", karamell="caramel-colored", rosé="rosé-colored", türkis="turquoise", oliv="olive",
+              pfirsich="peach-colored", wein="burgundy", regenbogen="rainbow-colored", haut="skin-colored", viel="multicolored",
+              bunt="multicolored", hell="light-colored", dunkel="dark-colored", ein="solid-colored")
+FARBWORT = re.compile(r"\b([a-zäöüßé]+?)farb(?:en|ig)(?:e[mnrs]?)?\b")
+EINZELN = re.compile(r"\b(?!glühwein)(?:[a-zäöüß]{2,}farb(?:en|ig)(?:e[mnrs]?)?|[a-zäöüß]{3,}(?:lich|isch|haft)e[mnrs]?|(?=[a-z]*[äöüß])[a-zäöüß]{3,})\b")
+
+
 def fundstellen(text, namen=()):
     # Die Aufteilung entspricht derjenigen des Übersetzers. Dialog, Zeit und Namen bleiben geschützt.
     teile = re.split("(" + muster(namen).pattern + ")", text or "", flags=re.I)
@@ -45,7 +55,7 @@ def fundstellen(text, namen=()):
     for teil in teile[::2]:
         for satz in re.split(r"[.!?;\n]", teil):
             n = len(DE.findall(satz))
-            if n >= 2 or (n and not EN.search(satz)) or STARK.search(satz):
+            if n >= 2 or (n and not EN.search(satz)) or STARK.search(satz) or EINZELN.search(satz):
                 funde.append(satz.strip())
     return list(dict.fromkeys(funde))
 
@@ -58,13 +68,14 @@ def markierungen(text, namen):
     stellen = []
     for satz in fundstellen(text, namen):
         stellen.extend(w for w in re.findall(r"\b[\wäöüß]+\b", satz, re.I)
-                       if DE.fullmatch(w) or STARK.fullmatch(w) or WORT.fullmatch(w))
+                       if DE.fullmatch(w) or STARK.fullmatch(w) or WORT.fullmatch(w) or EINZELN.fullmatch(w))
     return list(dict.fromkeys(stellen))
 
 
 def getraenk(text, namen):
     teile = re.split("(" + muster(namen).pattern + ")", text, flags=re.I)
     for i in range(0, len(teile), 2):
+        teile[i] = FARBWORT.sub(lambda m: FARBEN.get(m[1], m[0]), teile[i])
         teile[i] = re.sub(r"\bGlühwein(?:stand)?\b",
                           lambda m: "mulled wine stall" if m[0].lower().endswith("stand") else "mulled wine",
                           teile[i], flags=re.I)

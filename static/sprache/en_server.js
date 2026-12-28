@@ -289,7 +289,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Mehrere Figuren und Bewegung, aber nirgends steht, wer links und wer rechts im Bild ist – H3 vertauscht dann gern die Seiten zwischen Clips. Z. B. „Viktor on the left side of the frame, Raven on the right“, auch im „Final state“.": "Several characters and movement, but nowhere does it say who is on the left and who on the right of the frame – H3 then likes to swap sides between clips. E.g. “Viktor on the left side of the frame, Raven on the right”, also in the “Final state”.",
 "Figuren sitzen am Tisch ohne Angabe, wo ihr Körper endet – H3 lässt Beine oder Oberkörper dann gern durch die Tischplatte gehen. 🔧 ergänzt „knees under the tabletop, bodies fully behind the table edge, never passing through the table“.": "Characters sit at a table without saying where their bodies end – H3 then likes to push legs or torso through the tabletop. 🔧 adds “knees under the tabletop, bodies fully behind the table edge, never passing through the table”.",
 "Clip, Zeitpunkt (ab) und Quell-Clip angeben.": "Specify the clip, the time (from) and the source clip.",
-"die erste gute Einstellung läuft bis zum nächsten Schnitt in Zeitlupe": "the first good shot runs in slow motion up to the next cut",
 "das erste gute Bild wird so lange gehalten": "the first good frame is held that long",
 "Feste Möbel: Sitzbank/Stühle am Tisch stehen jetzt in jedem Clip mit diesem Tisch.": "Fixed furniture: bench/chairs at the table now appear in every clip with that table.",
 "Übersetzung blieb deutsch": "the translation stayed German",
@@ -479,7 +478,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Handlung und englische Bewegung prüfen.": "Check action and English movement.",
 "Handlungen und Clipzuordnung prüfen.": "Check actions and clip assignment.",
 "Ungültige oder doppelte ID.": "Invalid or duplicate ID.",
-"Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.": "More clips than beats. Split scenes or shorten the film.",
 "Bestätigte Handlungen erfordern den vollständigen Clip.": "Confirmed actions require the full clip.",
 "Ollama hat die Ausgabe am Tokenlimit abgeschnitten.": "Ollama output truncated.",
 "Ungültiges JSON von Ollama.": "Invalid JSON from Ollama.",
@@ -564,8 +562,81 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Der Ort wechselt nach draußen. Dafür braucht der Film mindestens zwei Clips. Bitte den Film länger machen, zum Beispiel 24 Sekunden.": "The location changes to the outside. The film needs at least two clips for that. Please make it longer, for example 24 seconds.",
 "Dieser Clip spielt draußen. Bitte beim Freigeben „Nahtlos“ wählen. Sonst schickt Maestro das Ortsbild von drinnen auch hier mit.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.",
 "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.": "This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.",
+"Bitte zuerst einen Plan mit Prompts erstellen.": "Please create a plan with prompts first.",
+"Im ersten Bild ist keine Figur mit Referenzbild zu sehen.": "No character with a reference image is visible in the first frame.",
+"Zu viele Figuren für ein Startbild (höchstens vier).": "Too many characters for a start image (four at most).",
+"Bitte zuerst den Medienordner in den Einstellungen eintragen.": "Please set the media folder in the settings first.",
 "Ollama hat sich verlaufen, neuer Versuch …": "Ollama lost its way, trying again …",
-"Ollama fand keine brauchbare Antwort. Das Konzept entsteht aus dem Drehbuch. Bitte Plätze und Gegenstände kurz prüfen.": "Ollama found no usable answer. The concept is built from the script. Please check positions and objects."
+"Ollama fand keine brauchbare Antwort. Das Konzept entsteht aus dem Drehbuch. Bitte Plätze und Gegenstände kurz prüfen.": "Ollama found no usable answer. The concept is built from the script. Please check positions and objects.",
+"Bitte die vollständige JSON-Antwort einfügen.": "Paste the complete JSON object.",
+"Keine festen Elemente in der Antwort gefunden.": "No fixed elements found in the response.",
+"Bitte zuerst einen Song wählen.": "Please choose a song first.",
+"Bitte zuerst ein Drehbuch schreiben.": "Please write a script first.",
+"Unbekannte Aktion.": "Unknown action.",
+"In der Antwort fehlt das Briefing.": "The response has no brief.",
+"In der Antwort steht nichts Verwertbares.": "The response contains nothing usable.",
+"Der Vorschlag hat keine nummerierten Szenen.": "The suggestion has no numbered scenes.",
+"Der Vorschlag ändert gesprochene Zeilen.": "The suggestion changes spoken lines.",
+"In der Antwort fehlt die Liste der Befunde.": "The response has no list of findings.",
+"Stelle nicht eindeutig gefunden. Bitte von Hand ändern.": "Passage not found exactly once. Please edit it yourself.",
+"Diese Angabe gilt für alle Clips. Bitte im Projekt ändern.": "This text applies to all clips. Please change it in the project.",
+"Der Vorschlag ändert Dialog oder Shot-Marken.": "The suggestion changes dialogue or shot marks.",
+"Der Ersatztext ist nicht englisch.": "The replacement is not English.",
+"Die KI konnte die Datei nicht öffnen. Bitte die Datei im Chat anhängen oder eine andere KI wählen.": "The AI could not open the file. Please attach it in the chat or choose another AI.",
+"ist in der Hand, weil es gespielt wird": "is in the hand because it is being played",
+"liegt nur noch dort, nicht mehr in der Hand": "now only lies there, no longer in the hand",
+"steht jetzt daneben, beide Hände sind am Instrument": "now stands beside the character, both hands are on the instrument",
+"Totale aus dem Saal": "Wide shot from the room",
+"Halbtotale von vorn": "Medium wide shot from the front",
+"Ganzkörper aus dem Saal": "Full-length shot from the room",
+"Ganzkörper von vorn links": "Full-length shot from the front left",
+"Halbnah von vorn": "Medium shot from the front",
+"Halbnah von vorn rechts": "Medium shot from the front right",
+"Halbnah von unten": "Medium low-angle shot",
+"Halbnah von vorn links": "Medium shot from the front left",
+"Nahaufnahme von der Seite": "Close-up from the side",
+"„Besonderes auf der Bühne“ ließ sich nicht übersetzen. Bitte kürzer oder auf Englisch schreiben.": "“Special on stage” could not be translated. Please keep it shorter or write it in English.",
+"Das Licht geht an, die Energie steigt bis zu den Refrains, am Ende steht eine ruhige Schlusspose.": "The lights come up, the energy rises towards the choruses, and a calm final pose ends the video.",
+"ruhig im Spot": "calm in the spotlight",
+"bei warmem Bühnenlicht": "in warm stage light",
+"mit voller Kraft im bunten Licht": "at full power in colorful light",
+"Schlusspose, das Licht wird ruhiger.": "Final pose, the lights settle.",
+"Die Gäste hören zu.": "The guests listen.",
+"Die Gäste gehen mit.": "The guests move along.",
+"Die Gäste tanzen.": "The guests dance.",
+"Sänger, singt den Song": "singer, sings the song",
+"steht mit auf der Bühne und bewegt sich zur Musik": "stands on stage too and moves to the music",
+"Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.": "Stage performance planned. Please check the concept, change single ideas if needed and accept it.",
+"Die Bildgröße ließ sich nicht lesen. Maestro erzeugt dann ein quadratisches Bild, eventuell mit grauen Balken. Speichere das Bild am besten vorher als PNG oder JPG.": "The image size could not be read. Maestro will then create a square image, possibly with grey bars. It is best to save the image as PNG or JPG first.",
+"keine Antwort": "no answer",
+"Zeit überschritten": "timed out",
+"Gesang ließ sich nicht heraushören (Maestros audio-separator fehlt). Es gelten die Zeiten aus dem Liedtext.": "Singing could not be detected (Maestro’s audio-separator is missing). The times from the lyrics apply.",
+"Auf der Grafikkarte hat es nicht geklappt, ich versuche es auf dem Prozessor. Das kann 10 bis 20 Minuten dauern ...": "It did not work on the graphics card, trying the processor. This can take 10 to 20 minutes ...",
+"Höre heraus, wann gesungen wird. Das dauert beim ersten Mal ein paar Minuten ...": "Listening for the singing. The first time takes a few minutes ...",
+"Der Abgleich geht nur bei einem geplanten Bühnenauftritt.": "This only works with a planned stage performance.",
+"Der Gesang ließ sich nicht heraushören, deshalb ist kein Abgleich möglich. Details stehen im Fortschritt.": "The singing could not be detected, so no comparison is possible. See the progress log for details.",
+"auch": "also",
+"keine": "none",
+"Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. Bitte schließen und den Clip noch einmal neu drehen.": "Graphics memory or RAM was full. Usually a game or another large program is running. Please close it and reshoot the clip.",
+"Weitere Nachdrehs nur nach ausdruecklicher Freigabe.": "More reshoots only after explicit approval.",
+"Bitte Gegenstand wählen und sein Aussehen beschreiben, zum Beispiel „gebogenes Ochsenhorn mit Silberrand“.": "Please choose the prop and describe its look, for example “curved ox drinking horn with a silver rim”.",
+"Bitte das Aussehen in einem kurzen Satzteil ohne Punkt beschreiben.": "Please describe the look in one short phrase without a full stop.",
+"Dieser Gegenstand kommt in keinem Prompt vor.": "This prop does not appear in any prompt.",
+"Maestro antwortet gerade nicht. Der Film rechnet weiter, der Assistent fragt gleich noch einmal.": "Maestro is not responding right now. The film keeps rendering, the assistant will ask again in a moment.",
+"Maestro antwortet wieder, der Auftrag ist verbunden.": "Maestro is responding again, the job is connected.",
+"Es ist kein Bild einer Figur ausgewählt. Bitte unter „Charaktere & Referenzbilder“ mindestens ein Bild anklicken.": "No character image is selected. Please click at least one image under “Characters & reference images”.",
+"Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.": "Please choose an H3 model with references under “Settings”.",
+"bleibt so, weil danach gesungen oder gesprochen wird und die Lippen sonst nicht mehr passen": "stays as it is because someone sings or speaks right after it and the lips would no longer match",
+"Das Drehbuch passt nicht in 300 Sekunden, das ist die längste erlaubte Filmlänge. Bitte kürzen oder auf zwei Filme aufteilen.": "The script does not fit into 300 seconds, the longest allowed film. Please shorten it or split it into two films.",
+"⚠ Clip-Länge": "⚠ Clip length",
+"Diese Stelle gibt es nicht mehr.": "This passage no longer exists.",
+"die Lücke wird mit Bewegung aus derselben Einstellung gefüllt": "the gap is filled with movement from the same shot",
+"die erste gute Einstellung läuft bis zum nächsten Schnitt etwas langsamer": "the first good shot runs slightly slower up to the next cut",
+"Der Schnitt mit gefüllten Anfängen hat nicht geklappt. Ich versuche es noch einmal mit Standbildern …": "Cutting with filled clip starts did not work. Trying again with still frames …",
+"Löschen nur nach Bestätigung.": "Deleting needs your confirmation.",
+"An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder zuerst abbrechen.": "A task or render is still running for this project. Please wait or cancel it first.",
+"Projekt nicht im Papierkorb gefunden.": "Project not found in the trash.",
+"Das Projekt ist gerade in Benutzung, zum Beispiel im Explorer geöffnet. Bitte schließen und noch einmal versuchen.": "The project is in use, for example open in Explorer. Please close it and try again."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -593,12 +664,28 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Hello $1! Attached is the reference image “$2” of a location (“$3”). Project type: $4 (video model MiniMax H3). Every clip is rendered on its own, so the video model needs a fixed plan of where each element stands.\n\n=== TASK === $5"
 ],
 [
+"Maestro liefert (.+?) Clips zu etwa (.+?) s, das Drehbuch hat aber nur (.+?) Dialogtakte\\. Abhilfe: „Clip\\-Länge: Passend zum Dialog“ wählen, eine kleinere Auflösung nehmen \\(Maestro erlaubt dann längere Clips\\) oder Szenen aufteilen\\.",
+"Maestro provides $1 clips of about $2 s, but the script only has $3 beats. Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) or split scenes."
+],
+[
 "„(.+?)“ ohne festes Aussehen – H3 gibt solchen Personen gern das Outfit der Hauptfigur \\(Doppelgänger\\)\\. Besser die Gruppe beim Namen nennen \\(z\\. B\\. „Party Friends“\\) und unter „Nebenfiguren“ ihr Aussehen festlegen\\.",
 "“$1” without a fixed look – H3 likes to give such people the main character’s outfit (doubles). Better name the group (e.g. “Party Friends”) and set its look under “Supporting characters”."
 ],
 [
 "Achtung: Maestro hält noch „(.+?)“ im Grafikspeicher \\((.+?) von (.+?) GB belegt\\)\\. Ollama hat dann zu wenig Platz\\. Tipp: in Maestro links unten im Bereich „System“ auf „Unload“ klicken, dann geht das Planen viel schneller\\.",
 "Attention: Maestro still holds “$1” in video memory ($2 of $3 GB used). Ollama then has too little room. Tip: click “Unload” in Maestro at the bottom left in the “System” area, then planning is much faster."
+],
+[
+"Ein anderes Programm belegt den Grafikspeicher \\((.+?) von (.+?) GB\\)\\. Bitte Spiele und andere große Programme schließen und dann noch einmal starten\\. Es wurde nichts gerendert und kein Nachdreh verbraucht\\.",
+"Another program is using the graphics memory ($1 of $2 GB). Please close games and other large programs, then start again. Nothing was rendered and no reshoot was used."
+],
+[
+"Maestro provides (.+?) clips of about (.+?) s, but the script only has (.+?) beats\\. Fix: set “Clip length” to match the dialogue, use a smaller resolution \\(Maestro then allows longer clips\\) or split scenes\\.",
+"Maestro provides $1 clips of about $2 s, but the script only has $3 beats. Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) or split scenes."
+],
+[
+"Achtung: Maestro empfiehlt für dieses Modell und diese Bildgröße höchstens (.+?) s je Clip\\. Längere Clips brauchen mehr Grafikspeicher\\. Bricht der Render ab, bitte eine kleinere Auflösung wählen\\.",
+"Note: for this model and image size Maestro recommends at most $1 s per clip. Longer clips need more graphics memory. If the render fails, please choose a smaller resolution."
 ],
 [
 "Nebenfiguren halten ein ähnliches Requisit wie die Hauptfigur \\(„(.+?)“\\) – H3 vertauscht sie dann leicht\\. Deutlich anders beschreiben \\(andere Farbe/Form, z\\. B\\. „plain brown ceramic mugs“\\)\\.",
@@ -611,6 +698,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "⚠️ Ollama läuft nur zu (.+?) % auf der Grafikkarte, der Rest auf dem Prozessor – das Planen wird deutlich langsamer\\. Grafikspeicher freimachen \\(z\\. B\\. Maestro\\-Modell entladen\\) hilft\\.",
 "⚠️ Ollama is running only $1 % on the graphics card, the rest on the processor – planning gets much slower. Freeing video memory (e.g. unloading the Maestro model) helps."
+],
+[
+"Achtung: Maestro hat die Clips anders eingeteilt als gewünscht \\((.+?) Clips, höchstens (.+?) s\\)\\. Der Dialog passt nicht überall\\. Bitte Text kürzen oder eine kleinere Auflösung wählen\\.",
+"Note: Maestro split the clips differently than requested ($1 clips, at most $2 s). The dialogue does not fit everywhere. Please shorten the text or choose a smaller resolution."
 ],
 [
 "(.+?) steht laut vorigem Clip auf der anderen Bildseite – H3 springt dann\\. Gleiche Seite behalten oder das Hinübergehen zeigen \\(„walks across to the left side of the frame“\\)\\.",
@@ -629,6 +720,14 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The image model “$1” is not installed in Ollama. Please run in the command prompt: ollama pull $2 – or enter a different image model in Settings."
 ],
 [
+"Szene (.+?)(.+?) braucht etwa (.+?) s, ein Clip darf hier höchstens (.+?) s lang sein\\. Bitte die Zeile auf zwei Zeilen aufteilen, kürzen oder eine kleinere Auflösung wählen\\.",
+"Scene $1$2 needs about $3 s, but a clip can be at most $4 s here. Please split or shorten the line or choose a smaller resolution."
+],
+[
+"Drei Hände nötig: Beim Spielen \\((.+?)\\) sind beide Hände belegt, im selben Shot steht aber „(.+?)“\\. H3 malt dann eine dritte Hand\\. 🔧 stellt den Gegenstand ab\\.",
+"Needs three hands: playing ($1) takes both hands, but the same shot also says “$2”. H3 then paints a third hand. 🔧 puts the object down."
+],
+[
 "Clip (.+?) wurde schon (.+?)× nachgedreht – mehr erlaubt Maestros Nachdreh\\-Budget pro Clip nicht\\. Alternative: Clip im Projekt ändern und neu rendern lassen\\.",
 "Clip $1 has already been reshot $2× – Maestro’s reshoot budget per clip allows no more. Alternative: change the clip in the project and render again."
 ],
@@ -639,6 +738,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro lehnt den Self Refiner ab \\((.+?)\\)\\. Bitte das Häkchen „Self Refiner“ entfernen – die Funktion braucht Maestro 4\\.3 und ein H3\\-Fused\\-Modell\\.",
 "Maestro rejects the Self Refiner ($1). Please untick “Self Refiner” – the feature needs Maestro 4.3 and an H3 Fused model."
+],
+[
+"Disco\\- oder Neonlicht im Prompt \\(„(.+?)“\\)\\. Gewollt\\? Dann einfach so lassen\\. Sonst die Stelle ändern oder mit 🔧 den Satz streichen\\.",
+"Disco or neon light in the prompt (“$1”). Intended? Then simply leave it. Otherwise change the passage or remove the sentence with 🔧."
 ],
 [
 "Hochskalieren dauert länger als (.+?) – der Assistent wartet nicht mehr\\. Maestro rechnet evtl\\. weiter: bitte in Maestro nachsehen\\.",
@@ -653,6 +756,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "This ffmpeg ($1) cannot draw text (drawtext missing). Please enter a different ffmpeg in Settings."
 ],
 [
+"Abgleich fertig\\. Singen und Spielen passen nicht zum Song in Clip: (.+?)\\. Neue Prompts liegen bereit, gerendert wurde nichts\\.",
+"Comparison finished. Singing and playing do not match the song in clip: $1. New prompts are ready, nothing was rendered."
+],
+[
 "(.*?) Für die Grafikkarte fehlen die CUDA\\-Dateien – Whisper\\-GPU\\-einrichten\\.bat ausführen \\(sonst langsamer auf der CPU\\)\\.",
 "$1 The CUDA files for the GPU are missing – run Whisper-GPU-einrichten.bat (otherwise slower on the CPU)."
 ],
@@ -663,6 +770,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "In der Antwort fehlen die Clips (.+?) \\(erwartet: (.+?) Clips\\)\\. Bitte die KI bitten: „Bitte alle Clips vollständig liefern\\.“",
 "The answer is missing clips $1 (expected: $2 clips). Please ask the AI: “Please deliver all clips completely.”"
+],
+[
+"Hände geprüft: widersprüchliche Angaben \\(z\\. B\\. Geige spielen und zugleich ein Glas halten\\) korrigiert in Clip\\s*(.*)",
+"Hands checked: contradictions (e.g. playing the violin while holding a glass) corrected in clip $1"
 ],
 [
 "„(.+?)“ kann keine Bilder sehen\\. Bitte in den Einstellungen ein Bildmodell eintragen, z\\. B\\. qwen3\\-vl:8b\\-instruct\\.",
@@ -689,12 +800,24 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "“the couple” or similar instead of names – H3 may create an extra couple for it. 🔧 inserts “$1 and $2”."
 ],
 [
+"Die Clips sind mit (.+?) s länger, als Maestro empfiehlt \\((.+?) s\\)\\. Bitte in der Freigabe eigens bestätigen\\.",
+"The clips are $1 s long, more than Maestro recommends ($2 s). Please confirm this separately."
+],
+[
 "Maestro skaliert hoch \\((.+?)\\), Auftrag (.+?) – beim ersten Mal lädt Maestro die FlashVSR\\-Gewichte herunter …",
 "Maestro is upscaling ($1), job $2 – the first time Maestro downloads the FlashVSR weights …"
 ],
 [
+"Ein Ding an zwei Orten: „(.+?) …“\\. H3 zeigt es dann doppelt oder springend\\. 🔧 lässt es nur noch liegen\\.",
+"One object in two places: “$1 …”. H3 then shows it twice or lets it jump. 🔧 leaves it lying there only."
+],
+[
 "(.+?) hat noch kein Aussehen\\. Bitte unter „Nebenfiguren“ eintragen und den Plan erneut prüfen lassen\\.",
 "$1 has no look yet. Please enter it under “Supporting characters” and check the plan again."
+],
+[
+"„(.+?)“ klebt an einer Figur\\. Trag es bei ihr unter Aussehen ein, dann ist es in jedem Clip zu sehen\\.",
+"$1 sticks to a character. Add it to that character's look so it appears in every clip."
 ],
 [
 "Passt nicht zum gewählten Bild\\-Look „(.+?)“: „(.+?)“ – H3 mischt dann zwei Looks\\. 🔧 streicht die Angabe\\.",
@@ -721,12 +844,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "$1 has no look yet. Please enter it under “Supporting characters” and check the plan again."
 ],
 [
+"Bühnenauftritt: (.+?) singt am Mikrofonständer, damit beide Hände für das Instrument frei sind\\.",
+"Stage performance: $1 sings at a microphone stand so both hands are free for the instrument."
+],
+[
 "❌ Clip (.+?) dauert ungewöhnlich lange – die Reihe hört hier auf\\. Bitte in Maestro nachsehen\\.",
 "❌ Clip $1 is taking unusually long – the series stops here. Please check in Maestro."
 ],
 [
 "Nebenfigur „(.+?)“ konnte nicht beschrieben werden \\((.+?)\\) – bitte das Aussehen selbst eintragen\\.",
 "Supporting character “$1” could not be described ($2) – please enter the look yourself."
+],
+[
+"(.+?) performt den ganzen Song live auf der Bühne(.+?)\\. Es gibt keine Geschichte aus dem Songtext\\.",
+"$1 performs the whole song live on stage$2. There is no story from the lyrics."
 ],
 [
 "Auftrag für (.+?) ist fertig: kopieren, bei (.+?) einfügen und die Antwort hier wieder einfügen\\.",
@@ -737,8 +868,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "GitHub unreachable after three attempts ($1). Please install the ZIP manually."
 ],
 [
+"Clip\\-Länge an den Dialog angepasst: (.+?) Clips zu je (.+?) s, Film (.+?) s \\(gewünscht waren (.+?) s\\)\\.",
+"Clip length adapted to the dialogue: $1 clips of $2 s each, film $3 s (requested: $4 s)."
+],
+[
 "Maestro liefert den Projektstand nicht \\((.+?)\\) – nehme die Clips aus dem Ausgabeordner\\.",
 "Maestro does not return the project status ($1) – taking the clips from the output folder."
+],
+[
+"Das Instrument wird gespielt und liegt gleichzeitig ab: „(.+?)“\\. 🔧 lässt es in der Hand\\.",
+"The instrument is played and put down at the same time: “$1”. 🔧 keeps it in the hand."
+],
+[
+"Die Reihe hält hier an, damit keine Nachdrehs verloren gehen\\. Nicht gestartet: Clip (.*)",
+"The series stops here so that no reshoots are wasted. Not started: clip $1"
 ],
 [
 "Prop “(.+?)” needs a short English name in the project list, e\\.g\\. (.+?) = a single red cup\\.",
@@ -755,6 +898,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Ort „(.+?)“ konnte nicht übersetzt werden \\((.+?)\\) – bitte einen Ort\\-Steckbrief eintragen\\.",
 "Location “$1” could not be translated ($2) – please enter a location sheet."
+],
+[
+"Clip length adapted to the dialogue: (.+?) clips of (.+?) s each, film (.+?) s \\(requested: (.+?) s\\)\\.",
+"Clip length adapted to the dialogue: $1 clips of $2 s each, film $3 s (requested: $4 s)."
 ],
 [
 "Menschengruppen in (.+?) Clips – Self Refiner empfohlen \\(Gesichter deutlich besser, (.+?)\\)",
@@ -781,6 +928,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Lyrics matched: $1 of $2 lines detected reliably, $3 estimated from the tempo (≈)"
 ],
 [
+"Gesang ließ sich nicht heraushören \\((.+?)\\)\\. Es gelten die Zeiten aus dem Liedtext\\.",
+"Singing could not be detected ($1). The times from the lyrics apply."
+],
+[
 "Clip (.+?): Einschub übersprungen – er gehört zu einer anderen Fassung dieses Clips\\.",
 "Clip $1: insert skipped – it belongs to a different version of this clip."
 ],
@@ -797,6 +948,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Note: Maestro splits the test into $1 clips – all get the same prompt."
 ],
 [
+"Ohne genaues Aussehen: (.+?)\\. Bitte Form und Material bei den Motiven ergänzen\\.",
+"No exact look: $1. Please add shape and material to the motifs."
+],
+[
 "Benchmark\\-Clip aus der Musikvideo\\-Renderstatistik entfernt \\((.+?) Eintrag\\)\\.",
 "Benchmark clip removed from the music video render statistics ($1 entry)."
 ],
@@ -811,6 +966,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Maestro würde diesen Clip in (.+?) statt (.+?) rendern\\. Es wurde nichts gestartet\\.",
 "Maestro would render this clip at $1 instead of $2. Nothing was started."
+],
+[
+"(.*?) – steht an anderer Stelle im Clip\\. Reihenfolge oder Sprechzeile prüfen\\.",
+"$1 – appears elsewhere in the clip. Check the order or the spoken line."
 ],
 [
 "Prüfsumme stimmt nicht \\(erwartet (.+?)…, erhalten (.+?)…\\) – nichts eingespielt\\.",
@@ -865,8 +1024,16 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Copying failed: $1. Your existing data is unchanged."
 ],
 [
+"Zweiter Versuch fehlgeschlagen \\((.+?)\\)\\. Es bleibt beim ersten Konzept\\.",
+"Second attempt failed ($1). Keeping the first concept."
+],
+[
 "(.*?)\\) – Maestro kann die Figur dann nicht ihrem Referenzbild zuordnen\\.",
 "$1) – Maestro then cannot match the character to its reference image."
+],
+[
+"Es gibt schon ein Projekt „(.+?)“\\. Bitte zuerst das vorhandene löschen\\.",
+"A project named $1 already exists. Please delete that one first."
 ],
 [
 "unbekannt \\((.+?) Frames\\); wird nach dem ersten fertigen Render gelernt",
@@ -877,12 +1044,24 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "The ZIP contains version $1, the release is $2 – nothing installed."
 ],
 [
+"(.+?) Orte im Konzept, aber nur (.+?) Ortsbilder\\. H3 erfindet die übrigen\\.",
+"$1 places in the concept but only $2 place images. H3 invents the others."
+],
+[
 "Whisper fehlgeschlagen \\((.+?)\\)\\. Textstellen werden nur geschaetzt\\.",
 "Whisper failed ($1). Lyric positions are only estimated."
 ],
 [
+"(.*?)\\. Was fehlt, steht unter dem Prompt und lässt sich zurückholen\\.",
+"$1. The removed sentences are listed below the prompt and can be put back."
+],
+[
 "Lippensync: Clips (.+?) lassen den Sänger jetzt ausdrücklich singen\\.",
 "Lip-sync: clips $1 now explicitly let the singer sing."
+],
+[
+"(.+?) Orte im Konzept, aber nur (.+?) Ortsbild\\. H3 erfindet die übrigen\\.",
+"$1 places in the concept but only $2 place image. H3 invents the others."
 ],
 [
 "beginnt mit weißem Studio\\-Hintergrund \\(Referenzbild\\) bis (.+?) s",
@@ -917,12 +1096,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Error on the graphics card ($1), retrying on CPU ..."
 ],
 [
+"Das Konzept ist noch schwach, ich versuche es einmal neu: (.*)",
+"The concept is still weak, trying once more: $1"
+],
+[
 "Drehbuch: (.+?) Szenen, (.+?) Dialogzeilen auf die Clips verteilt\\.",
 "Script: $1 scenes, $2 dialogue lines spread across the clips."
 ],
 [
 "Wo ist (.+?) in Shot 1\\? Bitte ein festes Ortselement nennen\\.",
 "Where is $1 in shot 1? Name a fixed landmark."
+],
+[
+"Maestro kann mit diesem Modell keine Clips einteilen\\.\\s*(.*)",
+"Maestro cannot split clips with this model. $1"
 ],
 [
 "Maestro analysiert den Song \\((.+?)\\) – Beat und Länge \\.\\.\\.",
@@ -947,6 +1134,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Voraussetzung (.+?) fehlt, ist optional oder kommt zu spät\\.",
 "Prerequisite $1 missing, optional or too late."
+],
+[
+"Maestro kann mit diesem Modell keine Clips einteilen\\. (.*)",
+"Maestro cannot split clips with this model. $1"
 ],
 [
 "Clip (.+?): (.+?) – das erste gute Bild wird so lange gehalten\\.",
@@ -977,6 +1168,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Speech $1 s, estimated total $2 s in $3 s. Consider $4 clips"
 ],
 [
+"Clip (.+?): Idee geändert, die KI schreibt ihn neu \\.\\.\\.",
+"Clip $1: idea changed, the AI is rewriting it ..."
+],
+[
 "ffmpeg konnte die Abschnitte nicht ausschneiden:\\s*(.*)",
 "ffmpeg could not cut out the sections: $1"
 ],
@@ -999,6 +1194,14 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Ollama nicht erreichbar oder Download abgebrochen: (.*)",
 "Ollama not reachable or download aborted: $1"
+],
+[
+"Vor dem Spielen nimmt (.+?) das Instrument vom Ständer\\.",
+"Before playing, $1 takes the instrument from its stand."
+],
+[
+"Gesang herausgehört: (.+?) Stellen, zusammen (.+?) Sekunden\\.",
+"Singing found: $1 parts, $2 seconds in total."
 ],
 [
 "Maestro hat den Stimmentausch nicht angenommen:\\s*(.*)",
@@ -1025,6 +1228,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Update from GitHub installed: $1 → $2 (backup $3)"
 ],
 [
+"Bühnenauftritt: (.+?) singt mit eigenem Handmikrofon\\.",
+"Stage performance: $1 sings with a handheld microphone."
+],
+[
 "Clip (.+?): Nachdreh\\-Fassung fürs Video gewählt \\((.+?)\\)",
 "Clip $1: reshoot version chosen for the video ($2)"
 ],
@@ -1035,6 +1242,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.*?) \\(änderbar auf Seite 2 unter „Nebenfiguren“\\)\\.",
 "$1 (editable on page 2 under “Supporting characters”)."
+],
+[
+"Hält etwas und hat zugleich freie Hände: Clip (.+?)\\.",
+"Holds something and has free hands at the same time: clip $1."
 ],
 [
 "Nachdreh\\-Reihe fertig: (.+?) von (.+?) Clips neu gedreht",
@@ -1113,6 +1324,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro did not return a prepared_id: $1"
 ],
 [
+"Disco\\- und Neonlichter entfernt in Clip\\s*(.*)",
+"Disco and neon lights removed in clip $1"
+],
+[
 "FlashVSR 2× → 1080p für das Video aus A – (.*)",
 "FlashVSR 2× → 1080p for the video from A – $1"
 ],
@@ -1123,6 +1338,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Der Ton ließ sich nicht zusammensetzen:\\s*(.*)",
 "Could not assemble the audio: $1"
+],
+[
+"Zuerst nimmt (.+?) das Instrument vom Ständer\\.",
+"First $1 takes the instrument from its stand."
 ],
 [
 "Maestro hat das Hochskalieren abgelehnt: (.*)",
@@ -1197,6 +1416,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro Assistent AI $1 – diagnostic report"
 ],
 [
+"Am Ende stellt (.+?) das Instrument zurück\\.",
+"At the end $1 puts the instrument back."
+],
+[
 "passt: Clips bis ca\\. (.+?) s pro Durchgang",
 "fits: clips up to approx. $1 s per pass"
 ],
@@ -1215,6 +1438,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Clip (.+?) is finished\\. Please review it\\.",
 "Clip $1 is finished. Please review it."
+],
+[
+"Danach stellt (.+?) das Instrument zurück\\.",
+"Then $1 puts the instrument back."
 ],
 [
 "Bitte kürzer \\(höchstens (.+?) Zeichen\\)\\.",
@@ -1287,6 +1514,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Clip (.+?) ist fertig\\. Bitte ansehen\\.",
 "Clip $1 is finished. Please review it."
+],
+[
+"(.+?) s, Maestro empfiehlt höchstens (.+?) s",
+"$1 s, Maestro recommends at most $2 s"
 ],
 [
 "Berechne Startbild für Clip (.+?) von (.*)",
@@ -1417,12 +1648,20 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Image for “$1” not found: $2"
 ],
 [
+"(.*?)\\. Bitte im Prompt ansehen\\.",
+"$1. Please look at the prompt."
+],
+[
 "Stimmprobe nicht gefunden: (.*)",
 "Voice sample not found: $1"
 ],
 [
 "Erzeugtes Bild übernommen: (.*)",
 "Generated image applied: $1"
+],
+[
+"Ständer neben (.+?) → (.+?) → Ständer",
+"stand beside $1 → $2 → stand"
 ],
 [
 "Unzulässiger Pfad im ZIP: (.*)",
@@ -1509,6 +1748,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Rendering clip $1 again"
 ],
 [
+"Dieselbe Idee in Clip (.+?)\\.",
+"The same idea in clip $1."
+],
+[
 "Unzulässiger Zielpfad: (.*)",
 "Invalid target path: $1"
 ],
@@ -1547,6 +1790,14 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?): unerwarteter Fehler (.*)",
 "$1: unexpected error $2"
+],
+[
+"(.+?) bewegt sich zur Musik",
+"$1 moves to the music"
+],
+[
+"Keine Idee für Clip (.+?)\\.",
+"No idea for clip $1."
 ],
 [
 "Song nicht gefunden: (.*)",
@@ -1645,6 +1896,14 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Clip $1 is finished."
 ],
 [
+"(.+?) singt und spielt (.*)",
+"$1 sings and plays $2"
+],
+[
+"hängt bei (.+?) am Gurt",
+"hangs from a strap on $1"
+],
+[
 "(.+?): (.+?) % \\((.+?) von (.+?) GB\\)",
 "$1: $2 % ($3 of $4 GB)"
 ],
@@ -1733,6 +1992,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "“$1” instead of “$2”"
 ],
 [
+"(.*?) vor Gästen",
+"$1 in front of guests"
+],
+[
 "Clip (.+?) von (.*)",
 "Clip $1 of $2"
 ],
@@ -1747,6 +2010,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "(.+?) Std (.+?) Min",
 "$1 h $2 min"
+],
+[
+"(.*?), dann\\s*(.*)",
+"$1, then $2"
 ],
 [
 "Fehler: (.*)",

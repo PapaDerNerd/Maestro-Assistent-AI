@@ -499,7 +499,6 @@ Mehrere Figuren und Bewegung, aber nirgends steht, wer links und wer rechts im B
 Figuren sitzen am Tisch ohne Angabe, wo ihr Körper endet – H3 lässt Beine oder Oberkörper dann gern durch die Tischplatte gehen. 🔧 ergänzt „knees under the tabletop, bodies fully behind the table edge, never passing through the table“.	Characters sit at a table without saying where their bodies end – H3 then likes to push legs or torso through the tabletop. 🔧 adds “knees under the tabletop, bodies fully behind the table edge, never passing through the table”.
 Clip, Zeitpunkt (ab) und Quell-Clip angeben.	Specify the clip, the time (from) and the source clip.
 beginnt mit weißem Studio-Hintergrund (Referenzbild) bis {} s	starts with a white studio background (reference image) until {} s
-die erste gute Einstellung läuft bis zum nächsten Schnitt in Zeitlupe	the first good shot runs in slow motion up to the next cut
 das erste gute Bild wird so lange gehalten	the first good frame is held that long
 Clip {}: {} – {}.	Clip {}: {} – {}.
 Feste Möbel: Sitzbank/Stühle am Tisch stehen jetzt in jedem Clip mit diesem Tisch.	Fixed furniture: bench/chairs at the table now appear in every clip with that table.
@@ -803,7 +802,6 @@ Handlungen und Clipzuordnung prüfen.	Check actions and clip assignment.
 Ungültige oder doppelte ID.	Invalid or duplicate ID.
 Voraussetzung {} fehlt, ist optional oder kommt zu spät.	Prerequisite {} missing, optional or too late.
  – fehlt, geändert oder verschoben.	 – missing, changed or moved.
-Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.	More clips than beats. Split scenes or shorten the film.
 Bestätigte Handlungen erfordern den vollständigen Clip.	Confirmed actions require the full clip.
 Szene {} fehlt oder ist doppelt.	Scene {} missing or duplicated.
 Ollama hat die Ausgabe am Tokenlimit abgeschnitten.	Ollama output truncated.
@@ -917,5 +915,127 @@ Bitte in den Einstellungen bestätigen.	Please confirm in the settings.
 Der Ort wechselt nach draußen. Dafür braucht der Film mindestens zwei Clips. Bitte den Film länger machen, zum Beispiel 24 Sekunden.	The location changes to the outside. The film needs at least two clips for that. Please make it longer, for example 24 seconds.
 Dieser Clip spielt draußen. Bitte beim Freigeben „Nahtlos“ wählen. Sonst schickt Maestro das Ortsbild von drinnen auch hier mit.	This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.
 This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.	This clip takes place outside. Choose “Seamless” when approving. Otherwise Maestro also receives the indoor location image here.
+Bitte zuerst einen Plan mit Prompts erstellen.	Please create a plan with prompts first.
+Im ersten Bild ist keine Figur mit Referenzbild zu sehen.	No character with a reference image is visible in the first frame.
+Zu viele Figuren für ein Startbild (höchstens vier).	Too many characters for a start image (four at most).
+Bitte zuerst den Medienordner in den Einstellungen eintragen.	Please set the media folder in the settings first.
 Ollama hat sich verlaufen, neuer Versuch …	Ollama lost its way, trying again …
 Ollama fand keine brauchbare Antwort. Das Konzept entsteht aus dem Drehbuch. Bitte Plätze und Gegenstände kurz prüfen.	Ollama found no usable answer. The concept is built from the script. Please check positions and objects.
+Bitte die vollständige JSON-Antwort einfügen.	Paste the complete JSON object.
+Keine festen Elemente in der Antwort gefunden.	No fixed elements found in the response.
+Bitte zuerst einen Song wählen.	Please choose a song first.
+Bitte zuerst ein Drehbuch schreiben.	Please write a script first.
+Unbekannte Aktion.	Unknown action.
+In der Antwort fehlt das Briefing.	The response has no brief.
+In der Antwort steht nichts Verwertbares.	The response contains nothing usable.
+Der Vorschlag hat keine nummerierten Szenen.	The suggestion has no numbered scenes.
+Der Vorschlag ändert gesprochene Zeilen.	The suggestion changes spoken lines.
+In der Antwort fehlt die Liste der Befunde.	The response has no list of findings.
+Stelle nicht eindeutig gefunden. Bitte von Hand ändern.	Passage not found exactly once. Please edit it yourself.
+Diese Angabe gilt für alle Clips. Bitte im Projekt ändern.	This text applies to all clips. Please change it in the project.
+Der Vorschlag ändert Dialog oder Shot-Marken.	The suggestion changes dialogue or shot marks.
+Der Ersatztext ist nicht englisch.	The replacement is not English.
+Die KI konnte die Datei nicht öffnen. Bitte die Datei im Chat anhängen oder eine andere KI wählen.	The AI could not open the file. Please attach it in the chat or choose another AI.
+Drei Hände nötig: Beim Spielen ({}) sind beide Hände belegt, im selben Shot steht aber „{}“. H3 malt dann eine dritte Hand. 🔧 stellt den Gegenstand ab.	Needs three hands: playing ({}) takes both hands, but the same shot also says “{}”. H3 then paints a third hand. 🔧 puts the object down.
+Das Instrument wird gespielt und liegt gleichzeitig ab: „{}“. 🔧 lässt es in der Hand.	The instrument is played and put down at the same time: “{}”. 🔧 keeps it in the hand.
+Ein Ding an zwei Orten: „{} …“. H3 zeigt es dann doppelt oder springend. 🔧 lässt es nur noch liegen.	One object in two places: “{} …”. H3 then shows it twice or lets it jump. 🔧 leaves it lying there only.
+ist in der Hand, weil es gespielt wird	is in the hand because it is being played
+liegt nur noch dort, nicht mehr in der Hand	now only lies there, no longer in the hand
+steht jetzt daneben, beide Hände sind am Instrument	now stands beside the character, both hands are on the instrument
+. Bitte im Prompt ansehen.	. Please look at the prompt.
+Hände geprüft: widersprüchliche Angaben (z. B. Geige spielen und zugleich ein Glas halten) korrigiert in Clip 	Hands checked: contradictions (e.g. playing the violin while holding a glass) corrected in clip 
+Totale aus dem Saal	Wide shot from the room
+Halbtotale von vorn	Medium wide shot from the front
+Ganzkörper aus dem Saal	Full-length shot from the room
+Ganzkörper von vorn links	Full-length shot from the front left
+Halbnah von vorn	Medium shot from the front
+Halbnah von vorn rechts	Medium shot from the front right
+Halbnah von unten	Medium low-angle shot
+Halbnah von vorn links	Medium shot from the front left
+Nahaufnahme von der Seite	Close-up from the side
+„Besonderes auf der Bühne“ ließ sich nicht übersetzen. Bitte kürzer oder auf Englisch schreiben.	“Special on stage” could not be translated. Please keep it shorter or write it in English.
+{} singt und spielt {}	{} sings and plays {}
+{} performt den ganzen Song live auf der Bühne{}. Es gibt keine Geschichte aus dem Songtext.	{} performs the whole song live on stage{}. There is no story from the lyrics.
+Das Licht geht an, die Energie steigt bis zu den Refrains, am Ende steht eine ruhige Schlusspose.	The lights come up, the energy rises towards the choruses, and a calm final pose ends the video.
+, dann 	, then 
+ruhig im Spot	calm in the spotlight
+bei warmem Bühnenlicht	in warm stage light
+mit voller Kraft im bunten Licht	at full power in colorful light
+Zuerst nimmt {} das Instrument vom Ständer.	First {} takes the instrument from its stand.
+Am Ende stellt {} das Instrument zurück.	At the end {} puts the instrument back.
+Schlusspose, das Licht wird ruhiger.	Final pose, the lights settle.
+Bühnenauftritt: {} singt am Mikrofonständer, damit beide Hände für das Instrument frei sind.	Stage performance: {} sings at a microphone stand so both hands are free for the instrument.
+Bühnenauftritt: {} singt mit eigenem Handmikrofon.	Stage performance: {} sings with a handheld microphone.
+{} bewegt sich zur Musik	{} moves to the music
+Die Gäste hören zu.	The guests listen.
+Die Gäste gehen mit.	The guests move along.
+Die Gäste tanzen.	The guests dance.
+ vor Gästen	 in front of guests
+Sänger, singt den Song	singer, sings the song
+steht mit auf der Bühne und bewegt sich zur Musik	stands on stage too and moves to the music
+hängt bei {} am Gurt	hangs from a strap on {}
+Ständer neben {} → {} → Ständer	stand beside {} → {} → stand
+Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.	Stage performance planned. Please check the concept, change single ideas if needed and accept it.
+Clip {}: Idee geändert, die KI schreibt ihn neu ...	Clip {}: idea changed, the AI is rewriting it ...
+Die Bildgröße ließ sich nicht lesen. Maestro erzeugt dann ein quadratisches Bild, eventuell mit grauen Balken. Speichere das Bild am besten vorher als PNG oder JPG.	The image size could not be read. Maestro will then create a square image, possibly with grey bars. It is best to save the image as PNG or JPG first.
+Vor dem Spielen nimmt {} das Instrument vom Ständer.	Before playing, {} takes the instrument from its stand.
+Danach stellt {} das Instrument zurück.	Then {} puts the instrument back.
+keine Antwort	no answer
+Zeit überschritten	timed out
+Gesang herausgehört: {} Stellen, zusammen {} Sekunden.	Singing found: {} parts, {} seconds in total.
+Abgleich fertig. Singen und Spielen passen nicht zum Song in Clip: {}. Neue Prompts liegen bereit, gerendert wurde nichts.	Comparison finished. Singing and playing do not match the song in clip: {}. New prompts are ready, nothing was rendered.
+Gesang ließ sich nicht heraushören (Maestros audio-separator fehlt). Es gelten die Zeiten aus dem Liedtext.	Singing could not be detected (Maestro’s audio-separator is missing). The times from the lyrics apply.
+Gesang ließ sich nicht heraushören ({}). Es gelten die Zeiten aus dem Liedtext.	Singing could not be detected ({}). The times from the lyrics apply.
+Auf der Grafikkarte hat es nicht geklappt, ich versuche es auf dem Prozessor. Das kann 10 bis 20 Minuten dauern ...	It did not work on the graphics card, trying the processor. This can take 10 to 20 minutes ...
+Höre heraus, wann gesungen wird. Das dauert beim ersten Mal ein paar Minuten ...	Listening for the singing. The first time takes a few minutes ...
+Der Abgleich geht nur bei einem geplanten Bühnenauftritt.	This only works with a planned stage performance.
+Der Gesang ließ sich nicht heraushören, deshalb ist kein Abgleich möglich. Details stehen im Fortschritt.	The singing could not be detected, so no comparison is possible. See the progress log for details.
+auch	also
+keine	none
+Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. Bitte schließen und den Clip noch einmal neu drehen.	Graphics memory or RAM was full. Usually a game or another large program is running. Please close it and reshoot the clip.
+Ein anderes Programm belegt den Grafikspeicher ({} von {} GB). Bitte Spiele und andere große Programme schließen und dann noch einmal starten. Es wurde nichts gerendert und kein Nachdreh verbraucht.	Another program is using the graphics memory ({} of {} GB). Please close games and other large programs, then start again. Nothing was rendered and no reshoot was used.
+Die Reihe hält hier an, damit keine Nachdrehs verloren gehen. Nicht gestartet: Clip {}	The series stops here so that no reshoots are wasted. Not started: clip {}
+Weitere Nachdrehs nur nach ausdruecklicher Freigabe.	More reshoots only after explicit approval.
+Bitte Gegenstand wählen und sein Aussehen beschreiben, zum Beispiel „gebogenes Ochsenhorn mit Silberrand“.	Please choose the prop and describe its look, for example “curved ox drinking horn with a silver rim”.
+Bitte das Aussehen in einem kurzen Satzteil ohne Punkt beschreiben.	Please describe the look in one short phrase without a full stop.
+Dieser Gegenstand kommt in keinem Prompt vor.	This prop does not appear in any prompt.
+Das Konzept ist noch schwach, ich versuche es einmal neu: {}	The concept is still weak, trying once more: {}
+Ohne genaues Aussehen: {}. Bitte Form und Material bei den Motiven ergänzen.	No exact look: {}. Please add shape and material to the motifs.
+Zweiter Versuch fehlgeschlagen ({}). Es bleibt beim ersten Konzept.	Second attempt failed ({}). Keeping the first concept.
+Dieselbe Idee in Clip {}.	The same idea in clip {}.
+Keine Idee für Clip {}.	No idea for clip {}.
+{} Orte im Konzept, aber nur {} Ortsbild. H3 erfindet die übrigen.	{} places in the concept but only {} place image. H3 invents the others.
+{} Orte im Konzept, aber nur {} Ortsbilder. H3 erfindet die übrigen.	{} places in the concept but only {} place images. H3 invents the others.
+Hält etwas und hat zugleich freie Hände: Clip {}.	Holds something and has free hands at the same time: clip {}.
+Disco- und Neonlichter entfernt in Clip 	Disco and neon lights removed in clip 
+Maestro antwortet gerade nicht. Der Film rechnet weiter, der Assistent fragt gleich noch einmal.	Maestro is not responding right now. The film keeps rendering, the assistant will ask again in a moment.
+Maestro antwortet wieder, der Auftrag ist verbunden.	Maestro is responding again, the job is connected.
+Clip-Länge an den Dialog angepasst: {} Clips zu je {} s, Film {} s (gewünscht waren {} s).	Clip length adapted to the dialogue: {} clips of {} s each, film {} s (requested: {} s).
+Clip length adapted to the dialogue: {} clips of {} s each, film {} s (requested: {} s).	Clip length adapted to the dialogue: {} clips of {} s each, film {} s (requested: {} s).
+Achtung: Maestro empfiehlt für dieses Modell und diese Bildgröße höchstens {} s je Clip. Längere Clips brauchen mehr Grafikspeicher. Bricht der Render ab, bitte eine kleinere Auflösung wählen.	Note: for this model and image size Maestro recommends at most {} s per clip. Longer clips need more graphics memory. If the render fails, please choose a smaller resolution.
+Szene {}{} braucht etwa {} s, ein Clip darf hier höchstens {} s lang sein. Bitte die Zeile auf zwei Zeilen aufteilen, kürzen oder eine kleinere Auflösung wählen.	Scene {}{} needs about {} s, but a clip can be at most {} s here. Please split or shorten the line or choose a smaller resolution.
+Maestro liefert {} Clips zu etwa {} s, das Drehbuch hat aber nur {} Dialogtakte. Abhilfe: „Clip-Länge: Passend zum Dialog“ wählen, eine kleinere Auflösung nehmen (Maestro erlaubt dann längere Clips) oder Szenen aufteilen.	Maestro provides {} clips of about {} s, but the script only has {} beats. Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) or split scenes.
+Maestro provides {} clips of about {} s, but the script only has {} beats. Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) or split scenes.	Maestro provides {} clips of about {} s, but the script only has {} beats. Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) or split scenes.
+Maestro kann mit diesem Modell keine Clips einteilen. {}	Maestro cannot split clips with this model. {}
+Maestro kann mit diesem Modell keine Clips einteilen. 	Maestro cannot split clips with this model. 
+Es ist kein Bild einer Figur ausgewählt. Bitte unter „Charaktere & Referenzbilder“ mindestens ein Bild anklicken.	No character image is selected. Please click at least one image under “Characters & reference images”.
+Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.	Please choose an H3 model with references under “Settings”.
+bleibt so, weil danach gesungen oder gesprochen wird und die Lippen sonst nicht mehr passen	stays as it is because someone sings or speaks right after it and the lips would no longer match
+Achtung: Maestro hat die Clips anders eingeteilt als gewünscht ({} Clips, höchstens {} s). Der Dialog passt nicht überall. Bitte Text kürzen oder eine kleinere Auflösung wählen.	Note: Maestro split the clips differently than requested ({} clips, at most {} s). The dialogue does not fit everywhere. Please shorten the text or choose a smaller resolution.
+Das Drehbuch passt nicht in 300 Sekunden, das ist die längste erlaubte Filmlänge. Bitte kürzen oder auf zwei Filme aufteilen.	The script does not fit into 300 seconds, the longest allowed film. Please shorten it or split it into two films.
+Die Clips sind mit {} s länger, als Maestro empfiehlt ({} s). Bitte in der Freigabe eigens bestätigen.	The clips are {} s long, more than Maestro recommends ({} s). Please confirm this separately.
+⚠ Clip-Länge	⚠ Clip length
+{} s, Maestro empfiehlt höchstens {} s	{} s, Maestro recommends at most {} s
+. Was fehlt, steht unter dem Prompt und lässt sich zurückholen.	. The removed sentences are listed below the prompt and can be put back.
+Disco- oder Neonlicht im Prompt („{}“). Gewollt? Dann einfach so lassen. Sonst die Stelle ändern oder mit 🔧 den Satz streichen.	Disco or neon light in the prompt (“{}”). Intended? Then simply leave it. Otherwise change the passage or remove the sentence with 🔧.
+Diese Stelle gibt es nicht mehr.	This passage no longer exists.
+die Lücke wird mit Bewegung aus derselben Einstellung gefüllt	the gap is filled with movement from the same shot
+die erste gute Einstellung läuft bis zum nächsten Schnitt etwas langsamer	the first good shot runs slightly slower up to the next cut
+Der Schnitt mit gefüllten Anfängen hat nicht geklappt. Ich versuche es noch einmal mit Standbildern …	Cutting with filled clip starts did not work. Trying again with still frames …
+„{}“ klebt an einer Figur. Trag es bei ihr unter Aussehen ein, dann ist es in jedem Clip zu sehen.	{} sticks to a character. Add it to that character's look so it appears in every clip.
+ – steht an anderer Stelle im Clip. Reihenfolge oder Sprechzeile prüfen.	 – appears elsewhere in the clip. Check the order or the spoken line.
+Löschen nur nach Bestätigung.	Deleting needs your confirmation.
+An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder zuerst abbrechen.	A task or render is still running for this project. Please wait or cancel it first.
+Projekt nicht im Papierkorb gefunden.	Project not found in the trash.
+Es gibt schon ein Projekt „{}“. Bitte zuerst das vorhandene löschen.	A project named {} already exists. Please delete that one first.
+Das Projekt ist gerade in Benutzung, zum Beispiel im Explorer geöffnet. Bitte schließen und noch einmal versuchen.	The project is in use, for example open in Explorer. Please close it and try again.

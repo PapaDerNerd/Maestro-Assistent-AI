@@ -30,8 +30,8 @@ BEHALTEN = 10
 DATEN = ["projekte", "presets", "daten", "config.json", "darsteller.json"]
 PROGRAMM_ENDUNGEN = {".py", ".bat", ".txt", ".md", ".ico"}
 PROGRAMM_ORDNER = {"static", "tests", "werkzeuge"}
-NIE_UEBERSCHREIBEN = {"config.json", "darsteller.json"}
-GESCHUETZTE_ORDNER = {"projekte", "presets", "daten", "logs", "sicherungen", "whisper-env", "cuda-libs", "__pycache__"}
+NIE_UEBERSCHREIBEN = {"config.json", "darsteller.json", "python-pfad.txt"}
+GESCHUETZTE_ORDNER = {"projekte", "presets", "daten", "logs", "sicherungen", "whisper-env", "cuda-libs", "python", "__pycache__"}
 
 
 class UpdateFehler(Exception):

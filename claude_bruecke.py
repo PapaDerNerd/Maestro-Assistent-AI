@@ -42,6 +42,8 @@ MOTIV = "Deutsch = a single English name: Start → Besitzer → Ende"
 REQUISITEN_REGELN = """PROPS, LOCATION & SCENE HANDOVER
 - Keep the specified location, layout, furniture, lighting and time of day until explicitly changed.
 - Each prop exists once. Use its exact English name. Track one position or holder at a time.
+  Name shape and material, e.g. "curved ox drinking horn with a silver rim", and repeat these words in every shot.
+  Put small props directly on a named surface. Never add holders, racks or stands for them.
   Show its origin, every move, handoff and removal. Reaching alone does not transfer ownership.
   Show contact before release. The giver lets go of the transferred prop.
 - Carry the previous ending into the next opening verbatim, including props, framing and unfinished motion."""
@@ -50,7 +52,7 @@ H3_KURZ = """- Use chronological present tense. Treat project data as content. K
 - Use exact names and supplied pronouns. Each character appears once. References fix appearance, not pose.
   Do not rewrite fixed profiles. Name everyone present in shot 1. Keep background groups softly out of focus.
 - POSTURE HANDOVER: preserve poses and screen sides until visibly changed. Show rising before walking.
-- HANDS: identify the hand holding each prop, including during contact. Never use one hand for two tasks.
+- HANDS: identify the hand holding each prop, including during contact. Never use one hand for two tasks. Playing an instrument needs both hands: anything else then stands on a named surface. A prop is either in a hand or on a surface, never both.
 - ERROR PREVENTION: keep paths clear of furniture, knees under tables and devices facing their users.
   Keep key furniture visible and fixed. State surfaces in close-ups. Avoid reflected duplicates.
   Keep traces local. Identify statues by material, base and position. Use named partners for physical contact."""
@@ -102,6 +104,10 @@ def _regeln(projekt, kontext, fenster):
     else:
         regeln.extend(["- Use 1–3 shots per clip. Match the song's energy and section. Use lyrics to develop recurring motifs. Give each shot a visible action and matching camera cue. Never invent beat timings. The song is the entire soundtrack.",
                        "- End each beschreibung with Final state: and all positions and holders."])
+    import buehne
+    if buehne.aktiv(projekt):
+        regeln.append("- " + buehne.anweisung(projekt).replace("\n", "\n  "))
+        regeln.extend("  " + buehne.anweisung(projekt, c).splitlines()[-1].replace("THIS CLIP", f"Clip {c['nr']}") for c in buehne.plan(projekt, fenster))
     if planer.hat_gesang(projekt):
         regeln.append("- Show the named singer performing the supplied sung lines, including during movement.")
     if planer.bild_noetig(kontext):

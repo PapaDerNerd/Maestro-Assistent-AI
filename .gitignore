@@ -17,3 +17,6 @@ __pycache__/
 # Sicherungen beim Speichern (seit 1.31.0)
 *.bak
 *.tmp
+python-pfad.txt
+python-alt-*/
+python/

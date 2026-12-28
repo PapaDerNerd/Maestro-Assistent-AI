@@ -38,7 +38,7 @@ def clipaktionen(p,nr):
 
 
 def blickwechsel(p,nr):
-    return any(a.get("blick") or re.search(r"\b(?:looks?|glances?|stares?|gazes?|peers?) (?:at|down|up|away|toward|into)\b",satz(a),re.I)
+    return any(a.get("blick") or re.search(r"\b(?:looks?|glances?|stares?|gazes?|peers?) (?:\w+ly )?(?:at|down|up|away|towards?|into)\b",satz(a),re.I)
                for a in clipaktionen(p,nr))
 
 
@@ -153,11 +153,13 @@ def beleg(p, nr, gruppen):
     return aus
 
 
+def wechselzeit(reden):
+    """Kurze Pause bei jedem Sprecherwechsel."""
+    return .3*sum(a["name"]!=b["name"] for a,b in zip(reden,reden[1:]))
+
+
 def schaetzung(liste,reden):
-    rede = drehbuch.sprechdauer(reden)
-    zusatz = sum(reserve(a) for a in liste)
-    wechsel = sum(a["name"]!=b["name"] for a,b in zip(reden,reden[1:]))
-    return rede + zusatz + .3*wechsel
+    return drehbuch.sprechdauer(reden) + sum(reserve(a) for a in liste) + wechselzeit(reden)
 
 
 def zeit(liste,reden,dauer):
@@ -225,12 +227,27 @@ def abdeckung(p,nr,texte,hinweis):
         norm=lambda s:" "+" ".join(re.findall(r"\w+",s.casefold()))+" "
         key=(i,b["nach"])
         ziel=norm(saetze.get(a["id"],satz(a)))
-        pos=norm(teil).find(ziel,cursor.get(key,0))
+        ganz=norm(teil)
+        pos=ganz.find(ziel,cursor.get(key,0))
+        if pos<0 and im_clip([norm(ganz[cursor.get(key,0):])],ziel,satz(a)):
+            continue   # Test Z9: gleiche Bewegung, nur anderer Artikel ("the single food basket")
         if pos<0:
             label=a["id"]+" · "+a["text"]
-            hinweis(i,"",label+" – fehlt, geändert oder verschoben.",label+" – missing, changed or moved.",a["pflicht"])
+            woanders=im_clip(texte,ziel,satz(a))
+            hinweis(i,"",label+(" – steht an anderer Stelle im Clip. Reihenfolge oder Sprechzeile prüfen." if woanders else " – fehlt, geändert oder verschoben."),
+                    label+(" – appears elsewhere in the clip. Check the order or the spoken line." if woanders else " – missing, changed or moved."),a["pflicht"])
         else:
             cursor[key]=pos+len(ziel)-1
+
+
+def _locker(s):
+    """Vergleich ohne Artikel: „presses the single food basket“ ist dieselbe Bewegung wie „presses the food basket“."""
+    return " "+" ".join(w for w in re.findall(r"\w+",s.casefold()) if w not in ("the","a","an","single"))+" "
+
+
+def im_clip(texte,*fassungen):
+    ganz=_locker(" ".join(re.sub(r"Final state:[^.]*\.?"," ",re.sub(r"<d>.*?</d>"," . ",t,flags=re.I|re.S)) for t in texte))
+    return any(_locker(f).strip() and _locker(f) in ganz for f in fassungen)
 
 
 def verteilen(p, szenen, fenster):
@@ -252,8 +269,13 @@ def verteilen(p, szenen, fenster):
             kosten=sum(reserve(a) for a in aktionen)
             gruppen.append((nr,j,d,max(.5,kosten+(drehbuch.sprechdauer([d]) if d else 0))))
     if len(gruppen)<len(fenster):
-        raise ValueError(msg("Mehr Clips als Dialogtakte. Szenen aufteilen oder Film kürzen.",
-                             "More clips than beats. Split scenes or shorten the film."))
+        dauer=planer._clip_dauer(fenster[0])
+        raise ValueError(msg(f"Maestro liefert {len(fenster)} Clips zu etwa {dauer:.1f} s, das Drehbuch hat aber nur {len(gruppen)} Dialogtakte. "
+                             "Abhilfe: „Clip-Länge: Passend zum Dialog“ wählen, eine kleinere Auflösung nehmen (Maestro erlaubt dann längere Clips) "
+                             "oder Szenen aufteilen.",
+                             f"Maestro provides {len(fenster)} clips of about {dauer:.1f} s, but the script only has {len(gruppen)} beats. "
+                             "Fix: set “Clip length” to match the dialogue, use a smaller resolution (Maestro then allows longer clips) "
+                             "or split scenes."))
     import aussen
     grenze=aussen.start(p)
     if grenze and len(fenster)<2:

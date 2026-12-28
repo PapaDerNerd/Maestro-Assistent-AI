@@ -1536,12 +1536,46 @@ class BildBearbeitenTest(Basis):
         pfad.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", b, h, 8, 2, 0, 0, 0))
                          + chunk(b"IDAT", zlib.compress(roh)) + chunk(b"IEND", b""))
 
+    def test_jpeg_mit_viel_vorspann(self):
+        """KI-Bilder: ueber 64 KB Herkunftsdaten vor der Groesse -> frueher quadratisch mit grauen Balken (25.12.2026)."""
+        import werkstatt
+        bild = self.tmp / "buehne.jpeg"
+        def teil(marke, daten):
+            return bytes([0xFF, marke]) + (len(daten) + 2).to_bytes(2, "big") + daten
+        # Vorspann enthaelt selbst eine Groessenmarke (Vorschaubild), die nicht zaehlen darf
+        falle = teil(0xC0, b"\x08\x00\x10\x00\x10\x03")
+        kopf = b"\xff\xd8" + teil(0xEB, falle + b"x" * 65000) + teil(0xEB, b"y" * 21000)
+        bild.write_bytes(kopf + teil(0xC0, b"\x08\x05\xe8\x0a\x80\x03") + b"\xff\xda")
+        self.assertEqual(werkstatt.bildgroesse(bild), (2688, 1512))
+        self.assertEqual(werkstatt.zielaufloesung((2688, 1512)), "1024x576")
+        bild.write_bytes(kopf + b"\xff\xda")
+        self.assertIsNone(werkstatt.bildgroesse(bild))
+        bild.write_bytes(kopf[:500])
+        self.assertIsNone(werkstatt.bildgroesse(bild))
+
+    def test_einsetzen_ins_ortsbild_behaelt_format(self):
+        import bildgen
+        bild = self.tmp / "ort.png"
+        self._png(bild, 1536, 1024)
+        gesehen = {}
+        class M:
+            def aufruf(self, name, arg, timeout=0):
+                gesehen.update(arg["body"])
+                raise MaestroFehler("Ende des Tests")
+        alt = bildgen.planer.hochladen
+        bildgen.planer.hochladen = lambda mcp, pfad, melden=None: "asset-1"
+        try:
+            bildgen._lauf(M(), "ort", "Add a lamp", str(bild), self.tmp / "neu.png", self.tmp, lambda *a: None)
+        finally:
+            bildgen.planer.hochladen = alt
+        self.assertEqual((gesehen["workflow"], gesehen["resolution"]), ("image.edit", "1008x672"))
+
     def test_turnaround_behaelt_layout_und_format(self):
         import werkstatt
         bild = self.tmp / "turnaround.png"
         self._png(bild, 1536, 1024)
         self.assertEqual(werkstatt.bildgroesse(bild), (1536, 1024))
-        self.assertEqual(werkstatt.zielaufloesung((1536, 1024)), "1024x688")
+        self.assertEqual(werkstatt.zielaufloesung((1536, 1024)), "1008x672")   # genau 3:2, kein grauer Rand
         self.ollama.antwort = {"area": "clothing", "new": "a colourful 90s rave tracksuit jacket and baggy pants"}
         self.maestro.antworten.update({"get_creation_context": {"context_id": "C1", "model_type": "flux2_klein_9b"},
                                        "prepare_authored_generation": {"prepared_id": "P1"}})
@@ -1558,7 +1592,7 @@ class BildBearbeitenTest(Basis):
         self.assertIn("same multi-view layout", anw)
         self.assertNotIn("Full body visible", anw)
         body = [x for n, x in self.maestro.aufrufe if n == "get_creation_context"][0]["body"]
-        self.assertEqual(body["resolution"], "1024x688")
+        self.assertEqual(body["resolution"], "1008x672")
         self.assertEqual(body["params"]["video_prompt_type"], "KI", "Ohne KI ignoriert FLUX das Ausgangsbild")
 
 
@@ -1893,7 +1927,7 @@ class SeitenUndTischTest(unittest.TestCase):
         b = anfang.bewerten(bilder)
         self.assertEqual((b["art"], b["bis"]), ("studio", 2.5))
         self.assertIsNone(anfang.bewerten([ort] * 51))
-        self.assertIn("if(lt(T", anfang.filter_text({**b, "schnitt_danach": 8.0}))
+        self.assertIn("minterpolate", anfang.filter_text({**b, "schnitt_danach": 8.0}))
         self.assertIn("tpad", anfang.filter_text({**b, "schnitt_danach": 3.5}))   # zu langsam -> Standbild
         self.assertIn("tpad", anfang.filter_text(b))
 
@@ -2016,7 +2050,7 @@ class HardwareEmpfehlungTest(unittest.TestCase):
         self.assertTrue(hwm.empfehlung({"gpu": "RTX 4080", "vram_gb": 16, "ram_gb": 64})["werte"]["self_refiner_standard"])
         self.assertEqual(hwm.empfehlung({"gpu": "RTX 4090", "vram_gb": 24, "ram_gb": 64})["werte"]["ollama_modell"], "qwen3:30b")
         self.assertEqual(hwm.empfehlung({"gpu": "unbekannt", "vram_gb": 0, "ram_gb": 16})["stufe"], "Nicht geeignet")
-        v = hwm.vergleich({"ollama_modell": "qwen3:8b", "whisper_modell": "medium", "vram_gb": 8, "ram_gb": 32,
+        v = hwm.vergleich({"ollama_modell": "qwen3:8b", "whisper_modell": "large-v3-turbo", "vram_gb": 8, "ram_gb": 32,
                            "self_refiner_standard": False}, hwm.empfehlung({"gpu": "RTX 4060", "vram_gb": 8, "ram_gb": 32}))
         self.assertFalse(any(z["anders"] for z in v))
         self.assertTrue(hwm.ist_installiert("qwen3:8b", ["qwen3:8b"]))
@@ -2282,6 +2316,14 @@ class NachdrehTest(Basis):
         self._maestro_vorbereiten()
         antwort = self.senden("/api/nachdreh/pruefen", {"clip_index": 0}, erwarte=409)
         self.assertIn("3×", antwort["fehler"])
+        self.senden("/api/nachdreh/freigeben", {}, erwarte=400)
+        wert("AKTUELL")["polish_budget_id"] = "ALT"
+        self.senden("/api/nachdreh/freigeben", {"bestaetigt": True})
+        self.assertEqual([], [n for n, _ in self.maestro.aufrufe if n in ("polish_take", "create_polish_budget")])
+        self.assertEqual(self.senden("/api/nachdreh/pruefen", {"clip_index": 0})["budget"]["gesamt_benutzt"], 0)
+        self.senden("/api/nachdreh/starten", {"bestaetigt": True, "kategorie": "other", "problem": "Cyntia trägt falsche Kleidung",
+                                              "prompt": "[Shot 1] MrMcRap neu."})
+        self.assertEqual("B1", [x for n, x in self.maestro.aufrufe if n == "polish_take"][0]["body"]["budget_id"])
 
     def test_ki_auftrag_enthaelt_regeln(self):
         self.projekt(job_id="P1")
@@ -2368,6 +2410,73 @@ class V117Test(Basis):
         self.assertEqual([(v["clip_index"], v["status"]) for v in verlauf], [(0, "fertig"), (2, "fertig")])
         self.assertNotIn("_reihe", wert("AKTUELL"))
         self.assertIn("2 von 2", " ".join(a["log"]))
+
+    def test_nachdreh_speicher_voll(self):
+        """Test R: Speicher voll -> Vorlage bleibt erhalten, die Reihe hält an."""
+        import nachdreh
+        import schutz
+        self.projekt(job_id="P1", status="fertig")
+        NachdrehTest._maestro_vorbereiten(self)
+        text = ("[Shot 1] Medium shot of Chris on the stage. Chris sings. Final state: Chris stands on the stage.")
+        wert("AKTUELL")["nachdreh_vorlagen"] = {"0": {"prompt": text, "problem": "Chris geigt beim Singen", "fertig": True}}
+        def los():
+            setze_ueberall("time", _ZeitOhneSchlaf())
+            try:
+                self.senden("/api/nachdreh/reihe", {"bestaetigt": True, "clips": [1, 3], "uebernehmen": False,
+                                                    "problem": "Singen und Spielen passen nicht zum Song"})
+                return " ".join(self.warte_aufgabe()["log"])
+            finally:
+                setze_ueberall("time", time)
+        alt_status, alt_frei = nachdreh.status, schutz.speicher_frei
+        roh = "The generation of the video has encountered an error: it is likely that you have insufficient VRAM"
+        nachdreh.status = lambda mcp, job: {"status": "failed", "meldung": "", "fehler": nachdreh.fehler_erklaeren(roh),
+                                            "dateien": [], "fortschritt": None}
+        try:
+            log = los()
+            anzahl = lambda: len([1 for n, _ in self.maestro.aufrufe if n == "polish_take"])
+            self.assertEqual(anzahl(), 1)
+            self.assertIn("Nicht gestartet: Clip 3", log)
+            self.assertIn("Speicher", log.replace("speicher", "Speicher"))
+            self.assertEqual(wert("AKTUELL")["nachdreh_vorlagen"]["0"]["prompt"], text)
+            def voll(mcp, *a, **k):
+                raise schutz.SpeicherFehler("Ein anderes Programm belegt den Grafikspeicher")
+            schutz.speicher_frei = voll
+            log = los()
+            self.assertEqual(anzahl(), 1)
+            self.assertIn("Nicht gestartet: Clip 3", log)
+            self.assertIn("0", wert("AKTUELL")["nachdreh_vorlagen"])
+        finally:
+            nachdreh.status, schutz.speicher_frei = alt_status, alt_frei
+
+    def test_reihe_stand(self):
+        import nachbearbeitung as nb
+        self.projekt(job_id="P1", status="fertig")
+        akt = wert("AKTUELL")
+        self.assertIsNone(nb.reihe_stand())
+        akt["_reihe"] = {"clips": [1, 3], "fertig": [], "fehler": [], "aktuell": 1}
+        beide = nb.reihe_stand()
+        akt["_reihe"]["fertig"] = [1]
+        einer = nb.reihe_stand()
+        self.assertEqual((beide["offen"], einer["offen"]), (2, 1))
+        self.assertGreater(beide["rest_sek"], einer["rest_sek"])
+        akt["nachdreh_verlauf"] = [{"job_id": "a", "clip_index": 0, "status": "fertig", "dateien": ["neu.mp4"], "vorher_datei": "alt.mp4"}]
+        self.assertEqual(nb.reihe_stand()["dateien"], {"1": {"neu": "neu.mp4", "vorher": "alt.mp4"}})
+        akt["_reihe"]["fehler"] = [3]
+        self.assertEqual((nb.reihe_stand()["offen"], nb.reihe_stand()["rest_sek"]), (0, 0))
+        akt.pop("_reihe")
+
+    def test_speicher_frei(self):
+        import schutz
+        class M:
+            def __init__(self, belegt, gesamt, geladen=False):
+                self.st = {"gpu": {"vram_used_gb": belegt, "vram_total_gb": gesamt}, "model": {"loaded": geladen}}
+            def aufruf(self, *a, **k):
+                return self.st
+        for m in (M(1.3, 8), M(7.5, 8, True), M(15, 24), M(1.2, 6), M(0, 0)):
+            schutz.speicher_frei(m, pause=0)
+        for m in (M(5, 8), M(21, 24), M(4, 6)):
+            with self.assertRaises(schutz.SpeicherFehler):
+                schutz.speicher_frei(m, pause=0)
 
     def test_gruppen_unscharf(self):
         import steckbrief as sb
@@ -2988,6 +3097,24 @@ class NeuinstallationTest(Basis):
         self.assertEqual(len(self.maestro.aufrufe), vorher)      # danach keine Maestro-Abfragen mehr
         r = self.senden("/api/nachdreh/pruefen", {"clip_index": 0}, erwarte=409)
         self.assertIn("früheren Maestro-Verbindung", r["fehler"])
+
+    def test_kurzer_aussetzer_macht_nicht_verwaist(self):
+        import render
+        render.AUSFALL.clear(); render.HEILEN["zeit"] = 0
+        self.projekt(job_id="LAUF1", status="rendert", job_start=time.time() - 3600, clips_anzeige=[{"nr": 1}])
+        self.maestro.fehler["execute_operation"] = "timeout"
+        self.maestro.fehler["get_job"] = self.FEHLER
+        with self.assertRaises(render.MaestroFehler):
+            render.job_status()
+        self.assertFalse(wert("AKTUELL").get("verwaist"))
+        self.assertEqual("rendert", wert("AKTUELL")["status"])
+        render.AUSFALL["seit"] -= render.AUSFALL_GEDULD + 1     # antwortet zehn Minuten lang nicht
+        self.assertEqual("verwaist", render.job_status()["status"])
+        # Maestro ist wieder da: Verbindung heilt von selbst
+        self.maestro.fehler.pop("execute_operation")
+        self.maestro.antworten["execute_operation"] = {"result": {"status": "running", "progress": {"current_clip": 1, "total_clips": 1}}}
+        self.assertEqual("running", render.job_status()["status"])
+        self.assertEqual("rendert", wert("AKTUELL")["status"])
 
     def test_fassung_waehlen_und_lokal_schneiden(self):
         import schnitt

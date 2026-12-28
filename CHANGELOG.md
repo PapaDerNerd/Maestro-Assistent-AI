@@ -2,6 +2,69 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.4.0 (28.12.2026)
+
+- Startbild ansehen: Vor dem Rendern zeigt der Assistent das erste Bild von Clip 1 mit Ort und Figuren. Vorschau ohne Einfluss auf den Film.
+- Zufalls-Drehbuch für Tests von 10 Sekunden mit Figuren und Orten aus der Darsteller-Bibliothek.
+- Speichern-Knopf in der Profi-Ansicht auch auf den Seiten 2 bis 4.
+- „Ort, Tom und Mia tanzen“ und „bleibt plötzlich stehen“ werden richtig gelesen.
+- Fehler behoben: „Bild bearbeiten“ und Startbild übergaben die Vorlagenbilder so, dass Maestro sie nicht benutzte.
+- Easy geht auch ohne Projektnamen weiter.
+- Endlosantworten von Ollama beim Konzept werden begrenzt. Danach zweiter Versuch, sonst Konzept aus dem Drehbuch.
+- Ortsplan aus dem Ortsbild: Listen begrenzt, Doppeltes entfernt, zweiter Versuch bei unbrauchbarer Antwort.
+- Externe KI-Chats helfen jetzt an vier weiteren Stellen, alles freiwillig und zum Kopieren: Song anhören, Drehbuch prüfen, Ortsbild lesen und den fertigen Plan vor dem Rendern gegenlesen. Übernommen wird nur, was du anklickst.
+- Startbild: Mit einem Häkchen bleiben die Gäste vom Ortsbild im Bild.
+- Beim Weihnachtsfilm gefunden und behoben: Auftritte mit einem Gegenstand in der Hand gehen nicht mehr verloren, kein falscher zweiter Tisch, und englische Gegenstandsnamen bleiben beim Planen erhalten.
+- Hände-Prüfung: Spielt jemand Geige, Gitarre oder ein anderes Instrument, darf er nichts anderes in der Hand halten. Der Assistent erkennt das vor dem Rendern, stellt Glas oder Mikrofon ab und zeigt dir die Änderung. Das gilt auch für „Clip neu drehen“ und verhindert die dritte Hand.
+- Ein Gegenstand kann nicht mehr zugleich in der Hand und auf der Theke sein. Einzelne deutsche Wörter in englischen Prompts werden erkannt und übersetzt.
+- Musikvideo als Bühnenauftritt: In Schritt 1 wählst du „Bühnenauftritt vor Gästen“ statt einer Geschichte aus dem Songtext. Der Assistent plant Kamera, Licht und Gäste nach den Songabschnitten, auf Wunsch mit Instrument. Ein Briefing ist dafür nicht nötig.
+- Bild bearbeiten: Bilder von KI-Diensten mit vielen Zusatzdaten behalten ihr Format. Bisher wurden sie quadratisch und bekamen graue Balken. Auch beim Einsetzen von Gegenständen ins Ortsbild bleibt das Format jetzt erhalten.
+- Bühnenauftritt: In Refrains mit Chor oder Mitsing-Zeilen wie „Dam Dam dudi“ singt die Figur jetzt. Bisher hielt der Assistent sie für instrumental, wenn unter [Chorus] noch eine Musikbeschreibung in Klammern stand.
+- Läuft noch ein altes Fenster, startet die neue Version nicht mehr unbemerkt daneben. Du bekommst einen klaren Hinweis. Testversionen zeigen oben ihren Namen, zum Beispiel „Test L“.
+- Liedtexte von Suno werden richtig gelesen, auch mit unsichtbaren Zeichen vor [Verse] oder [Chorus]. Bisher fehlten dadurch Abschnitte. Nach einem Neuladen der Seite springt die Songauswahl nicht mehr auf den ersten Song.
+- Bühnenauftritt: Versteht Whisper den letzten Refrain nicht, legt der Assistent ihn hinter das Solo statt ihn wegzulassen. Songabschnitte kommen nach einer Änderung nicht mehr aus dem alten Zwischenspeicher.
+- Profi-Ansicht aufgeräumt: Unten rechts steht immer der nächste Schritt, erst „Plan erstellen“, dann „Konzept übernehmen“, dann „Weiter zu Prompts & Testclip“. „Als Testclip auswählen“ und „Testlauf prüfen“ springen zur richtigen Stelle.
+- Bühnenauftritt: Clips beginnen sofort im neuen Bild. Vorher war kurz noch der Ausschnitt des vorigen Clips zu sehen. Im Saal fährt die Kamera nicht mehr zurück oder zur Seite, damit keine erfundenen Schilder ins Bild kommen.
+- Bühnenauftritt: Der Assistent hört jetzt heraus, wann im Song wirklich gesungen wird. Singen und Spielen wechseln sekundengenau, auch mitten im Clip. Dafür nutzt er die Gesangstrennung, die Maestro mitbringt.
+- Neuer Knopf „Singen und Spielen mit dem Song abgleichen“ unter „Mehrere Clips neu drehen“: findet bei fertigen Bühnenvideos die falschen Clips und bereitet neue Prompts vor.
+- Gesang heraushören: ffmpeg aus dem Pinokio-Ordner wird jetzt gefunden. Vorher brach die Erkennung mit „WinError 2“ ab.
+- Clips neu drehen: Belegt ein Spiel den Grafikspeicher, startet der Assistent gar nicht erst und sagt es dir. Scheitert ein Clip trotzdem am Speicher, bleibt sein vorbereiteter Prompt erhalten und die Reihe hält an.
+- Mehrere Clips neu drehen: Jetzt mit Sperrbildschirm wie beim Film. Er zeigt den aktuellen Clip, die Restzeit und den Fortschritt und bleibt bis zum fertig geschnittenen Video offen.
+- Clipliste beim Neudrehen: Neue und bisherige Fassung lassen sich direkt in der Zeile ansehen, auch während die Reihe noch läuft. „Zum Nachdreh“ öffnet jetzt immer den Vergleich.
+- Bühnenauftritt: Setzt das Instrument ein, spielt die Figur jetzt sofort. Bisher nahm sie es erst sichtbar vom Ständer und kam dadurch mehrere Sekunden zu spät. Der Abgleich findet solche Clips.
+- Bühnenauftritt: Jede Einstellung nennt jetzt die Bühne als Hintergrund, damit kein heller Studiohintergrund dazwischenkommt. Der leere Ständer steht in jeder Spielszene, damit keine zweite Geige auftaucht.
+- Nach dem Abgleich liegt für jeden Clip ein neuer Prompt bereit, auch wenn der Assistent ihn nicht beanstandet. Reichen die Nachdrehs nicht, kannst du unter „Plan zeigen“ zwölf weitere freigeben.
+- Gegenstände behalten ihr Aussehen: Unter „Mehrere Clips neu drehen“ beschreibst du einen Gegenstand einmal, zum Beispiel „gebogenes Ochsenhorn mit Silberrand“. Der Assistent schreibt dafür neue Prompts in allen Clips, in denen er vorkommt. Auch KI-Chats sollen ihn jetzt von Anfang an genau beschreiben.
+- Schwache Konzepte von Ollama werden erkannt: gleiche Ideen in mehreren Clips, mehr Orte als Ortsbilder oder volle und zugleich freie Hände. Der Assistent versucht es einmal neu und warnt dich sonst vor dem Übernehmen.
+- Liedtext-Erkennung: „large-v3-turbo“ ist jetzt der Standard. Bei „Skal to the Gods“ erkennt es 20 statt 7 von 23 Zeilen. Kurze Musik-Hinweise in Klammern wie „(Single heavy drum hit)“ gelten nicht mehr als Liedtext.
+- Easy-Modus: Ist die Auswahl „Planen mit“ gesperrt, steht jetzt dabei, wo du die KI-Chats einschaltest.
+- Nur Lichter, die zum Ort passen: Electronic oder Rave als Musikstil bringt keine Neonröhren, Laser oder bunten Lichtstrahlen mehr ins Bild. Unter „Stil“ stellst du das ein: Automatisch, Nie oder Erlaubt. Findet der Assistent trotzdem welche im Prompt, streicht er sie vor dem Rendern oder warnt dich.
+- Gesungene Zeilen bleiben beim automatischen Korrigieren wortgleich. Nebenfiguren bekommen ihr Aussehen wirklich auf Englisch beschrieben.
+- Antwortet Maestro während des Renderns kurz nicht, bleibt der Film im Assistenten verbunden. Bisher galt er nach einem einzigen Aussetzer als „fertig (frühere Maestro-Verbindung)“, obwohl er noch lief.
+- Kurzfilm mit Dialog: Der Assistent stimmt Clip-Länge und Filmlänge auf den gesprochenen Text ab. Vorher lieferte Maestro bei manchen Modellen und Bildgrößen nur Clips von 5,2 Sekunden, und die Planung brach mit „Mehr Clips als Dialogtakte“ ab. Abschaltbar unter „Clip-Länge“.
+- Start: Der Assistent sucht jetzt selbst nach einem Python, das wirklich läuft, und fällt nicht mehr auf den leeren Windows-Platzhalter aus dem Store herein. Liegt Python woanders, reicht der Pfad in der Datei python-pfad.txt neben START.bat.
+- Kein Python auf dem PC? START.bat bietet jetzt an, ein eigenes Python nur für den Assistenten zu laden (etwa 21 MB). An Windows und anderen Programmen ändert sich nichts.
+- Liedtext und Whisper: Ein falsch gehörtes Wort im Intro verschiebt den Anfang der ersten Zeile nicht mehr. Vorher sang die Figur dadurch schon in Clips ohne Gesang.
+- Der Knopf „Plan erstellen lassen“ bleibt grau, bis alles Nötige da ist. Daneben steht, was noch fehlt, zum Beispiel ein Bild einer Figur. Vorher kam in diesem Fall nur eine englische Fehlermeldung aus Maestro.
+- Dialoge verteilen sich wieder auf alle Clips einer Szene. Bei kurzen Clips landete vorher der ganze Dialog im letzten. Neu unter „Clip-Länge“: „Möglichst lange Clips“ für ruhigere Bilder.
+- Beim Öffnen eines gespeicherten Projekts kommen Auflösung und Modell jetzt richtig zurück. Vorher wurde aus „Automatisch“ ein anderer Wert. Beim Wechsel des Formats bleibt außerdem die Stufe erhalten, zum Beispiel 720p.
+- Dialoge ohne Handlungsliste verteilen sich nach Sprechzeit auf die Clips, auch über mehrere Szenen hinweg. Vorher konnte der letzte Clip zu voll werden.
+- Clips, die länger sind, als Maestro empfiehlt, brauchen in der Freigabe einen eigenen Haken. Der Assistent berechnet keine Filme über 300 Sekunden mehr und prüft, ob Maestro die Clip-Länge wirklich übernommen hat.
+- Beim Zusammenschneiden läuft eine Einstellung nicht mehr in Zeitlupe, wenn darin gesungen oder gesprochen wird. Vorher passten die Lippen dort nicht mehr.
+- Die Regel gegen Disco- und Neonlichter streicht nur noch reine Beleuchtung. Gegenstände und Handlungen wie „Ein Laser schneidet die Tür auf“ oder ein leuchtendes Schild bleiben. Unklare Stellen meldet der Assistent gelb, und du entscheidest.
+- Unter dem Prompt steht, welche Beleuchtung entfernt wurde. „Wieder einfügen“ holt den Satz zurück. Bei Nachtclub, Raumschiff oder Science-Fiction sind solche Lichter von selbst erlaubt, und „Nachtclub ohne Laser“ verbietet nur die Laser.
+- Beim Start füllt sich die Modellliste von selbst, sobald Maestro verbunden ist.
+- Ältere Projekte behalten beim Öffnen ihr bisheriges Verhalten bei Lichtern und Clip-Länge. Der Assistent weist darauf hin, wo du das ändern kannst.
+- Ohne Bild einer Figur erscheint vor dem Planen ein Hinweis. Steht eine gespeicherte Auflösung nicht zur Auswahl, sagt der Assistent das jetzt.
+- Eigenes Python: Ein vorhandener Ordner „python“ wird umbenannt statt gelöscht. Ordnernamen mit Prozentzeichen funktionieren. Updates lassen python-pfad.txt in Ruhe.
+- Falsche Clip-Anfänge: Der Assistent vergleicht die Schnitte im Clip mit den geplanten und findet so auch kurze unbestellte Einstellungen am Anfang, sogar einzelne Bilder.
+- Beim Zusammenschneiden füllt er solche Lücken mit Bewegung aus der richtigen Einstellung statt mit einem Standbild. Das ruckelte bisher sichtbar. Wird dort gesungen oder gesprochen, bleibt alles im Takt.
+- Gegenstände, die nur daliegen, behalten Namen und Platz in jedem Clip. Tische und Theken gelten nicht mehr als beweglich. Weniger falsche gelbe Hinweise beim Sitzen auf dem Tisch.
+- Testbericht zur Piratenfolge: Körperteile sind keine Gegenstände, Richtung der Plätze wählbar, gehaltene Gegenstände behalten ihr Aussehen, Blickziel beim Sprechen, „Nahtlos“ mit Pika Flex über H3 Fused.
+- Antwortet Ollama bei der Regie auf Deutsch, wird übersetzt statt weggelassen.
+- Projekte löschen mit Rückfrage und Papierkorb.
+- Export und Hochskalieren mit Vorschaufenster und Auswahl aus allen fertigen Videos.
+
 ## 2.3.1 (23.12.2026)
 
 - „Bild bearbeiten“ in der Werkstatt und das Einsetzen von Gegenständen ins Ortsbild benutzen jetzt wirklich dein Bild. Bisher übersah Maestro die Vorlage und malte nur nach dem Text.

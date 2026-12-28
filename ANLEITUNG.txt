@@ -11,7 +11,7 @@ MAESTRO ASSISTENT AI 2.1.0 - Kurzanleitung
 4. Maestro Assistent AI starten -> Einstellungen -> Client-ID einfuegen -> Speichern
    -> "Verbindung testen". Gruener Punkt = bereit.
 
-Voraussetzungen: Python 3.10+, Ollama mit qwen3:8b,
+Voraussetzungen: Python 3.10+ (fehlt es, laedt START.bat auf Wunsch ein eigenes), Ollama mit qwen3:8b,
 Pinokio mit Maestro 4.1 laeuft. Keine Zusatzpakete noetig.
 
 Liedtext-Timing (Whisper) nutzt Maestros eigenes Python, keine Installation noetig.

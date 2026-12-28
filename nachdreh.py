@@ -59,12 +59,12 @@ def maestro_fassung(prompt: str) -> bool:
     return bool(re.search(r"subject_definitions|<Subject \d+>|\bSubject \d+ is\b", prompt or ""))
 
 
-MAX_PRO_CLIP, MAX_GESAMT = 3, 12   # Nachdreh-Budget (einmal pro Projekt in Maestro angelegt, nicht erhoehbar)
+MAX_PRO_CLIP, MAX_GESAMT = 3, 12   # Nachdreh-Budget je Freigabe. Weitere gibt nur der Nutzer frei (budget_freigeben)
 
 
 def vorlage(projekt: dict, index: int) -> dict:
     """Vorbereiteter Nachdreh (v1.23.1): {"prompt": …, "problem": …} oder {}."""
-    v = (projekt.get("nachdreh_vorlagen") or {}).get(str(index)) or {}
+    v = (projekt.get("nachdreh_vorlagen") or {}).get(str(index)) or (projekt.get("buehne_neu") or {}).get(str(index)) or {}
     return v if isinstance(v, dict) and (v.get("prompt") or "").strip() else {}
 
 
@@ -76,13 +76,28 @@ def letzte_fassung(projekt: dict, index: int) -> dict | None:
     return None
 
 
+def uebernommene_fassung(projekt: dict, index: int) -> dict | None:
+    """Der Nachdreh, der wirklich im Video steckt."""
+    return next((v for v in reversed(projekt.get("nachdreh_verlauf") or [])
+                 if v.get("clip_index") == index and v.get("status") == "uebernommen" and v.get("dateien")), None)
+
+
 def budget_stand(projekt: dict, index: int) -> dict:
-    verlauf = [v for v in projekt.get("nachdreh_verlauf") or [] if v.get("job_id") and v.get("art") != "startbild"]
+    ab = int(projekt.get("budget_ab") or 0)   # Nachdrehs vor der letzten Freigabe zaehlen nicht mehr
+    verlauf = [v for v in (projekt.get("nachdreh_verlauf") or [])[ab:] if v.get("job_id") and v.get("art") != "startbild"]
     clip = sum(1 for v in verlauf if v.get("clip_index") == index)
-    return {"clip_benutzt": clip, "clip_max": MAX_PRO_CLIP, "gesamt_benutzt": len(verlauf), "gesamt_max": MAX_GESAMT}
+    return {"clip_benutzt": clip, "clip_max": MAX_PRO_CLIP, "gesamt_benutzt": len(verlauf), "gesamt_max": MAX_GESAMT,
+            "frei": max(0, MAX_GESAMT - len(verlauf))}
 
 
-def pruefen(mcp, pid: str, index: int, eigener_prompt: str = "", datei: str = "", vorrang: bool = False) -> dict:
+def budget_freigeben(projekt: dict) -> None:
+    """Der Nutzer erlaubt ausdruecklich weitere Nachdrehs. Maestro bekommt dafuer beim naechsten Nachdreh ein neues Budget."""
+    projekt["budget_ab"] = len(projekt.get("nachdreh_verlauf") or [])
+    projekt.pop("polish_budget_id", None)
+
+
+def pruefen(mcp, pid: str, index: int, eigener_prompt: str = "", datei: str = "", vorrang: bool = False,
+            figuren=()) -> dict:
     """Schritt 1: Maestro schaut sich den Clip an (nur CPU, rendert nichts).
     Angezeigt und beim Nachdreh mitgeschickt wird unser eigener Prompt mit Figurennamen,
     wenn Maestro nur seine umgebaute Fassung gespeichert hat. Sonst scheitert der Nachdreh
@@ -104,7 +119,11 @@ def pruefen(mcp, pid: str, index: int, eigener_prompt: str = "", datei: str = ""
     technik = {k: paket.get(k) for k in ("duration", "width", "height", "fps", "has_audio", "warnings") if k in paket}
     anzeige = eigener_prompt.strip() if eigener_prompt and (vorrang or maestro_fassung(info["prompt"]) or not info["prompt"]) \
         else info["prompt"]
+    import haende   # v2.4.0: dritte Hand und deutsche Einzelwörter gleich im Vorschlag beheben
+    import prompt_sprache
+    anzeige, korrektur = haende.reparieren(prompt_sprache.getraenk(anzeige, figuren), figuren)
     return {"clip_index": index, "datei": info["datei"], "prompt": anzeige, "maestro_prompt": info["prompt"],
+            "korrektur": korrektur,
             "review_id": paket["review_id"],
             "kontaktbogen": bild, "technik": technik}
 
@@ -262,6 +281,9 @@ def starten(mcp, projekt: dict, pruefung: dict, kategorie: str, problem: str, pr
     import prompt_sprache
     if prompt_sprache.deutsch((prompt or "").strip() or pruefung.get("prompt", ""), planer.namen(projekt)):
         raise MaestroFehler(prompt_sprache.FEHLER)
+    import haende
+    if voll := haende.warnung((prompt or "").strip() or pruefung.get("prompt", ""), planer.namen(projekt)):
+        raise MaestroFehler(voll["text"].split(" 🔧")[0])
     alt = pruefung.get("prompt") or ""
     _takte_pruefen(alt, (prompt or "").strip() or alt)
     nr = pruefung["clip_index"] + 1
@@ -305,6 +327,11 @@ def status(mcp, job_id: str) -> dict:
             "fehler": fehler_erklaeren(d.get("error")), "dateien": dateien, "fortschritt": d.get("progress")}
 
 
+def speicher_voll(fehler) -> bool:
+    return bool(re.search(r"insufficient VRAM|out of VRAM|out of system RAM|out[- ]of[- ]memory|Arbeitsspeicher war voll",
+                          str(fehler or ""), re.I))
+
+
 def fehler_erklaeren(fehler) -> str | None:
     if fehler and "binary transfers" in str(fehler):
         return ("Maestro 4.1.1 lässt das Neu-Zusammenschneiden über die Agent-Schnittstelle nicht zu (Maestro-Fehler). "
@@ -322,6 +349,9 @@ def fehler_erklaeren(fehler) -> str | None:
                 "H3 Fused kann das nicht, Maestro schaltet es beim ersten Render still ab, lehnt aber das "
                 "Nachdrehen ab. Bei diesem Projekt geht Nachdrehen deshalb leider nicht. Neue Projekte ab "
                 "Version 0.9.1 werden ohne Seamless angelegt, dort klappt es.  (Maestro: " + text[:200] + ")")
+    if speicher_voll(text):
+        return ("Grafik- oder Arbeitsspeicher war voll. Meist läuft nebenbei ein Spiel oder ein anderes großes Programm. "
+                "Bitte schließen und den Clip noch einmal neu drehen.")
     if "active or uncertain work" in text:
         return "Maestro ist gerade beschaeftigt (anderer Render laeuft). Bitte warten, bis Maestro frei ist."
     return text[:600]

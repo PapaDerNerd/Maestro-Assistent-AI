@@ -34,9 +34,10 @@ GRUPPE = re.compile(r"\b(guests?|friends|crowd|dancers|partygoers|party-goers|au
 MIKRO = {
     "kein": "never holds or sings into a microphone",
     "hand": "always holds own chrome handheld microphone in the right hand, never puts it down or passes it on",
-    "staender": "sings into own fixed microphone on a stand in front of them, the stand never moves",
+    "staender": "sings into a single fixed microphone on a stand directly in front, the stand never moves",
+    "buehne": "a single fixed microphone on a stand directly in front, the stand never moves",   # spielt in Instrumentalteilen, singt dort nicht
 }
-MIKRO_DE = {"": "KI entscheidet", "kein": "kein Mikro", "hand": "eigenes Handmikro", "staender": "Mikroständer"}
+MIKRO_DE = {"": "KI entscheidet", "kein": "kein Mikro", "hand": "eigenes Handmikro", "staender": "Mikroständer", "buehne": "Mikroständer"}
 KEIN_MIKRO_SZENE = "no microphones and no microphone stands anywhere"
 MIKRO_WORT = re.compile(r"\b(microphones?|mics?|mic stands?)\b", re.I)
 
@@ -96,7 +97,8 @@ def ohne_mikro(projekt: dict) -> bool:
 
 def pruef_extras(projekt: dict) -> dict:
     return {"mikro_wahl": mikro(projekt), "kein_mikro": ohne_mikro(projekt), "nebenfiguren": nebenfiguren(projekt),
-            "ortsplan": ortsplan(projekt), "look": stil.look(projekt)}
+            "ortsplan": ortsplan(projekt), "look": stil.look(projekt),
+            "showlicht": (__import__("licht").verboten(projekt), projekt.get("licht_behalten") or [])}
 
 
 def orte(projekt: dict) -> dict[str, str]:
@@ -351,10 +353,17 @@ def nebenfigur_uebersetzen(ollama, name: str, text: str, hauptfiguren: list[str]
     if not text:
         return ""
     system, nutzer = nebenfigur_anweisung(name, text, hauptfiguren, anzahl)
-    d = ollama.json_chat(system, nutzer,
-        {"type": "object", "properties": {"aussehen": {"type": "string"}}, "required": ["aussehen"]},
-        temperatur=0.3, max_ausgabe=300)
-    return _einzeln_sichern(name, planer.eine_zeile(d.get("aussehen")))
+    import prompt_sprache
+    aussehen = ""
+    for zusatz in ("", "\n\nYour last answer contained German words. Write every word in English."):   # Test V: „feiernde Wikinger“ blieb deutsch
+        d = ollama.json_chat(system, nutzer + zusatz,
+            {"type": "object", "properties": {"aussehen": {"type": "string"}}, "required": ["aussehen"]},
+            temperatur=0.3, max_ausgabe=300)
+        aussehen = planer.eine_zeile(d.get("aussehen"))
+        uebernommen = {w.lower() for w in re.findall(r"[^\W\d_]{7,}", aussehen)} & {w.lower() for w in re.findall(r"[^\W\d_]{7,}", text)}
+        if not prompt_sprache.deutsch(aussehen) and not (prompt_sprache.deutsch(text) and len(uebernommen) >= 2):
+            break
+    return _einzeln_sichern(name, aussehen)
 
 
 def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = None, anzahl: int = 0, art: str = "music video") -> tuple[str, str]:
@@ -371,7 +380,7 @@ def nebenfigur_anweisung(name: str, text: str, hauptfiguren: list[str] | None = 
               "jacket, a grey hoodie under a denim jacket, a green knit sweater; jeans, chinos, a long skirt; beanies "
               "and scarves on some'), not one uniform look for everybody. If the place suggests it, add what they hold "
               "(e.g. 'each holding a plain brown ceramic mug of mulled wine' at a Christmas market, drinks at a bar), "
-              "clearly different from any prop of the main character. For a single person or an animal: start with "
+              "clearly different from any prop of the main character; what the text excludes stays out completely (e.g. no fur). For a single person or an animal: start with "
               "'A single', then species/age, clothing or colours and size. Keep what the text says. No actions, no "
               "camera, no names of other characters." + zahl + verbot + " Max 60 words.")
     return system, f"{name}:\n{text}"
@@ -458,7 +467,7 @@ def neben_satz(prompt: str, liste: dict[str, str], hauptfiguren: list[str] | Non
     if not gewaehlt:
         return ""
     teile = [f"{n} = {_satzteile(t.rstrip('. '))}"
-             + (f", {GRUPPE_ZUSATZ}" if ist_gruppe(n, t) and GRUPPE_ZUSATZ not in t else "")
+             + (f", {GRUPPE_ZUSATZ}" if ist_gruppe(n, t) and GRUPPE_ZUSATZ not in t and "seen from behind" not in t else "")
              + (f", {GRUPPE_LOCKER}" if ist_gruppe(n, t) and not re.search(r"\bclusters?\b", t, re.I) else "")
              for n, t in gewaehlt]
     if hauptfiguren:
@@ -541,6 +550,7 @@ def konflikte(prompt: str, briefe: dict[str, str]) -> list[dict]:
                 # v1.28.0: Kleidung einer Statue/Figur ("red painted coat") gehoert nicht der Person
                 pruef = re.sub(r"\b(?:statue|figure|sculpture|snowman|mannequin|doll)\b[^.;]*", " ", satz, flags=re.I)
                 pruef = re.sub(r"\b(?:painted|carved)\s+(?:[\w-]+\s+){0,2}", " ", pruef, flags=re.I)
+                pruef = re.sub(r"\b(?:on|at the) top of\b", " ", pruef, flags=re.I)
                 w = KLEIDUNG.search(pruef) if _kommt_vor(name, pruef) else None
                 if w and not re.search(r"\b(microphone|mic)\b", w.group(0), re.I):
                     funde.append({"name": name, "stelle": w.group(0), "satz": satz.strip()[:160]})
@@ -561,7 +571,7 @@ def mikro_konflikte(prompt: str, wahl: dict[str, str], kein_mikro: bool = False)
         betroffen = [n for n, m in wahl.items() if _kommt_vor(n, satz)]
         if kein_mikro or any(wahl[n] == "kein" for n in betroffen):
             funde.append({"art": "kein", "stelle": w.group(0), "satz": satz.strip()[:160]})
-        elif any(wahl[n] in ("hand", "staender") for n in betroffen) and re.search(
+        elif any(wahl[n] in ("hand", "staender", "buehne") for n in betroffen) and re.search(
                 r"\b(hands?|pass(es)?|gives?|takes?|grabs?|picks? up|places?|puts?|sets?|lays?|drops?)\b[^.]{0,40}\bmic", satz, re.I):
             funde.append({"art": "wechsel", "stelle": w.group(0), "satz": satz.strip()[:160]})
     return funde
@@ -823,7 +833,8 @@ def uebergabe_satz(vorher: str, jetzt: str, projekt: dict) -> str:
         im_clip = [n for n in figuren_namen if n and _kommt_vor(n, _alten_satz_weg(vorher))]
         if 1 <= len(im_clip) <= 3:
             ende = " and ".join([", ".join(im_clip[:-1]), im_clip[-1]] if len(im_clip) > 1 else im_clip) + ": " + ende
-    rahmen = ausschnitt_ende(vorher)
+    import buehne
+    rahmen = "" if buehne.aktiv(projekt) else ausschnitt_ende(vorher)   # Bühne: H3 zeigte sonst kurz noch das alte Bild (Clip 20, 25.12.2026)
     if rahmen:   # v1.27.0: H3 und die Fluss-Pruefung wissen, wo die Kamera stand
         ende += f"; {MARKE_AUSSCHNITT} {rahmen}"
     return f"{MARKE_START} {ende}. "
@@ -871,6 +882,9 @@ def gesang_alle(prompts: list[dict], fenster: list[dict], projekt: dict) -> list
     Rueckgabe: Clip-Nummern mit eingesetztem Satz."""
     if projekt.get("art") == "kurzfilm" or projekt.get("ausschnitt"):
         return []
+    import buehne
+    if buehne.aktiv(projekt) and projekt.get("stimme_zeiten") is not None:   # Bühne: Singen und Spielen stehen schon sekundengenau im Clip
+        return []
     zeilen = [z for z in ((projekt.get("ausrichtung") or {}).get("zeilen") or [])
               if z.get("start") is not None and z.get("sicher", True)]
     wer = saenger(projekt)
@@ -914,7 +928,11 @@ def moebel_alle(prompts: list[dict], projekt: dict) -> list[str]:
     """Feste Sitzmoebel in alle Clips setzen, deren Ort den Anker (Tisch) hat. Rueckgabe: eingesetzte Saetze."""
     ortsliste = orte(projekt)
     texte = [_moebel_weg(p.get("video_prompt", "")) for p in prompts]
-    saetze = [satz for anker, muster, satz in MOEBEL_FEST if any(muster.search(t) for t in texte)]
+    # Stehen Tisch und Stühle schon im Ortsplan, ist alles gesagt. Ein "long dark wooden table" wäre dann ein zweiter Tisch.
+    fest = "; ".join([*ortsliste.values(), *(f"{e.get('ding', '')} {e.get('lage', '')}" for e in projekt.get("ortsplan") or [] if isinstance(e, dict))])
+    eigener = re.search(r"\btables?\b", fest, re.I)
+    saetze = [satz.replace("the long dark wooden table", "the table") if eigener else satz for anker, muster, satz in MOEBEL_FEST
+              if any(muster.search(t) for t in texte) and not muster.search(fest)]
     if not saetze:
         for p, t in zip(prompts, texte):
             p["video_prompt"] = t
@@ -991,7 +1009,10 @@ def gegenstaende(projekt: dict) -> list[dict]:
             if projekt.get("beats"):
                 import kurzregie
                 if kurzregie.bewegt(name, projekt):
-                    continue   # wird im Drehbuch genommen oder getauscht, also kein fester Gegenstand
+                    # wird im Drehbuch genommen oder getauscht, also kein fester Gegenstand.
+                    if kurzregie.gehalten(name, projekt) and not g.get("vorschlag"):   # Test Z9: das selbst eingetragene Aussehen bleibt, Platz und „never moves“ nicht
+                        aus.append({"name": name, "aussehen": aussehen, "lage": "", "haltung": "", "bild": str(g.get("bild") or ""), "beweglich": True})
+                    continue
             aus.append({"name": name, "aussehen": aussehen, "lage": planer.eine_zeile(g.get("lage")).strip().rstrip("."),
                         "haltung": planer.eine_zeile(g.get("haltung")).strip().rstrip("."), "bild": str(g.get("bild") or "")})
     return aus
@@ -1044,13 +1065,19 @@ def dinge_satz(prompt: str, liste: list[dict], alle=False) -> str:
             t += "; it " + (lage if verb else "stands " + lage)
         if haltung:
             t += f", {haltung}"
+        if g.get("beweglich"):
+            teile.append(t + "; it exists exactly once in the whole scene")
+            continue
         t += "; it never moves and exists exactly once in the whole scene"
+        # "bar stools" und "tables": eine Mehrzahl gibt es nicht "genau einmal"
+        if re.search(r"(?:[^s'u]s|ches|shes|xes)$", g["name"].strip(), re.I) and not re.search(r"\b(?:canvas|christmas|gas|glass|chaos|atlas)$", g["name"].strip(), re.I):
+            t = re.sub(r"; it stands? ", "; they stand ", t).replace("; it ", "; they ").replace("they never moves and exists exactly once in the whole scene", "they never move")
         teile.append(t)
     return (MARKE_DINGE + " " + "; ".join(teile) + ". ") if teile else ""
 
 
 # v1.30.2: jeder Gegenstand, den die Prompts mit "a single …" beschreiben – nicht mehr nur Statuen/Baeume
-VORSCHLAG = re.compile(r"\b(?:a|the) single ((?:(?!\bsingle\b)[^.;]){3,420}?)(?=\s+(?:stands?|is|are|was|were|sits?|hangs?|lies|leans?|"
+VORSCHLAG = re.compile(r"\b(?:a|the) single ((?:(?!\bsingle\b)[^.;]){3,420}?)(?=\s+(?:stands?|is|are|was|were|sits?|hangs?|lies|leans?|rests?|remains?|stays?|"
                        r"glows?|flickers?|shines?|sparkles?|turns?|rotates?|burns?|"
                        r"at (?:its|the)|on the (?:cobblestones|floor|ground))\b|;|\.\s|$)", re.I)
 LAGE_SATZ = re.compile(r"\s+((?:stands? |hangs? |sits? |lies |leans? )?(?:on the [\w ]{3,30}? )?(?:at|in front of|beside|next to|on|"
@@ -1070,7 +1097,7 @@ ADJ_WEG = {"single", "small", "large", "big", "tall", "old", "new", "decorated",
 def _kopf(besch: str) -> tuple[str, str]:
     """('small decorated fir tree with golden baubles' ) -> (Kopfwort 'tree', Kurzname 'fir tree')."""
     vorn = re.split(r"\s+(?:with|on|in|at|of|from|that|which|whose|under|behind|beside|near|and|is|are|was|were|stands?|"
-                    r"glows?|flickers?|shines?|sits?|hangs?)\b|,", besch, maxsplit=1)[0]
+                    r"glows?|flickers?|shines?|sits?|hangs?|lies|leans?|rests?|remains?|stays?)\b|,", besch, maxsplit=1)[0]
     worte = [w for w in re.findall(r"[A-Za-z][\w'-]*", vorn)]
     if not worte:
         return "", ""
@@ -1139,6 +1166,7 @@ def ortsplan(projekt: dict) -> list[dict]:
     for e in projekt.get("ortsplan") or []:
         if isinstance(e, dict):
             d, l = planer.eine_zeile(e.get("ding")).strip(), planer.eine_zeile(e.get("lage")).strip().rstrip(".")
+            d = re.sub(r"(?i)\bbushe\b", "bush", d)   # Tippfehler aus der Übersetzung
             if d and l and not ist_deutsch(d + " " + l):
                 aus.append({"ding": d if re.match(r"(?i)the\b", d) else "the " + d, "lage": l})
     return aus
@@ -1253,7 +1281,7 @@ def ortsplan_aus_bild(ollama_bild, pfad: str, name: str = "") -> dict:
                            f"Bildmodell eintragen, z. B. qwen3-vl:8b-instruct.")
     try:
         d = ollama_bild.bild_json_chat(ORTSPLAN_REGELN, f"Location: {name}\nList the fixed layout of the image.", [b64],
-                                       {"type": "object", "properties": {"plan": {"type": "array", "items": {
+                                       {"type": "object", "properties": {"plan": {"type": "array", "maxItems": 8, "items": {
                                            "type": "object", "properties": {"ding": {"type": "string"}, "lage": {"type": "string"}},
                                            "required": ["ding", "lage"]}}}, "required": ["plan"]})
     finally:

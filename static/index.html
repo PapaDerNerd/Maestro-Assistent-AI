@@ -63,6 +63,8 @@ a.knopf{text-decoration:none;display:inline-block}
 button.knopf.gross{font-size:16px;padding:12px 26px;background:var(--ok);color:var(--auf-ok);border-color:var(--ok)}
 button.knopf.gross:hover:not(:disabled){background:color-mix(in srgb,var(--ok) 85%,#fff);color:var(--auf-ok)}
 button:disabled{opacity:.45;cursor:not-allowed}
+#planKnopf.fehltnoch{opacity:.45;cursor:not-allowed}
+#planFehlt.warnt{color:var(--text);font-weight:600}
 .bilder{--kachel:170px;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--kachel),1fr));gap:10px;height:420px;min-height:160px;max-height:85vh;overflow-y:auto;overflow-x:hidden;padding:4px;resize:vertical}
 .bild{position:relative;border:1px solid var(--rand);border-radius:8px;padding:6px;font-size:12px;background:var(--feld);min-width:0}
 .bild>div{overflow-wrap:anywhere;line-height:1.3}
@@ -175,6 +177,8 @@ nav .trenner{width:1px;background:var(--rand);margin:10px 8px}
 .seitenspalte{position:sticky;top:12px}
 @media (max-width:1200px){.layout2{grid-template-columns:minmax(0,1fr)}.seitenspalte{position:static}}
 .aktionsleiste{position:sticky;bottom:0;z-index:40;display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px -22px 0;padding:10px 22px;background:var(--leiste);border-top:1px solid var(--rand);box-shadow:0 -8px 20px rgba(0,0,0,.35)}
+#projekt #konzeptOk{display:none}   /* Profi: steht unten in der Leiste */
+.testZiel{animation:testZiel 2s ease-out}@keyframes testZiel{0%,60%{box-shadow:0 0 0 3px var(--akzent)}100%{box-shadow:none}}
 .aktionsleiste .knopf{margin:0}.aktionsleiste label{margin:0;display:inline}
 .aktionsleiste .rechts{margin-left:auto;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .ungespeichert{color:var(--warn);font-size:13px}
@@ -333,6 +337,7 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #regieCheck label{display:flex;align-items:center;gap:10px;margin:9px 0;color:var(--text);cursor:pointer}
 #regieCheck input[type=radio]{width:18px;height:18px;flex-shrink:0;accent-color:var(--akzent)}
 #regieCheck input[type=number]{width:90px}
+.helferErgebnis .befundZeile{padding:9px 0;border-bottom:1px solid var(--rand)}
 #regieCheck .befundZeile{padding:9px 0;border-bottom:1px solid var(--rand);white-space:pre-line}
 #regieCheck .befundZeile:last-child{border:0}
 #regieCheck .befundZeile b{display:block;color:var(--leise)}
@@ -341,7 +346,9 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 #regieInfo{display:block;max-height:310px;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
 #goBox .freigabeOK{display:flex;align-items:center;gap:14px;padding:15px 20px;margin:6px 0;border:2px solid var(--akzent);background:var(--jetzt-bg);border-radius:12px;font-size:17px;font-weight:700;color:var(--text);cursor:pointer}
 #goBox .freigabeOK:has(:checked){background:var(--ok-bg);border-color:var(--ok)}
-#goBox #okHaken{width:28px;height:28px;flex-shrink:0;accent-color:var(--akzent)}
+#goBox .freigabeOK[hidden]{display:none}
+#goBox #laengeBox{border-color:#e4a032;font-size:15px;font-weight:500;max-width:620px;text-align:left}
+#goBox #okHaken,#goBox #laengeHaken{width:28px;height:28px;flex-shrink:0;accent-color:var(--akzent)}
 #kBaukasten .bkKopf,#kBaukasten .bkBar,.bkTabs,.bkWahl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #kBaukasten button{font-family:inherit;font-size:.94rem;background:var(--zweit);color:var(--text);border:1px solid var(--rand2);border-radius:8px;cursor:pointer;padding:9px 13px}
 #kBaukasten button:hover:not(:disabled){border-color:var(--akzent)}
@@ -368,6 +375,12 @@ html.wenig-bewegung *,html.wenig-bewegung *::before,html.wenig-bewegung *::after
 html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #nahtDialog{box-sizing:border-box;width:min(820px,94vw);max-height:92vh;overflow:auto;padding:28px;border:1px solid var(--akzent);border-radius:18px;background:var(--panel);color:var(--text);box-shadow:0 20px 70px #0006}
 #nahtTitel,#nahtInfo{text-align:center}
+#profiSpeichern:not([hidden]){display:flex;gap:10px;align-items:center;justify-content:flex-end;padding:8px 22px 0}
+#profiSpeichern .knopf{margin:0}
+#startbildBox{margin:12px 0;padding:12px 16px;border:1px solid var(--rand);border-radius:12px}
+#startbildBox h3{margin:0 0 6px}
+#startbildErgebnis{margin:12px 0 0}
+#startbildErgebnis img{display:block;max-width:100%;max-height:60vh;border-radius:8px}
 #ketteWahl{margin:12px 0;padding:12px 16px;border:1px solid var(--akzent);border-radius:12px}
 #ketteWahl legend{font-weight:700;padding:0 6px}
 .ketteZeile{display:flex;gap:10px;align-items:flex-start;margin:8px 0}
@@ -390,7 +403,7 @@ html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 #arbeitTitel,#renderTitel,#nahtTitel{margin:14px 0 8px;font-size:1.35rem}
 #arbeitPhase,#renderPhase{font-weight:bold;color:var(--akzent)}
 #arbeitInfo,#arbeitDetail,#renderText{font-size:.94rem;color:var(--leise);line-height:1.5;margin:12px 0 0}
-#arbeitDetail{overflow-wrap:anywhere;max-height:22vh;overflow:auto}
+#arbeitDetail{overflow-wrap:anywhere;white-space:pre-line;max-height:22vh;overflow:auto}
 #arbeitDetail:empty{display:none}
 #arbeitZeit,#renderZeit{font:600 1rem monospace;display:inline-flex;align-items:center;gap:12px}
 #arbeitZeit::before,#renderZeit::before{content:"";width:24px;height:24px;border:3px solid var(--rand);border-top-color:var(--akzent);border-radius:50%;animation:arbeiten 1s linear infinite}
@@ -417,6 +430,11 @@ html:has(#arbeitDialog[open],#renderDialog[open]){overflow:hidden}
 .regieAuswahl>*{margin:0;min-width:0;width:100%}
 .regieAuswahl input{color:#abd2e8}
 body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt],[data-ziel]):is([data-briefing]:not([data-briefing="ollama"]),[data-planvon]:not([data-planvon="ollama"]),[data-sbbild]:not([data-sbbild="ollama"]),[data-neben-akt="claude"],[data-neben-akt="gemini"],[data-neben-akt="chatgpt"],[data-ziel]:not([data-ziel="ollama"])){display:none!important}
+body.lokalEasy .chatHelfer{display:none}
+.chatHelfer{margin:12px 0;padding:8px 12px;border:1px solid var(--rand2);border-radius:10px}
+.chatHelfer>summary{cursor:pointer}
+.helferErgebnis:not(:empty){margin-top:10px;overflow-wrap:anywhere}
+.helferErgebnis td{white-space:normal;vertical-align:top}
 .kulZeile,.kulBar{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:12px 0}
 .kulZeile label,.kulBar select{flex:1 1 155px;min-width:0}
 .kulZeile input{display:block;width:100%;margin-top:5px}
@@ -448,6 +466,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   <button data-seite="einstellungen">Einstellungen</button>
   <button data-seite="hilfe">Hilfe</button>
 </nav>
+<div id="profiSpeichern" hidden><button type="button" class="knopf zweit" id="profiSpeichernKnopf"></button> <span class="hinweis" id="profiSpeichernInfo" role="status" aria-live="polite"></span></div>
 <main>
 
 <dialog id="zuschnittDialog" class="karte" style="max-width:min(92vw,520px)">
@@ -485,9 +504,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <b>📁 Projekt:</b>
     <select id="eingabenListe" style="width:auto;min-width:240px"></select>
     <button class="knopf zweit" style="margin:0" id="oeffnenKnopf">📂 Öffnen</button>
-    <button class="knopf zweit" id="duplizieren">Projekt duplizieren</button>
+    <button class="knopf zweit" style="margin:0" id="duplizieren">Projekt duplizieren</button>
     <button class="knopf zweit" style="margin:0" id="neuKnopf">✚ Neu</button>
+    <button class="knopf zweit" style="margin:0" id="projektWeg">🗑 Löschen</button>
+    <button class="knopf zweit" style="margin:0" id="korbKnopf" hidden aria-expanded="false" aria-controls="korbListe"></button>
     <span class="hinweis">Speichern geht jederzeit unten in der Leiste (oder Strg+S).</span>
+    <div id="korbInfo" role="status" aria-live="polite" style="flex-basis:100%" hidden></div>
+    <div id="korbListe" style="flex-basis:100%" hidden></div>
   </div>
   <div class="layout2">
   <div class="hauptspalte">
@@ -496,6 +519,20 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <div class="arten">
       <label class="art"><span class="artkopf"><input type="radio" name="art" value="musikvideo" checked> 🎵 <b>Musikvideo</b></span><span class="hinweis">Bilder passend zu deinem Song, Schnitt im Takt</span></label>
       <label class="art"><span class="artkopf"><input type="radio" name="art" value="kurzfilm"> 🎬 <b>Kurzfilm</b></span><span class="hinweis">Eigene Story in Szenen, mit Ton und Geräuschen</span></label>
+    </div>
+    <div id="feldVideoart" class="nur-musik">
+      <label>Was soll im Video passieren?</label>
+      <select id="videoart"><option value="geschichte">Geschichte aus dem Songtext</option><option value="buehne">Bühnenauftritt vor Gästen</option></select>
+      <div id="buehneFelder" hidden>
+        <p class="hinweis">Die Figur performt den ganzen Song auf der Bühne. Der Songtext bestimmt nur Lippenbewegung und Stimmung. Den Ablauf plant der Assistent selbst nach Songabschnitten. Am besten passt ein Ortsbild, das die Bühne von vorn zeigt.</p>
+        <div class="zeile">
+          <div><label>Instrument</label><select id="buehne_instrument"><option value="">keins, nur Gesang</option><option value="geige">Geige (in Instrumentalteilen)</option><option value="saxofon">Saxofon (in Instrumentalteilen)</option><option value="gitarre">Akustikgitarre (durchgehend)</option><option value="egitarre">E-Gitarre (durchgehend)</option><option value="banjo">Banjo (durchgehend)</option><option value="akkordeon">Akkordeon (durchgehend)</option></select></div>
+          <div><label>Gäste</label><select id="buehne_gaeste"><option value="unscharf">vor der Bühne, unscharf</option><option value="keine">keine Gäste</option></select></div>
+        </div>
+        <label>Besonderes auf der Bühne (optional)</label>
+        <input id="buehne_details" maxlength="200" placeholder="z. B. leichter Nebel, roter Vorhang im Hintergrund">
+        <p class="hinweis" id="buehneMikro"></p>
+      </div>
     </div>
     <div class="zeile" id="projektBasis">
       <div id="feldName"><label>Projektname</label><input id="name" placeholder="z. B. Heut ist mir alles egal"></div>
@@ -511,7 +548,9 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <div class="nur-musik" id="feldSong"><label>Song (aus deinem Medienordner)</label><div style="display:flex;gap:8px;align-items:center"><select id="song" style="flex:1"></select><button class="knopf zweit" style="margin:0;white-space:nowrap" id="songImport" title="Song in den Medienordner (Unterordner „Import“) kopieren">📥 Song importieren</button></div></div>
       <div class="nur-film" id="feldDauer"><label>Länge des Films (Sekunden, 5 bis 300)</label>
         <div style="display:flex;gap:6px"><input id="dauer" type="number" min="5" max="300" step="1" value="30">
-        <select id="dauerVorlage" style="width:auto"><option value="">Vorlage</option><option>15</option><option>30</option><option>60</option><option>90</option><option>120</option><option>180</option></select></div></div>
+        <select id="dauerVorlage" style="width:auto"><option value="">Vorlage</option><option>15</option><option>30</option><option>60</option><option>90</option><option>120</option><option>180</option></select></div>
+        <label for="cliplaenge">🎬 Clip-Länge</label>
+        <select id="cliplaenge"><option value="auto">Passend zum Dialog (Filmlänge wird angeglichen)</option><option value="lang">Möglichst lange Clips (ruhigere Bilder, mehr Grafikspeicher)</option><option value="maestro">Maestro entscheidet, Filmlänge bleibt fest</option></select></div>
 
     </div>
     <div class="nur-musik">
@@ -526,6 +565,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
         <div><label>Suno-Style / Genre (optional; wird auch aus „Style: …“ im Text erkannt)</label><input id="style" placeholder="z. B. german schlager, 80s synth pop, male vocals, melancholic"></div>
         <div><label>Gesangsspur aus Suno-Stems (optional, verbessert das Timing)</label><select id="gesang"></select></div>
       </div>
+      <details id="helfer_song" class="chatHelfer"></details>
       <details class="karte" style="margin-top:12px" id="abschnittKlapp">
         <summary><h2>🎵 Song-Abschnitte (optional)</h2><span class="hinweis" id="abschnittKurz"></span></summary>
         <p class="hinweis">Nur bestimmte Teile des Songs verfilmen, z. B. nur den Refrain. Maestro erkennt die Abschnitte; der Assistent schneidet die gewählten aus dem Song (mit kurzer Blende an den Nahtstellen) und Maestro rendert nur diese – Bild und Ton passen zusammen. Nichts gewählt = ganzer Song.</p>
@@ -548,11 +588,13 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
         <select id="vorlage" style="width:auto"><option value="">📋 Vorlage einfügen …</option>
           <option value="dialog">Zwei Figuren im Gespräch</option><option value="action">Action / Verfolgung (ohne Dialog)</option>
           <option value="werbung">Werbespot mit Slogan</option></select>
+        <button type="button" class="knopf zweit" style="margin:0" id="zufallKnopf"></button>
         <button class="knopf zweit" style="margin:0" id="umschreibKnopf">✨ Text ins Drehbuch-Format umschreiben</button>
         <label style="display:inline;margin:0"><input type="checkbox" id="erfinden"> KI darf Dialoge vorschlagen</label>
         <button class="knopf zweit" style="margin:0;display:none" id="rueckKnopf">↶ Rückgängig</button>
       </div>
       <p class="hinweis" id="umschreibInfo" role="status" aria-live="polite"></p>
+      <details id="helfer_drehbuch" class="chatHelfer"></details>
       <section id="beatPanel">
         <div id="beatEinfach" hidden>
           <h3 id="beatEinfachTitel"></h3>
@@ -617,6 +659,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   <div class="karte" id="kKulisse">
     <h2 id="kulTitel"></h2><p class="hinweis" id="kulText"></p>
     <div class="kulBar"><select id="kulBildwahl"></select><button class="knopf zweit klein" id="kulBildBtn"></button><button class="knopf zweit klein" id="kulTextBtn"></button></div>
+    <details id="helfer_ort" class="chatHelfer"></details>
     <div class="kulBar"><select id="kulProjekt"></select><button class="knopf zweit klein" id="kulKopie"></button></div>
     <div id="kulWarn" style="color:var(--warn)"></div>
     <div id="kulortsplan"></div><button id="neuortsplan" class="knopf zweit klein"></button>
@@ -636,6 +679,8 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <p id="lookWarn" style="color:#ffcb60" role="status"></p>
     <button id="lookOnly" hidden class="knopf">Nur Bild-Look ändern</button>
     <input type="hidden" id="stil" value="">
+    <label for="licht">💡 Disco- und Neonlichter</label>
+    <select id="licht"><option value="auto">Automatisch: nur wenn sie zu Ort oder Briefing passen</option><option value="aus">Nie: nur Licht, das zum Ort passt</option><option value="an">Erlaubt</option></select>
     </div><!-- /feldStil -->
     <div class="zeile">
       <div><label>Modell (leer = Maestro-Standard)</label><select id="modell"><option value="">Maestro-Standard</option></select></div>
@@ -738,6 +783,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <h2>Regie-Konzept</h2>
     <p class="w-gelb" role="status">Konzept noch nicht übernommen</p>
     <p class="hinweis">Das ist der Plan für das ganze Video. Ändere, was dir nicht gefällt. Erst danach schreibt die KI die einzelnen Shot-Prompts.</p>
+    <div id="konzeptSchwach" class="w-gelb" role="alert" hidden></div>
     <div id="konzeptKurz" hidden></div>
     <button type="button" id="konzeptDetails" class="knopf zweit" hidden></button>
     <div id="konzeptAlles">
@@ -775,10 +821,11 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <span class="ungespeichert" id="ungespeichert"></span>
     <span class="hinweis" id="speicherInfo" role="status" aria-live="polite"></span>
     <div class="rechts">
-      <span class="hinweis">Es wird noch nichts gerendert.</span>
+      <span class="hinweis" id="planFehlt">Es wird noch nichts gerendert.</span>
       <span id="kPlaner" class="planer-wahl"><label class="hinweis" for="planerWahl">Planen mit</label>
       <select id="planerWahl" style="width:auto"><option value="ollama">Ollama (lokal, automatisch)</option><option value="claude">Claude (claude.ai, kostenlos per Kopieren)</option><option value="chatgpt">ChatGPT</option><option value="gemini">Gemini (gemini.google.com, kostenlos per Kopieren)</option></select><small class="hinweis" id="planerAuto"></small></span>
       <button class="knopf" id="planKnopf">Plan erstellen lassen →</button>
+      <button class="knopf" id="leisteWeiter" hidden></button>
     </div>
   </div>
 </section>
@@ -800,6 +847,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <button class="knopf zweit" style="margin:0" id="alleKorrKnopf" title="Alle automatisch behebbaren Stellen in allen Clips korrigieren; sehr volle Clips kürzt Ollama">🔧 Alle Clips automatisch korrigieren</button>
       <span class="hinweis" id="alleKorrInfo" role="status" aria-live="polite">Ändert nur den Text in den Feldern – erst „Änderungen prüfen lassen“ übernimmt ihn.</span>
     </div>
+    <details id="helfer_gegenlesen" class="chatHelfer" hidden></details>
     <p id="pruefStatus" class="w-gelb" role="status"></p>
     <table id="clipTab"></table>
     <label style="display:flex;gap:6px;align-items:center;margin:8px 0 0"><input type="checkbox" id="frRefiner" style="width:auto"> ✨ Self Refiner für dieses Video (nur H3 Fused, ca. 50 % mehr Renderzeit – nach einem Benchmark gilt dein gemessener Wert) – nach dem Umschalten „Änderungen prüfen lassen“</label>
@@ -886,7 +934,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   </div>
   <div class="aktionsleiste">
     <span id="pruefInfo" role="status"></span>
-    <button class="knopf" id="zurFreigabe" disabled>Weiter zur Freigabe →</button>
+    <div class="rechts"><button class="knopf" id="zurFreigabe" disabled>Weiter zur Freigabe →</button></div>
   </div>
 </section>
 <!-- FREIGABE -->
@@ -898,6 +946,18 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <div id="planInfo" style="display:none">
       <div id="stimmeFreigabe" role="status" hidden></div>
     <div id="freigabeKurz" class="kurzfassung" role="region" aria-label="Zusammenfassung"></div>
+      <div id="startbildBox" hidden>
+        <h3 id="startbildTitel"></h3>
+        <p class="hinweis" id="startbildText"></p>
+        <label style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="startbildGaeste" style="width:auto"> <span id="startbildGaesteText"></span></label>
+        <button type="button" class="knopf zweit" id="startbildKnopf"></button>
+        <div id="startbildPlan" hidden>
+          <details><summary id="startbildPromptTitel"></summary><p id="startbildPrompt"></p><table id="startbildTab"></table></details>
+          <button type="button" class="knopf" id="startbildOk"></button>
+        </div>
+        <p class="fehler" id="startbildFehler" role="alert"></p>
+        <figure id="startbildErgebnis" hidden><img id="startbildBild" alt=""><figcaption class="hinweis" id="startbildHinweis"></figcaption></figure>
+      </div>
       <fieldset id="ketteWahl" hidden></fieldset>
       <p>VRAM-Risiko: <span class="ampel" id="ampel"></span> <span class="hinweis" id="ampelText"></span></p>
       <p>Renderzeit: <b id="renderzeit"></b></p>
@@ -912,6 +972,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <div class="rechts" id="goBox">
       <p class="lookHinweis" role="status" hidden></p>
       <label class="freigabeOK"><input type="checkbox" id="okHaken"> Ich habe alles geprüft. OK, so rendern.</label>
+      <label class="freigabeOK" id="laengeBox" hidden><input type="checkbox" id="laengeHaken"> <span id="laengeText"></span></label>
       <button class="knopf gross" id="renderKnopf" disabled>▶ Rendern starten</button>
       <div class="hinweis" id="renderInfo" role="status" aria-live="polite" style="flex-basis:100%;text-align:right"></div>
     </div>
@@ -1028,14 +1089,28 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
   </div>
   <div class="karte" id="anfangKarte" style="display:none">
     <h2>🔍 Clip-Anfänge</h2>
-    <p class="hinweis">Manche Clips beginnen mit dem leeren Ortsfoto oder einem grauen Hintergrund, bevor die Szene einsetzt. Der Assistent prüft die ersten Sekunden jedes Clips. Beim Schneiden kann er den kaputten Anfang mit dem ersten guten Bild überdecken – Länge und Lippensync bleiben gleich. Besser ist ein Nachdreh.</p>
+    <p class="hinweis">Manche Clips beginnen mit dem leeren Ortsfoto oder einem grauen Hintergrund, bevor die Szene einsetzt. Der Assistent prüft die ersten Sekunden jedes Clips. Beim Schneiden füllt er den falschen Anfang mit Bewegung aus der richtigen Einstellung. Länge und Lippensync bleiben gleich.</p>
     <div id="anfangListe" class="hinweis"></div>
-    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="anfangReparieren" checked style="width:auto"> Beim Schneiden reparieren (erstes gutes Bild halten)</label>
+    <label style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="anfangReparieren" checked style="width:auto"> Beim Schneiden reparieren</label>
     <button class="knopf zweit" id="anfangKnopf">Anfänge prüfen</button>
   </div>
   <div class="karte" id="reiheKarte" style="display:none">
     <h2>🎬🎬 Mehrere Clips neu drehen</h2>
     <p class="hinweis">Für dasselbe Problem in vielen Clips (z. B. Gäste mit dem Outfit der Hauptfigur): Clips anhaken, einmal bestätigen – der Assistent dreht sie nacheinander neu. Jeder Clip nimmt seinen eigenen Prompt; Steckbriefe, Ort und Nebenfiguren werden frisch eingesetzt. Danach auf Wunsch alle neuen Fassungen übernehmen und das Video neu schneiden.</p>
+    <div id="buehneAbgleich" hidden>
+      <button class="knopf zweit" id="abgleichKnopf">🎻 Singen und Spielen mit dem Song abgleichen</button>
+      <p class="hinweis">Der Assistent hört heraus, wann wirklich gesungen wird, und findet die Clips, in denen es nicht passt. Er schreibt dafür neue Prompts und hakt die Clips an. Gerendert wird erst nach deinem OK.</p>
+      <p class="hinweis" id="abgleichInfo" role="status" aria-live="polite"></p>
+    </div>
+    <details id="dingBox"><summary>🏺 Ein Gegenstand sieht falsch oder jedes Mal anders aus</summary>
+      <p class="hinweis">Beschreibe einmal, wie er aussehen soll, mit Form und Material. Der Assistent schreibt neue Prompts für alle Clips, in denen er vorkommt. Du hakst danach nur die Clips an, die falsch aussehen.</p>
+      <div class="zeile">
+        <div><label for="dingName">Gegenstand (englisch, wie im Prompt)</label><input id="dingName" list="dingListe" placeholder="drinking horn"><datalist id="dingListe"></datalist></div>
+        <div><label for="dingLook">So soll er aussehen (deutsch oder englisch)</label><input id="dingLook" placeholder="gebogenes Ochsenhorn mit Silberrand"></div>
+      </div>
+      <button class="knopf zweit" id="dingKnopf">Neue Prompts vorbereiten</button>
+      <p class="hinweis" id="dingInfo" role="status" aria-live="polite"></p>
+    </details>
     <div id="reiheClips" class="clipwahl"></div>
     <div class="zeile">
       <div><label>Was stimmt nicht?</label><select id="reiheKategorie"></select></div>
@@ -1114,6 +1189,11 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="exBild" checked style="width:auto"> Vorschaubild (JPG)</label>
       <label style="margin:0;display:flex;gap:6px;align-items:center">aus Sekunde <input type="number" id="exSek" min="0" step="0.5" placeholder="auto" style="width:80px"></label>
       <button class="knopf" id="exStart">📤 Exportieren</button>
+    </div>
+    <div id="exVorschau" hidden style="display:none;gap:14px;flex-wrap:wrap;align-items:flex-start;margin:10px 0">
+      <video id="exVideo" controls preload="metadata" style="width:min(520px,100%);max-height:320px;background:#000;border-radius:8px"></video>
+      <div style="flex:1;min-width:220px"><b id="exVideoName" style="overflow-wrap:anywhere"></b><p class="hinweis" id="exVideoInfo" role="status"></p>
+        <button class="knopf zweit klein" style="margin:0" id="exStelle"></button></div>
     </div>
     <div class="fluss" id="exFluss"></div>
     <p class="hinweis" id="exHinweis"></p>
@@ -1293,8 +1373,8 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <label><input type="checkbox" id="c_whisper_aktiv" style="width:auto"> Liedtext-Timing mit Whisper verwenden</label>
     <div class="zeile3">
       <div><label>Whisper-Modell</label><select id="c_whisper_modell">
-        <option value="small">small (schnell, ungenauer)</option><option value="medium">medium (empfohlen)</option>
-        <option value="large-v3-turbo">large-v3-turbo (genau, braucht GPU)</option><option value="large-v3">large-v3 (sehr genau, langsam)</option></select></div>
+        <option value="small">small (schnell, ungenauer)</option><option value="medium">medium (versteht bei lauter Musik zu wenig)</option>
+        <option value="large-v3-turbo">large-v3-turbo (empfohlen, genau und schnell, braucht GPU)</option><option value="large-v3">large-v3 (sehr genau, langsam)</option></select></div>
       <div><label>Rechnen auf</label><select id="c_whisper_geraet"><option value="auto">automatisch (GPU, sonst CPU)</option><option value="cuda">Grafikkarte</option><option value="cpu">Prozessor</option></select></div>
       <div><label>Sprache des Gesangs</label><select id="c_whisper_sprache"><option value="auto">automatisch erkennen</option><option value="de">Deutsch</option><option value="en">Englisch</option></select></div>
     </div>
@@ -1314,7 +1394,7 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
     <p class="hinweis">Wirkt sofort als Vorschau; mit „Einstellungen speichern“ bleibt es dauerhaft.</p>
     <h3>Ablauf</h3>
     <label><input type="checkbox" id="c_externe_chats" style="width:auto"> Externe KI-Chats anbieten</label>
-    <p class="hinweis">Im Easy-Modus stehen externe Chats bei einem Ollama-Ausfall als Alternative bereit. Im Profi-Modus sind alle Anbieter verfügbar.</p>
+    <p class="hinweis">Blendet im Easy-Modus Claude, Gemini und ChatGPT ein: Song anhören, Drehbuch prüfen, Ortsbild lesen, Briefing, Regie und Plan gegenlesen. Der Auftrag wird nur kopiert, verschickt wird nichts von selbst. Bei einem Ollama-Ausfall und im Profi-Modus sind die Chats immer da.</p>
     <label><input type="checkbox" id="c_konzept_pruefen" style="width:auto"> Regie-Konzept vor den Prompts zum Prüfen anzeigen</label>
   </div>
   <div class="karte">
@@ -1503,6 +1583,9 @@ body.lokalEasy :is([data-briefing],[data-planvon],[data-sbbild],[data-neben-akt]
 <script src="/static/sprache.js"></script>
 <script src="/static/lernzeit.js"></script>
 <script src="/static/kette.js"></script>
+<script src="/static/startbild.js"></script>
+<script src="/static/zufall.js"></script>
+<script src="/static/helfer.js"></script>
 <script src="/static/stimmen.js"></script>
 <script src="/static/datenordner.js"></script>
 <script src="/static/arbeit.js"></script>
@@ -1682,7 +1765,7 @@ $('datenHolen').onclick = () => datenordner.holen();
 async function configLaden(){
   datenordner.zeigen();
   const c = await api('/api/config');
-  $('version').textContent = 'v' + c.version;
+  $('version').textContent = 'v' + c.version + (/^Test/.test((window.VERSIONEN || [{}])[0].datum || '') ? ' · ' + window.VERSIONEN[0].datum : '');
   SPRACHE = c.sprache_aktiv || 'de';
   if (window.SPR) SPR.setzen(SPRACHE);   // v1.21: Oberflächensprache; wechselt sie, lädt die Seite einmal neu
   if ($('c_sprache')) $('c_sprache').options[0].textContent = 'automatisch (Windows-Sprache: ' + (c.sprache_system === 'en' ? 'English' : 'Deutsch') + ')';
@@ -1745,21 +1828,31 @@ function modelleFuellen(defaults){
     if (typeof o.model_type === 'string') gefunden.add(o.model_type + (o.name ? '|' + o.name : ''));
     Object.values(o).forEach(suche); };
   suche(defaults);
+  modelleFuellen.da = gefunden.size > 0;
   const sel = $('modell'); const alt = sel.value;
+  if (!gefunden.size) return;
   sel.innerHTML = '<option value="">Maestro-Standard</option>' + [...gefunden].map(x => { const [id, n] = x.split('|'); return `<option value="${esc(id)}">${esc(n || id)}</option>`; }).join('');
-  sel.value = alt;
+  wertBehalten('modell', alt);
 }
 
 // --- Auflösungen mit VRAM-Ampel
 const PUNKT = {gruen:'🟢', gelb:'🟡', rot:'🔴'};
 let AUFL = [];
+// Ein gespeicherter Wert, den die Liste gerade nicht kennt, bleibt erhalten statt still zu verschwinden.
+function wertBehalten(id, wert){
+  const el = $(id); if (!wert) { el.value = ''; return; }
+  if (![...el.options].some(o => o.value === wert)) el.add(new Option(wert, wert));
+  el.value = wert;
+}
 async function aufloesungenLaden(){
-  const alt = $('aufloesung').value;
+  const alt = $('aufloesung').value, bereit = $('aufloesung').options.length > 0;
+  const stufe = AUFL.find(a => a.wert === alt)?.stufe;
   AUFL = await api(`/api/aufloesungen?format=${encodeURIComponent($('format').value)}&modell=${encodeURIComponent($('modell').value)}`);
   $('aufloesung').innerHTML = '<option value="">Automatisch (Maestro entscheidet)</option>' +
     AUFL.map(a => `<option value="${a.wert}">${PUNKT[a.ampel]} ${a.wert} · ${a.stufe}</option>`).join('');
   const empfohlen = AUFL.filter(a => a.ampel === 'gruen').pop();
-  $('aufloesung').value = AUFL.some(a => a.wert === alt) ? alt : (empfohlen ? empfohlen.wert : '');
+  const gleich = AUFL.find(a => a.wert === alt) || AUFL.find(a => a.stufe === stufe);   // Formatwechsel: gleiche Stufe behalten
+  $('aufloesung').value = bereit && !alt ? '' : (gleich || empfohlen)?.wert || '';
   aufAmpelZeigen();
 }
 function aufAmpelZeigen(){
@@ -1771,6 +1864,8 @@ function aufAmpelZeigen(){
     $('aufloesung').value = b.dataset.aufl; $('aufloesung').dispatchEvent(new Event('change', {bubbles:true})); });
   $('aufAmpel').className = 'ampel ' + (a ? a.ampel : 'gelb');
   $('aufAmpel').textContent = a ? ({gruen:'grün'})[a.ampel] || a.ampel : 'auto';
+  const eigene = !a && $('aufloesung').value;   // Test Z6: gespeicherte Größe, die hier nicht zur Auswahl steht
+  if (eigene) { $('aufAmpel').textContent = '?'; $('aufText').textContent = uiText(eigene + ' steht für dieses Format nicht zur Auswahl. Maestro bekommt den Wert trotzdem. Im Zweifel oben eine Größe wählen.', eigene + ' is not offered for this format. Maestro still gets this value. If in doubt, choose a size above.'); return; }
   $('aufText').textContent = a ? a.text : 'Maestro wählt selbst (meist 1280x704). Für 8 GB besser eine grüne Auflösung wählen.';
 }
 $('format').onchange = aufloesungenLaden;
@@ -1805,7 +1900,9 @@ async function dateienLaden(liste){
   const d = liste?.bilder ? liste : await api('/api/dateien');
   const ohneStimmen = d.audio.filter(p => !istStimme(p, d.ordner));
   $('gesang').innerHTML = '<option value="">– keine, ganzen Song verwenden –</option>' + ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('');
-  $('song').innerHTML = ohneStimmen.length ? ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('') : '<option value="">(keine Audiodateien gefunden)</option>';
+  const songVorher = $('song').value;
+  $('song').innerHTML = ohneStimmen.length ? `<option value="">${uiText('– bitte Song wählen –','– select a song –')}</option>` + ohneStimmen.map(p => `<option value="${esc(p)}">${esc(p.replace(d.ordner,''))}</option>`).join('') : '<option value="">(keine Audiodateien gefunden)</option>';
+  if ([...$('song').options].some(o => o.value === songVorher)) $('song').value = songVorher;   // nie still auf den ersten Song springen
   AUDIOS = d.audio; MEDIEN_ORDNER = d.ordner;
   BILDER = d.bilder; BILD_GRUPPE = d.gruppen || {}; bilderZeigen(); wsBilderListe();
 }
@@ -2285,7 +2382,7 @@ $('abschnittKnopf').onclick = async () => {
 $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); abschnitteZeigen(); $('abschnittInfo').textContent = ''; });
 
 // --- Projekt speichern / öffnen
-const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner',
+const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner','licht','cliplaenge','videoart','buehne_instrument','buehne_gaeste','buehne_details',
   'tk_vorspann','tk_vorspann_unter','tk_abspann','tk_abspann_unter','tk_stil','tk_hintergrund','tk_textfarbe','tk_dauer'];
 // Der Entwurf gehört zum Formular, auch wenn noch kein Maestro-Projekt existiert.
 const kulFelder = {ortsplan:['ding','lage'], gegenstaende:['name','aussehen','lage','haltung']};
@@ -2359,12 +2456,13 @@ function kulQuellen(){
   liste.replaceChildren(...Array.from($('eingabenListe').options,o=>new Option(o.text,o.value)));
   if(alt)liste.value=alt;
 }
-async function kulAktion(aktion){
+async function kulAktion(aktion,antwort){
   const info=$('kulInfo'), vorher=kulDaten(), bild=$('kulBildwahl').value;
   info.textContent='';
   try{
     let r;
-    if(aktion==='copy'){
+    if(aktion==='chat') r=antwort;
+    else if(aktion==='copy'){
       const name=$('kulProjekt').value;
       if(!name)throw Error(uiText('Bitte ein Projekt auswählen.','Select a project.'));
       const quelle=await api('/api/eingaben_laden',{name});
@@ -2388,7 +2486,7 @@ async function kulAktion(aktion){
         }
       }
       if(!neu)throw Error(uiText('Keine neuen festen Elemente gefunden.','No new fixed elements found.'));
-      if(!kulBild)kulBild=aktion==='image'?bild:r.ortsplan_bild||'';
+      if(!kulBild)kulBild=['image','chat'].includes(aktion)?bild:r.ortsplan_bild||'';
     }
     kulQuellen();projGeaendert();kulDeutsch();
     info.textContent=uiText('Bitte die Einträge prüfen.','Please review the entries.');
@@ -2429,9 +2527,17 @@ async function formularSetzen(d){
   if (art) { art.checked = true; artUmschalten(); }
   FELDER.forEach(f => { const el = $(f); if (!el || d[f] === undefined || d[f] === null) return;
     if (el.type === 'checkbox') el.checked = !!d[f]; else el.value = d[f]; });
+  if (d.modell !== undefined) wertBehalten('modell', d.modell);   // Modelle stehen erst nach dem Verbinden in der Liste
+  if (!d.licht) $('licht').value = 'auto';
+  if (!d.cliplaenge) $('cliplaenge').value = 'auto';
+  if (!d.videoart) $('videoart').value = 'geschichte';   // ältere Projekte
+  if (!d.buehne_gaeste) $('buehne_gaeste').value = 'unscharf';
+  if (d.buehne_instrument === undefined) $('buehne_instrument').value = '';
+  if (d.buehne_details === undefined) $('buehne_details').value = '';
+  artUmschalten();
   beatLaden(d);
   await aufloesungenLaden();
-  if (d.aufloesung) $('aufloesung').value = d.aufloesung;
+  if (d.aufloesung !== undefined && d.aufloesung !== null) { wertBehalten('aufloesung', d.aufloesung); aufAmpelZeigen(); }
   GEWAEHLT = {}; Object.entries(d.besetzung || {}).forEach(([p, g]) => GEWAEHLT[p] = {...g});
   kulLaden(d);
   ABSCHNITTE = d.abschnitte || []; AUSWAHL = new Set(d.auswahl || []); abschnitteZeigen();
@@ -2439,12 +2545,14 @@ async function formularSetzen(d){
   bilderZeigen(); szenenInfo(); if (typeof sunoInfo === 'function') sunoInfo();
   if (d.stil === undefined) $('stil').value = ''; stilZeigen(); lookInfo();
   bau.laden(d.baukasten);
+  planSperre();   // Test Z8: sonst steht dort noch „mindestens ein Bild“
   return fehlen;
 }
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','licht','cliplaenge','videoart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  if (d.dauer) d.dauer = Math.min(300, Math.max(5, Math.round(p.dauer_wunsch || d.dauer)));   // berechnete Länge wie 94,79 s sperrt sonst den Plan-Knopf
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
   if (p.song_original) d.song = p.song_original; if (p.gesang_original) d.gesang = p.gesang_original;
@@ -2485,9 +2593,14 @@ $('oeffnenKnopf').onclick = async () => {
     if(!d.kulisse_leer && !d.kulisse_fest && r.projekt && (r.projekt.ortsplan?.length||r.projekt.gegenstaende?.length))
       Object.assign(d,{ortsplan:r.projekt.ortsplan,gegenstaende:r.projekt.gegenstaende,ortsplan_bild:r.projekt.ortsplan_bild});
     d.beatProps=r.projekt?.requisit_namen||d.beatProps||{};
+    // Test Z6: Projekte aus der Zeit vor diesen Einstellungen planen weiter wie damals
+    const frueher = d.licht === undefined || (d.art === 'kurzfilm' && d.cliplaenge === undefined);
+    if (d.licht === undefined) d.licht = 'an';
+    if (d.cliplaenge === undefined) d.cliplaenge = 'maestro';
     const fehlen = await formularSetzen(d);
     $('speicherInfo').textContent = `📂 „${n}“ geöffnet` + (d.gespeichert ? ` (Stand ${d.gespeichert})` : ' (aus dem letzten Plan übernommen)') +
-      (fehlen.length ? ` ⚠️ ${fehlen.length} Bild(er) nicht mehr im Medienordner: ` + fehlen.map(name).join(', ') : '');
+      (fehlen.length ? ` ⚠️ ${fehlen.length} Bild(er) nicht mehr im Medienordner: ` + fehlen.map(name).join(', ') : '') +
+      (frueher ? uiText(' · Älteres Projekt: Lichter und Clip-Länge bleiben wie früher. Ändern kannst du das unter „Stil“ und „Clip-Länge“.',' · Older project: lights and clip length stay as before. You can change them under “Style” and “Clip length”.') : '');
     {   // In beiden Modi den zugehörigen Plan öffnen
       await projekteLaden().catch(() => {});
       if ([...$('projektListe').options].some(o => o.value === n)) { $('projektListe').value = n; await $('ladenKnopf').onclick(); }
@@ -2498,10 +2611,60 @@ $('oeffnenKnopf').onclick = async () => {
 };
 $('neuKnopf').onclick = async () => {
   if (!confirm('Formular leeren und ein neues Projekt beginnen? (Gespeicherte Projekte bleiben erhalten.)')) return;
+  await formularLeeren();
+};
+async function formularLeeren(){
   await formularSetzen({art: projektArt(), song:'', dauer:30, name:'', briefing:'', stil:'', liedtext:'', style:'', gesang:'', szenen:'', erfinden:false,
     tk_vorspann:'', tk_vorspann_unter:'', tk_abspann:'', tk_abspann_unter:'', tk_stil:'classic', tk_hintergrund:'#000000', tk_textfarbe:'#ffffff', tk_dauer:3, besetzung:{}, selfRefiner: !!window.SR_STANDARD});
   $('eingabenListe').value = ''; $('speicherInfo').textContent = 'Neues Projekt.';
+}
+// 2.4.0: Projekt löschen. Es wandert in den Papierkorb und lässt sich zurückholen.
+const ordnerName = s => (s || '').replace(/[^A-Za-z0-9_-]+/g,'_').replace(/^_+|_+$/g,'').slice(0,60);
+function korbMeldung(text, id){
+  const box = $('korbInfo'); box.replaceChildren(document.createTextNode(text + ' ')); box.hidden = !text;
+  if (id) { const b = document.createElement('button'); b.className = 'knopf zweit klein'; b.textContent = uiText('↩ Rückgängig','↩ Undo'); b.onclick = () => korbHolen(id); box.append(b); }
+}
+async function korbLaden(){
+  const l = await api('/api/papierkorb').catch(() => []), k = $('korbKnopf'), box = $('korbListe');
+  k.hidden = !l.length; k.textContent = uiText('Papierkorb','Trash') + ' (' + l.length + ')';
+  if (!l.length) { box.hidden = true; k.setAttribute('aria-expanded','false'); }
+  box.replaceChildren(...l.map(e => {
+    const z = document.createElement('div'); z.style.cssText = 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0';
+    const n = document.createElement('span'); n.textContent = e.name + ' · ' + uiText('gelöscht ','deleted ') + new Date(e.zeit * 1000).toLocaleString(SPR.aktiv === 'en' ? 'en-GB' : 'de-DE', {dateStyle:'short', timeStyle:'short'});
+    const b = document.createElement('button'); b.className = 'knopf zweit klein'; b.textContent = uiText('↩ Zurückholen','↩ Restore'); b.onclick = () => korbHolen(e.id);
+    z.append(n, b); return z; }));
+  if (l.length) { const b = document.createElement('button'); b.className = 'knopf zweit klein'; b.textContent = uiText('Papierkorb endgültig leeren','Empty trash permanently'); b.onclick = korbLeeren; box.append(b); }
+}
+async function korbHolen(id){
+  try { const r = await api('/api/projekt_zurueckholen', {id}); await eingabenListe(r.name); await projekteLaden(); kulQuellen();
+    korbMeldung(uiText('„' + r.name + '“ ist wieder da. Zum Weiterarbeiten auf „Öffnen“ klicken.','“' + r.name + '” is back. Click “Open” to continue.')); }
+  catch(e) { korbMeldung('❌ ' + e.message); }
+  korbLaden();
+}
+async function korbLeeren(){
+  const n = $('korbListe').children.length - 1;
+  if (!confirm(uiText('Papierkorb mit ' + n + (n === 1 ? ' Projekt' : ' Projekten') + ' endgültig leeren? Das lässt sich nicht rückgängig machen.','Permanently empty the trash with ' + n + (n === 1 ? ' project' : ' projects') + '? This cannot be undone.'))) return;
+  try { await api('/api/papierkorb_leeren', {bestaetigt:true}); korbMeldung(uiText('Der Papierkorb ist leer.','The trash is empty.')); } catch(e) { korbMeldung('❌ ' + e.message); }
+  korbLaden();
+}
+$('korbKnopf').onclick = () => { const box = $('korbListe'); box.hidden = !box.hidden; $('korbKnopf').setAttribute('aria-expanded', String(!box.hidden)); };
+$('projektWeg').onclick = async () => {
+  const n = $('eingabenListe').value;
+  if (!n) return korbMeldung(uiText('Bitte zuerst ein Projekt in der Liste wählen.','Please choose a project in the list first.'));
+  const offen = ordnerName($('name').value) === n;
+  if (!confirm(uiText('Projekt „' + n + '“ wirklich löschen?\n\nEs kommt in den Papierkorb und lässt sich zurückholen. Fertige Videos, Bilder und Songs bleiben erhalten.' + (offen ? '\n\nDas Projekt ist gerade geöffnet. Das Formular wird geleert, nicht gespeicherte Änderungen gehen verloren.' : ''),
+    'Really delete the project “' + n + '”?\n\nIt moves to the trash and can be restored. Finished videos, images and songs are kept.' + (offen ? '\n\nThis project is open. The form will be cleared and unsaved changes are lost.' : '')))) return;
+  $('projektWeg').disabled = true;
+  try {
+    const r = await api('/api/projekt_loeschen', {name:n, bestaetigt:true});
+    if (offen || r.offen) await formularLeeren();
+    await eingabenListe(offen || r.offen ? '' : ordnerName($('name').value)); await projekteLaden(); kulQuellen(); if (r.offen) await standHolen();
+    $('speicherInfo').textContent = '';
+    korbMeldung(uiText('„' + n + '“ liegt jetzt im Papierkorb.','“' + n + '” is now in the trash.'), r.id);
+  } catch(e) { korbMeldung('❌ ' + e.message); }
+  $('projektWeg').disabled = false; korbLaden();
 };
+setTimeout(korbLaden, 1500);
 
 // --- Plan
 // --- Briefing-Vorschlag aus dem Songtext (Ollama / Claude / Gemini)
@@ -2511,8 +2674,8 @@ function briefingDaten(){
   return { art: projektArt(), format:$('format').value, briefing:$('briefing').value,
     name: $('name').value || (film ? '' : name($('song').value || '').replace(/\.[^.]+$/,'')),
     liedtext: film ? '' : $('liedtext').value, style: film ? '' : $('style').value, szenen: film ? $('szenen').value : '',
-    figuren: bilder.filter(b => b.rolle === 'character'), orte: bilder.filter(b => !['character','object'].includes(b.rolle)),
-    ...bau.daten(), stil: stilWert() };
+    ...buehneDaten(), figuren: bilder.filter(b => b.rolle === 'character'), orte: bilder.filter(b => !['character','object'].includes(b.rolle)),
+    ...bau.daten(), stil: stilWert(), licht: $('licht').value };
 }
 let regieStand = '', regieProjekt = 0, regieAntwortStand='', regieZusatz='', regieVerlauf='';
 function regieElement(parent,tag,text='',klasse=''){
@@ -2611,6 +2774,7 @@ $('regieFertig').onclick=()=>{
   regieStatus();text.focus();text.scrollTop=text.scrollHeight;
 };
 function regieZuruecksetzen(){
+  helfer.leeren();
   regieProjekt++;
   $('regieZeitplan').hidden=true; $('regieDetails').replaceChildren(); $('regieOffen').textContent=''; $('regieFertig').hidden=true;
   regieAntwortStand=''; regieZusatz=''; regieVerlauf='';
@@ -2778,7 +2942,33 @@ $('briefingAntwortNehmen').onclick = async () => {
 };
 $('briefingBrueckeZu').onclick = () => { $('briefingBruecke').style.display = 'none'; };
 
+// Test Z: Was fehlt noch zum Planen? Der Knopf bleibt grau, bis alles da ist (Wunsch eines Testers: ohne Figur kam nur ein englischer
+// Fehler aus Maestro). „disabled“ bleibt frei, denn daran erkennt der Easy-Modus, dass die KI arbeitet.
+function planFehlt(){
+  const film = projektArt() === 'kurzfilm', aus = [];
+  if (!film && !$('song').value) aus.push([uiText('Song','Song'),'feldSong']);
+  if (film && (!$('dauer').value || !$('dauer').checkValidity())) aus.push([uiText('Länge (5 bis 300 Sekunden)','Length (5 to 300 seconds)'),'feldDauer']);
+  if (!Object.keys(GEWAEHLT).length) aus.push([uiText('mindestens ein Bild','at least one image'),'kBesetzung']);
+  if (film ? !$('briefing').value.trim() && !$('szenen').value.trim() : !buehneAktiv() && !$('briefing').value.trim())
+    aus.push([film ? uiText('Story oder Szenen','Story or scenes') : uiText('kurzes Briefing','short brief'),'kBriefing']);
+  return aus;
+}
+function planSperre(){
+  const fehlt = EASY?.aktiv ? [] : planFehlt(), k = $('planKnopf'), info = $('planFehlt');
+  k.classList.toggle('fehltnoch', fehlt.length > 0);
+  k.setAttribute('aria-disabled', fehlt.length > 0);
+  info.textContent = fehlt.length ? uiText('Noch nötig: ','Still needed: ') + fehlt.map(x => x[0]).join(' · ') :
+    !Object.values(GEWAEHLT).some(g => g.rolle === 'character') && !EASY?.aktiv ? uiText('⚠️ Kein Bild einer Figur gewählt. Personen sehen dann in jedem Clip anders aus.','⚠️ No character image selected. People will look different in every clip.') :
+    uiText('Es wird noch nichts gerendert.','Nothing is rendered yet.');
+  info.classList.toggle('warnt', fehlt.length > 0);
+}
 $('planKnopf').onclick = async () => {
+  const fehltNoch = planFehlt();
+  if (fehltNoch.length) {
+    $('fehler').textContent = uiText('Noch nötig: ','Still needed: ') + fehltNoch.map(x => x[0]).join(' · ');
+    if (!EASY.aktiv) { const ziel = $(fehltNoch[0][1]); const kl = ziel.closest('details'); if (kl) kl.open = true; ziel.scrollIntoView({behavior:'smooth',block:'center'}); planSperre(); }
+    return;
+  }
   if(EASY.aktiv && projektArt()==='kurzfilm' && !nurLook()){
     $('fehler').textContent='';
     let bereit=false;
@@ -2807,7 +2997,7 @@ $('planKnopf').onclick = async () => {
   const film = projektArt() === 'kurzfilm';
   const daten = { ...kulDaten(), art: projektArt(), format:$('format').value, modell:$('modell').value, aufloesung:$('aufloesung').value,
     self_refiner: $('selfRefiner').checked,
-    briefing:$('briefing').value, ...bau.daten(), stil: stilWert(),
+    briefing:$('briefing').value, ...bau.daten(), stil: stilWert(), licht: $('licht').value,
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},
@@ -2815,11 +3005,12 @@ $('planKnopf').onclick = async () => {
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
-    Object.assign(daten, {...beatDaten(),dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, szenen:$('szenen').value});
+    Object.assign(daten, {...beatDaten(),requisit_namen:Object.fromEntries(Object.entries(beatProps||{}).filter(([,en])=>en)),dialogsprache:$('dialogsprache').value, name:$('name').value || 'Kurzfilm', dauer:+$('dauer').value, cliplaenge:$('cliplaenge').value, szenen:$('szenen').value});
     if (!daten.briefing.trim() && !daten.szenen.trim()) { $('fehler').textContent = 'Bitte Story oder Szenen beschreiben.'; return; }
   } else {
     Object.assign(daten, {song:$('song').value, name:$('name').value || name($('song').value).replace(/\.[^.]+$/,''),
-      liedtext:$('liedtext').value, style:$('style').value, gesang:$('gesang').value});
+      liedtext:$('liedtext').value, style:$('style').value, gesang:$('gesang').value, ...buehneDaten()});
+    if (buehneAktiv() && !daten.briefing.trim()) daten.briefing = BUEHNE_BRIEFING;
     if (!daten.briefing.trim()) { $('fehler').textContent = 'Bitte ein kurzes Briefing schreiben.'; return; }
   }
   chatOptionen();
@@ -2840,6 +3031,25 @@ $('planKnopf').onclick = async () => {
   renderKnopfPruefen();
   try { const a = await api('/api/plan', daten); korrekturOffen = false; verfolgStand(a); } catch(e) { $('planKnopf').disabled = false; planBasis = null; $('fehler').textContent = e.message; }
 };
+
+// Profi, Seite 1: Unten rechts steht immer der nächste Schritt. Neu planen wird danach zum Nebenknopf links davon.
+function leisteSetzen(){
+  if (EASY?.aktiv) return;
+  planSperre();
+  const zu = id => $(id).style.display !== 'none', konzept = zu('konzeptKarte'), chat = zu('claudeKarte');
+  const fertig = !konzept && !chat && $('listeNachPlan').hidden && !!window.PLAN_DA && !basisAnders();
+  const plan = $('planKnopf'), w = $('leisteWeiter');
+  plan.textContent = konzept || chat || fertig ? uiText('Plan neu erstellen','Create new plan') : uiText('Plan erstellen lassen →','Create plan →');
+  plan.classList.toggle('zweit', konzept || chat || fertig);
+  w.hidden = !(konzept || fertig);
+  w.disabled = plan.disabled;
+  w.dataset.ziel = konzept ? 'konzept' : 'prompts';
+  w.textContent = konzept ? uiText('Konzept übernehmen & Prompts schreiben →','Accept concept & write prompts →') : uiText('Weiter zu Prompts & Testclip →','Continue to prompts & test clip →');
+}
+$('leisteWeiter').onclick = () => { if ($('leisteWeiter').dataset.ziel === 'konzept') $('konzeptOk').click(); else zuSeite('pruefung'); };
+for (const ev of ['input','change','click']) $('projekt').addEventListener(ev, () => setTimeout(leisteSetzen));
+setInterval(() => { if (!EASY?.aktiv && !document.hidden) planSperre(); }, 1500);   // auch nach dem Laden eines Projekts
+for (const id of ['konzeptKarte','claudeKarte','listeNachPlan','planKnopf']) new MutationObserver(leisteSetzen).observe($(id), {attributes:true, attributeFilter:['style','hidden','disabled']});
 
 let verfolgTimer = null;
 function verfolgen(){
@@ -2895,7 +3105,7 @@ function freigabeKurzZeigen(p){
     [t('Clips'), `${(p.clips_anzeige || []).length}` + (dauern.length ? ` · ${Math.min(...dauern).toFixed(1)}–${Math.max(...dauern).toFixed(1)} s ` + t('pro Clip') : '')],
     [t('Videolänge'), laenge ? mmss(laenge) + ' ' + t('Min.') : '–'],
     [t('Renderzeit'), laufzeitUI.render(p)],
-    [t('Grafikspeicher'), `<span class="ampel ${esc(p.ampel ? p.ampel[0] : '')}">${esc(p.ampel ? p.ampel[0] : '–')}</span>`],
+    [t('Grafikspeicher'), `<span class="ampel ${esc(p.ampel ? p.ampel[0] : '')}">${esc(p.ampel ? t(({gruen:'grün'})[p.ampel[0]] || p.ampel[0]) : '–')}</span>`],
     [t('Modell'), esc(modell.replace(/_/g, ' ') || '–')],
     [t('Stil'), (p.stil && (p.stil.genres || []).length + (p.stil.look ? 1 : 0)) ? stilText({genres: p.stil.genres || [], look: p.stil.look || ''}) : t('Standard-Look')],
     [t('Besonderheiten'), besonders.length ? besonders.map(esc).join('<br>') : t('keine – Standard-Einstellungen')],
@@ -2958,9 +3168,15 @@ function stimmStatusZeigen(id, daten){
   }
 }
 let zeitPlan;
+const ueberGrenze = () => zeitPlan?.clip_ueber_grenze;
+const laengeText = u => uiText(`Die Clips sind mit ${zahl1(u.clip)} s länger, als Maestro für dieses Modell und diese Bildgröße empfiehlt (${zahl1(u.grenze)} s). Das braucht mehr Grafikspeicher und kann abbrechen.`,
+  `The clips are ${u.clip} s long, more than Maestro recommends for this model and image size (${u.grenze} s). This needs more graphics memory and may fail.`);
+const zahl1 = z => Number(z).toLocaleString('de-DE', {minimumFractionDigits:1, maximumFractionDigits:1});
 function zeitFreigabe(clip){
+  const u=ueberGrenze();
+  if(u && (clip ? !confirm(laengeText(u)+'\n'+uiText('Testclip trotzdem in dieser Länge prüfen?','Check the test clip at this length anyway?')) : !$('laengeHaken').checked)) return null;
   const warn=(zeitPlan?.zeitbudget||[]).filter(w=>w.rot&&!w.hart&&(!clip||clip===w.clip));
-  if(!warn.length)return '';
+  if(!warn.length)return u?zeitPlan.zeitstand:'';
   return confirm(warn.map(w=>'Clip '+w.clip+' · '+w.text).join('\n')+'\n'+uiText('Bewusst trotzdem rendern? Nur für diesen geprüften Stand.','Render anyway? Only for this reviewed version.'))?zeitPlan.zeitstand:null;
 }
 function planZeigen(p){
@@ -2998,7 +3214,7 @@ function planZeigen(p){
   }
   $('konzeptOffen').hidden = p.status !== 'konzept_wartet';
   $('keinPlan').style.display = 'none'; $('planInfo').style.display = p.tabelle ? 'block' : 'none';
-  if (p.ampel) { $('ampel').className = 'ampel ' + p.ampel[0]; $('ampel').textContent = p.ampel[0]; $('ampelText').textContent = p.ampel[1]; }
+  if (p.ampel) { $('ampel').className = 'ampel ' + p.ampel[0]; $('ampel').textContent = t(({gruen:'grün'})[p.ampel[0]] || p.ampel[0]); $('ampelText').textContent = p.ampel[1]; }
   $('renderzeit').textContent = laufzeitUI.render(p);
   freigabeKurzZeigen(p);
   $('einstTab').innerHTML = '<tr><th>Einstellung</th><th>Wert</th></tr>' + (p.tabelle||[]).map(([k,v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')
@@ -3018,7 +3234,7 @@ function planZeigen(p){
       + shotStand(c)
       + (c.anschluss ? '<p class="w-gelb">'+uiText('Übergang prüfen. Der vorige Endzustand fehlt oder weicht im ersten Shot ab.','Check continuity. The previous final state is missing or different in the first shot.')+'</p>' : '')
       + '</div><label>'+uiText('Titel','Title')+'</label>'+`<input data-feld="label" value="${esc(c.label)}">
-      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="hinweis" data-token></div><div class="warnliste">${warnHtml(c.warnungen)}</div>
+      <div class="clipPaar"><div><label>Maestro · English</label><textarea data-feld="video_prompt" data-dauer="${c.dauer || 10}">${esc(c.video_prompt)}</textarea><div class="hinweis" data-token></div><div class="warnliste">${warnHtml(c.warnungen)}</div>${lichtWeg(c)}
       ${sprachHinweis(c,'video_prompt')}
       ${c.image_prompt ? '<label>'+t('Bildprompt')+'</label><textarea data-feld="image_prompt">'+esc(c.image_prompt)+'</textarea>' : ''}
       ${sprachHinweis(c,'image_prompt')}</div>
@@ -3030,8 +3246,8 @@ function planZeigen(p){
     $('testClip').value = b.closest('tr').dataset.nr;
     renderKnopfPruefen();
     if (EASY.aktiv) easyZeigen(9);
-    else $('testKarte').scrollIntoView();
-    $('testClip').focus();
+    else { const k = $('testKarte'); k.scrollIntoView({block:'center'}); k.classList.remove('testZiel'); void k.offsetWidth; k.classList.add('testZiel'); }
+    $('testClip').focus({preventScroll:true});   // sonst rollt der Browser wieder zurück
   });
   document.querySelectorAll('#clipTab [data-feld]').forEach(el => el.oninput = () => { el.closest('tr').dataset.geaendert = '1'; $('okHaken').checked = false; renderKnopfPruefen();
     if (el.dataset.feld === 'video_prompt') { standGeaendert(el); if (el._w) markieren(el, el._w); clearTimeout(el._t); el._t = setTimeout(async () => {
@@ -3084,11 +3300,11 @@ function planZeigen(p){
     ? uiText('Endzustände und Übergänge in den Clipkarten prüfen.','Review final states and continuity in the clip cards.')
     : summe.rot + summe.gelb ? `Prompt-Check: ${summe.rot ? `<span class="w-rot">${summe.rot} × rot</span> ` : ''}${summe.gelb ? `<span class="w-gelb">${summe.gelb} × gelb</span>` : ''} · ${uiText('Details unter den Prompts.','See details below the prompts.')}` : '✅ Prompt-Check: keine bekannten Risiken gefunden.';
   $('okHaken').checked = false;
-  if ((p.prepared_id || '') !== (window.PREPARED_ID || '')) $('okHaken').checked = false; // neue Fassung = neu bestätigen
-  window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen(); kette.wahlZeigen(p);
+  if ((p.prepared_id || '') !== (window.PREPARED_ID || '')) $('okHaken').checked = $('laengeHaken').checked = false; // neue Fassung = neu bestätigen
+  window.PLAN_OK = p.status === 'wartet_auf_ok'; window.PREPARED_ID = p.prepared_id || ''; renderKnopfPruefen(); kette.wahlZeigen(p); startbild.zeigen(p); helfer.planZeigen(p);
 }
 // --- Testlauf
-// Sperrfenster beim Rendern: Testclip, ganzer Film und Nachdreh. Ausblenden bleibt möglich, der Render läuft weiter.
+// Sperrfenster beim Rendern: Testclip, ganzer Film, Nachdreh und Nachdreh-Reihe. Ausblenden bleibt möglich, der Render läuft weiter.
 const RENDER={art:'',zu:new Set(),basis:0,start:0,timer:null};
 function renderSperre(art,laeuft,d={}){
   const dlg=$('renderDialog');
@@ -3105,11 +3321,11 @@ function renderSperre(art,laeuft,d={}){
   $('renderTitel').textContent=d.titel?d.titel:art==='test'?t('Testclip wird gerendert','Rendering test clip'):art==='nd'?t('Clip wird neu gedreht','Rendering retake'):t('Dein Film wird gerendert','Rendering your film');
   $('renderPhase').textContent=d.phase||'';$('renderRest').textContent=d.rest||'';
   $('renderFortschritt').hidden=d.prozent==null;if(d.prozent!=null)$('renderFortschritt').value=d.prozent;
-  $('renderText').textContent=t('Die Grafikkarte ist voll ausgelastet. Bitte so lange nichts anderes starten. Das Fenster schließt sich von selbst.','The graphics card is fully in use. Please do not start anything else. This window closes by itself.');
+  $('renderText').textContent=d.text||t('Die Grafikkarte ist voll ausgelastet. Bitte so lange nichts anderes starten. Das Fenster schließt sich von selbst.','The graphics card is fully in use. Please do not start anything else. This window closes by itself.');
   $('renderZu').textContent=t('Fenster ausblenden','Hide window');$('renderStopp').textContent=t('Rendern abbrechen','Cancel rendering');
   $('renderFrageText').textContent=art==='film'?t('Wirklich abbrechen? Fertige Clips bleiben erhalten.','Really cancel? Finished clips are kept.'):t('Wirklich abbrechen?','Really cancel?');
   $('renderJa').textContent=t('Ja, abbrechen','Yes, cancel');$('renderNein').textContent=t('Weiter rendern','Keep rendering');
-  $('renderStopp').hidden=art==='nd';
+  $('renderStopp').hidden=art==='nd'||art==='reihe';
   if(neu){
     $('renderFrage').hidden=true;$('renderTasten').hidden=false;
     clearInterval(RENDER.timer);
@@ -3198,6 +3414,7 @@ $('testPruefen').onclick = async () => {
     $('testStatus').textContent = '⏳ Maestro prüft den Testlauf …'; $('testBereich').style.display = 'block'; $('testTabelle').innerHTML = '';
     if (a.fehler) { $('testFehler').textContent = '❌ ' + a.fehler; $('testStatus').textContent = ''; return; }
     testZeigen(await api('/api/test_status', {})); renderKnopfPruefen();
+    $('testBereich').scrollIntoView({block:'center'});   // Tabelle und OK-Knopf lagen sonst unter der unteren Leiste
   } catch(e) { $('testFehler').textContent = '❌ ' + e.message; }
 };
 function testVerfolgen(){
@@ -3222,7 +3439,8 @@ $('testOk').onclick = async () => {
 function markWrap(ta){
   if (ta.parentElement.classList.contains('markwrap')) return ta.parentElement.querySelector('.markback');
   const w = document.createElement('div'); w.className = 'markwrap';
-  ta.parentNode.insertBefore(w, ta); const b = document.createElement('div'); b.className = 'markback';
+  ta.parentNode.insertBefore(w, ta); const b = document.createElement('div'); b.className = 'markback'; b.setAttribute('aria-hidden','true');   // Test Z9: Vorlese- und KI-Browser lasen den Prompt doppelt
+ 
   w.appendChild(b); w.appendChild(ta);
   ta.addEventListener('scroll', () => b.scrollTop = ta.scrollTop);
   if (window.ResizeObserver) new ResizeObserver(() => markStil(ta, b)).observe(ta);
@@ -3348,18 +3566,42 @@ function tokenStand(box,text,entwurf=false){
     (entwurf?uiText(' · vor Maestro-Ergänzungen',' · before Maestro additions'):'');
 }
 function warnHtml(liste, mitKnoepfen = true){
-  const auto = (liste || []).filter(w => w.korrigierbar).length;
+  const auto = (liste || []).filter(w => w.korrigierbar && !w.einzeln).length;
   return (liste || []).map(w => `<div class="w-${w.stufe}"${w.stellen && w.stellen.length ? ` data-stelle="${esc(JSON.stringify(w.stellen))}" title="Klicken: Stelle im Prompt markieren"` : ''}>${w.stufe === 'rot' ? '🔴' : '🟡'} <span>${esc(w.text)}</span>${w.fund ? ` <i>(„${esc(w.fund)}“)</i>` : ''}${mitKnoepfen && w.sprachziel ? ` <button class="knopf zweit" data-sprachziel="${esc(w.sprachziel)}" data-zeile="${w.zeile}" data-fund="${esc(w.fund)}">${uiText('Ändern auf','Change to')} [${esc(w.sprachziel)}]</button>` : ''}${mitKnoepfen && w.korrigierbar ? ` <button class="knopf zweit" style="margin:0 0 0 4px;padding:0 6px;font-size:11px" data-fix="${w.regel}" title="Nur diese Stelle korrigieren">🔧</button>` : ''}</div>`).join('')
     + (mitKnoepfen && auto ? `<button class="knopf zweit" style="margin:4px 0 0;padding:3px 10px;font-size:12px" data-fix="alle">🔧 ${auto > 1 ? 'Alle ' + auto + ' Stellen' : 'Stelle'} automatisch korrigieren</button>` : '')
     + (mitKnoepfen && (liste || []).some(w => !w.korrigierbar) ? '<div class="hinweis" style="font-size:11px">Ohne 🔧: bitte selbst entscheiden und ändern.</div>' : '');
 }
+// Test Z5: gestrichene Beleuchtung zeigen und auf Wunsch zurückholen
+function lichtWeg(c){
+  return (c.licht_weg || []).map(({satz:s, shot}) => `<div class="hinweis lichtWeg">💡 ${uiText('Entfernt, weil es nicht zum Ort passt:','Removed because it does not fit the place:')} „${esc(s)}“ <button class="knopf zweit" style="padding:0 8px;font-size:11px" data-licht="${esc(s)}" data-shot="${Number(shot) || 1}">↩ ${uiText('Wieder einfügen','Put it back')}</button></div>`).join('');
+}
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-licht]'); if (!b) return;
+  const tr = b.closest('tr'), ta = tr.querySelector('textarea[data-feld="video_prompt"]'), satz = b.dataset.licht;
+  b.disabled = true;
+  try { await api('/api/licht_behalten', {nr: tr.dataset.nr, satz}); }
+  catch(x) { b.disabled = false; b.after(' ❌ ' + x.message); return; }
+  const shot = ta.value.indexOf('[Shot ' + b.dataset.shot + ']'), ab = Math.max(0, shot);
+  const rest = ta.value.slice(ab).search(/Final state:/i), ende = rest < 0 ? -1 : ab + rest, neu = satz.replace(/[.\s]*$/, '. ');   // vor dem Endzustand seines Shots
+  ta.value = ende < 0 ? ta.value.trimEnd() + ' ' + neu.trim() : ta.value.slice(0, ende) + neu + ta.value.slice(ende);
+  ta.dispatchEvent(new Event('input', {bubbles:true}));
+  b.closest('.lichtWeg').textContent = '💡 ' + uiText('Wieder eingefügt. Danach „Änderungen prüfen lassen“ wählen.','Put back. Then choose “Check changes”.');
+});
 // Freigabe gilt nur für die geprüfte Fassung, auch nach Speichern oder Moduswechsel.
 const uiText = (de,en) => SPR.aktiv === 'en' ? en : de;
 arbeit.statistik();
 const offeneTabellen = new Set();
 let planBasis = null, korrekturOffen = false, testBasis = null;
 const entwurf = () => JSON.stringify(formularDaten());
-const basisAnders = () => planBasis !== null && planBasis !== entwurf();
+// 2.4.0: Pläne aus 2.3.1 kennen diese Felder noch nicht. Mit dem damaligen Verhalten gelten sie als unverändert (wie planung.NEUE_FELDER).
+const NEUE_FELDER = {licht:'an', cliplaenge:'maestro', videoart:'geschichte', buehne_instrument:'', buehne_gaeste:'unscharf', buehne_details:''};
+const basisAnders = () => {
+  if (planBasis === null || planBasis === entwurf()) return false;
+  let alt; try { alt = JSON.parse(planBasis); } catch(e) { return true; }
+  if (Object.keys(NEUE_FELDER).every(k => k in alt)) return true;
+  const sortiert = o => JSON.stringify(Object.keys(o).sort().map(k => [k, o[k]]));
+  return sortiert({...NEUE_FELDER, ...alt}) !== sortiert(formularDaten());
+};
 const testStand = () => JSON.stringify([window.PREPARED_ID,$('testClip').value,$('testAufl').value,$('testKurz').checked,$('testRefiner').checked]);
 function pruefHinweis(){
   if (basisAnders()) return uiText('Projekt geändert. Bitte das Konzept neu erstellen.','Project changed. Create the concept again.');
@@ -3386,7 +3628,11 @@ function renderKnopfPruefen(){
   const grund = pruefHinweis();
   if (grund) $('okHaken').checked = false;
   $('okHaken').disabled = !!grund;
-  $('renderKnopf').disabled = renderStartLaeuft || !!grund || !$('okHaken').checked;
+  const ueber = ueberGrenze();
+  $('laengeBox').hidden = !ueber;
+  if (ueber) $('laengeText').textContent = laengeText(ueber) + uiText(' Ich möchte es trotzdem so.',' I want it anyway.');
+  if (grund || !ueber) $('laengeHaken').checked = false;
+  $('renderKnopf').disabled = renderStartLaeuft || !!grund || !$('okHaken').checked || !!(ueber && !$('laengeHaken').checked);
   $('zurFreigabe').disabled = !!grund;
   $('testPruefen').disabled = !!grund;
   $('pruefKnopf').disabled = offeneTabellen.size > 0 || basisAnders() || !window.PLAN_DA || $('planKnopf').disabled;
@@ -3409,6 +3655,7 @@ for (const ev of ['change','input','click']) document.addEventListener(ev, () =>
   if (planBasis !== null && (basisAnders() || testBasis !== null || (window.PLAN_OK && $('okHaken').disabled))) renderKnopfPruefen();
 });
 $('okHaken').onchange = renderKnopfPruefen;
+$('laengeHaken').onchange = renderKnopfPruefen;
 $('pruefKnopf').onclick = () => pruefenStart();
 async function pruefenStart(umbenennung=null){
   if (basisAnders() || offeneTabellen.size || !window.PLAN_DA) return renderKnopfPruefen();
@@ -3494,6 +3741,12 @@ function ndStandText(c){
     return `🎬 <b>wird neu gedreht</b><div class="ndinfo">${esc(teile.join(' · '))}</div>` +
            `<div class="ndinfo">Die bisherige Fassung bleibt, bis du die neue übernimmst.</div>`;
   }
+  const rd = n && n.reihe && n.reihe.dateien && n.reihe.dateien[c.nr];
+  if (z === 'vergleich' && rd) return `🔍 <b>${uiText('neue Fassung fertig','new version ready')}</b><div class="ndinfo">` +
+    `<a href="${medienUrl(rd.neu)}" target="_blank">▶ ${uiText('neue Fassung ansehen','watch new version')}</a>` +
+    (rd.vorher ? ` · <a href="${medienUrl(rd.vorher)}" target="_blank">▶ ${uiText('bisherige ansehen','watch previous version')}</a>` : '') + '</div><div class="ndinfo">' +
+    (n.reihe.uebernehmen ? uiText('Kommt am Ende der Reihe von selbst ins Video. Danach kannst du hier wieder zurückwechseln.','Goes into the video when the series ends. You can switch back here afterwards.')
+      : uiText('Nach der Reihe wählst du hier, welche Fassung ins Video kommt.','After the series you choose here which version goes into the video.')) + '</div>';
   if (z === 'vergleich') return '🔍 <b>neue Fassung fertig</b><div class="ndinfo">Vorher/Nachher unten vergleichen und übernehmen oder verwerfen.</div>';
   if (z === 'ndfehler') return '❌ <b>Nachdreh fehlgeschlagen</b><div class="ndinfo">' + esc(n.fehler || 'Details unten im Nachdreh-Bereich.') + '</div><div class="ndinfo">Die bisherige Fassung ist unverändert.</div>';
   return null;
@@ -3528,7 +3781,7 @@ function zeitleisteZeigen(j){
             `<button ${knopf} data-abhier="${c.nr}">↻ ${uiText('Ab hier neu','Redo from here')}</button>`);
       } else if (fertig) {
         knoepfe = `<button ${knopf} data-ansehen="${c.nr}">▶ Ansehen</button>`;
-        if (nd) knoepfe += `<button ${knopf} data-zumnd="1">⬇ Zum Nachdreh</button>`;
+        if (nd && !(window.ND_STAND && window.ND_STAND.reihe)) knoepfe += `<button ${knopf} data-zumnd="1">⬇ Zum Nachdreh</button>`;
         if (nd !== 'nachdreh') knoepfe += j.verwaist
           ? `<button ${knopf} disabled title="Stammt aus einer früheren Maestro-Verbindung – Maestro erlaubt hier keinen Nachdreh mehr.">🎬 Neu drehen</button>`
           : `<button ${knopf} data-nd="${c.nr - 1}" ${ndLaeuft ? 'disabled title="Es läuft schon ein Nachdreh – erst wenn er fertig ist, geht der nächste."' : ''}>🎬 Neu drehen</button>`;
@@ -3541,7 +3794,7 @@ function zeitleisteZeigen(j){
   document.querySelectorAll('[data-nurclip]').forEach(b => b.onclick = () => kette.neuDrehen(+b.dataset.nurclip));
   document.querySelectorAll('[data-nd]').forEach(b => b.onclick = () => nachdrehPruefen(+b.dataset.nd));
   document.querySelectorAll('[data-naht]').forEach(b => b.onclick = () => nahtOeffnen(+b.dataset.naht));
-  document.querySelectorAll('[data-zumnd]').forEach(b => b.onclick = () => $('ndKarte').scrollIntoView({behavior:'smooth', block:'center'}));
+  document.querySelectorAll('[data-zumnd]').forEach(b => b.onclick = () => { if ($('ndKarte').style.display === 'none') nachdrehVerfolgen(); $('ndKarte').scrollIntoView({behavior:'smooth', block:'center'}); });
   const fassungSetzen = async (daten) => {
     try { const r = await api('/api/nachdreh/fassung', daten); window.LETZTE_ZL.fassungen = r.fassungen; zeitleisteZeigen();
           $('schnittInfo').textContent = '👉 Auswahl gespeichert. Danach „✂ Video … neu zusammenschneiden“, damit sie ins Video kommt.'; }
@@ -4066,7 +4319,22 @@ function artUmschalten(){
   $('briefingLabel').textContent = film ? 'Story: Worum geht es? Figuren, Ort, Stimmung, Look (gern auf Deutsch)' : 'Briefing: Stimmung, Story, Look, Ort (gern auf Deutsch)';
   $('briefing').placeholder = film ? 'z. B. Eine kurze Liebesgeschichte in einer Hamburger Hafenkneipe, warmes Licht, 80er-Jahre-Look.' : 'Wovon handelt der Song? Welche Stimmung, welche Orte, welcher Look? Was sollen die Figuren tun?';
   $('name').placeholder = film ? 'z. B. An der Bar' : 'z. B. Heut ist mir alles egal';
+  buehneZeigen();
   szenenInfo();
+}
+const BUEHNE_BRIEFING = 'Bühnenauftritt: Die Figur performt den ganzen Song live auf der Bühne. Keine Geschichte aus dem Songtext.';
+const buehneAktiv = () => projektArt() !== 'kurzfilm' && $('videoart').value === 'buehne';
+function buehneDaten(){
+  return buehneAktiv() ? {videoart:'buehne', buehne_instrument:$('buehne_instrument').value, buehne_gaeste:$('buehne_gaeste').value, buehne_details:$('buehne_details').value.trim()} : {};
+}
+function buehneZeigen(){
+  const an = buehneAktiv();
+  $('buehneFelder').hidden = !an;
+  $('buehneMikro').textContent = $('buehne_instrument').value
+    ? uiText('Gesungen wird am Mikrofonständer, damit beide Hände für das Instrument frei sind.','Vocals use a microphone stand so both hands are free for the instrument.')
+    : uiText('Gesungen wird mit einem Handmikrofon. In der Besetzung kannst du das ändern.','Vocals use a handheld microphone. You can change this in the cast.');
+  if (an) $('briefing').placeholder = uiText('Optional. Der Bühnenauftritt wird ohne Briefing geplant. Der Text hier hilft nur externen KI-Chats und Clips, deren Idee du im Konzept änderst.',
+    'Optional. The stage performance is planned without a brief. This text only helps external AI chats and clips whose idea you change in the concept.');
 }
 const VORLAGEN = {
   dialog: "1. Ort und Tageszeit, {A} sitzt allein an einem Tisch\n2. {B} kommt dazu, die beiden sehen sich an\n{B}: Erster kurzer Satz?\n{A}: Kurze Antwort.\n3. Reaktion: beide lachen, die Kamera fährt langsam zurück",
@@ -4591,6 +4859,7 @@ function szenenInfo(){
   $('szenenInfo').textContent = d && $('dauer').checkValidity() ? t : uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.');
 }
 document.querySelectorAll('input[name="art"]').forEach(r => r.onchange = artUmschalten);
+$('videoart').onchange = $('buehne_instrument').onchange = () => { artUmschalten(); projGeaendert(); };
 $('szenen').oninput = szenenInfo; $('dauer').oninput = szenenInfo;
 $('dauerVorlage').onchange = () => { if ($('dauerVorlage').value) { $('dauer').value = $('dauerVorlage').value; $('dauerVorlage').value=''; szenenInfo(); } };
 artUmschalten();
@@ -4641,7 +4910,7 @@ function ortAuswahlZeigen(p){
     ding.setAttribute('aria-label',l.textContent+' · '+uiText('Ortselement','Landmark'));
     sel.add(new Option(uiText('Position wählen','Choose position'),''));
     ding.add(new Option(uiText('Ortselement wählen','Choose landmark'),''));
-    const liste=[...(z.auswahl||[])];
+    const liste=[...(z.auswahl||[])], fest=z.frei?'':z.relation;   // Test Z9
     if((!z.anker && !z.relation)||['foreground','background'].includes(z.anker)){
       for(const [en,de] of ebenen)liste.push({en,de,rel:[en.includes('side')?'on':'in'],ebene:true});
       if(!e.value&&!z.wert && !felder.some(f=>f.z.figur===z.figur)){
@@ -4655,19 +4924,19 @@ function ortAuswahlZeigen(p){
       const o=liste.find(x=>x.en===ding.value);
       sel.options.length=1;
       for(const [rel,wort] of relationen){
-        if(o?.ebene ? rel===o.rel[0] : z.relation ? rel===z.relation : !o?.rel || o.rel.includes(rel) || rel.startsWith('to the ')){
+        if(o?.ebene ? rel===o.rel[0] : fest ? rel===fest : !o?.rel || o.rel.includes(rel) || rel===wert || rel.startsWith('to the ')){
           sel.add(new Option(de?wort:rel,rel));
         }
       }
-      sel.value=z.relation||wert||'';
+      sel.value=fest||wert||'';
       if(sel.selectedIndex<0)sel.value='';
-      sel.disabled=!!z.relation||!ding.value;
+      sel.disabled=!!fest||!ding.value;
     }
     e.value=z.wert||'';e.dataset.figur=z.figur;e.placeholder=uiText('Position, z. B. hinter der Theke','Position, e.g. behind the counter');
     e.setAttribute('aria-label',l.textContent+' · Maestro English');
     const sync=()=>{
       const [rel,ort]=e.value.trim().split(' the ');
-      sel.value=z.relation||rel||'';
+      sel.value=fest||rel||'';
       if(sel.selectedIndex<0)sel.value='';
       ding.value=ort||'';
       if(ding.selectedIndex<0)ding.value='';
@@ -4679,8 +4948,9 @@ function ortAuswahlZeigen(p){
       f.quelle=null;
       for(const folge of felder.slice(i+1)){
         if(folge.z.figur!==z.figur)continue;
-        if(folge.quelle!==f && folge.e.value.trim())break;
-        if(folge.z.relation&&!e.value.trim().startsWith(folge.z.relation+' the '))break;
+        const gleich=z.frei&&folge.z.frei&&folge.z.anker===z.anker&&folge.e.value===(folge.z.wert||'')&&folge.z.wert===z.wert;
+        if(folge.quelle!==f && !gleich && folge.e.value.trim())break;
+        if(folge.z.relation&&!folge.z.frei&&!e.value.trim().startsWith(folge.z.relation+' the '))break;
         if(folge.z.anker && folge.z.anker!==z.anker)break;
         if(folge.z.anker && folge.z.auswahl && ding.value && !folge.z.auswahl.some(o=>o.en===ding.value))break;
         folge.e.value=e.value.trim();folge.quelle=f;folge.sync();
@@ -4774,6 +5044,12 @@ function konzeptZeigen(p){
     const info=document.createElement('p');info.className=w.rot?'w-rot':'w-gelb';
     info.textContent='Clip '+w.clip+' · '+w.text;$('bewegungen').prepend(info);
   }
+  const schwach=$('konzeptSchwach'), maengel=p.planer==='ollama'?(p.konzept_schwach||[]):[];
+  schwach.hidden=!maengel.length;schwach.replaceChildren();
+  for(const text of maengel.length?[uiText('Dieses Konzept ist schwach. Besser nicht so übernehmen:','This concept is weak. Better not accept it as is:'),...maengel.map(m=>'• '+t(m)),
+      uiText('Tipp: Bei „Planen mit“ Claude, ChatGPT oder Gemini wählen und das Konzept neu erstellen. Im Easy-Modus vorher unter Einstellungen → Ablauf die externen KI-Chats einschalten.','Tip: Choose Claude, ChatGPT or Gemini at “Plan with” and create the concept again. In Easy mode first turn on external AI chats under Settings → Workflow.')]:[]){
+    const z=document.createElement('p');z.style.margin='2px 0';z.textContent=text;schwach.append(z);
+  }
   const hybrid=!!p.hybrid;
   $('konzeptKarte').dataset.hybrid=hybrid?'1':'0';
   $('konzeptKarte').querySelector('p.hinweis').hidden=hybrid;
@@ -4810,6 +5086,7 @@ function konzeptZeigen(p){
   $('konzeptOffen').hidden = false;
   konzeptEasy(p);
   $('konzeptKarte').style.display = 'block';
+  $('konzeptNeu').hidden = p.videoart === 'buehne';   // fester Ablauf: käme gleich noch einmal, neue Eingaben brauchen einen neuen Plan
   $('konzeptKarte').scrollIntoView({behavior:'smooth'});
 }
 // Easy: kurze Zusammenfassung statt Formular. Alle Felder bleiben unter „Details ändern“.
@@ -4871,7 +5148,7 @@ $('konzeptNeu').onclick = async () => { try { const a = await api('/api/konzept_
 
 // --- Suno-Text Vorschau
 function sunoInfo(){
-  const t = $('liedtext').value; if (!t.trim()) { $('sunoInfo').textContent = ''; return; }
+  const t = $('liedtext').value.replace(/[\u00ad\u200b-\u200f\u202a-\u202e\u2060\ufeff]/g,''); if (!t.trim()) { $('sunoInfo').textContent = ''; return; }
   const tags = (t.match(/^\s*\[[^\]]+\]\s*$/gm) || []).length;
   const zeilen = t.split('\n').filter(z => z.trim() && !/^\s*\[[^\]]+\]\s*$/.test(z) && !/^\s*(style|styles|stil|genre|tags)\s*[:=]/i.test(z)).length;
   const style = /^\s*(style of music|styles?|stil|genre|tags)\s*[:=]/im.test(t);
@@ -4903,7 +5180,7 @@ async function nachdrehPruefen(index){
     $('ndAlt').src = medienUrl(ND.datei);
     $('ndBogen').src = ND.kontaktbogen || ''; $('ndBogen').style.display = ND.kontaktbogen ? 'block' : 'none';
     $('ndKategorie').innerHTML = Object.entries(ND.kategorien).map(([k,v]) => `<option value="${k}">${esc(v)}</option>`).join('');
-    $('ndPrompt').value = ND.prompt || ''; $('ndPrompt').dispatchEvent(new Event('input')); $('ndProblem').value = ND.vorlage_problem || ''; $('ndAenderung').textContent = ''; $('ndOk').checked = false; ndKnopf();
+    $('ndPrompt').value = ND.prompt || ''; $('ndPrompt').dispatchEvent(new Event('input')); $('ndProblem').value = ND.vorlage_problem || ''; $('ndAenderung').textContent = ND.korrektur?.length ? uiText('Hände korrigiert: ','Hands corrected: ') + ND.korrektur.map(k => k.alt + ' → ' + k.neu).join(' · ') : ''; $('ndOk').checked = false; ndKnopf();
     const b = ND.budget || {};
     $('ndInfo').textContent = `Datei: ${ND.datei}` + (ND.neueste_fassung ? ' (neueste Nachdreh-Fassung; der Prompt ist der zuletzt benutzte)' : '')
       + (b.clip_max ? ` · Nachdrehs für diesen Clip: ${b.clip_benutzt} von ${b.clip_max}, im Projekt: ${b.gesamt_benutzt} von ${b.gesamt_max}` : '');
@@ -4991,7 +5268,7 @@ function nachdrehVerfolgen(){
       const de = {rendert:'wird gerendert …', fertig:'fertig – bitte vergleichen', fehler:'fehlgeschlagen', uebernommen:'übernommen, Video neu geschnitten', verworfen:'verworfen – im Video bleibt die bisherige Fassung'};
       $('ndStatus').textContent = (de[r.phase] || r.status) + (r.phase === 'rendert' && ndSchritt(r.fortschritt) ? ' (' + ndSchritt(r.fortschritt) + ')' : ''); $('ndZeit').textContent = r.laufzeit || '–';
       $('ndZeitText').textContent = r.phase === 'rendert' ? t('läuft seit') : t('Renderzeit');
-      renderSperre('nd',r.phase==='rendert',{phase:'Clip '+r.clip+(ndSchritt(r.fortschritt)?' · '+ndSchritt(r.fortschritt):''),sek:sekunden(r.laufzeit)});
+      if(!r.reihe)renderSperre('nd',r.phase==='rendert',{phase:'Clip '+r.clip+(ndSchritt(r.fortschritt)?' · '+ndSchritt(r.fortschritt):''),sek:sekunden(r.laufzeit)});
       $('ndFehler').textContent = r.fehler ? 'Fehler: ' + r.fehler : '';
       if (r.phase === 'fertig' && r.dateien && r.dateien.length) {
         $('ndVergleich').style.display = 'grid'; $('ndEntscheidung').style.display = 'block';
@@ -5071,7 +5348,7 @@ const EX_HINWEIS = {
 function exWahlZeigen(){
   $('exShortsBox').style.display = $('exFormat').value === 'shorts' ? '' : 'none';
   $('exHinweis').textContent = EX_HINWEIS[$('exHoch').value] || '';
-  exFlussZeigen(); exDauerZeigen();
+  exFlussZeigen(); exDauerZeigen(); exVorschauZeigen();
 }
 async function exDauerZeigen(){
   $('exDauer').textContent = '';
@@ -5105,13 +5382,30 @@ function exFlussZeigen(){
     box(true, '✅ Fertig', 'in der Galerie')
   ].join(pfeil);
 }
+// Test Z13: Vorschau des gewählten Videos. Von selbst gewählt ist das neueste des Projekts, eine eigene Wahl bleibt.
+let EX_VIDEOS = [], EX_WAHL = '';
+const exDatum = z => new Date(z * 1000).toLocaleString(SPR.aktiv === 'en' ? 'en-GB' : 'de-DE', {dateStyle:'short', timeStyle:'short'});
+const exArt = v => v.art === 'schnitt' ? uiText('Neu geschnitten','Re-cut') : v.art === 'maestro' ? uiText('Von Maestro','From Maestro') : v.name.replace(/\.[^.]+$/, '');
+function exVorschauZeigen(){
+  const n = $('exQuelle').value, v = EX_VIDEOS.find(x => x.name === n), box = $('exVorschau'), film = $('exVideo');
+  box.hidden = !v; box.style.display = v ? 'flex' : 'none';
+  if (!v) { film.pause(); film.removeAttribute('src'); film.dataset.name = ''; return; }
+  const text = () => $('exVideoInfo').textContent = [exDatum(v.zeit), v.mb + ' MB', ...(film.duration > 0 && isFinite(film.duration) ? [Math.floor(film.duration / 60) + ':' + String(Math.floor(film.duration % 60)).padStart(2,'0') + ' min', film.videoWidth + '×' + film.videoHeight] : [])].join(' · ');
+  $('exVideoName').textContent = v.name;
+  $('exStelle').textContent = uiText('🖼 Diese Stelle als Vorschaubild','🖼 Use this moment as thumbnail');
+  if (film.dataset.name !== n) { film.dataset.name = n; film.onloadedmetadata = text; film.src = medienUrl(n); $('exSek').value = ''; }
+  text();
+}
+$('exStelle').onclick = () => { $('exSek').value = (Math.round($('exVideo').currentTime * 10) / 10); $('exBild').checked = true; exFlussZeigen(); };
 async function exportInfo(){
   try {
     const d = await api('/api/export/info');
-    const alt = $('exQuelle').value;
-    $('exQuelle').innerHTML = d.quellen.length ? d.quellen.map(n => `<option value="${esc(n)}">${esc(n)}</option>`).join('')
-      : '<option value="">– noch kein fertiges Video: erst „✂ … neu zusammenschneiden“ –</option>';
-    if (alt && d.quellen.includes(alt)) $('exQuelle').value = alt;
+    EX_VIDEOS = d.videos || [];
+    const zeile = v => `<option value="${esc(v.name)}">${esc(exArt(v) + ' · ' + exDatum(v.zeit))}</option>`, gruppe = (g, titel) => { const l = EX_VIDEOS.filter(v => v.gruppe === g); return l.length ? `<optgroup label="${esc(titel)}">${l.map(zeile).join('')}</optgroup>` : ''; };
+    const eigene = EX_VIDEOS.filter(v => v.gruppe === 'projekt');
+    $('exQuelle').innerHTML = (eigene.length ? '' : `<option value="">${esc(uiText('– Video wählen –','– Choose a video –'))}</option>`)
+      + gruppe('projekt', uiText('Dieses Projekt','This project')) + gruppe('andere', uiText('Andere fertige Videos','Other finished videos'));
+    if (EX_WAHL && EX_VIDEOS.some(v => v.name === EX_WAHL)) $('exQuelle').value = EX_WAHL; else { EX_WAHL = ''; $('exQuelle').selectedIndex = 0; }
     const w = d.wahl || {};
     if (w.format) $('exFormat').value = w.format;
     if (w.shorts_modus) $('exShorts').value = w.shorts_modus;
@@ -5128,13 +5422,15 @@ async function exportInfo(){
   exWahlZeigen();
 }
 $('exFormat').onchange = exWahlZeigen; $('exHoch').onchange = exWahlZeigen;
-['exShorts','exLaut','exBild','exQuelle'].forEach(id => $(id).addEventListener('change', exFlussZeigen));
+['exShorts','exLaut','exBild'].forEach(id => $(id).addEventListener('change', exFlussZeigen));
+$('exQuelle').onchange = () => { EX_WAHL = $('exQuelle').value; exWahlZeigen(); };
 $('exStart').onclick = async () => {
-  if (!$('exQuelle').value) { $('exStatus').textContent = 'Bitte zuerst das Video neu zusammenschneiden.'; return; }
+  if (!$('exQuelle').value) { $('exStatus').textContent = uiText('Bitte zuerst ein Video wählen.','Please choose a video first.'); return; }
   const o = {quelle: $('exQuelle').value, format: $('exFormat').value, shorts_modus: $('exShorts').value,
              hochskalieren: $('exHoch').value, lautheit: $('exLaut').checked, vorschaubild: $('exBild').checked,
              vorschau_sekunde: $('exSek').value === '' ? null : +$('exSek').value};
-  const text = `Export starten?\n\n• ${$('exFormat').selectedOptions[0].text}${o.format === 'shorts' ? ' – ' + $('exShorts').selectedOptions[0].text : ''}\n• ${$('exHoch').selectedOptions[0].text}\n• Lautheit: ${o.lautheit ? '−14 LUFS' : 'unverändert'}\n• Vorschaubild: ${o.vorschaubild ? 'ja' : 'nein'}` + (o.hochskalieren !== 'aus' ? '\n\nDas Hochskalieren belegt Maestro und die Grafikkarte, bis es fertig ist.' : '');
+  $('exVideo').pause();
+  const text = `Export starten?\n\n• ${o.quelle}\n• ${$('exFormat').selectedOptions[0].text}${o.format === 'shorts' ? ' – ' + $('exShorts').selectedOptions[0].text : ''}\n• ${$('exHoch').selectedOptions[0].text}\n• Lautheit: ${o.lautheit ? '−14 LUFS' : 'unverändert'}\n• Vorschaubild: ${o.vorschaubild ? 'ja' : 'nein'}` + (o.hochskalieren !== 'aus' ? '\n\nDas Hochskalieren belegt Maestro und die Grafikkarte, bis es fertig ist.' : '');
   if (!confirm(text)) return;
   try {
     await api('/api/export', o);
@@ -5236,6 +5532,7 @@ async function einrichtungPruefen(still){
   const verb = p.find(x => x.id === 'maestro_verbindung'), oll = p.find(x => x.id === 'ollama');
   if (verb && verb.stufe === 'gruen') {   // Kopfzeile gleich beim Start richtig, ohne die Maestro-Sitzung neu zu starten
     $('vpunkt').classList.add('an'); $('vtext').textContent = 'Maestro verbunden' + (oll && oll.stufe === 'gruen' ? ' · Ollama bereit' : ' · Ollama AUS');
+    if ($('modell').options.length < 2 || !modelleFuellen.da) api('/api/modelle').then(m => modelleFuellen(m.defaults)).catch(() => {});   // Test Z6
   }
   const rot = p.filter(x => x.stufe === 'rot');
   $('einrichtungBanner').style.display = rot.length ? '' : 'none';
@@ -5332,7 +5629,7 @@ function dingZeigen(){
   const orte = (window.PLAN_BILDER || []).filter(b => b.rolle === 'scene');
   $('dingTab').innerHTML = DINGE.length ? '<tr><th>Name / Bild</th><th>Aussehen (Englisch)</th><th>Lage und Haltung (Englisch)</th><th></th></tr>' +
     DINGE.map((g, i) => `<tr data-i="${i}"><td style="min-width:150px"><input data-ding="name" value="${esc(g.name)}" placeholder="the Santa statue">
-        <span class="hinweis">${g.clips && g.clips.length ? t('Clips') + ' ' + esc(g.clips.join(', ')) : t('in keinem Prompt')}</span>
+        <span class="hinweis">${g.clips && g.clips.length ? t('Clips') + ' ' + esc(g.clips.join(', ')) : t('in keinem Prompt')}${g.beweglich ? '<br>'+uiText('Wird im Drehbuch gehalten. Das Aussehen steht in jedem Clip, der Platz ergibt sich aus der Handlung.','Held in the script. Its look appears in every clip, its place follows the action.') : ''}</span>
         ${g.bild_da ? `<br><img src="/api/vorschau?pfad=${encodeURIComponent(g.bild)}" style="width:70px;height:70px;object-fit:cover;border-radius:5px;margin-top:4px" title="${esc(g.bild)}">` : ''}</td>
       <td><textarea data-ding="aussehen" style="min-height:70px" placeholder="a single life-size carved wooden Santa Claus statue on a round wooden base, …">${esc(g.aussehen)}</textarea></td>
       <td><input data-ding="lage" value="${esc(g.lage)}" placeholder="at the stall's right front corner">
@@ -5483,6 +5780,7 @@ function reiheFuellen(p){
   $('anfangKarte').style.display = fertig ? 'block' : 'none';
   if (fertig && !anfangLaden.geladen) { anfangLaden.geladen = true; anfangLaden(); }
   if (!darf) return;
+  $('buehneAbgleich').hidden = p.videoart !== 'buehne' || p.art === 'kurzfilm';
   const vorher = [...document.querySelectorAll('#reiheClips input:checked')].map(i => +i.value);
   const vorb = new Set(Object.keys(p.nachdreh_vorlagen || {}).map(k => +k + 1));   // v1.23.2: vorbereitete Nachdrehs
   const alt = new Set(vorher.length ? vorher : [...vorb]);
@@ -5492,6 +5790,48 @@ function reiheFuellen(p){
   $('reihePlan').innerHTML = '';
   api('/api/aufgabe').then(a => { if (a.laeuft && a.art === 'nachdreh_reihe') reiheVerfolgen(); }).catch(() => {});
 }
+$('abgleichKnopf').onclick = async () => {
+  const info = $('abgleichInfo'), knopf = $('abgleichKnopf'); $('reiheFehler').textContent = ''; $('reihePlan').innerHTML = ''; knopf.disabled = true;
+  try {
+    await api('/api/buehne/abgleich', {});
+    for (;;) {
+      await new Promise(r => setTimeout(r, 1500));
+      const a = await api('/api/aufgabe');
+      if (a.art !== 'buehne_abgleich') break;
+      info.textContent = '⏳ ' + ((a.log || []).slice(-1)[0] || '').replace(/^\d\d:\d\d:\d\d /, '');
+      if (a.laeuft) continue;
+      if (a.fehler) { info.textContent = ''; $('reiheFehler').textContent = a.fehler; break; }
+      const b = a.projekt.buehne_abgleich || {clips:[], rest:[], auch:[]};
+      document.querySelectorAll('#reiheClips input').forEach(i => { i.checked = false; });
+      reiheFuellen(a.projekt);
+      document.querySelectorAll('#reiheClips input').forEach(i => { i.checked = b.clips.includes(+i.value); });
+      $('reiheProblem').value = uiText('Singen und Spielen passen nicht zum Song.','Singing and playing do not match the song.');
+      $('reiheKategorie').value = 'action';
+      const l = x => x.join(', ');
+      info.textContent = (b.clips.length ? uiText('✅ Passt nicht zum Song: Clip ','✅ Does not match the song: clip ') + l(b.clips) + uiText('. Sie sind angehakt.','. They are ticked.') : uiText('✅ Singen und Spielen passen überall.','✅ Singing and playing match everywhere.'))
+        + (b.rest.length ? uiText(' Dafür musst du erst weitere Nachdrehs freigeben: Clip ',' Allow more reshoots first for clip ') + l(b.rest) + uiText('. Hake sie mit an und klicke auf „Plan zeigen“.','. Tick them too and click “Show plan”.') : '')
+        + (b.auch.length ? uiText(' Siehst du irgendwo ein zweites Instrument, hake zusätzlich an (neuer Prompt liegt bereit): Clip ',' If you see a second instrument somewhere, also tick (new prompt is ready): clip ') + l(b.auch) + '.' : '')
+        + uiText(' Stört dich ein anderer Clip, hake ihn einfach an. Auch für ihn liegt ein neuer Prompt bereit.',' If another clip bothers you, just tick it. A new prompt is ready for it as well.');
+      break;
+    }
+  } catch(e) { info.textContent = ''; $('reiheFehler').textContent = e.message; }
+  knopf.disabled = false;
+};
+$('dingBox').ontoggle = async () => {
+  if (!$('dingBox').open) return;
+  try { const r = await api('/api/gegenstand/namen'); $('dingListe').innerHTML = r.namen.map(n => `<option value="${esc(n.name)}">Clip ${n.clips.join(', ')}</option>`).join('');
+    if (!$('dingName').value && r.namen.length === 1) $('dingName').value = r.namen[0].name; } catch(e) {}
+};
+$('dingKnopf').onclick = async () => {
+  const info = $('dingInfo'), knopf = $('dingKnopf'); knopf.disabled = true; info.textContent = '⏳'; $('reihePlan').innerHTML = '';
+  try { const r = await api('/api/gegenstand/aussehen', {name: $('dingName').value, aussehen: $('dingLook').value});
+    info.textContent = uiText('✅ Neue Prompts liegen bereit für Clip ','✅ New prompts are ready for clip ') + r.clips.join(', ') + '. (' + r.aussehen + ') ' +
+      uiText('Hake unten die Clips an, die falsch aussehen, und klicke auf „Plan zeigen“.','Tick the clips below that look wrong and click “Show plan”.');
+    $('reiheKategorie').value = 'prompt_adherence';
+    $('reiheProblem').value = uiText('Der Gegenstand sieht falsch aus: ','The prop looks wrong: ') + $('dingName').value;
+  } catch(e) { info.textContent = '⚠️ ' + e.message; }
+  knopf.disabled = false;
+};
 const reiheWahl = () => [...document.querySelectorAll('#reiheClips input:checked')].map(i => +i.value);
 $('reihePruefen').onclick = async () => {
   $('reiheFehler').textContent = ''; $('reihePlan').innerHTML = '';
@@ -5506,6 +5846,13 @@ $('reihePruefen').onclick = async () => {
       ${r.ohne_refiner || (r.mit_gruppe || []).length ? '<tr><td>Hinweis</td><td>Maestros Nachdreh rechnet ohne Self Refiner' + ((r.mit_gruppe || []).length ? ` – Clips mit Gruppen (${r.mit_gruppe.join(', ')}): kleine Gesichter werden dann oft matschig` : '') + '</td></tr>' : ''}</table>
       <label><input type="checkbox" id="reiheOk" style="width:auto"> OK – diese ${r.gehen.length} Clips nacheinander neu drehen</label>
       <button class="knopf" id="reiheStart" disabled>▶ Nachdreh-Reihe starten</button>`;
+    if (r.clips.some(z => !z.geht)) {
+      const box = document.createElement('div'), info = document.createElement('p'), mehr = document.createElement('button');
+      info.className = 'hinweis'; info.textContent = uiText('Die Nachdrehs reichen nicht für alle gewählten Clips. Du kannst weitere freigeben. Dabei wird noch nichts gerendert.','There are not enough reshoots for all selected clips. You can allow more. Nothing is rendered yet.');
+      mehr.className = 'knopf zweit'; mehr.id = 'reiheMehr'; mehr.textContent = uiText('➕ ' + r.gesamt_max + ' weitere Nachdrehs freigeben','➕ Allow ' + r.gesamt_max + ' more reshoots');
+      mehr.onclick = async () => { mehr.disabled = true; try { await api('/api/nachdreh/freigeben', {bestaetigt: true}); await $('reihePruefen').onclick(); } catch(e) { $('reiheFehler').textContent = e.message; mehr.disabled = false; } };
+      box.append(info, mehr); $('reihePlan').prepend(box);
+    }
     $('reiheOk').onchange = () => { $('reiheStart').disabled = !($('reiheOk').checked && $('reiheProblem').value.trim().length >= 12 && r.gehen.length); };
     $('reiheStart').onclick = async () => {
       try { await api('/api/nachdreh/reihe', {bestaetigt: true, clips: r.gehen, kategorie: $('reiheKategorie').value, problem: $('reiheProblem').value,
@@ -5515,16 +5862,33 @@ $('reihePruefen').onclick = async () => {
     };
   } catch(e) { $('reiheFehler').textContent = e.message; }
 };
+// Sperrfenster für die ganze Reihe: bleibt auch zwischen zwei Clips und beim Schneiden offen
+function reiheSperre(a,r){
+  const q=r&&r.reihe;
+  if(!a.laeuft||a.art!=='nachdreh_reihe'){renderSperre('reihe',false);return;}
+  const u=uiText, n=q?q.clips.length:0, schnitt=q&&!q.offen, nr=q&&q.aktuell, dreht=q&&!schnitt&&r.phase==='rendert'&&r.clip===nr, m=q?Math.max(1,Math.round(q.rest_sek/60)):0;
+  const d={titel:schnitt?u('Video wird neu geschnitten','Editing the video again'):u('Clips werden neu gedreht','Rendering retakes'),
+    phase:schnitt?u(q.fertig.length+' von '+n+' Clips neu gedreht',q.fertig.length+' of '+n+' clips done'):nr?'Clip '+nr+' ('+(q.clips.indexOf(nr)+1)+u(' von ',' of ')+n+')'+(dreht&&ndSchritt(r.fortschritt)?' · '+ndSchritt(r.fortschritt):''):'',
+    rest:q&&!schnitt&&q.rest_sek?u('Insgesamt noch etwa '+m+' Min','About '+m+' min left in total'):'',
+    text:schnitt?u('Gleich fertig. Das Fenster schließt sich von selbst.','Almost done. This window closes by itself.'):''};
+  if(n)d.prozent=Math.round(100*(n-q.offen)/n);
+  if(dreht)d.sek=sekunden(r.laufzeit);
+  renderSperre('reihe',true,d);
+}
 function reiheVerfolgen(){
   clearInterval(REIHE_TIMER);
-  REIHE_TIMER = setInterval(async () => {
-    try { const a = await api('/api/aufgabe');
-      if (a.art !== 'nachdreh_reihe' && a.art !== 'schnitt') { clearInterval(REIHE_TIMER); return; }
+  let aus = 0;
+  const holen = async () => {
+    try { const a = await api('/api/aufgabe'); aus = 0;
+      if (a.art !== 'nachdreh_reihe' && a.art !== 'schnitt') { clearInterval(REIHE_TIMER); renderSperre('reihe', false); return; }
       $('reiheStatus').innerHTML = (a.log || []).slice(-4).map(esc).join('<br>');
-      try { window.ND_STAND = await api('/api/nachdreh/status'); zeitleisteZeigen(); } catch(e) {}
+      let nd = null;
+      try { nd = window.ND_STAND = await api('/api/nachdreh/status'); zeitleisteZeigen(); } catch(e) {}
+      if (nd || !a.laeuft) reiheSperre(a, nd);
       if (!a.laeuft) { clearInterval(REIHE_TIMER); if (a.fehler) $('reiheFehler').textContent = a.fehler; ERGEBNIS_STAND = ''; jobVerfolgen(); exportInfo(); }
-    } catch(e) { clearInterval(REIHE_TIMER); $('reiheFehler').textContent = e.message; }
-  }, 5000);
+    } catch(e) { if (++aus < 4) return; clearInterval(REIHE_TIMER); renderSperre('reihe', false); $('reiheFehler').textContent = e.message; }
+  };
+  holen(); REIHE_TIMER = setInterval(holen, 5000);
 }
 async function projekteLaden(){
   const l = await api('/api/projekte');
@@ -5630,7 +5994,7 @@ function zusammenfassung(){
   const fehlt = [];
   if (!film && !$('song').value) fehlt.push('Song');
   if (film && !$('szenen').value.trim()) fehlt.push('Drehbuch');
-  if (!$('briefing').value.trim()) fehlt.push('Briefing');
+  if (!$('briefing').value.trim() && !buehneAktiv()) fehlt.push('Briefing');
   if (!fig) fehlt.push('mindestens eine Figur (Bild anklicken)');
   const F = '<span class="fehlt">fehlt</span>';
   const z = [['Art', film ? '🎬 Kurzfilm' : '🎵 Musikvideo'],
@@ -5646,7 +6010,7 @@ function zusammenfassung(){
   if (!film) z.push(['Song-Teile', ab ? ab + ' Abschnitt(e)' : 'ganzer Song']);
   z.push(['Titelkarten', tk.join(' + ') || 'keine'], ['Planen mit', esc(optText('planerWahl').split(' (')[0])]);
   const html = z.map(([a, b]) => `<div><span>${a}</span><span>${b}</span></div>`).join('') + '|' +
-    (fehlt.length ? '⚠️ Fehlt noch: ' + esc(fehlt.join(', ')) : '✅ Alles da – unten rechts „Plan erstellen lassen“.');
+    (fehlt.length ? '⚠️ Fehlt noch: ' + esc(fehlt.join(', ')) : $('konzeptKarte').style.display !== 'none' ? uiText('✅ Konzept fertig – ansehen, dann unten rechts „Konzept übernehmen“.','✅ Concept ready – read it, then “Accept concept” at the bottom right.') : '✅ Alles da – unten rechts „Plan erstellen lassen“.');
   if (html !== ZF_ALT) { ZF_ALT = html; const [a, b] = html.split('|'); $('zf').innerHTML = a; $('zfCheck').innerHTML = b; }
   // eingeklappte Karten: Kurzinfo zeigen, beim ersten Befüllen von selbst öffnen
   $('titelKurz').textContent = tk.length ? '· ' + tk.join(' + ') : '· keine';
@@ -5682,6 +6046,7 @@ document.addEventListener('keydown', e => {
   if (seite === 'einstellungen') { e.preventDefault(); $('cfgSpeichernKnopf').click(); }
   else if (seite === 'easy') { e.preventDefault(); $('easySpeichern').click(); }
   else if (seite === 'projekt') { e.preventDefault(); $('speichernKnopf').click(); }
+  else if (['pruefung','freigabe','render'].includes(seite)) { e.preventDefault(); $('profiSpeichernKnopf').click(); }
 });
 
 // Status-Anzeigen (Einstellungen, Freigabe-Leiste, Live-Karte)
@@ -5761,7 +6126,7 @@ document.querySelector('nav button[data-seite="einstellungen"]').addEventListene
 function hinweiseKuerzen(){
   document.querySelectorAll('#projekt p.hinweis, #freigabe p.hinweis, #render p.hinweis').forEach(p => {
     if (p.dataset.lang || p.id || p.querySelector('input,select,button,a') || p.textContent.length < 200) return;
-    const voll = p.innerHTML, m = p.textContent.match(/^.{40,}?[.!?:](\s|$)/);
+    const voll = p.innerHTML, m = p.textContent.match(/^.{40,}?(?<!\b(?:z|B|d|h|u|a|ca|bzw|evtl|Std|Min|e|g|i))[.!?:](\s|$)/);   // nicht mitten in „z. B.“ kürzen
     if (!m) return;
     p.dataset.lang = '1';
     const kurz = esc(m[0].trim()) + ' <a href="#" class="mehr">ⓘ mehr</a>';
@@ -5797,6 +6162,7 @@ function chatOptionen(db){
     if(id==='planerWahl')sel.disabled=sperre;
   }
   $('planerAuto').textContent=auto?uiText('Dialog oder Übergabe · automatisch mit Ollama','Dialogue or handover · automatic with Ollama'):
+    lokal&&projektArt()!=='kurzfilm'?uiText('Bessere Ideen liefert oft ein KI-Chat. Einschalten: Einstellungen → Ablauf → „Externe KI-Chats anbieten“.','An AI chat often has better ideas. Turn it on: Settings → Workflow → “Offer external AI chats”.'):
     easy&&offline?uiText('Ollama nicht erreichbar. Alternativ einen Chat wählen.','Ollama offline. You can choose a chat instead.'):'';
 }
 async function chatStatus(){
@@ -5809,7 +6175,12 @@ const EASY_SCHRITTE = [
   { titel:'Projekt', frage:'Neues Video – wie heißt es, und was wird es?',
     text:'Ein vorhandenes Projekt öffnest du oben, ein neues legst du mit „✚ Neu“ an. Querformat 16:9 für YouTube, Hochformat 9:16 für TikTok, Reels und Shorts.',
     teile:['kProjektwahl','kArt'],
-    pruefen: () => (!$('name').value.trim() && !(easyMusik() && $('song').value)) ? 'Bitte einen Projektnamen eingeben.' : '' },
+    pruefen: () => (!$('name').value.trim() && !(easyMusik() && $('song').value)) ? 'Bitte einen Projektnamen eingeben.' : '',
+    vorschlagen: () => {   // Erst bei „Weiter“: ohne Namen geht es mit einem Vorschlag weiter, z. B. „Kurzfilm 23.12. 22-05“
+      const d = new Date(), z = n => String(n).padStart(2,'0');
+      $('name').value = `${easyMusik()?uiText('Musikvideo','Music video'):uiText('Kurzfilm','Short film')} ${z(d.getDate())}.${z(d.getMonth()+1)}. ${z(d.getHours())}-${z(d.getMinutes())}`;
+      projGeaendert();
+    } },
   { titel:()=>easyMusik()?'Song':uiText('Drehbuch','Script'), frage: () => easyMusik() ? 'Welcher Song?' : 'Wie lang wird der Film, und was passiert?',
     text: () => easyMusik() ? 'Den Song wählst du aus deinem Medienordner. Den Suno-Text kannst du komplett einfügen (mit [Verse], [Chorus] …) – dann passen die Bilder genauer zu den Zeilen. Ohne Text geht es auch.'
                             : 'Länge in Sekunden und die Szenen als nummerierte Liste. Dialoge als „Name: Text“ darunter.',
@@ -5836,7 +6207,7 @@ const EASY_SCHRITTE = [
   { titel:()=>uiText('KI-Regie','AI director'), frage:'Worum geht es im Video?',
     text:()=>uiText('Beschreibe deine Idee oder nutze die optionale Analyse. Prüfe das Briefing vor der Konzeptplanung.','Describe your idea or use the optional analysis. Review the brief before planning.'),
     teile:['kBriefing','kRegie','kPlaner'], weiterText:'Konzept erstellen lassen →',
-    pruefen: () => (!$('briefing').value.trim() && !(!easyMusik() && $('szenen').value.trim())) ? 'Bitte ein kurzes Briefing schreiben (oder einen Vorschlag holen).' : '',
+    pruefen: () => (!buehneAktiv() && !$('briefing').value.trim() && !(!easyMusik() && $('szenen').value.trim())) ? 'Bitte ein kurzes Briefing schreiben (oder einen Vorschlag holen).' : '',
     weiter: async () => {
       await $('planKnopf').onclick();
       if ($('fehler').textContent) return easyFehlerText($('fehler').textContent);
@@ -5936,7 +6307,7 @@ function easyZeigen(n){
   EASY.status = ''; easyStatus();
   const aktiv = $('easySchritte').querySelector('.jetzt');
   $('easySchritte').scrollLeft = aktiv.offsetLeft - $('easySchritte').offsetLeft;
-  $('easyZurueck').style.visibility = n > 1 ? 'visible' : 'hidden';
+  $('easyZurueck').style.display = n > 1 ? '' : 'none';
   $('easyWeiter').style.display = st.ohneWeiter ? 'none' : '';
   $('easyWeiter').textContent = st.weiterText || 'Weiter →';
   easyFehlerText('');
@@ -6002,6 +6373,7 @@ $('easyWeiter').onclick = async () => {
     return $('claudeUebernehmen').click();
   }
   if (EASY.schritt === 7 && window.PLAN_DA && !basisAnders() && $('konzeptKarte').style.display === 'none' && $('claudeKarte').style.display === 'none') return easyZeigen(8);
+  if (st.vorschlagen && st.pruefen()) st.vorschlagen();
   if (easyFehlerText(st.pruefen ? st.pruefen() : '')) return;
   if (st.weiter) { await st.weiter(); return; }
   const von = EASY.schritt;
@@ -6124,7 +6496,7 @@ document.addEventListener('input',e=>{
 });
 renderKnopfPruefen();
 kulStart();
-configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(kulQuellen).then(darstellerLaden)
+configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).then(() => eingabenListe()).then(kulQuellen).then(darstellerLaden).then(() => { zufall.start(); helfer.start(); })
   .then(standHolen).then(() => { let m = 'easy'; try { m = localStorage.getItem('uiModus') || 'easy'; } catch(e) {}
     if (m === 'easy' && document.querySelector('nav button.aktiv')?.dataset.seite === 'projekt') easyBetreten(); })
   .catch(e => $('fehler').textContent = e.message);

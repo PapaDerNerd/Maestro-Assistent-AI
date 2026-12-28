@@ -44,6 +44,11 @@ from zustand import CONFIG, LOGS, STATIC, TOKEN, VERSION
 ROUTEN = [routen_system, routen_projekt, routen_nachdreh, routen_galerie]
 
 
+class Server(ThreadingHTTPServer):
+    """Unter Windows erlaubt SO_REUSEADDR zwei Server auf demselben Port. Dann antwortet weiter das alte Fenster (25.12.2026)."""
+    allow_reuse_address = sys.platform != "win32"
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):
         pass
@@ -222,13 +227,15 @@ def main():
     versuche = 40 if "--neustart" in sys.argv else 1   # nach einem Update: warten, bis die alte Version beendet ist
     for _ in range(versuche):
         try:
-            server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+            server = Server(("127.0.0.1", port), Handler)
             break
         except OSError:
             if versuche > 1:
                 time.sleep(0.5)
     if server is None:
-        print(f"Port {port} ist belegt - laeuft Maestro Assistent AI schon?")
+        print("Es laeuft schon ein Maestro Assistent AI (oder ein anderes Programm auf Port " + str(port) + ").\n"
+              "Bitte das alte schwarze Fenster schliessen und dann neu starten.\n\n"
+              "Maestro Assistent AI is already running. Close the old black window and start again.")
         sys.exit(1)
     print(f"Maestro Assistent AI {VERSION} laeuft: http://127.0.0.1:{port}  (Fenster offen lassen, Strg+C beendet)")
     print(f"Daten: {datenordner.ORDNER}")

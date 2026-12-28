@@ -31,9 +31,12 @@ def get(h, url):
         from zustand import CONFIG
         ordner = galerie.ordner(CONFIG)
         exporte = [e for e in (AKTUELL.get("exporte") or []) if (ordner / str(e.get("video"))).is_file()]
-        return h._json({"quellen": export.quellen(AKTUELL, ordner), "wahl": AKTUELL.get("export_wahl") or {},
+        return h._json({"quellen": export.quellen(AKTUELL, ordner), "videos": export.auswahl(CONFIG, AKTUELL), "wahl": AKTUELL.get("export_wahl") or {},
                         "exporte": exporte[-5:][::-1], "formate": export.FORMATE, "shorts_modi": export.SHORTS_MODI,
                         "hochskalieren": export.HOCHSKALIEREN})
+    if url.path == "/api/gegenstand/namen":
+        import gegenstand_look
+        return h._json({"namen": gegenstand_look.namen(AKTUELL)})
     if url.path == "/api/nachdreh/status":
         import kette
         if kette.laeuft(AKTUELL):   # Den Fortschritt zeigt die Filmansicht
@@ -117,7 +120,7 @@ def post(h, url, body):
         if vl:
             eigener = vl["prompt"]
         pruefung = nachdreh.pruefen(mcp(), AKTUELL["job_id"], ci, eigener,
-                                    vorher["dateien"][-1] if vorher else "", vorrang=bool(vl))
+                                    vorher["dateien"][-1] if vorher else "", vorrang=bool(vl), figuren=planer.namen(AKTUELL))
         AKTUELL["_nachdreh_pruefung"] = pruefung
         return h._json({**pruefung, "kategorien": nachdreh.KATEGORIEN, "budget": budget,
                            "vorher_problem": (vorher or {}).get("problem", ""),
@@ -161,7 +164,7 @@ def post(h, url, body):
             import galerie as _galerie
             from zustand import CONFIG as _cfg
             ordner = _galerie.ordner(_cfg)
-            extra = [{"nr": int(v.get("clip_index", 0)) + 1, "datei": ordner / v["dateien"][-1]}
+            extra = [{"nr": int(v.get("clip_index", 0)) + 1, "datei": ordner / v["dateien"][-1], "prompt": v.get("prompt") or ""}
                      for v in AKTUELL.get("nachdreh_verlauf") or []
                      if v.get("status") == "fertig" and v.get("dateien") and (ordner / v["dateien"][-1]).is_file()]
             import einblendung
@@ -197,11 +200,41 @@ def post(h, url, body):
         AKTUELL["einschuebe"] = alle
         planer.projekt_speichern(AKTUELL)
         return h._json({"ok": True, "einschuebe": alle})
+    if url.path == "/api/gegenstand/aussehen":   # v2.4.0: neue Prompts fuer alle Clips mit diesem Gegenstand, rendert nichts
+        import eingaben_en
+        import gegenstand_look
+        if AKTUELL.get("_reihe") or (AKTUELL.get("nachdreh") or {}).get("status") == "rendert":
+            return h._json({"fehler": "Es laeuft schon ein Nachdreh."}, 409)
+        text = " ".join(str(body.get("aussehen") or "").split())
+        try:
+            if eingaben_en.deutsch(text):
+                text = eingaben_en.phrase(ollama(), "equipment", text)
+            clips = gegenstand_look.anwenden(AKTUELL, body.get("name"), text)
+        except ValueError as e:
+            return h._json({"fehler": str(e)}, 400)
+        planer.projekt_speichern(AKTUELL)
+        return h._json({"ok": True, "clips": clips, "aussehen": text})
+    if url.path == "/api/buehne/abgleich":   # v2.4.0: Singen und Spielen mit dem Song vergleichen, rendert nichts
+        import gesang
+        from zustand import melden
+        if AKTUELL.get("_reihe") or (AKTUELL.get("nachdreh") or {}).get("status") == "rendert":
+            return h._json({"fehler": "Es laeuft schon ein Nachdreh."}, 409)
+        ok = im_hintergrund("buehne_abgleich", gesang.abgleich, AKTUELL, melden)
+        return h._json({"ok": ok} if ok else {"fehler": "Es laeuft schon eine Aufgabe."}, 200 if ok else 409)
     if url.path == "/api/nachdreh/reihe_pruefen":
         try:
             return h._json(nachbearbeitung.reihe_pruefen(body.get("clips") or []))
         except ValueError as e:
             return h._json({"fehler": str(e)}, 400)
+    if url.path == "/api/nachdreh/freigeben":
+        if body.get("bestaetigt") is not True:
+            return h._json({"fehler": "Weitere Nachdrehs nur nach ausdruecklicher Freigabe."}, 400)
+        if AKTUELL.get("_reihe") or (AKTUELL.get("nachdreh") or {}).get("status") == "rendert":
+            return h._json({"fehler": "Es laeuft schon ein Nachdreh."}, 409)
+        nachdreh.budget_freigeben(AKTUELL)
+        protokoll.eintragen(AKTUELL, "nachdreh", f"{nachdreh.MAX_GESAMT} weitere Nachdrehs freigegeben")
+        planer.projekt_speichern(AKTUELL)
+        return h._json({"ok": True})
     if url.path == "/api/nachdreh/reihe":
         if body.get("bestaetigt") is not True:
             return h._json({"fehler": "Nachdreh nur nach ausdruecklicher Freigabe."}, 400)

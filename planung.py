@@ -110,6 +110,8 @@ def kontext_holen(projekt: dict, _neuversuch: bool = False) -> dict:
     if vorgabe := baukasten.anweisung(projekt):
         body["brief"] += "\n\n" + vorgabe
     body["params"] = {"seamless": False}
+    if kurzfilm and projekt.get("max_shot_frames"):   # Test W: Clip-Länge passend zum Dialog (cliplaenge.py)
+        body["params"]["director_max_shot_frames"] = int(projekt["max_shot_frames"])
     if projekt.get("self_refiner"):
         # Maestro 4.3: optionaler Self Refiner fuer H3 Fused Frames/References (Director-Parameter)
         body["params"]["video_self_refiner"] = 1
@@ -126,6 +128,10 @@ def kontext_holen(projekt: dict, _neuversuch: bool = False) -> dict:
         if "video_self_refiner" in text and projekt.get("self_refiner"):
             raise MaestroFehler("Maestro lehnt den Self Refiner ab (" + text[:300] + "). Bitte das Häkchen "
                                 "„Self Refiner“ entfernen – die Funktion braucht Maestro 4.3 und ein H3-Fused-Modell.") from e
+        if "maximum shot frames" in text:   # Test Z: ohne Referenzbild nimmt Maestro das Frames-Modell, und das kennt hier keine Clip-Länge
+            raise MaestroFehler("Maestro kann mit diesem Modell keine Clips einteilen. " + (
+                "Es ist kein Bild einer Figur ausgewählt. Bitte unter „Charaktere & Referenzbilder“ mindestens ein Bild anklicken."
+                if not bilder_refs else "Bitte unter „Technik“ ein H3-Modell mit Referenzen wählen.")) from e
         if any(x in text.lower() for x in ("asset not found", "unknown asset", "not been imported")) and not _neuversuch:
             melden("Maestro kennt die hochgeladenen Dateien nicht mehr, lade einmal neu hoch ...")
             planer.upload_cache_leeren()
@@ -197,7 +203,7 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
         "label": p.get("label", ""), "video_prompt": p["video_prompt"],
         "image_prompt": p.get("image_prompt", ""), "prompt_de": p.get("prompt_de", ""),
         "image_de": p.get("image_de", ""), "sprachfehler": p.get("sprachfehler", []),
-        "sprachstellen": p.get("sprachstellen", {}),
+        "sprachstellen": p.get("sprachstellen", {}), "licht_weg": p.get("licht_weg") or [],
         "zeilen": (AKTUELL.get("_shot_infos", {}).get(f["index"]) or {}).get("zeilen") or [],
         "idee": konzept.shot_idee(AKTUELL.get("konzept") or {}, f["index"]),
         "dialoge": [drehbuch.zeilentext(d) for d in (AKTUELL.get("dialog_plan") or {}).get(str(f["index"]), [])],
@@ -267,12 +273,16 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
         if neu:
             melden("Nebenfiguren bekommen ein festes Aussehen: " + ", ".join(neu)
                    + " (änderbar auf Seite 2 unter „Nebenfiguren“).")
-    if not projekt.get("kulisse_fest") and not projekt.get("gegenstaende_abgelehnt"):   # v1.29.0: Statuen fest; v1.30.0: auch Baeume/Brunnen, neue dazu
+    import buehne
+    if not projekt.get("kulisse_fest") and not projekt.get("gegenstaende_abgelehnt") and not buehne.aktiv(projekt):   # das Instrument ist beweglich   # v1.29.0: Statuen fest; v1.30.0: auch Baeume/Brunnen, neue dazu
         bekannt = {g.get("name") for g in projekt.get("gegenstaende") or []} | set(projekt.get("gegenstaende_entfernt") or [])
         def schon_da(g):   # v1.30.2: "the fir tree" ist schon als "the small fir tree" angelegt
             kurz = g["name"].lower().removeprefix("the ")
             return g["name"] in bekannt or any(kurz in str(n or "").lower() for n in bekannt)
         vorschlag = [g for g in steckbrief.gegenstaende_vorschlagen(prompts) if not schon_da(g)]
+        # Test Z8: Was das Drehbuch bewegt, ist nicht fest. Was liegen bleibt, bekommt seinen Platz.
+        import requisiten
+        vorschlag = [g for g in vorschlag if requisiten.platz_uebernehmen(projekt, g)]
         if vorschlag:
             projekt["gegenstaende"] = list(projekt.get("gegenstaende") or []) + vorschlag
             melden("Feste Gegenstände erkannt: " + ", ".join(g["name"] for g in vorschlag)
@@ -301,6 +311,8 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
     neben_auto = steckbrief.nebenfiguren(projekt)   # v1.35.0: sichere Korrekturen gleich beim Pruefen (ohne KI)
     geaendert_auto = []
     for i, p in enumerate(prompts):
+        if p.get("buehne"):
+            continue
         vor = prompts[i - 1].get("video_prompt", "") if i else ""
         erg = promptcheck.korrigieren(p.get("video_prompt", ""), ["person", "nebenfigur", "paar", "saetze"], None,
                                       planer.namen(projekt), nebenfiguren=neben_auto, vorher=vor, dauer=999)
@@ -309,6 +321,26 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
             geaendert_auto.append(f"{i + 1} ({len(erg['aenderungen'])})")
     if geaendert_auto:
         melden("Automatisch korrigiert (Personen ohne Namen, doppelte Sätze): Clip " + ", ".join(geaendert_auto) + ".")
+    import haende   # v2.4.0: spielen und zugleich ein Glas halten braucht drei Hände
+    geaendert_hand = []
+    for i, p in enumerate(prompts):
+        p["video_prompt"], aen = haende.reparieren(p.get("video_prompt", ""), planer.namen(projekt))
+        if aen:
+            geaendert_hand.append(str(i + 1))
+    if geaendert_hand:
+        melden("Hände geprüft: widersprüchliche Angaben (z. B. Geige spielen und zugleich ein Glas halten) korrigiert in Clip "
+               + ", ".join(geaendert_hand) + ". Bitte im Prompt ansehen.")
+    import licht
+    if nicht := licht.verboten(projekt):   # Test V: Show-Lichter, die weder Ort noch Briefing nennen
+        ohne_licht = []
+        for i, p in enumerate(prompts):
+            alt = p.get("video_prompt", "")
+            p["video_prompt"], weg = licht.streichen(alt, planer.namen(projekt), nicht, projekt.get("licht_behalten") or [])
+            if weg:
+                ohne_licht.append(str(i + 1))
+                p["licht_weg"] = licht.merken(alt, weg, p.get("licht_weg"))
+        if ohne_licht:
+            melden("Disco- und Neonlichter entfernt in Clip " + ", ".join(ohne_licht) + ". Was fehlt, steht unter dem Prompt und lässt sich zurückholen.")
     if stil.look(projekt):   # v1.33.0: Look-Woerter, die dem gewaehlten Bild-Look widersprechen, raus
         bereinigt = []
         for i, p in enumerate(prompts):
@@ -396,6 +428,8 @@ def _fertig_pruefen(projekt, kontext, fenster, prompts):
     tabelle = [z for z in planer.einstellungen_tabelle(vorbereitet) if z[0] != "seed"] + [
         ["Self Refiner", f"an ({zeiten.refiner_text()})" if projekt.get("self_refiner") else "aus"],
         ["seed", planer.director_seed(vorbereitet)]]
+    if ueber := projekt.get("clip_ueber_grenze"):
+        tabelle.append(["⚠ Clip-Länge", f"{ueber['clip']:.1f} s, Maestro empfiehlt höchstens {ueber['grenze']:.1f} s"])
     neben = steckbrief.nebenfiguren(projekt)
     mit_gruppe = [i + 1 for i, p in enumerate(projekt.get("prompts") or [])
                   if steckbrief.gruppe_im_prompt((p or {}).get("video_prompt", ""), neben)]
@@ -521,7 +555,7 @@ def kopierauftraege(projekt,ziel):
 
 def plan_erstellen(eingabe: dict) -> None:
     if eingabe.get("name") and eingabe.get("name")==AKTUELL.get("name"):
-        eingabe["requisit_namen"]=dict(AKTUELL.get("requisit_namen") or {})
+        eingabe["requisit_namen"]={**(AKTUELL.get("requisit_namen") or {}), **(eingabe.get("requisit_namen") or {})}
     AKTUELL.clear()
     AKTUELL.update(eingabe)
     projekt = AKTUELL
@@ -545,8 +579,21 @@ def plan_erstellen(eingabe: dict) -> None:
         except RuntimeError as e:
             raise MaestroFehler(str(e)) from e
         melden("Maestro bekommt nur die gewählten Abschnitte als Song.")
+    for k in ("max_shot_frames", "clip_ueber_grenze", "szenen_plan"):
+        projekt.pop(k, None)
     kontext = kontext_holen(projekt)
     fenster = planer.fenster_aus_kontext(kontext)
+    if projekt.get("art") == "kurzfilm":
+        import cliplaenge
+        if projekt.get("beats"):
+            import handlung
+            handlung.pruefen(projekt)
+        aufbau = drehbuch.zerlegen(projekt.get("szenen", ""), planer.namen(projekt))
+        if cliplaenge.anpassen(projekt, kontext, fenster, aufbau,
+                               float(CONFIG.get("vram_gb") or 8), float(CONFIG.get("ram_gb") or 32), melden):
+            kontext = kontext_holen(projekt)
+            fenster = planer.fenster_aus_kontext(kontext)
+            cliplaenge.nachpruefen(projekt, aufbau, fenster, melden)
     projekt.update(context_id=kontext["context_id"], fenster=fenster, modell=kontext.get("model_type", projekt.get("modell")),
                    _kontext=kontext)
     melden(f"Maestro schlaegt {len(fenster)} Shots vor. Modell: {kontext.get('model_type')}")
@@ -562,6 +609,7 @@ def plan_erstellen(eingabe: dict) -> None:
             verteilung, warnungen = handlung.verteilen(projekt,struktur,fenster), []
         else:
             verteilung, warnungen = drehbuch.verteilen(struktur, fenster)
+            projekt["szenen_plan"] = {str(k): v for k, v in drehbuch.zuordnen(struktur, fenster)[1].items()}
         projekt["dialog_plan"] = {str(k): v for k, v in verteilung.items()}
         anzahl = sum(len(v) for v in verteilung.values())
         if anzahl:
@@ -577,6 +625,13 @@ def plan_erstellen(eingabe: dict) -> None:
         for w in projekt["zeitbudget"]:
             melden(w["text"])
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
+    import buehne
+    if buehne.aktiv(projekt):
+        import gesang
+        gesang.messen(projekt, melden)
+        for h in buehne.einrichten(projekt):
+            melden(h)
+        buehne.details_englisch(ollama(), projekt)
     if projekt.get("planer") in claude_bruecke.ZIELE:
         ziel = projekt["planer"]
         kopierauftraege(projekt,ziel)
@@ -615,7 +670,15 @@ def konzept_entwerfen(projekt: dict) -> None:
         except (ValueError, KeyError, OllamaFehler) as e:
             melden(("Check actions manually: " if sprache.englisch() else "Handlungen manuell prüfen: ")+str(e))
             projekt["dynamik"]=dynamik.lesen(projekt,{})
+        dialogplan.anhaftend(projekt)
         planer.projekt_speichern(projekt)
+        return
+    import buehne
+    if buehne.aktiv(projekt):   # v2.4.0: fester Ablauf nach Songabschnitt, ohne KI
+        projekt["konzept"] = buehne.konzept(projekt, projekt["fenster"])
+        projekt["status"] = "konzept_wartet"
+        planer.projekt_speichern(projekt)
+        melden("Bühnenauftritt geplant. Bitte Konzept prüfen, bei Bedarf einzelne Ideen ändern und übernehmen.")
         return
     if not ollama().erreichbar():
         raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
@@ -623,6 +686,19 @@ def konzept_entwerfen(projekt: dict) -> None:
     melden("Entwickle das Regie-Konzept (Idee, Look, Orte, Motive, Idee je Shot) ...")
     with schutz.Lebenszeichen(melden, "Regie-Konzept"):
         projekt["konzept"] = konzept.erstellen(ollama(), projekt, projekt["shot_infos"])
+        maengel = konzept.schwaechen(projekt["konzept"], projekt)
+        if maengel:
+            melden(f"Das Konzept ist noch schwach, ich versuche es einmal neu: {' '.join(maengel)}")
+            try:
+                zweites = konzept.erstellen(ollama(), projekt, projekt["shot_infos"], maengel)
+                if len(konzept.schwaechen(zweites, projekt)) < len(maengel):
+                    projekt["konzept"] = zweites
+            except OllamaFehler as e:
+                melden(f"Zweiter Versuch fehlgeschlagen ({e}). Es bleibt beim ersten Konzept.")
+        projekt["konzept_schwach"] = konzept.schwaechen(projekt["konzept"], projekt)
+        ohne = konzept.ohne_aussehen(projekt["konzept"])
+        if ohne:
+            melden(f"Ohne genaues Aussehen: {', '.join(ohne)}. Bitte Form und Material bei den Motiven ergänzen.")
     projekt["status"] = "konzept_wartet"
     planer.projekt_speichern(projekt)
     melden("Konzept fertig. Bitte pruefen, anpassen und uebernehmen.")
@@ -635,8 +711,12 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
     pfad = Path(song)
     if not pfad.is_file():
         raise MaestroFehler("Song nicht gefunden.")
-    schluessel = hashlib.sha256(pfad.read_bytes()[:2_000_000] + str(pfad.stat().st_size).encode()
-                                + (liedtext or "").encode("utf-8") + (gesang or "").encode()).hexdigest()[:16]
+    teile = suno.zerlegen(liedtext or "", style or "")
+    # Der gelesene Aufbau gehört zum Schlüssel. Liest eine neue Version den Text anders, gilt das alte Ergebnis nicht mehr (Test M, 25.12.2026).
+    aufbau = json.dumps([[a["name"], a["tag"], a["zeilen"]] for a in teile["abschnitte"]], ensure_ascii=False)
+    schluessel = hashlib.sha256(pfad.read_bytes()[:2_000_000] + str(pfad.stat().st_size).encode() + aufbau.encode("utf-8")
+                                + (gesang or "").encode() + str(CONFIG.get("whisper_modell")).encode()
+                                + str(CONFIG.get("whisper_aktiv", True)).encode()).hexdigest()[:16]
     cache = DATEN / "daten" / "abschnitte" / f"{schluessel}.json"
     if cache.is_file():
         SONG_ANALYSE[song] = json.loads(cache.read_text(encoding="utf-8"))
@@ -648,7 +728,6 @@ def song_analysieren(song: str, liedtext: str = "", style: str = "", gesang: str
     fenster = planer.fenster_aus_kontext(kontext)
     dauer = max((float(f.get("end_seconds") or 0) for f in fenster), default=0.0)
     abschnitte, quelle = [], ""
-    teile = suno.zerlegen(liedtext or "", style or "")
     if teile["zeilen"]:
         tmp = {"song": song, "gesang": gesang, "suno": teile, "fenster": fenster}
         ausrichten(tmp)
@@ -723,6 +802,17 @@ def prompts_schreiben(konzept_neu_daten) -> None:
     if konzept_neu_daten:
         projekt["konzept"] = konzept.requisiten(konzept.bereinigen(konzept_neu_daten, len(fenster)), projekt)
     projekt["_shot_infos"] = {i["nr"]: i for i in projekt.get("shot_infos") or []}
+    import buehne
+    if buehne.aktiv(projekt):
+        def ki(f, vorher, regeln):
+            melden(f"Clip {f['index']}: Idee geändert, die KI schreibt ihn neu ...")
+            if not ollama().erreichbar():
+                raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
+            with schutz.Lebenszeichen(melden, f"Prompt {f['index']}/{len(fenster)}"):
+                return planer.prompt_schreiben(ollama(), projekt.get("_kontext") or {}, dict(projekt, _buehne_regeln=regeln), f, vorher, len(fenster))
+        projekt["prompts"] = buehne.clip_prompts(projekt, fenster, ki)
+        _vorbereiten_sicher(projekt, projekt["prompts"])
+        return
     if not ollama().erreichbar():
         raise OllamaFehler("Ollama laeuft nicht. Bitte Ollama starten und erneut versuchen.")
     schutz.ollama_pruefen(ollama(), melden)
@@ -825,6 +915,10 @@ def erneut_pruefen(geaendert: list, umbenennung=None) -> None:
     _vorbereiten_sicher(projekt, prompts)
 
 
+# Felder, die es in Plänen vor 2.4.0 noch nicht gab, mit dem damaligen Verhalten (wie NEUE_FELDER in index.html)
+NEUE_FELDER = dict(licht="an", cliplaenge="maestro", videoart="geschichte", buehne_instrument="", buehne_gaeste="unscharf", buehne_details="")
+
+
 def variante(body, kopie):
     """Eigenständiger Entwurf ohne übertragbare Renderfreigabe."""
     from copy import deepcopy
@@ -835,7 +929,9 @@ def variante(body, kopie):
     if not kopie and not (basis and AKTUELL.get("prompts")):
         raise ValueError("Keine Prompts vorhanden.")
     if basis:
-        alt = json.loads(basis)
+        alt = {**NEUE_FELDER, **json.loads(basis)}
+        if not set(NEUE_FELDER) & set(daten):   # Aufruf ohne die neuen Felder
+            alt = json.loads(basis)
         if (AKTUELL.get("formularstand") and basis != AKTUELL["formularstand"]) or (
                 alt.get("name") and alt["name"] != AKTUELL.get("name")):
             raise ValueError("Projekt geändert. Bitte erneut öffnen.")

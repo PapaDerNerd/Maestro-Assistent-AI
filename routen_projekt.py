@@ -63,7 +63,7 @@ def gegenstaende_liste() -> list[dict]:
         voll = next((x for x in alle if x["name"] == g.get("name")), None)
         in_clips = [i + 1 for i, p in enumerate(clips) if voll and steckbrief._ding_kommt_vor(voll, (p or {}).get("video_prompt", ""), alle)]
         aus.append({"name": g.get("name", ""), "aussehen": g.get("aussehen", ""), "lage": g.get("lage", ""),
-                    "haltung": g.get("haltung", ""), "bild": g.get("bild", ""), "clips": in_clips,
+                    "haltung": g.get("haltung", ""), "bild": g.get("bild", ""), "clips": in_clips, "beweglich": bool(voll and voll.get("beweglich")),
                     "bild_da": bool(g.get("bild")) and Path(str(g.get("bild"))).is_file(),
                     "haltung_standard": steckbrief.HALTUNG_STANDARD.get(steckbrief.ding_hauptwort(g) if voll else "", "")})
     return aus
@@ -113,10 +113,25 @@ def get(h, url):
         return h._json(planer.eingaben_liste())
     if url.path == "/api/projekte":
         return h._json(planer.projekte_liste())
+    if url.path == "/api/papierkorb":
+        import papierkorb
+        return h._json(papierkorb.liste())
     return NICHT
 
 
 def post(h, url, body):
+    if url.path == "/api/zufall":   # kleines Test-Drehbuch, ohne KI
+        import zufall
+        namen = body.get("figuren") if isinstance(body.get("figuren"), list) else []
+        return h._json(zufall.wuerfeln([str(n) for n in namen], str(body.get("ort") or ""), body.get("sprache") == "en", str(body.get("zuletzt") or "")))
+    if url.path in ("/api/helfer_auftrag", "/api/helfer_antwort"):   # freiwillige KI-Chats zum Kopieren
+        import helfer
+        if body.get("helfer") == "gegenlesen":   # Der Plan kann zu einem anderen Projekt gehören als das Formular
+            body.update({k: AKTUELL.get(k) for k in ("art", "szenen", "briefing", "bilder")})
+        try:
+            return h._json({"auftrag": helfer.auftrag(body)} if url.path.endswith("_auftrag") else helfer.lesen(body))
+        except (ValueError, TypeError, KeyError, AttributeError) as e:
+            return h._json({"fehler": str(e)}, 400)
     if url.path == "/api/deutsch":   # deutsche Lesehilfe zu englischen Angaben
         texte = body.get("texte") if isinstance(body.get("texte"), list) else []
         # Während eines Renders oder einer Aufgabe gehört der Grafikspeicher Maestro
@@ -530,7 +545,7 @@ def post(h, url, body):
         if AKTUELL.get("hybrid"):
             import dialogplan, eingaben_en
             try:
-                eingaben_en.konzept(ollama(), body.get("konzept") or {})
+                eingaben_en.konzept(ollama(), body.get("konzept") or {}, planer.namen(AKTUELL))
                 dialogplan.pruefen(AKTUELL,body.get("konzept") or {})
             except (ValueError, OllamaFehler) as e:
                 return h._json({"fehler":str(e)},400)
@@ -644,6 +659,15 @@ def post(h, url, body):
             if ruhig != erg["prompt"]:
                 erg["aenderungen"].append(dict(regel="kontinuitaet",alt="Camera",neu="−"))
                 erg["prompt"] = ruhig
+        if "showlicht" in (body.get("regeln") or []):   # Test Z5: nur auf Klick, nie mit „alle“
+            import licht
+            erg["prompt"], raus = licht.streichen(erg["prompt"], planer.namen(AKTUELL), licht.verboten(AKTUELL),
+                                                  AKTUELL.get("licht_behalten") or [], alles=True)
+            erg["aenderungen"] += [{"regel": "showlicht", "alt": x, "neu": ""} for x in raus]
+        if not body.get("regeln") or "haende_voll" in body["regeln"]:
+            import haende
+            erg["prompt"], aen = haende.reparieren(erg["prompt"], planer.namen(AKTUELL))
+            erg["aenderungen"] += aen
         erg["warnungen"] = drehbuch.dialog_check(AKTUELL, body.get("nr"), erg["prompt"]) + promptcheck.pruefen(erg["prompt"], float(body.get("dauer") or 10),
                                                AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL))
         erg["warnungen"] += kontinuitaet.bericht(AKTUELL,body.get("nr"),erg["prompt"],body.get("vorher"))["hinweise"]
@@ -663,6 +687,16 @@ def post(h, url, body):
                             "warnungen": drehbuch.sprachwarnungen(AKTUELL, p["video_prompt"])})
         finally:
             ARBEIT.release()
+    if url.path == "/api/licht_behalten":   # Test Z5: gestrichene Beleuchtung war doch gewollt
+        satz, i = " ".join(str(body.get("satz") or "").split()), int(body.get("nr") or 0) - 1
+        listen = [k[i] for k in (AKTUELL.get("prompts") or [], AKTUELL.get("clips_anzeige") or []) if 0 <= i < len(k)]
+        if not satz or not any(x["satz"] == satz for k in listen for x in k.get("licht_weg") or []):
+            return h._json({"fehler": "Diese Stelle gibt es nicht mehr."}, 400)
+        AKTUELL["licht_behalten"] = list(dict.fromkeys((AKTUELL.get("licht_behalten") or []) + [satz]))
+        for k in listen:
+            k["licht_weg"] = [x for x in k.get("licht_weg") or [] if x["satz"] != satz]
+        planer.projekt_speichern(AKTUELL)
+        return h._json({"ok": True})
     if url.path == "/api/prompt_check":
         return h._json(kontinuitaet.bericht(AKTUELL,body.get("nr"),body.get("prompt",""),body.get("vorher"))["hinweise"] +
                        drehbuch.dialog_check(AKTUELL, body.get("nr"), body.get("prompt", "")) + promptcheck.pruefen(body.get("prompt", ""), float(body.get("dauer") or 10),
@@ -670,6 +704,27 @@ def post(h, url, body):
     if url.path == "/api/eingaben_speichern":
         daten = body.get("daten") or {}
         return h._json({"ok": True, "name": planer.eingaben_speichern(body.get("name") or daten.get("name", ""), daten)})
+    if url.path in ("/api/projekt_loeschen", "/api/papierkorb_leeren", "/api/projekt_zurueckholen"):
+        import papierkorb, sprache
+        if url.path != "/api/projekt_zurueckholen" and body.get("bestaetigt") is not True:
+            return h._json({"fehler": "Löschen nur nach Bestätigung."}, 400)
+        try:
+            if url.path == "/api/papierkorb_leeren":
+                return h._json({"ok": True, "anzahl": papierkorb.leeren()})
+            if url.path == "/api/projekt_zurueckholen":
+                return h._json({"ok": True, **papierkorb.zurueckholen(str(body.get("id") or ""))})
+            offen = bool(AKTUELL.get("name")) and planer.sicherer_name(AKTUELL["name"]) == body.get("name")
+            if offen and (ARBEIT.locked() or _projekt_rendert() or render.TEST.get("status") == "rendert"
+                          or (AKTUELL.get("kette") or {}).get("status") == "laeuft"):
+                return h._json({"fehler": "A task or render is still running for this project. Please wait or cancel it first." if sprache.englisch() else
+                                "An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder zuerst abbrechen."}, 409)
+            erg = papierkorb.loeschen(str(body.get("name") or ""))
+        except ValueError as e:
+            return h._json({"fehler": str(e)}, 400)
+        if offen:
+            AKTUELL.clear()
+            render.TEST.clear()
+        return h._json({"ok": True, "offen": offen, **erg})
     if url.path == "/api/eingaben_laden":
         name = body.get("name", "")
         return h._json({"eingaben": planer.eingaben_laden(name), "projekt": planer.projekt_laden(name)})

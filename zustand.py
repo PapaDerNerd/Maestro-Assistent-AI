@@ -17,7 +17,7 @@ from ollama_client import Ollama, OllamaFehler
 from pathlib import Path
 
 # Gemeinsame Versionsangabe für Oberfläche, Updater und MCP-Client.
-VERSION = "2.3.1"
+VERSION = "2.4.0"
 
 # v1.31.0: zufaelliges Token pro Start – nur Seiten, die der Assistent selbst ausliefert, kennen es (Schutz vor
 # Anfragen fremder Webseiten an 127.0.0.1)
@@ -56,7 +56,7 @@ STANDARD_CONFIG = {
     "port": 8766,
     "ausgabe_ordner": "",
     "whisper_aktiv": True,
-    "whisper_modell": "medium",
+    "whisper_modell": "large-v3-turbo",
     "whisper_geraet": "auto",
     "whisper_sprache": "auto",
     "externe_chats": False,
@@ -159,4 +159,4 @@ def oeffentliches_projekt() -> dict:
     kompakt = (AKTUELL.get("status") == "claude_wartet" and requisiten.kompakt(AKTUELL)
                and any(requisiten.ablauf(AKTUELL,f["index"]) for f in AKTUELL.get("fenster") or []))
     import handlung
-    return {"zeitstand":handlung.stand(AKTUELL) if AKTUELL.get("beats") else "", "stimmstatus":drehbuch.stimmstatus(AKTUELL), "kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}
+    return {"zeitstand":handlung.stand(AKTUELL) if AKTUELL.get("beats") or AKTUELL.get("clip_ueber_grenze") else "", "stimmstatus":drehbuch.stimmstatus(AKTUELL), "kompakt_hinweis":kompakt, "objektnamen":namen, **{k: v for k, v in AKTUELL.items() if not k.startswith("_") and k not in ("vorbereitet", "fenster", "plan")}}

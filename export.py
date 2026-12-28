@@ -87,6 +87,38 @@ def quellen(projekt: dict, ordner: Path) -> list[str]:
     return [n for n in dict.fromkeys(namen) if n and (ordner / n).is_file() and "_upscaled" not in n]
 
 
+def auswahl(cfg: dict, projekt: dict) -> list[dict]:
+    """Test Z13: Alle fertigen Videos zum Auswählen: zuerst dieses Projekt (neueste zuerst), dann die übrigen.
+    Einzelne Clips, Exporte und hochskalierte Fassungen fehlen. gruppe: projekt | andere."""
+    import galerie
+    ordner = galerie.ordner(cfg)
+    if not ordner.is_dir():
+        return []
+    schnitte = {s.get("datei") for s in projekt.get("schnitte") or []}
+    eigene = set(quellen(projekt, ordner))
+    kern = re.sub(r"[^a-z0-9]+", "", planer.sicherer_name(projekt.get("name") or "").lower()) if projekt.get("name") else ""
+    aus = []
+    for p in ordner.iterdir():
+        if p.suffix.lower() not in (".mp4", ".mov", ".mkv", ".webm") or "_upscaled" in p.name or not p.is_file():
+            continue
+        meta = galerie._meta(p)
+        if meta.get("export"):
+            continue
+        if p.name not in eigene:
+            # Maestro schreibt zu jedem Clip eine Infodatei. Ohne sie und ohne Maestros Namen ist es ein selbst gemachter Film.
+            maestro = bool(meta) or re.match(r"\d{4}-\d\d-\d\d-\d\dh\d\dm\d\ds_seed", p.name)
+            if maestro and meta.get("director_artifact_kind") != "joined" and not p.stem.endswith("_multiclip"):
+                continue
+        glatt = re.sub(r"[^a-z0-9]+", "", p.stem.lower())
+        st = p.stat()
+        aus.append({"name": p.name, "zeit": st.st_mtime, "mb": round(st.st_size / 1024 / 1024),
+                    "gruppe": "projekt" if p.name in eigene or (len(kern) > 3 and kern in glatt) else "andere",
+                    "art": "schnitt" if p.name in schnitte or "neu_geschnitten" in p.name else
+                           "maestro" if p.stem.endswith("_multiclip") or meta.get("director_artifact_kind") == "joined" else "eigen"})
+    aus.sort(key=lambda x: (x["gruppe"] != "projekt", -x["zeit"]))
+    return [x for x in aus if x["gruppe"] == "projekt"] + [x for x in aus if x["gruppe"] == "andere"][:60]
+
+
 def filter_bauen(fmt: str, modus: str, breite: int, hoehe: int, hochskaliert: bool) -> tuple[str, int, int]:
     """Videofilter und Zielgroesse. Hochskaliert -> 1080p bzw. 1080x1920."""
     if fmt == "shorts":

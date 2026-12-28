@@ -98,7 +98,7 @@ def namen_reparieren(prompt: str, figuren: list[str] | None) -> tuple[str, list[
 def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[str] | None = None,
             steckbriefe: dict[str, str] | None = None, mikro_wahl: dict[str, str] | None = None,
             kein_mikro: bool = False, nebenfiguren: dict[str, str] | None = None,
-            ortsplan: list[dict] | None = None, look: str = "") -> list[dict]:
+            ortsplan: list[dict] | None = None, look: str = "", showlicht: tuple = ()) -> list[dict]:
     import steckbrief as sb
     import sprache
     import stil
@@ -110,6 +110,14 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
         warnungen.append({"regel": "stil", "stufe": "gelb", "fund": funde[0], "stellen": funde, "korrigierbar": True,
                           "text": f"Passt nicht zum gewählten Bild-Look „{stil.LOOKS[look][2 if sprache.englisch() else 1]}“: „{', '.join(funde)}“ – "
                                   "H3 mischt dann zwei Looks. 🔧 streicht die Angabe."})
+    if showlicht and showlicht[0]:   # Test V; Test Z5: nur ausgeschlossene Arten, Behaltenes nicht erneut melden
+        import licht
+        lichter = licht.funde(prompt, *showlicht)
+        if lichter:
+            warnungen.append({"regel": "showlicht", "stufe": "gelb", "fund": lichter[0], "stellen": lichter, "einzeln": True,
+                              "korrigierbar": bool(licht.streichen(prompt, figuren or [], *showlicht, alles=True)[1]),
+                              "text": f"Disco- oder Neonlicht im Prompt („{', '.join(lichter)}“). Gewollt? Dann einfach so lassen. "
+                                      "Sonst die Stelle ändern oder mit 🔧 den Satz streichen."})
     for teil, ding, soll in sb.seiten_konflikte(prompt, ortsplan or [])[:1]:   # v1.30.0
         warnungen.append({"regel": "seite_plan", "stufe": "rot", "fund": teil[:60], "stellen": [teil[:60]], "korrigierbar": False,
                           "text": f"Widerspruch zum Ortsplan: „{ding}“ steht laut Plan {'links' if soll == 'left' else 'rechts'} – "
@@ -260,6 +268,9 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
                           "text": "Gegenstand und fremde Hand in derselben Hand – H3 lässt den Gegenstand dann schweben oder Hände verschmelzen. Den Gegenstand in die Außenhand legen."
                           if hand["art"] == "gleich" else
                           "Gegenstand in der Hand und gleichzeitig Händchenhalten, aber ohne Angabe, welche Hand die andere Figur hält – H3 nimmt oft dieselbe Hand. Besser z. B. „rose in her right hand (outer hand); her left hand holds Viktor's right hand“ und sagen, wer links im Bild steht."})
+    import haende   # v2.4.0: beide Hände am Instrument, Ding an zwei Orten
+    if voll := haende.warnung(prompt_roh, figuren):
+        warnungen.append(voll)
     # "the couple" / "both of them" statt Namen (seit 1.21.7)
     paar = [t.group(0) for t in re.finditer(PAAR, text_pruef, re.I)]
     if paar:
@@ -269,7 +280,7 @@ def pruefen(prompt: str, dauer: float = 10.0, format_: str = "", figuren: list[s
                           "text": f"„the couple“ o. Ä. statt Namen – H3 erzeugt dafür evtl. ein zusätzliches Paar. 🔧 setzt „{zwei[0]} and {zwei[1]}“ ein."
                           if zwei else "„the couple“ o. Ä. statt Namen – H3 erzeugt dafür evtl. ein zusätzliches Paar. Bitte die Figuren mit Namen nennen."})
     for w in warnungen:
-        w["korrigierbar"] = w.get("regel") in AUTO and w.get("korrigierbar", True)
+        w["korrigierbar"] = w.get("regel") in AUTO | {"showlicht"} and w.get("korrigierbar", True)
     return warnungen
 
 
@@ -305,6 +316,8 @@ GEHEN = re.compile(rf"\b(?:walks?|walking|leads?|leading|steps?|stepping|runs?|r
 ABLEGEN = re.compile(r"\b(?:lays?|laying|places?|placing|puts?|putting|sets?|setting|drops?|dropping)\s+(?:down\s+)?(?:the|a|an|her|his|their|it)\b"
                      r"(?!\s+(?:own\s+)?(?:(?:left|right|other|free)\s+)?(?:hands?|head|forehead|arms?|cheek|fingers?|palm|chin|shoulders?)\b)[^.;]{0,80}?\b(?:on|onto|down)\b", re.I)
 TISCH_SITZ = re.compile(r"\b(?:sit|sits|sitting|seated|sit down|sits down)\b[^.;]{0,90}?\btable\b|\btable\b[^.;]{0,60}?\b(?:sit|sits|sitting|seated)\b", re.I)
+AUF_TISCH = re.compile(r"\b(?:sits?|sitting|seated)\s+(?:up\s+)?on (?:top of )?(?:the|a) (?:[\w-]+ ){0,5}table\b", re.I)   # Test Z8: sitzt auf dem Tisch
+STEHT_DA = r"\s+(?:(?:is|are|still|already)\s+)*(?:stands?|standing)\b"
 TISCH_OK = re.compile(r"behind the table edge|never (?:passing |pass |going |go )?through the table|knees (?:are )?under the table", re.I)
 TISCH_SATZ = "; knees under the tabletop, bodies fully behind the table edge, never passing through the table."
 SEITE = re.compile(r"\b(?:on|to|at) the (left|right)\b(?!\s+(?:end|edge|corner|half|hand|arm|shoulder)\b)"
@@ -381,7 +394,7 @@ def vorbeugung(prompt: str, figuren: list[str] | None = None) -> list[dict]:
                       "text": "Spiegelbild mit Figuren – H3 verdoppelt dabei gern eine Figur oder lässt die andere weg. Besser: „The mirror shows only dim candlelight, no reflected figures.“"})
             break
     for s in ([] if SITZ_OK.search(prompt or "") else _saetze(text)):
-        if SITZEN.search(s) and not SITZ_OK.search(s) and (sum(sb._kommt_vor(n, s) for n in namen) >= 2 or re.search(r"\b(both|together|side by side|they)\b", s, re.I)):
+        if SITZEN.search(s) and not SITZ_OK.search(s) and (sum(sb._kommt_vor(n, s) and not re.search(r"\b" + re.escape(n) + STEHT_DA, s, re.I) for n in namen) >= 2 or re.search(r"\b(both|together|side by side|they)\b", s, re.I)):
             w.append({"regel": "sitzen", "stufe": "gelb", "fund": SITZEN.search(s).group(0), "korrigierbar": False,
                       "text": "Mehrere Figuren sitzen, aber wo genau? H3 setzt sie dann mal gegenüber, mal nebeneinander. Genauer: „next to each other on the same bench, same side of the table, Raven on the left“ oder „across the table from each other“."})
             break
@@ -406,7 +419,7 @@ def vorbeugung(prompt: str, figuren: list[str] | None = None) -> list[dict]:
     if not TISCH_OK.search(prompt or ""):   # v1.26.0: Figur sitzt im Tisch
         for s in _saetze(text):
             m = TISCH_SITZ.search(s)
-            if m:
+            if m and not AUF_TISCH.search(s):
                 w.append({"regel": "tisch", "stufe": "gelb", "fund": m.group(0)[:60], "korrigierbar": True,
                           "text": "Figuren sitzen am Tisch ohne Angabe, wo ihr Körper endet – H3 lässt Beine oder Oberkörper dann gern durch die Tischplatte gehen. 🔧 ergänzt „knees under the tabletop, bodies fully behind the table edge, never passing through the table“."})
                 break
@@ -495,7 +508,8 @@ def fluss(prompt: str) -> list[dict]:
     """v1.27.0: Fliesst der Clip aus dem vorigen? Ausschnitt-Sprung (>= 2 Stufen) und abgerissene Bewegung (gelb)."""
     import steckbrief as sb
     start, shot1 = _start_und_shot1(prompt)
-    if start is None or SCHNITT_GEWOLLT.search(prompt or ""):
+    if start is None or SCHNITT_GEWOLLT.search(prompt or "") or re.match(
+            r"\s*(?:Upright vertical portrait shot\.\s*)?(?:Hard )?cut:", shot1, re.I):   # hinter den festen Sätzen
         return []
     aus = []
     m = re.search(re.escape(sb.MARKE_AUSSCHNITT) + r" ([\w -]+?)\s*$", start)
@@ -579,6 +593,14 @@ def haltung_sprung(prompt: str) -> str:
         return ""
     rest = (prompt or "")[m.end():]
     shot1 = re.split(r"Final state:|\[Shot 2\]", rest)[0]
+    import steckbrief as sb
+    # Test Z8: Steht nur die andere Figur, springt niemand auf.
+    tut = r"\b([A-ZÄÖÜ][\w-]*)\s+(?:(?:is|still|already)\s+)*(?:%s)"
+    unten = set(re.findall(tut % r"seated|sitting|sits|kneels|kneeling|lying|lies|crouches", m.group(1)))
+    andere = set(re.findall(tut % r"stands|standing", m.group(1))) - unten
+    if unten and andere:
+        shot1 = " ".join(s for s in re.split(r"(?<=[.!?])\s+", shot1)
+                         if any(sb._kommt_vor(n, s) for n in unten) or not any(sb._kommt_vor(n, s) for n in andere))
     oben = OBEN.search(shot1)
     if oben and not AUFSTEHEN.search(shot1[:oben.start() + 40]) and not UNTEN.search(shot1[:oben.start()]):
         return oben.group(0)
@@ -668,6 +690,8 @@ def saetze_grenze(dauer: float) -> float:
 # --- v1.35.0: Personen ohne Namen ersetzen, doppelte Saetze streichen, mit KI kuerzen ----------------------
 GRUPPEN_WORT = (r"(?:(?:busy|bustling|festive|holiday|cheerful|happy|other|many|several)\s+)?"
                 r"(?:crowds?|people|guests|onlookers|bystanders|passers-by|visitors|shoppers|partygoers|spectators)")
+# Liedzeile in Anführungszeichen; Apostrophe im Wort (fire's) beenden sie nicht
+GESUNGEN = re.compile(r"(?<![\w'])'(?=\w)(?:[^'\[\]\u27e6]|(?<=\w)'(?=\w))*'(?!\w)|\"[^\"\[\]\u27e6]*\"|[“‘][^”’\[\]\u27e6]*(?:’(?=\w)[^”’\[\]\u27e6]*)*[”’]")
 UMGEBUNG = "the softly out-of-focus surroundings"
 
 
@@ -706,6 +730,11 @@ def personen_ersetzen(prompt: str, nebenfiguren: dict | None) -> tuple[str, list
     import steckbrief as sb
     ohne_dialog, dialoge = _teile(prompt)
     text, stuecke = _schuetzen(ohne_dialog)
+
+    def zitat(m):   # Test V: gesungene Zeilen bleiben wortgleich („a wild and roaring crowd“, Skal Clip 6)
+        stuecke.append(m.group(0))
+        return f"\u27e6S{len(stuecke) - 1}\u27e7"
+    text = GESUNGEN.sub(zitat, text)
     gruppen = [n for n, t in (nebenfiguren or {}).items() if n and sb.ist_gruppe(n, t)]
     aenderungen: list[dict] = []
 
@@ -715,7 +744,7 @@ def personen_ersetzen(prompt: str, nebenfiguren: dict | None) -> tuple[str, list
         name = gruppen[0]
 
         def ersetzen(m):
-            if verneint(m.string, m.start()):
+            if verneint(m.string, m.start()) or re.search(rf"(?<!\w){re.escape(name)}$", m.string[:m.end()], re.I):   # „Stage Guests“ ist schon der Name
                 return m.group(0)
             aenderungen.append({"regel": "person", "alt": m.group(0).strip(), "neu": name})
             return name
@@ -799,7 +828,7 @@ def sb_eigene(text: str) -> str:
 
 
 # ------------------------------------------------------------ Automatische Korrektur (seit 1.5.0)
-AUTO = {"person", "nebenfigur", "saetze", "stil", "spur", "tisch", "paar", "name", "zeit", "nebeneinander", "stimmen", "lachen", "lippen", "schrift", "kamera", "zitat", "deutsch"}
+AUTO = {"haende_voll", "person", "nebenfigur", "saetze", "stil", "spur", "tisch", "paar", "name", "zeit", "nebeneinander", "stimmen", "lachen", "lippen", "schrift", "kamera", "zitat", "deutsch"}
 ERSETZEN_NEBEN = [
     (r"\bnext to (him|her)\b", r"facing \1 at a slight angle, one step closer to the camera"),
     (r"\b(next to each other|side[\s-]+by[\s-]+side|beside each other|shoulder to shoulder|next to them)\b",
@@ -892,7 +921,7 @@ def korrigieren(prompt: str, regeln: list[str] | None = None, uebersetzer=None, 
         erledigt = []
         def _tisch(m):
             satz = m.group(0)
-            if not erledigt and TISCH_SITZ.search(satz):
+            if not erledigt and TISCH_SITZ.search(satz) and not AUF_TISCH.search(satz):
                 erledigt.append(1)
                 aenderungen.append({"regel": "tisch", "alt": satz.strip()[:60], "neu": "… never passing through the table."})
                 return re.sub(r"[.;]\s*$", "", satz.rstrip()) + TISCH_SATZ + (" " if satz.endswith(" ") else "")

@@ -148,7 +148,8 @@ def zusammenschneiden(cfg: dict, projekt: dict, clips: list[dict], ordner: Path,
         # Mit Uebergang: jeder Clip (ausser dem letzten) laeuft 'blende' Sekunden laenger, damit die Gesamtlaenge
         # und damit die Synchronitaet zum Song gleich bleibt. Fehlt Material, wird das letzte Bild gehalten.
         laenge = (c["dauer"] + (0 if letzter else blende)) if (xfade and c["dauer"]) else c["dauer"]
-        verlaengern = f"tpad=stop_mode=clone:stop_duration={blende:.3f}," if xfade and not letzter else ""
+        verlaengern = f"tpad=stop_mode=clone:stop_duration={blende:.3f}," if xfade and not letzter \
+            else "tpad=stop_mode=clone:stop=3," if c["dauer"] else ""   # Test Z7: fehlende Einzelbilder ausgleichen, sonst wandert der Ton
         kuerzen = f"trim=duration={laenge:.3f}," if laenge else ""
         norm = (f"scale={w}:{h}:force_original_aspect_ratio=decrease,"
                 f"pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={FPS},format=yuv420p")

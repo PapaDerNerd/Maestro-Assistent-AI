@@ -30,3 +30,57 @@ jobs:
           PYTHONIOENCODING: utf-8
           PYTHONUTF8: "1"
         run: python -m unittest discover -s tests -v
+      - name: START.bat findet Python
+        shell: cmd
+        run: |
+          mkdir "%RUNNER_TEMP%\stub"
+          copy "%SystemRoot%\System32\where.exe" "%RUNNER_TEMP%\stub\python.exe" >nul
+          copy "%SystemRoot%\System32\where.exe" "%RUNNER_TEMP%\stub\py.exe" >nul
+          for /f "delims=" %%i in ('python -c "import sys; print(sys.executable)"') do set "ECHT=%%i"
+          call python-finden.bat || exit /b 1
+          echo Normal: %PY%
+          %PY% -c "print('ok')" || exit /b 1
+          > python-pfad.txt echo %ECHT%
+          set "PATH=%RUNNER_TEMP%\stub;%SystemRoot%\System32"
+          call python-finden.bat || exit /b 1
+          echo Mit Pfaddatei: %PY%
+          %PY% -c "print('ok')" || exit /b 1
+          del python-pfad.txt
+          set "LocalAppData=%RUNNER_TEMP%\leer"
+          set "ProgramFiles=%RUNNER_TEMP%\leer"
+          set "MAI_PYTHON_LADEN=nein"
+          call python-finden.bat && exit /b 1
+          echo Platzhalter erkannt
+          set "MAI_PYTHON_LADEN=ja"
+          mkdir "%RUNNER_TEMP%\Mein Ordner (Test)"
+          xcopy /e /i /q . "%RUNNER_TEMP%\Mein Ordner (Test)" >nul
+          cd /d "%RUNNER_TEMP%\Mein Ordner (Test)"
+          call python-finden.bat || exit /b 1
+          echo Eigenes Python: %PY%
+          %PY% -c "import ssl, sqlite3, ctypes, sys; print('eigenes', sys.version)" || exit /b 1
+          %PY% -m pip --version || exit /b 1
+          %PY% -c "import app; print('app laedt')" || exit /b 1
+          if exist python-paket.tar.gz exit /b 1
+          if exist python-neu exit /b 1
+          exit /b 0
+      - name: Besondere Ordnernamen und vorhandener Ordner python
+        shell: pwsh
+        env:
+          MAI_PYTHON_LADEN: "ja"
+        run: |
+          $stub = Join-Path $env:RUNNER_TEMP 'stub2'; New-Item -ItemType Directory $stub | Out-Null
+          Copy-Item "$env:SystemRoot\System32\where.exe" "$stub\python.exe"; Copy-Item "$env:SystemRoot\System32\where.exe" "$stub\py.exe"
+          $env:PATH = "$stub;$env:SystemRoot\System32"; $env:LocalAppData = $stub; $env:ProgramFiles = $stub
+          $i = 0
+          foreach ($n in 'KI Projekte & Videos', 'Jörg Meine Filme!', '100% Musik', '50%% a%b') {
+            $i++
+            $z = Join-Path $env:RUNNER_TEMP $n; New-Item -ItemType Directory $z | Out-Null
+            Copy-Item *.bat, *.py $z; Copy-Item static $z -Recurse
+            New-Item -ItemType Directory "$z\python" | Out-Null; Set-Content "$z\python\meins.txt" 'behalten'
+            Set-Content "$z\pruef.bat" -Encoding ascii "@echo off`r`ncd /d ""%~dp0""`r`ncall .\python-finden.bat || exit /b 1`r`necho %PY%`r`n%PY% -c ""import sys, app; print('laeuft', len(sys.executable))"" || exit /b 1`r`n"
+            $p = Start-Process -FilePath "$z\pruef.bat" -WorkingDirectory $z -NoNewWindow -Wait -PassThru
+            if ($p.ExitCode -ne 0) { throw "Fehler in: $n" }
+            if (-not (Test-Path -LiteralPath "$z\python\python.exe")) { throw "Python nicht im eigenen Ordner: $n" }
+            if (-not (Get-ChildItem -LiteralPath $z -Directory -Filter 'python-alt-*' | Where-Object { Test-Path -LiteralPath "$($_.FullName)\meins.txt" })) { throw "Alter Ordner weg: $n" }
+            Write-Host "OK: $n"
+          }
