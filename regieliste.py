@@ -23,6 +23,8 @@ def wechsel(a,obj,namen):
     treffer=[(m.start(),v) for v,rx in VERBEN.items()
              if (m:=re.search(r"\b(?:"+rx+r")\b",text,re.I))]
     verb=min(treffer)[1] if treffer else ""
+    if re.search(r"\b(?:pushes|presses|puts|places|slips) [^.]*\binto [\w-]+(?:'s?|’s?) hands?\b",text,re.I):   # „drückt ihm die Kerze in die Hand“
+        verb="pass"
     if not art:
         art=verb
     if not art:
@@ -64,6 +66,9 @@ def wechsel(a,obj,namen):
     else:
         ziel=von
         s=f"{von} "+("lifts " if art=="lift" else "holds ")+ding
+        # „nimmt die Wunderkerze von der Theke“: Nur „holds“ ließ sie aus dem Nichts auftauchen
+        if art=="hold" and (woher:=re.match(re.escape(von)+r" (takes|grabs) [^.]*?\b(from the [\w-]+(?: [\w-]+)?)$",text.strip(" ."),re.I)):
+            return k,art,von,ziel,f"{von} {woher[1].lower()} {ding} {woher[2]}"
         detail=re.search(r"\b(?:with|in) (?:his|her|their) (?:left|right) hand\b",text)
         if detail:
             s+=" "+detail[0]

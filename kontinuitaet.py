@@ -296,6 +296,9 @@ def bericht(p, nr, text, vorher="", de=""):
                 continue
             if k in erwartet and not erwartet[k].startswith("on "):
                 for name in namen:
+                    # Erst nehmen, dann weitergeben: „Rick takes the sparkler. Rick hands the sparkler to Sven.“
+                    if re.search(r"(?<!\w)"+re.escape(name)+r" (?:hands|gives|passes)\b[^.!?]*\bto "+re.escape(erwartet[k])+r"(?!\w)",aktion,re.I):
+                        continue
                     if name.casefold()!=erwartet[k].casefold() and re.search(r"\b"+re.escape(name)+
                             r"\s+(?:prepares to take|takes|grabs|receives|accepts)\b[^.!?,]{0,60}\b"+
                             re.escape(obj[k].en or k)+r"\b",aktion,re.I):

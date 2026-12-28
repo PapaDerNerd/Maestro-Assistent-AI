@@ -403,7 +403,7 @@ ARTEN = (
     ("failure", SCHEITERN),
     ("attempt", re.compile(r"\b(?:versucht|versuchen|probiert|tries|try|attempts?)\b", re.I)),
     ("swap", re.compile(r"\b\w*tauscht\b|\b(?:wechselt|ersetzt|swaps|replaces)\b", re.I)),
-    ("transfer", re.compile(r"\b(?:reicht|übergibt|überreicht|hands|passes|gives)\b|\bgibt\b.*\b(?:den|die|das|einen?)\b", re.I)),
+    ("transfer", re.compile(r"\b(?:reicht|übergibt|überreicht|hands|passes|gives)\b|\b(?:drückt|legt|steckt|schiebt)\b(?!.*\bsich\b).*\bin die (?:Hand|Hände)\b|\b(?:pushes|presses|puts|places|slips) .*\binto [\w' -]+? hands?\b|\bgibt\b.*\b(?:den|die|das|einen?)\b", re.I)),
     ("search", re.compile(r"\b(?:sucht|wühlt|kramt|durchsucht|searches|rummages)\b", re.I)),
     ("arrival", re.compile(r"\bseilt sich ab\b|\b(?:kommt|rennt|läuft|springt|stürmt|tritt|platzt|fliegt|schwebt|fährt|reitet)\b.*"
                            r"\b(?:herein|rein|hinein|dazu|herunter|runter|von oben|ins bild)\b|\b(?:erscheint|taucht)\b|"
@@ -518,9 +518,26 @@ def kennung(text, namen):
     return hashlib.sha1(("2\n" + text + "\n" + "|".join(n for n in namen if n)).encode()).hexdigest()[:12]
 
 
+def _nachbessern(teil, wer, en):
+    """Was Ollama beim Übersetzen gern verliert (Zufall_Begegnung, 28.12.2026)."""
+    import requisiten
+    if m := re.fullmatch(r"\S+(?: \S+)?? dreht sich (langsam )?(?:wieder )?um", teil.strip(" ."), re.I):
+        return f"{wer} {'slowly ' if m[1] else ''}turns around" if wer else en
+    if wer and re.fullmatch(r"\S+(?: \S+)?? winkt (?:nur )?ab", teil.strip(" ."), re.I):
+        return f"{wer} makes a dismissive wave with one hand"
+    if re.search(r"\breißt\b.*\bAugen auf\b", teil, re.I):
+        en = re.sub(r"\b(opens (?:his|her|their|its) eyes)$", r"\1 wide", en)
+    # „Auf der Theke sprüht …“: Der Platz darf nicht verloren gehen.
+    if (m := re.match(r"Auf (?:der|dem) (\w+) ", teil)) and (platz := requisiten.ORTE.get(m[1].lower())) and en and not re.search(
+            r"\b(?:on|at|from|behind)\b", en) and ". " not in en:
+        en += f" on the {platz}"
+    return en
+
+
 def planen(client, p, fortschritt=None):
     """(Liste, nicht übernommene Teilsätze). Unveränderte Szenen behalten ihre Zeilen samt Korrekturen."""
     import requisiten
+    prompt_sprache.projekt_begriffe(p)
     szenen = handlung.struktur(p)
     namen = p.get("namen") or [b.get("label", "") for b in p.get("bilder", []) if b.get("rolle") == "character"]
     reden = [drehbuch._rede_norm(d["text"]) for s in szenen for d in s["dialoge"]]
@@ -566,7 +583,7 @@ def planen(client, p, fortschritt=None):
         for i, (teil, _) in enumerate(paare):
             saetze, typ, danach = fertig.get(i + 1, ([], _typ(teil, ""), ""))
             saetze, danach = [prompt_sprache.begriffe(text, x) for x in saetze], prompt_sprache.begriffe(text, danach)
-            en = gemeinsam(". ".join(saetze), namen)
+            en = _nachbessern(teil, paare[i][1], gemeinsam(". ".join(saetze), namen))
             # Ohne "ihr/sein" im Drehbuch rät das Modell das Geschlecht. Dann gilt das Pronomen aus der Besetzung.
             pron = (p.get("pronomen") or {}).get(paare[i][1])
             if pron in ("his", "her", "their") and not re.search(r"\b(?:sein|ihr|his|her|their)\w{0,2}\b", teil, re.I):

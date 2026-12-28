@@ -323,7 +323,10 @@ def entwurf(p,antwort):
             # Gefäß statt Getränk. Nur neue Übersetzungen, keine Nutzerwerte.
             if de.casefold().endswith("becher") and re.search(r"\b(?:wine)?glass$",en,re.I):
                 en = re.sub(r"\b(?:(?:mulled )?wine\s*)?glass$", "mug", en, flags=re.I)
-            liste[de]=en
+            if prompt_sprache.KEIN_DING.fullmatch(de):   # „Funken = a single sparks“
+                liste.pop(de,None)
+                continue
+            liste[de]=prompt_sprache.ding_name(de,en,p.get("szenen"))
     zeilen=raster(p)
     profil=kontext(p)
     vorschlaege=ortsvorschlaege(p,antwort)

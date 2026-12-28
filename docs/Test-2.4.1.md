@@ -30,3 +30,11 @@ Anlass: Bericht vom 28.12.2026 zu Test A (11 Clips zu 10,1 s, Pika Flex, 720p).
 - „Englische Fassung fehlt“ bei Clip 2: `kette.sprache_vorab` prüft alle Startbild-Prompts vor Clip 1, übersetzt Reste und nennt sonst Clip und Stelle. Das auslösende Wort ist ohne projekt.json unbekannt.
 - Bewegung rot, obwohl vorhanden: Stehen alle Teilsätze vor derselben Sprechzeile, ist der Hinweis gelb. Eine einzelne Bewegung an falscher Stelle bleibt rot. Der Originalfall (B14) ließ sich nicht nachstellen.
 - Renderzeit: Film vom 28.12. war auf 50 min geschätzt und brauchte 99 min. `renderzeiten.json` merkt jetzt Pixel und Modell.
+
+# Test 2.4.1-F
+
+Anlass: zweiter Plan von „Zufall_Begegnung“ (Test C, Handlungsliste noch aus Test A). Geprüft vor dem Render.
+
+- `prompt_sprache.projekt_begriffe` zieht Handlungsliste und Gegenstandsnamen beim Planen nach, `KEIN_DING` streicht Funken, Rauch und Licht.
+- `regieliste.wechsel` und `kurzregie.ARTEN`: „in die Hand drücken/legen/stecken“ ist eine Übergabe, „nimmt … von der Theke“ bleibt sichtbar.
+- `kontinuitaet.bericht`: erst nehmen, dann weitergeben ist kein Fehler.

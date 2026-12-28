@@ -565,6 +565,9 @@ def plan_erstellen(eingabe: dict) -> None:
     AKTUELL.clear()
     AKTUELL.update(eingabe)
     projekt = AKTUELL
+    if projekt.get("art") == "kurzfilm":
+        import prompt_sprache
+        prompt_sprache.projekt_begriffe(projekt)
     projekt["status"] = "neu"
     projekt["suno"] = suno.zerlegen(projekt.get("liedtext", ""), projekt.get("style", ""))
     melden("Prüfe, ob Maestro frei ist ...")

@@ -2,8 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test E)
+## 2.4.1 (Test F)
 
+- „Drückt ihm die Wunderkerze in die Hand“ ist jetzt eine Übergabe. Bisher hielt laut Prompt weiter der Geber den Gegenstand.
+- Nimmt jemand etwas von der Theke, steht das im Prompt. Bisher tauchte der Gegenstand einfach in der Hand auf.
+- Falsch übersetzte Begriffe wie „wonder candle“ werden auch in schon angelegten Projekten ersetzt. Funken, Rauch und Licht zählen nicht mehr als Gegenstand.
+- „Dreht sich um“, „winkt ab“ und Plätze wie „Auf der Theke“ kommen genauer im Prompt an.
 - Deutsche Reste in den Prompts werden bei nahtlosen Filmen schon vor Clip 1 gefunden und übersetzt. Klappt das nicht, nennt die Meldung Clip und Textstelle.
 - Eine Bewegung, die im Prompt auf mehrere Sätze verteilt ist, sperrt den Plan nicht mehr.
 - Die Renderzeit wird nach Auflösung und Modell geschätzt. Bisher zählte ein kleiner Testclip wie ein 720p-Film, dadurch war die Schätzung viel zu kurz.

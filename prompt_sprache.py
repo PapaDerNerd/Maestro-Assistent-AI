@@ -87,7 +87,34 @@ def begriffe(quelle, en):
     for wort, ausser, falsch, richtig in BEGRIFFE:
         if en and wort.search(quelle or "") and not (ausser and ausser.search(quelle)):
             en = falsch.sub(lambda m: richtig + ("s" if any(g for g in m.groups()) else ""), en)
+    # „The table fountain sprays tiny table fountain sparks“ wird sonst doppelt gemoppelt
+    return re.sub(r"\b(small tabletop firework fountain) sprays (?:tiny |small )*(?:\1) sparks\b", r"\1 sprays sparks", en or "")
+
+
+# Zu sehen, aber nichts, was jemand hält oder ablegt
+KEIN_DING = re.compile(r"(?:funken|rauch|nebel|flammen?|lichter?|schatten|dampf|dunst|staub|sparks?|smoke|fog|flames?|lights?|shadows?|steam|dust)", re.I)
+
+
+def ding_name(de, en, drehbuch=""):
+    """Englischer Name eines Gegenstands. Eine brennende Wunderkerze bleibt in jedem Clip brennend."""
+    en = begriffe(de, en)
+    if "sparkler" in en and "burning" not in en and re.search(r"brennend\w* wunderkerze|wunderkerzen? brenn", drehbuch or "", re.I):
+        en = "burning " + en
     return en
+
+
+def projekt_begriffe(p):
+    """Listen und Namen aus älteren Versionen nachziehen. Sonst blieb „wonder candle“ nach dem Update stehen (Zufall_Begegnung, 28.12.2026)."""
+    import handlung
+    text = p.get("szenen") or ""
+    if p.get("requisit_namen"):
+        p["requisit_namen"] = {de: ding_name(de, en, text) for de, en in p["requisit_namen"].items() if not KEIN_DING.fullmatch(de)}
+    if any(isinstance(a, dict) and a.get("en") for a in p.get("beats") or []):
+        szenen = handlung.struktur(p)
+        for a in p["beats"]:
+            nr = a.get("szene")
+            if a.get("en") and isinstance(nr, int) and 0 < nr <= len(szenen):
+                a["en"] = begriffe(szenen[nr - 1]["text"], a["en"])
 
 
 def deutsch(text, namen=()):

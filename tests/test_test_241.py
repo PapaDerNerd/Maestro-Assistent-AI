@@ -151,6 +151,41 @@ class Bericht(unittest.TestCase):
         self.assertNotIn("rot", stufen(prompt.replace(f"{a} looks at the map.", f"{a} looks at the map. {b} smiles.")))
         self.assertIn("rot", stufen(prompt.replace(f"{a} looks at the map.", "")))
 
+    def test_wunderkerze_wird_uebergeben(self):
+        import bewegung
+        import kontinuitaet
+        import planer
+        from unittest.mock import patch
+        en = {"Rick nimmt eine brennende Wunderkerze von der Theke": "Rick takes a burning wonder candle from the counter",
+              "Rick drückt Sven die Wunderkerze in die Hand": "Rick pushes the wonder candle into Sven's hand",
+              "Sven starrt sie ehrfürchtig an": "Sven stares at the wonder candle reverently", "Rick dreht sich um": "Rick turns his head",
+              "Auf der Theke sprüht eine winzige Tischfontäne Funken": "The table fountain sprays tiny table fountain sparks"}
+        t = ("1. Rick nimmt eine brennende Wunderkerze von der Theke. Rick drückt Sven die Wunderkerze in die Hand. Sven starrt sie ehrfürchtig an.\n"
+             "Rick: Hier, dein neues Schwert.\n2. Auf der Theke sprüht eine winzige Tischfontäne Funken. Rick dreht sich um.\nRick: Tschüss.")
+        namen = {"Wunderkerze": "wonder candle", "Funken": "sparks"}
+        p = dict(art="kurzfilm", hybrid=True, szenen=t, briefing="", format="9:16", beat_script=t, requisit_namen=dict(namen), konzept=dict(motive=[], shots=[]),
+                 bilder=[dict(label=x, rolle="character", pfad=x) for x in ("Rick", "Sven")], fenster=[dict(index=1, start_seconds=0, end_seconds=10.1), dict(index=2, start_seconds=10.1, end_seconds=20.2)])
+        with patch.object(bewegung, "frage", side_effect=lambda c, s, d, f, l: {i: dict(actions=[en[x]], type="action", result="") for i, x in d["clauses"].items()}):
+            p["beats"] = k.planen(Mock(), p)[0]
+        self.assertEqual({"Wunderkerze": "burning handheld sparkler"}, p["requisit_namen"])
+        self.assertIn("The small tabletop firework fountain sprays sparks on the counter", [b["en"] for b in p["beats"]])
+        self.assertIn("Rick turns around", [b["en"] for b in p["beats"]])
+        p["dialog_plan"] = {str(a): b for a, b in handlung.verteilen(p, handlung.struktur(p), p["fenster"]).items()}
+        handlung.budget(p)
+        x = planer.kurzfilm_nachbearbeiten({}, p, p["fenster"][0])["video_prompt"]
+        self.assertIn("Rick takes the single burning handheld sparkler from the counter", x)
+        self.assertIn("Sven holds the single burning handheld sparkler", x.split("Final state:")[1])
+        self.assertEqual([], [h for h in kontinuitaet.bericht(p, 1, x)["hinweise"] if h["stufe"] == "rot"])
+
+    def test_alte_liste_wird_nachgezogen(self):
+        from prompt_sprache import projekt_begriffe
+        p = dict(szenen="1. Rick hebt die Wunderkerze.", requisit_namen={"Wunderkerze": "wonder candle", "Becher": "cup"}, bilder=[],
+                 beats=[dict(id="B1", szene=1, en="Rick lifts the wonder candle")])
+        projekt_begriffe(p)
+        projekt_begriffe(p)
+        self.assertEqual("Rick lifts the handheld sparkler", p["beats"][0]["en"])
+        self.assertEqual({"Wunderkerze": "handheld sparkler", "Becher": "cup"}, p["requisit_namen"])
+
     def test_dateiname(self):
         for pfad, soll in ((r"C:\B\Suse_Schrubber_ Singlevorlage_00_5.png", "Suse_Schrubber"), ("x/Erna_Nudelklotz.png", "Erna_Nudelklotz"),
                            ("Tom Meier.jpg", "Tom Meier"), ("ChatGPT Image 3.png", ""), ("IMG_2231.jpg", ""), ("", "")):

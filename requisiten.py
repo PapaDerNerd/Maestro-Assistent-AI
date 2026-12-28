@@ -80,6 +80,7 @@ def haftend(text,de):
 
 def inventar(p):
     from kontinuitaet import DINGE, TRAGBAR, wort, quelle
+    from prompt_sprache import KEIN_DING
     text = quelle(p)
     if not text:
         return {}
@@ -92,7 +93,7 @@ def inventar(p):
     kandidaten = re.findall(r"\b(?:hebt|nimmt|hält|übergibt|trägt|legt|stellt|greift nach|mit|reicht|gibt)\s+"
         r"(?:den|die|das|eine[nmr]?|dem|der)\s+(?:[a-zäöüß-]+\s+){0,5}([A-ZÄÖÜ][\w-]+)",text)
     kandidaten = [n for n in dict.fromkeys(kandidaten) if not any(o.genannt(n) for o in obj.values())]
-    kandidaten = [n for n in kandidaten if not KOERPER.fullmatch(n) and n.lower() not in ORTE]
+    kandidaten = [n for n in kandidaten if not KOERPER.fullmatch(n) and n.lower() not in ORTE and not KEIN_DING.fullmatch(n)]
     # Kurzform und Kompositum sind dasselbe Objekt, sofern die Zuordnung eindeutig ist.
     projektliste={k:v for k,v in (p.get("requisit_namen") or {}).items() if not KOERPER.fullmatch(k)}
     langformen=list(dict.fromkeys(kandidaten+list(projektliste)))
