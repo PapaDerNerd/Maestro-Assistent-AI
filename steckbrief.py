@@ -263,13 +263,42 @@ def nebenfiguren(projekt: dict) -> dict[str, str]:
     return {n: planer.eine_zeile(t) for n, t in aus.items() if n and n not in haupt and planer.eine_zeile(t)}
 
 
+KEIN_NAME = re.compile(r"(?:image|bild|foto|photo|picture|img|screenshot|bildschirmfoto|chatgpt|gemini|download|unbenannt|untitled|figur|character|person|"
+                       r"charakter|turnaround|sheet|referenz|reference|final|neu|new|copy|kopie|\w*vorlage)$", re.I)
+
+
+def dateiname(pfad: str) -> str:
+    """„Suse_Schrubber_ Singlevorlage_00_5.png“ -> „Suse_Schrubber“. Leer, wenn kein Name erkennbar ist."""
+    stamm, teile = re.split(r"[\\/]", str(pfad or ""))[-1].rsplit(".", 1)[0], []
+    for t in re.split(r"[\s_]+", stamm):
+        if KEIN_NAME.match(t) or not re.fullmatch(r"[A-ZÄÖÜ][^\W\d_](?:[^\W\d_]|['-]){0,18}", t) or len(teile) == 3:
+            break
+        teile.append(t)
+    return ("_" if "_" in stamm else " ").join(teile)
+
+
+def doppelte_namen(projekt: dict) -> list[tuple[str, str]]:
+    """[(Name im Drehbuch, Name in der Besetzung)], wenn dieselbe Person zwei Namen hat. Anlass: Piratenfilm vom 28.12.2026, Suse lief
+    doppelt durchs Bild, weil der Dialog Figur_2 sagte und die Handlung Suse_Schrubber."""
+    text, aus = str(projekt.get("szenen") or ""), []
+    labels = {str(b.get("label") or "").casefold() for b in figuren(projekt)}
+    for b in figuren(projekt):
+        name, label = dateiname(b.get("pfad")), str(b.get("label") or "")
+        teile = re.split(r"[ _]", name)
+        if len(teile) < 2 or name.casefold() in labels or label.casefold() in {t.casefold() for t in teile}:
+            continue
+        if m := re.search(r"(?<!\w)" + r"[ _]".join(map(re.escape, teile)) + r"(?!\w)", text):
+            aus.append((m[0], label))
+    return aus
+
+
 def _besetzt(projekt: dict, name: str) -> bool:
     """Gehört der Name zu einer besetzten Figur? „Suse Schrubber“ = Bild „Suse_Schrubber.png“, auch wenn sie in der Besetzung Figur_1 heißt."""
     glatt = lambda t: re.sub(r"[\s_-]+", " ", str(t or "")).strip().casefold()
     kern = glatt(name)
     for b in figuren(projekt):
-        for voll in (glatt(b.get("label")), glatt(re.split(r"[\\/]", str(b.get("pfad") or ""))[-1].rsplit(".", 1)[0])):
-            if kern and (kern == voll or " " in voll and kern == voll.split()[0] and not voll.split()[1][:1].isdigit()):
+        for voll in (glatt(b.get("label")), glatt(dateiname(b.get("pfad")))):
+            if kern and voll and (kern == voll or " " in voll and kern == voll.split()[0] and not voll.split()[1][:1].isdigit()):
                 return True
     return False
 

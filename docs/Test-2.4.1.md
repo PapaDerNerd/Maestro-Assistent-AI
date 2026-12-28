@@ -6,3 +6,12 @@ Anlass: Testbericht vom 28.12.2026 (Test Z11, Pika Flex, 720p, 9:16, 8 Clips zu 
 - **Namen mit Nummer:** Das Anklicken eines Bildes vergab „Figur 1“. `drehbuch.kurzname` lässt solche Namen ganz.
 - **Zu lange Clips:** `handlung.leerlauf` warnt unter 50 % Rede und ab 4 s Rest. Grundlage: Ein Satz auf 14,4 s ergab Fantasiesprache, gleiche Sätze auf rund 5 s (Maestro Studio) nicht.
 - Offen: Wirkung im Render ist nicht geprüft. Schiff im Hintergrund, doppelte Figur und Truhe voller Essen brauchen die projekt.json.
+
+# Test 2.4.1-B
+
+Mit der projekt.json zum Bericht: Das Drehbuch nannte Suse_Schrubber und Erna_Nudelklotz, die Besetzung Figur_1 und Figur_2. Jeder Prompt beschrieb beide Personen doppelt (Referenzbild und Nebenfigur), im Film stand Suse bei 0:43 zweimal.
+
+- `steckbrief.doppelte_namen` stoppt die Planung, Knopf „Namen angleichen“ in der Besetzung.
+- `kurzregie.kulisse_satz`: Teilsätze ohne Figur und ohne Bewegung kommen je Clip in den Prompt. Deutsche Sätze übersetzt Ollama einmal (`kulissen_en`). Vorher fehlten Schiff, Fußspuren und „leer“ bei der Truhe.
+- Das ganze Drehbuch mit richtigen Namen nachgebaut (ohne KI): 29 Bewegungen, keine Ortszeile darunter, Blickziel in Clip 1, 2, 5 und 6.
+- Offen: Render steht aus. Schwert bleibt laut Prompt ab Clip 2 in der Hand, in Szene 13 wird es noch einmal gezogen (steht so im Drehbuch).

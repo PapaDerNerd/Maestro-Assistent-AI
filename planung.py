@@ -556,6 +556,11 @@ def kopierauftraege(projekt,ziel):
 def plan_erstellen(eingabe: dict) -> None:
     if eingabe.get("name") and eingabe.get("name")==AKTUELL.get("name"):
         eingabe["requisit_namen"]={**(AKTUELL.get("requisit_namen") or {}), **(eingabe.get("requisit_namen") or {})}
+    if eingabe.get("art") == "kurzfilm" and (doppelt := steckbrief.doppelte_namen(eingabe)):
+        import handlung
+        wer = ", ".join(f"{a} = {b}" for a, b in doppelt)
+        raise MaestroFehler(handlung.msg(f"Dieselbe Person hat zwei Namen: {wer}. Maestro würde sie doppelt zeigen. Bitte in der Besetzung auf „Namen angleichen“ klicken.",
+                                         f"The same person has two names: {wer}. Maestro would show them twice. Please click “Match names” in the cast."))
     AKTUELL.clear()
     AKTUELL.update(eingabe)
     projekt = AKTUELL
@@ -660,6 +665,12 @@ def konzept_entwerfen(projekt: dict) -> None:
         except (ValueError, OllamaFehler):
             pass   # die Prüfung nennt den fehlenden Namen
         eingaben_en.deutsche_namen(ollama(),projekt)
+        if projekt.get("beats"):
+            import kurzregie
+            try:
+                kurzregie.kulissen_uebersetzen(projekt,ollama())
+            except (ValueError, OllamaFehler):
+                pass   # ohne Übersetzung bleibt der Hintergrundsatz weg
         if projekt.get("beats") and all(a.get("quelle") for a in projekt["beats"]):
             # Automatische Liste: Bewegungen stehen fest. Kamera kommt aus dem Szenenbaukasten.
             projekt["dynamik"]={}

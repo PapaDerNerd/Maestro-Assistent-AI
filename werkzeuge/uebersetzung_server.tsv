@@ -1045,3 +1045,6 @@ only about {} s of speech in {} s. The character may fill the time with repeated
 . Choose “Match the dialogue” for the clip length in step 2 or a smaller resolution and plan again, or render “As before”.	-
 {} s sind für einen nahtlosen Clip auf dieser Grafikkarte und in dieser Auflösung zu lang	{} s is too long for a seamless clip on this graphics card at this resolution
 , Maestro schafft hier {} s am Stück	; Maestro manages {} s in one piece here
+Dieselbe Person hat zwei Namen: {}. Maestro würde sie doppelt zeigen. Bitte in der Besetzung auf „Namen angleichen“ klicken.	The same person has two names: {}. Maestro would show them twice. Please click “Match names” in the cast.
+The same person has two names: {}. Maestro would show them twice. Please click “Match names” in the cast.	-
+(?:image|bild|foto|photo|picture|img|screenshot|bildschirmfoto|chatgpt|gemini|download|unbenannt|untitled|figur|character|person|charakter|turnaround|sheet|referenz|reference|final|neu|new|copy|kopie|\w*vorlage)$	-

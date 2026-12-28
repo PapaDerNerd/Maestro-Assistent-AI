@@ -61,6 +61,35 @@ class Bericht(unittest.TestCase):
         self.assertEqual("", handlung.leerlauf([], [], 14.4))
 
 
+    def test_dateiname(self):
+        for pfad, soll in ((r"C:\B\Suse_Schrubber_ Singlevorlage_00_5.png", "Suse_Schrubber"), ("x/Erna_Nudelklotz.png", "Erna_Nudelklotz"),
+                           ("Tom Meier.jpg", "Tom Meier"), ("ChatGPT Image 3.png", ""), ("IMG_2231.jpg", ""), ("", "")):
+            self.assertEqual(soll, steckbrief.dateiname(pfad))
+
+    def test_zwei_namen(self):
+        p = dict(szenen="1. Suse_Schrubber zeigt auf den Busch.\nFigur_2: Zeig dich.",
+                 bilder=[dict(label="Figur_2", rolle="character", pfad="Suse_Schrubber_00.png"), dict(label="Tom", rolle="character", pfad="Tom.png")])
+        self.assertEqual([("Suse_Schrubber", "Figur_2")], steckbrief.doppelte_namen(p))
+        p["bilder"][0]["label"] = "Suse_Schrubber"
+        self.assertEqual([], steckbrief.doppelte_namen(p))
+        p["bilder"][0]["label"] = "Suse"
+        self.assertEqual([], steckbrief.doppelte_namen(p))
+
+    def test_kulisse_im_prompt(self):
+        b = [dict(label="Suse", rolle="character", pfad="")]
+        p = dict(szenen="", briefing="", bilder=b)
+        t = "Outdoors on the beach, fresh footprints in the sand, the pirate ship lies at anchor in the water, Suse opens the empty chest"
+        self.assertEqual(["This clip takes place outdoors on the beach, fresh footprints in the sand",
+                          "Also visible: the pirate ship lies at anchor in the water"], k.kulisse_satz(p, t))
+        p.update(szenen="1. Das Schiff liegt im Hintergrund vor Anker. Suse winkt.")
+        ki = Mock(json_chat=Mock(return_value=dict(english_translation="The ship lies at anchor in the background")))
+        k.kulissen_uebersetzen(p, ki)
+        self.assertEqual(["Also visible: the ship lies at anchor in the background"], k.kulisse_satz(p, p["szenen"][3:]))
+        self.assertEqual([], k.kulisse_satz(p, "Suse winkt und lacht."))
+
+    def test_zeigen_ist_blick(self):
+        self.assertTrue(handlung.abgewandt([dict(id="B1", en="Suse points the pirate sword towards the bushes")], ["Suse", "Erna"]))
+
     def test_blick_bleibt(self):
         import planer
         a, b = "Suse_Schrubber", "Erna_Nudelklotz"

@@ -2,8 +2,11 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test A)
+## 2.4.1 (Test B)
 
+- Heißt dieselbe Person im Drehbuch anders als in der Besetzung (Suse_Schrubber und Figur_2), warnt der Assistent und gleicht die Namen auf Klick an. Bisher zeigte Maestro sie dann doppelt.
+- Was laut Drehbuch nur zu sehen ist, steht jetzt im Prompt: das Schiff im Hintergrund, Fußspuren im Sand, die leere Truhe.
+- Wer auf etwas zeigt, schaut beim Sprechen auch dorthin.
 - Nahtlose Kurzfilme gehen jetzt auch mit Clips über 10 Sekunden. Bisher brach der Render nach Clip 1 ab. Schafft deine Grafikkarte die Länge nicht am Stück, sagt der Assistent das schon vor dem ersten Clip.
 - Ein angeklicktes Bild wie „Suse_Schrubber.png“ gibt der Figur gleich ihren Namen. Sonst heißt sie „Figur_1“ statt „Figur 1“. Auch alte Projekte mit „Figur 1“ und „Figur 2“ verwechseln die beiden nicht mehr.
 - Hinweis, wenn ein Clip viel länger ist als sein Text. Die Figuren füllen die Zeit sonst gern mit Wiederholungen oder Fantasiesprache.

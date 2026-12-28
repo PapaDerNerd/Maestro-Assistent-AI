@@ -38,7 +38,7 @@ def clipaktionen(p,nr):
 
 
 def blickwechsel(p,nr):
-    return any(a.get("blick") or re.search(r"\b(?:looks?|glances?|stares?|gazes?|peers?) (?:\w+ly )?(?:at|down|up|away|towards?|into)\b",satz(a),re.I)
+    return any(a.get("blick") or re.search(r"\b(?:looks?|glances?|stares?|gazes?|peers?) (?:\w+ly )?(?:at|down|up|away|towards?|into)\b|\bpoints? (?:[\w'-]+ ){0,4}?towards? the\b",satz(a),re.I)
                for a in clipaktionen(p,nr))
 
 

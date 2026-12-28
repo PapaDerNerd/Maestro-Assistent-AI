@@ -732,5 +732,6 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Liedtext und Whisper: Ein falsch gehörtes Wort im Intro verschiebt den Anfang der ersten Zeile nicht mehr. Vorher sang die Figur dadurch schon in Clips ohne Gesang.": "Lyrics and Whisper: a misheard word in the intro no longer moves the start of the first line. Before, the character already sang in clips without vocals.",
 "Der Knopf „Plan erstellen lassen“ bleibt grau, bis alles Nötige da ist. Daneben steht, was noch fehlt, zum Beispiel ein Bild einer Figur. Vorher kam in diesem Fall nur eine englische Fehlermeldung aus Maestro.": "The “Create plan” button stays grey until everything needed is there. Next to it you see what is missing, for example an image of a character. Before, you only got an English error message from Maestro.",
 "Dialoge verteilen sich wieder auf alle Clips einer Szene. Bei kurzen Clips landete vorher der ganze Dialog im letzten. Neu unter „Clip-Länge“: „Möglichst lange Clips“ für ruhigere Bilder.": "Dialogue is spread across all clips of a scene again. With short clips, all of it used to end up in the last one. New under “Clip length”: “Clips as long as possible” for calmer images.",
-"Möglichst lange Clips (ruhigere Bilder, mehr Grafikspeicher)": "Clips as long as possible (calmer images, more graphics memory)"
+"Möglichst lange Clips (ruhigere Bilder, mehr Grafikspeicher)": "Clips as long as possible (calmer images, more graphics memory)",
+"Namen angleichen": "Match names"
 });

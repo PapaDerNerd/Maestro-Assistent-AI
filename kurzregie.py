@@ -227,8 +227,32 @@ MEHRZAHL = re.compile(r"^(?:they|both|(?:the )?(?:two|three|four)(?: \w+){1,2}|t
                       r"enter|follow|search|hide|laugh|smile|nod|shake|eat|drink|dance|fight|kneel|arrive|approach|stop|step|reach|sneak|hug|wave|have landed)\b", re.I)
 
 
+# „the opened empty treasure chest in the earth“, „fresh footprints in the sand“: Ohne Figur und ohne eindeutiges englisches Verb ist es Kulisse
+ENGLISCH = re.compile(r"\b(?:the|an?|of|with|outdoors|indoors|outside|inside|between|behind|on|at|near|fresh)\b", re.I)
+EN_TUT = re.compile(r"\b(?:the|an?|it|he|she|they|one|another)?\b.*?\b(?:walk|run|go(?:e)?|come|look|turn|stare|dig|open|take|pick|put|pull|push|jump|climb|lift|carrie|carry|hold|"
+                    r"point|leave|enter|follow|hide|laugh|smile|shake|drink|eat|dance|fight|kneel|arrive|approach|stop|step|reach|roll|fall|rise|fly|flie|"
+                    r"explode|burn|flicker|appear|disappear|vanish|crash|break|blow|swing|slide|slam|float|drift|sail|anchor|glide|spin|drop|hit|shoot|splash|"
+                    r"flap|crawl|move|start|begin|shine|glow|bark|sneak|close|burst|collapse|land|throw|grab|catch|give|hand|show|swim|sink|ring)(?:s|es)\b", re.I)
+
+
+# „The stones fall onto the chest“
+EN_MEHRZAHL = re.compile(r"\b\w+s (?:\w+ly )?(?:fall|roll|rise|fly|burn|flicker|appear|disappear|break|swing|slide|crash|blow|move|start|shine|glow|spin|drop|splash|open|close)\b", re.I)
+
+
+def _kulisse(teil, namen):
+    if any(n and re.search(r"(?<!\w)" + re.escape(drehbuch.kurzname(n)) + r"(?!\w)", teil, re.I) for n in namen):
+        return False
+    return bool(ENGLISCH.search(teil)) and not re.search(r"[äöüß]|\b(?:der|die|das|dem|den|ein|eine|und|mit|von|im|am)\b", teil, re.I) \
+        and not re.match(r"(?:he|she|it|they|both|who|then|and)\b", teil, re.I) and not EN_TUT.search(teil) and not EN_MEHRZAHL.search(teil) and not MEHRZAHL.search(teil) \
+        and (not re.match(r"[a-z]+(?:s|es) ", teil) or teil.split()[0] in ("trees", "palms", "waves", "footprints"))
+
+
 def _nur_ort(teil, namen=()):
     """Ortsangabe oder Ausgangslage. Darf ohne Handlung bleiben."""
+    if re.search(r"\b(?:stands?|gets?|sits?) (?:\w+ly )?(?:up|down)\b", teil, re.I):
+        return False
+    if _kulisse(teil, namen) and not KAMERA.search(teil):
+        return True
     if KAMERA.search(teil):
         return not kamerafahrt(teil)
     if gast_steht(teil, namen):
@@ -248,6 +272,47 @@ def _nur_ort(teil, namen=()):
         return False
     return bool(RUHE.search(teil)) or not (any(_verb(w) for w in woerter) or
                                            bool(re.search(r" (?:und|and) ", teil)) and any(_plural(w) for w in woerter[1:]))
+
+
+def _ruhendes(p, text):
+    """[(Teilsatz, schon englisch)] – was in der Szene zu sehen ist, ohne dass jemand etwas tut."""
+    import requisiten
+    namen, obj, aus = p.get("namen") or [b.get("label", "") for b in p.get("bilder", []) if b.get("rolle") == "character"], None, []
+    for teil, _ in mit_subjekt(teilsaetze(UEBERSCHRIFT.sub("", text or ""), namen), namen):
+        en = _kulisse(teil, namen)
+        if len(teil.split()) < 3 or KAMERA.search(teil) or not (en or ARTIKEL.match(teil) and RUHE.search(teil) and _nur_ort(teil, namen)
+                                                                and not any(n and drehbuch.kurzname(n).casefold() in teil.casefold() for n in namen)):
+            continue
+        obj = requisiten.inventar(p) if obj is None else obj
+        if not any(o.genannt(teil) for o in obj.values()):   # Requisiten verfolgt schon die Requisitenliste
+            aus.append((teil, en))
+    return aus
+
+
+def kulissen_uebersetzen(p, client):
+    """Deutsche Sätze wie „Das Schiff liegt im Hintergrund vor Anker“ einmal übersetzen und merken."""
+    import eingaben_en
+    import prompt_sprache
+    alt, neu = p.get("kulissen_en") or {}, {}
+    for s in handlung.struktur(p):
+        for teil, en in _ruhendes(p, s["text"]):
+            if en or teil in neu:
+                continue
+            satz = alt.get(teil) or eingaben_en.phrase(client, "stand", teil)
+            if satz and not prompt_sprache.deutsch(satz):
+                neu[teil] = satz
+    p["kulissen_en"] = neu
+
+
+def kulisse_satz(p, text):
+    """2.4.1: Schiff, Fußspuren und „die leere Truhe“ standen in keinem Prompt. H3 kennt nur, was dort steht."""
+    orte, dinge = [], []
+    for teil, en in _ruhendes(p, text):
+        satz = (teil if en else (p.get("kulissen_en") or {}).get(teil, "")).strip(" .")
+        if satz:
+            satz = satz[0].lower() + satz[1:]
+            (orte if re.match(r"(?:outdoors|indoors|outside|inside|on|at|in|near|under|between|behind)\b", satz) else dinge).append(satz)
+    return ([f"This clip takes place {'; '.join(orte)}"] if orte else []) + ([f"Also visible: {'; '.join(dinge)}"] if dinge else [])
 
 
 def namen_angleichen(satz, namen):

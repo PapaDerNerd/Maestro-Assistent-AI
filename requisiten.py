@@ -731,12 +731,15 @@ def geruest(p,nr,shots,dauer,aktionen=None):
             if x["dialog"] and len(figuren)==2 and not handlung.abgewandt(blick,figuren):
                 vor.append(" and ".join(figuren)+" face each other in three-quarter profile, not the camera")
             elif x["dialog"] and name and (ziel:=next((m[1] for a in reversed(blick) if (m:=re.match(r"(?:both\b|(?:[\w -]+ and )?"+re.escape(name)+r"\b|"+re.escape(name)+r" and )"+
-                    r".*\b(?:looks?|glances?|stares?|gazes?|peers?) (?:\w+ly )?((?:at|towards?|into) the [\w -]{2,40})$",handlung.satz(a).strip(" ."),re.I))),"")):
+                    r".*\b(?:looks?|glances?|stares?|gazes?|peers?|points?) (?:\w+ly |[\w' -]{0,30}?(?=towards? ))?((?:at|towards?|into) the [\w -]{2,40})$",handlung.satz(a).strip(" ."),re.I))),"")):
                 vor.append(name+" keeps the eyes "+re.sub(r"^(?:at|towards?|into)","on",ziel)+" while speaking")   # Test Z9: sonst Blick in die Kamera
         elif i==0 and len(figuren)==2 and any(t["dialog"] for t in takte) and not handlung.blickwechsel(p,nr):
             vor.append(" and ".join(figuren)+" look at each other in three-quarter profile, not at the camera")
         if kurz:
             vor = raum + vor
+        if i==0 and p.get("beats") and not draussen and not aussen.start(p):
+            import kurzregie
+            vor = kurzregie.kulisse_satz(p,x["szene"])+vor
         if not vor and nach and p.get("beats"):
             vor=["The speaker is visible"]
         if not vor:

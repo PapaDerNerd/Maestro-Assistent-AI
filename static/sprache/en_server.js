@@ -756,6 +756,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Upscaling takes longer than $1 – the assistant stops waiting. Maestro may still be computing: please check in Maestro."
 ],
 [
+"Dieselbe Person hat zwei Namen: (.+?)\\. Maestro würde sie doppelt zeigen\\. Bitte in der Besetzung auf „Namen angleichen“ klicken\\.",
+"The same person has two names: $1. Maestro would show them twice. Please click “Match names” in the cast."
+],
+[
 "Python von Maestro Agent Access nicht gefunden: (.+?)\\\nIst Agent Access in Pinokio eingerichtet \\(Menue 'Set up Agent Access'\\)\\?",
 "Python of Maestro Agent Access not found: $1\nIs Agent Access set up in Pinokio (menu 'Set up Agent Access')?"
 ],

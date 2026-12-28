@@ -639,6 +639,7 @@ body.lokalEasy .chatHelfer{display:none}
       <button class="knopf zweit" style="margin:0" id="darstellerWeg" title="Aus der Bibliothek entfernen (Bild und Stimme bleiben erhalten)">🗑</button>
       <span class="hinweis" id="darstellerInfo" role="status" aria-live="polite">Mit ★ in der Besetzung eine Figur samt Bild, Name, Beschreibung und Stimme für alle Projekte merken.</span>
     </div>
+    <div id="namenDoppelt" class="w-gelb" hidden><p id="namenDoppeltText" style="margin:0 0 8px"></p><button type="button" class="knopf zweit" id="namenAngleichen">Namen angleichen</button></div>
     <div id="besetzung"></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <input id="bildfilter" placeholder="Filter, z. B. Charaktere" style="flex:1;min-width:200px">
@@ -1932,6 +1933,7 @@ $('bilder').addEventListener('change',e=>{
 $('bilder').addEventListener('dragstart',e=>{const k=e.target.closest('.bild');if(k){e.dataTransfer.clearData();e.dataTransfer.setData('text/bildgruppe',k.dataset.p);e.dataTransfer.effectAllowed='move';}});
 bildGruppen.ziehbar($('bildTabs'),bildGruppieren);
 function bilderZeigen(){
+  doppelteNamenZeigen();
   const f = $('bildfilter').value.toLowerCase(), nr = nummern();
   const treffer = BILDER.filter(p => p.toLowerCase().includes(f));
   for(const p of BILD_MARKIERT)if(!BILDER.includes(p))BILD_MARKIERT.delete(p);
@@ -1982,14 +1984,48 @@ $('songImport').onclick = () => { const f = document.createElement('input'); f.t
 ['dragover','dragenter'].forEach(ev => $('bilder').addEventListener(ev, e => { if ([...(e.dataTransfer?.types || [])].includes('Files')) { e.preventDefault(); $('bilder').classList.add('ziehen'); } }));
 ['dragleave','drop'].forEach(ev => $('bilder').addEventListener(ev, () => $('bilder').classList.remove('ziehen')));
 $('bilder').addEventListener('drop', async e => { if (!e.dataTransfer?.files?.length) return; e.preventDefault(); await importieren(e.dataTransfer.files, $('importInfo')); });
-// 2.4.1: „Suse_Schrubber.png“ heißt gleich Suse_Schrubber. Sonst Figur_1 mit Unterstrich, damit die Nummer am Namen bleibt.
-function namenVorschlag(p, rolle){
-  const n=name(p).replace(/\.[^.]+$/,'').trim();
-  if(rolle!=='character'||!/^\p{Lu}[\p{L}'-]{1,19}(?:[ _]\p{Lu}[\p{L}'-]{1,19}){0,2}$/u.test(n)||
-     /(?:^|[ _-])(?:image|bild|foto|photo|picture|img|screenshot|bildschirmfoto|chatgpt|gemini|download|unbenannt|untitled|figur|character|person|charakter|turnaround|sheet|referenz|reference|final|neu|new|copy|kopie)(?:$|[ _-])/i.test(n)||
-     Object.values(GEWAEHLT).some(g=>(g.label||'').toLowerCase()===n.toLowerCase()))return '';
-  return n;
+// 2.4.1: „Suse_Schrubber_Singlevorlage_00.png“ heißt gleich Suse_Schrubber. Sonst Figur_1 mit Unterstrich, damit die Nummer am Namen bleibt.
+const KEIN_NAME=/^(?:image|bild|foto|photo|picture|img|screenshot|bildschirmfoto|chatgpt|gemini|download|unbenannt|untitled|figur|character|person|charakter|turnaround|sheet|referenz|reference|final|neu|new|copy|kopie|\p{L}*vorlage)$/iu;
+function dateiName(p){
+  const stamm=name(p).replace(/\.[^.]+$/,''),teile=[];
+  for(const x of stamm.split(/[\s_]+/)){
+    if(teile.length===3||KEIN_NAME.test(x)||!/^\p{Lu}[\p{L}][\p{L}'-]{0,18}$/u.test(x))break;
+    teile.push(x);
+  }
+  return teile.join(stamm.includes('_')?'_':' ');
 }
+function namenVorschlag(p, rolle){
+  const n=rolle==='character'?dateiName(p):'';
+  return Object.values(GEWAEHLT).some(g=>(g.label||'').toLowerCase()===n.toLowerCase())?'':n;
+}
+// Dieselbe Person unter zwei Namen (Drehbuch: Suse_Schrubber, Besetzung: Figur_2) zeigt Maestro doppelt.
+function doppelteNamen(){
+  if(projektArt()!=='kurzfilm')return [];
+  const alle=Object.entries(GEWAEHLT).filter(([,g])=>g.rolle==='character'), labels=alle.map(([,g])=>(g.label||'').toLowerCase()), aus=[];
+  for(const [p,g] of alle){
+    const teile=dateiName(p).split(/[ _]/), label=(g.label||'').trim();
+    if(teile.length<2||labels.includes(dateiName(p).toLowerCase())||teile.some(x=>x.toLowerCase()===label.toLowerCase()))continue;
+    const m=$('szenen').value.match(new RegExp('(?<![\\p{L}\\p{N}_])'+teile.join('[ _]')+'(?![\\p{L}\\p{N}_])','u'));
+    if(m&&label)aus.push({p,neu:m[0],alt:label});
+  }
+  return aus;
+}
+function doppelteNamenZeigen(){
+  const liste=doppelteNamen(), box=$('namenDoppelt');
+  box.hidden=!liste.length;
+  if(liste.length)$('namenDoppeltText').textContent=uiText('Dieselbe Person hat zwei Namen: ','The same person has two names: ')+liste.map(x=>x.neu+' = '+x.alt).join(', ')+
+    uiText('. Maestro würde sie doppelt zeigen.','. Maestro would show them twice.');
+}
+$('namenAngleichen').onclick=()=>{
+  for(const {p,neu,alt} of doppelteNamen()){
+    const muster=new RegExp('(?<![\\p{L}\\p{N}_])'+alt.split(/[ _]/).map(x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('[ _]')+'(?![\\p{L}\\p{N}_])','gu');
+    GEWAEHLT[p].label=neu;
+    for(const id of ['szenen','briefing'])$(id).value=$(id).value.replace(muster,()=>neu);
+  }
+  for(const id of ['szenen','briefing'])$(id).dispatchEvent(new Event('input',{bubbles:true}));
+  bilderZeigen();projGeaendert();doppelteNamenZeigen();
+};
+$('szenen').addEventListener('change',doppelteNamenZeigen);
 function bildUmschalten(p){
   if (GEWAEHLT[p]) delete GEWAEHLT[p];
   else { const rolle = GRUPPE_ROLLE[bildGruppeVon(p)], n = Object.values(GEWAEHLT).filter(g => g.rolle === rolle).length + 1;
