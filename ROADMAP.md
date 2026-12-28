@@ -16,6 +16,14 @@ Die Entwürfe beschreiben kommende Versionen. Für jede Version ist ein eigener 
 
 Fertig. Nahtloses Rendern, Stimmen angleichen, automatische Bewegungen und Ortswechsel nach draußen. Details im [CHANGELOG](CHANGELOG.md).
 
-## 2.4.0 · Editor und Nachbearbeitung
+## 2.4.0 · Bühnenauftritt, Dialoge und Clips neu drehen
+
+Fertig zum Test. Bühnenauftritt mit Gesangserkennung, Clip-Länge nach Dialog, Hände- und Lichtprüfung, mehrere Clips neu drehen, falsche Clip-Anfänge reparieren. Details im [CHANGELOG](CHANGELOG.md).
+
+## 2.5.0 · Mehr lokale KI
+
+LM Studio und Strata als Alternative zu Ollama, über einen gemeinsamen Anschluss.
+
+## Später
 
 Ein zusätzliches bearbeitbares Maestro-Editor-Projekt über Agent Access prüfen. Den bestehenden ffmpeg-Schnitt erhalten. Vor jeder neuen Funktion Machbarkeit und Alternativen abstimmen.
