@@ -48,6 +48,11 @@ class Server(ThreadingHTTPServer):
     """Unter Windows erlaubt SO_REUSEADDR zwei Server auf demselben Port. Dann antwortet weiter das alte Fenster (25.12.2026)."""
     allow_reuse_address = sys.platform != "win32"
 
+    def handle_error(self, request, client_address):
+        """Seite neu geladen oder geschlossen, bevor die Antwort da war (WinError 10053): kein Fehler, also keine Meldung."""
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)
+
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *args):

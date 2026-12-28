@@ -75,6 +75,28 @@ class Bericht(unittest.TestCase):
         self.assertEqual("a candle and a sparkler", begriffe("eine Kerze und eine Wunderkerze", "a candle and a sparkler"))
         self.assertEqual("a handheld sparkler", begriffe("Wunderkerze", begriffe("Wunderkerze", "a miracle candle")))
 
+    def test_abgebrochene_verbindung_ist_still(self):
+        import contextlib
+        import io
+        import app
+        for fehler, still in ((ConnectionAbortedError(10053, "weg"), True), (ValueError("echt"), False)):
+            aus = io.StringIO()
+            with contextlib.redirect_stderr(aus):
+                try:
+                    raise fehler
+                except Exception:
+                    app.Server.handle_error(Mock(spec=app.Server) if still else object.__new__(app.Server), None, ("127.0.0.1", 1))
+            self.assertEqual(still, not aus.getvalue())
+
+    def test_maestro_nicht_gestartet(self):
+        from mcp_client import MCPClient
+        m = MCPClient.__new__(MCPClient)
+        m.starten = Mock()
+        m._anfrage = Mock(return_value=dict(isError=True, content=[dict(type="text", text="Error executing tool x: Maestro is stopped or not ready. Inspect")]))
+        with self.assertRaises(MaestroFehler) as e:
+            m.aufruf("x")
+        self.assertIn("Pinokio", str(e.exception))
+
     def test_dateiname(self):
         for pfad, soll in ((r"C:\B\Suse_Schrubber_ Singlevorlage_00_5.png", "Suse_Schrubber"), ("x/Erna_Nudelklotz.png", "Erna_Nudelklotz"),
                            ("Tom Meier.jpg", "Tom Meier"), ("ChatGPT Image 3.png", ""), ("IMG_2231.jpg", ""), ("", "")):

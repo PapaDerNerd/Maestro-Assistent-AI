@@ -2,8 +2,9 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test C)
+## 2.4.1 (Test D)
 
+- Läuft Maestro noch nicht, sagt der Assistent das klar. Die lange Fehlermeldung im schwarzen Fenster beim Neuladen der Seite ist weg.
 - Regieanweisungen in Klammern mitten im Dialog, etwa „(sieht Rick entschlossen an)“, werden nicht mehr mitgesprochen.
 - Wunderkerze und Tischfontäne kommen richtig im Prompt an. Bisher wurde daraus eine normale Kerze oder ein Tischbrunnen.
 - Heißt dieselbe Person im Drehbuch anders als in der Besetzung (Suse_Schrubber und Figur_2), warnt der Assistent und gleicht die Namen auf Klick an. Bisher zeigte Maestro sie dann doppelt.

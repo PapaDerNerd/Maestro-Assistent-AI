@@ -636,7 +636,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Löschen nur nach Bestätigung.": "Deleting needs your confirmation.",
 "An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder zuerst abbrechen.": "A task or render is still running for this project. Please wait or cancel it first.",
 "Projekt nicht im Papierkorb gefunden.": "Project not found in the trash.",
-"Das Projekt ist gerade in Benutzung, zum Beispiel im Explorer geöffnet. Bitte schließen und noch einmal versuchen.": "The project is in use, for example open in Explorer. Please close it and try again."
+"Das Projekt ist gerade in Benutzung, zum Beispiel im Explorer geöffnet. Bitte schließen und noch einmal versuchen.": "The project is in use, for example open in Explorer. Please close it and try again.",
+"Maestro läuft noch nicht. Bitte in Pinokio starten und warten, bis die Oberfläche da ist.": "Maestro is not running yet. Please start it in Pinokio and wait until its page is open."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [

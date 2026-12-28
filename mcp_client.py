@@ -174,7 +174,12 @@ class MCPClient:
         texte = [c.get("text", "") for c in res.get("content", []) if c.get("type") == "text"]
         bilder = [c for c in res.get("content", []) if c.get("type") == "image"]
         if res.get("isError"):
-            raise MaestroFehler("\n".join(texte) or "Unbekannter Fehler von Maestro")
+            grund = "\n".join(texte)
+            if "Maestro is stopped or not ready" in grund:
+                import handlung
+                grund = handlung.msg("Maestro läuft noch nicht. Bitte in Pinokio starten und warten, bis die Oberfläche da ist.",
+                                     "Maestro is not running yet. Please start it in Pinokio and wait until its page is open.")
+            raise MaestroFehler(grund or "Unbekannter Fehler von Maestro")
         daten = None
         if texte:
             try:
