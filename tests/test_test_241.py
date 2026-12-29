@@ -233,6 +233,13 @@ class OrtswechselOhneOrtsbild(unittest.TestCase):
     def clip(self, ort, ende):
         return {"video_prompt": f"[Shot 1] {ort} Medium shot. Tom sings. Final state: {ende}."}
 
+    def test_fester_gegenstand_nur_wo_genannt(self):
+        import steckbrief as s
+        projekt = {"kulisse_fest": True, "gegenstaende": [{"name": "the alarm clock", "aussehen": "a single red alarm clock", "lage": "stands on the left side of the table"}],
+                   "bilder": [{"label": "Tom", "rolle": "character", "steckbrief": "brown hair"}]}
+        self.assertIn(s.MARKE_DINGE, s.alles_einfuegen("[Shot 1] Tom looks at the alarm clock.", projekt))
+        self.assertNotIn(s.MARKE_DINGE, s.alles_einfuegen("[Shot 1] Tom runs across the hill.", projekt))
+
     def test_uebergabe_nur_am_selben_ort(self):
         import steckbrief as s
         projekt = {"bilder": [{"label": "Tom", "rolle": "character", "steckbrief": "brown hair"}]}

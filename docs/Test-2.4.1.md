@@ -44,3 +44,4 @@ Anlass: zweiter Plan von „Zufall_Begegnung“ (Test C, Handlungsliste noch aus
 Anlass: Musikvideo „Nothing Is Impossible“ (25 Clips, 10 Orte, keine Ortsbilder). 24 von 24 Clips bekamen den Endzustand des vorigen Clips, auch nach einem Ortswechsel.
 
 - `steckbrief.anderer_ort`: Ohne Ortsliste entscheidet der Kulissensatz am Clipanfang. Haben zwei Clips unter 35 % gemeinsame Inhaltswörter, entfällt die Übergabe. Fehlt der Satz, bleibt es beim alten Verhalten.
+- `alles_einfuegen`: Ohne Ortsbild und Ortsplan stehen feste Gegenstände nur in Clips, die sie nennen, auch nach dem Speichern der Tabelle.

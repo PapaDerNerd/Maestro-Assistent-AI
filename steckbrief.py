@@ -235,7 +235,7 @@ def alles_einfuegen(prompt: str, projekt: dict) -> str:
         ort_satz = ort_satz.rstrip()[:-1] + "; " + plan_text(plan) + ". "
     satz = ort_satz + stil.satz(projekt) + neben_satz(rest, nebenfiguren(projekt), list(steckbriefe(projekt))) \
         + stimmen_satz(rest, projekt) \
-        + dinge_satz(rest + " " + _start_text(prompt), dinge, projekt.get("kulisse_fest", False))   # v1.33.0: Stil-Satz hinter dem Ort
+        + dinge_satz(rest + " " + _start_text(prompt), dinge, bool(projekt.get("kulisse_fest") and (plan or orte(projekt))))   # ohne Ort wechselt die Kulisse: nur wo genannt (Test G)   # v1.33.0: Stil-Satz hinter dem Ort
     if not satz:
         return neu
     m = re.match(r"\s*\[Shot 1\](?: At 00:00\.000,)?\s*", neu)
