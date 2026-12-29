@@ -355,5 +355,44 @@ class EigenerTisch(unittest.TestCase):
         self.assertTrue(s.moebel_alle(p, {"bilder": []}))
 
 
+class Bildmodell(unittest.TestCase):
+    def mcp(self):
+        m = Mock()
+        m.aufruf.side_effect = lambda name, *a, **k: {"context_id": "K", "model_type": "x"} if name == "get_creation_context" else {"prepared_id": "P"}
+        return m
+
+    def koerper(self, m):
+        return next(c.args[1]["body"] for c in m.aufruf.call_args_list if c.args[0] == "get_creation_context")
+
+    def test_auswahl_kommt_an(self):
+        from unittest.mock import patch
+        import werkstatt
+        for wert, soll in (("", None), ("z_image", "z_image"), ("böse; id", None)):
+            m = self.mcp()
+            with patch.object(werkstatt, "_check", side_effect=lambda o, c, a: c.update(prompt_de="x")), patch.object(werkstatt, "_direkt", return_value=True):
+                werkstatt.neues_bild(m, Mock(), {"medien_ordner": ".", "maestro_bild_erzeugen": wert, "maestro_bild_bearbeiten": "falsch"}, "A", "A red mug")
+            self.assertEqual(self.koerper(m).get("model_type"), soll)
+
+    def test_vorlagen_und_fehler(self):
+        import planer
+        import werkstatt
+        self.assertEqual(planer.bildvorlagen(modell="flux2_klein_9b")["video_prompt_type"], "KI")
+        self.assertEqual(planer.bildvorlagen(modell="ming_image_edit")["video_prompt_type"], "I")
+        m = Mock()
+        m.aufruf.side_effect = MaestroFehler("model is not downloaded")
+        with self.assertRaisesRegex(MaestroFehler, "z_image.*Bildmodelle"):
+            werkstatt._vorbereiten(m, "Bild", {"workflow": "image.generate", "model_type": "z_image"}, "x", "y", [])
+
+    def test_gegenstandsbild(self):
+        from pathlib import Path
+        import bildgen
+        m = Mock()
+        m.aufruf.side_effect = MaestroFehler("nope")
+        bildgen._lauf(m, "neu", "a mug", "", Path("x.png"), Path("."), print, "z_image")
+        self.assertEqual(self.koerper(m)["model_type"], "z_image")
+        self.assertIn("z_image", bildgen.ZUSTAND["fehler"])
+        bildgen.ZUSTAND.update(fehler="", status="")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,8 +2,9 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test K)
+## 2.4.1 (Test L)
 
+- Bildmodell wählbar: In der Werkstatt stellst du unter „Bildmodelle“ ein, womit Maestro Bilder erzeugt und womit es sie bearbeitet. Bisher nahm Maestro immer seinen Standard.
 - Beschreibt ein Prompt seinen Tisch schon genau, ergänzt der Assistent keinen „langen dunklen Holztisch mit Stühlen“ mehr.
 - Testclip und Nachdreh behalten den Lippen-Satz. Bisher ging er beim Neueinsetzen der Steckbriefe verloren.
 - „Wer singt?“ für jede Figur im Musikvideo: Hauptstimme, singt im Refrain mit, spielt ein Instrument oder singt nicht. Automatisch singt bei Musical und Schlager die Gruppe im Refrain mit, sonst nur die Hauptstimme.

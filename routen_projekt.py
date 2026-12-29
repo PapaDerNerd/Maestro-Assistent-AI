@@ -302,7 +302,9 @@ def post(h, url, body):
         import prompt_sprache
         if prompt_sprache.deutsch(prompt, planer.namen(AKTUELL)):
             return h._json({"fehler": prompt_sprache.FEHLER}, 400)
-        if not bildgen.starten(mcp(), art, prompt, quelle, ordner / f"{name}.png", galerie_ordner.ordner(CONFIG), name=g["name"]):
+        import werkstatt
+        if not bildgen.starten(mcp(), art, prompt, quelle, ordner / f"{name}.png", galerie_ordner.ordner(CONFIG), name=g["name"],
+                               modell=werkstatt.bildmodell(CONFIG, "image.edit" if quelle else "image.generate")):
             return h._json({"fehler": "Es wird schon ein Bild erzeugt."}, 409)
         protokoll.eintragen(AKTUELL, "info", f"Bild erzeugen ({art}) für {g['name']}: {prompt}")
         return h._json({"ok": True, "prompt": prompt})

@@ -753,6 +753,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 "Maestro rejects the Self Refiner ($1). Please untick “Self Refiner” – the feature needs Maestro 4.3 and an H3 Fused model."
 ],
 [
+"Maestro konnte das gewählte Bildmodell „(.+?)“ nicht verwenden: (.+?) Wähle in der Werkstatt unter „Bildmodelle“ ein anderes oder „Maestro\\-Standard“\\.",
+"Maestro could not use the selected image model “$1”: $2 Choose another one or “Maestro default” in the workshop under “Image models”."
+],
+[
 "(.*?)\\. Bitte in Schritt 2 bei „Clip\\-Länge“ „Passend zum Dialog“ oder eine kleinere Auflösung wählen und neu planen, oder „Wie bisher“ rendern\\.",
 "$1. Choose “Match the dialogue” for the clip length in step 2 or a smaller resolution and plan again, or render “As before”."
 ],
@@ -1495,6 +1499,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Der Ordner lässt sich nicht anlegen: (.*)",
 "The folder cannot be created: $1"
+],
+[
+"Maestro bereitet das Bildmodell vor: (.*)",
+"Maestro is preparing the image model: $1"
 ],
 [
 "C FlashVSR 2× → 1080p \\((.+?) s Video\\): (.*)",

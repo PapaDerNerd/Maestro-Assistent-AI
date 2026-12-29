@@ -52,6 +52,8 @@ STANDARD_CONFIG = {
     "ollama_url": "http://127.0.0.1:11434",
     "ollama_modell": "qwen3:8b",
     "ollama_bildmodell": "qwen3-vl:8b-instruct",
+    "maestro_bild_erzeugen": "",    # 2.4.1 Test L: Bildmodell in Maestro, leer = Maestro-Standard
+    "maestro_bild_bearbeiten": "",
     "medien_ordner": str(Path.home() / "Music"),
     "port": 8766,
     "ausgabe_ordner": "",

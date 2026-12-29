@@ -1270,6 +1270,15 @@ body.lokalEasy .chatHelfer{display:none}
     <div id="wsFunktionen"></div>
     <p class="fehler" id="wsFehler" role="alert"></p>
   </details>
+  <div class="karte" id="bmKarte">
+    <h2>🎨 Bildmodelle</h2>
+    <p class="hinweis">Womit Maestro Bilder macht. Gilt für die Werkstatt, das Startbild und die Bilder fester Gegenstände, nicht für das Video. Angezeigt werden nur Modelle, die in Maestro installiert sind.</p>
+    <div class="zeile">
+      <div><label for="bmErzeugen">Bilder erzeugen</label><select id="bmErzeugen" data-bm="maestro_bild_erzeugen" data-ws="image.generate"></select></div>
+      <div><label for="bmBearbeiten">Bilder bearbeiten</label><select id="bmBearbeiten" data-bm="maestro_bild_bearbeiten" data-ws="image.edit"></select></div>
+    </div>
+    <p class="hinweis" id="bmInfo" role="status" aria-live="polite"></p>
+  </div>
   <div class="zeile">
     <div class="karte">
       <h2>🎙 Stimme erzeugen</h2>
@@ -4003,10 +4012,32 @@ function wsFehler(e,id='wsFehler'){
   const gruppe=feld.closest('details'); if(gruppe)gruppe.open=true;
   feld.scrollIntoView({block:'nearest'});
 }
+// 2.4.1 Test L: Bildmodell in Maestro wählen
+async function bmZeigen(funktionen){
+  let c;
+  try { c = await (await fetch('/api/config')).json(); } catch(e) { return; }
+  let fehler = '';
+  if (!funktionen) {
+    $('bmInfo').textContent = t('Frage Maestro nach den installierten Bildmodellen …');
+    try { funktionen = (await api('/api/werkstatt/faehigkeiten', {})).funktionen; } catch(e) { funktionen = []; fehler = t('Maestro antwortet gerade nicht. Deine Auswahl bleibt gespeichert.'); }
+  }
+  for (const s of document.querySelectorAll('[data-bm]')) {
+    const f = funktionen.find(x => x.id === s.dataset.ws) || {installiert:[]}, wert = c[s.dataset.bm] || '';
+    const zeilen = [['', t('Maestro-Standard')], ...f.installiert.map(m => [m.id, m.name + (m.id === f.empfohlen ? ' ⭐ ' + t('empfohlen') : '')])];
+    if (wert && !zeilen.some(z => z[0] === wert)) zeilen.push([wert, wert + (fehler ? '' : ' (' + t('nicht installiert') + ')')]);
+    s.innerHTML = zeilen.map(([w, n]) => `<option value="${esc(w)}" ${w === wert ? 'selected' : ''}>${esc(n)}</option>`).join('');
+  }
+  $('bmInfo').textContent = fehler;
+}
+for (const s of document.querySelectorAll('[data-bm]')) s.onchange = async () => {
+  try { await api('/api/config', {[s.dataset.bm]: s.value}); $('bmInfo').textContent = '✅ ' + t('Gespeichert, gilt ab dem nächsten Bild.'); }
+  catch(e) { $('bmInfo').textContent = '❌ ' + e.message; }
+};
 $('wsPruefen').onclick = async () => {
   wsFehler(); $('wsFunktionen').textContent = '⏳ frage Maestro …';
   try {
     const d = await api('/api/werkstatt/faehigkeiten', {});
+    bmZeigen(d.funktionen);
     $('wsFunktionen').innerHTML = '<p class="hinweis">'+esc(t('Die Empfehlung ändert keine Modelleinstellungen.'))+'</p><table><tr><th>Funktion</th><th>Wofür</th><th>Installiert</th><th>Herunterladbar</th></tr>' + d.funktionen.map(f => `<tr>
       <td><b>${esc(t(f.name))}</b></td><td>${esc(t(f.nutzen))}${wsHinweis(f)}</td>
       <td>${f.installiert.length ? '✅ ' + f.installiert.map(m => wsModell(f,m)).join('<br>✅ ') : '❌ keins'}</td>
@@ -4137,6 +4168,7 @@ $('wsOk').onclick = async () => {
 };
 document.querySelector('nav button[data-seite="werkstatt"]').addEventListener('click', async ()=>{
   if (WS_TIMER) return;
+  bmZeigen();
   try {
     const z=await api('/api/werkstatt/status',{});
     if (z.status==='laeuft'&&!WS_TIMER){

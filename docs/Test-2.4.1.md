@@ -70,3 +70,11 @@ Anlass: Im Testfilm sangen Rick und Lena in Clip 8 und 14 mit, obwohl laut Promp
 # Test 2.4.1-K
 
 - `steckbrief.moebel_alle`: Ohne Ortsbild und Ortsplan entfällt der feste Möbelsatz, wenn ein Prompt Form oder Art des Tisches nennt (`TISCH_FORM`). Der Satz stammt aus einem Weihnachtsfilm und passte nicht zur Küche.
+
+# Test 2.4.1-L
+
+Anlass: Wunsch von Digioso (29.12.2026).
+
+- `werkstatt.bildmodell` liest `maestro_bild_erzeugen` und `maestro_bild_bearbeiten`. Genutzt in Werkstatt, Startbild und `bildgen`. Leer bleibt alles wie bisher.
+- Ideogram 4.6 und Ming bekommen Vorlagen als Liste (`I`), alle anderen weiter mit Hauptmotiv (`KI`).
+- Noch nicht mit echten Modellen erzeugt.

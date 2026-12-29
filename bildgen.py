@@ -58,7 +58,7 @@ def freier_name(ordner: Path, name: str, endung: str) -> Path:
     return p
 
 
-def _lauf(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, melden) -> None:
+def _lauf(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, melden, modell: str = "") -> None:
     try:
         refs = []
         if quelle:
@@ -68,12 +68,15 @@ def _lauf(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, me
         workflow = "image.edit" if quelle else "image.generate"
         import werkstatt
         format_wie_quelle = werkstatt.zielaufloesung(werkstatt.bildgroesse(Path(quelle))) if quelle else None
-        ZUSTAND.update(status="kontext", meldung="Maestro wählt das Bildmodell …")
+        ZUSTAND.update(status="kontext", meldung=f"Maestro bereitet das Bildmodell vor: {modell}" if modell else "Maestro wählt das Bildmodell …")
         try:
             kontext = mcp.aufruf("get_creation_context", {"body": {"workflow": workflow, "brief": prompt, "references": refs,
-                                                                        **({"params": planer.bildvorlagen()} if refs else {}),
+                                                                        **({"params": planer.bildvorlagen(modell=modell)} if refs else {}),
+                                                                        **({"model_type": modell} if modell else {}),
                                                                         **({"resolution": format_wie_quelle} if format_wie_quelle else {})}})
         except MaestroFehler as e:
+            if modell:
+                raise werkstatt.modell_fehler(modell, e) from e
             raise MaestroFehler((f"Maestro kann gerade keine Bilder bearbeiten (ist ein Bildmodell wie FLUX.2 Klein in Maestro installiert?): {str(e)[:300]}"
                                  if quelle else
                                  f"Maestro kann gerade keine Bilder erzeugen (ist ein Bildmodell wie FLUX.2 Klein in Maestro installiert?): {str(e)[:300]}")) from e
@@ -116,13 +119,13 @@ def _lauf(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, me
         ZUSTAND["laeuft"] = False
 
 
-def starten(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, melden=print, name: str = "") -> bool:
+def starten(mcp, art: str, prompt: str, quelle: str, ziel: Path, ausgabe: Path, melden=print, name: str = "", modell: str = "") -> bool:
     with _SPERRE:
         if ZUSTAND["laeuft"]:
             return False
         ZUSTAND.update(laeuft=True, art=art, status="start", meldung="Starte …", fehler="", datei="", ziel=str(ziel), job_id="",
                        name=name, quelle=quelle)
-    threading.Thread(target=_lauf, args=(mcp, art, prompt, quelle, ziel, ausgabe, melden), daemon=True).start()
+    threading.Thread(target=_lauf, args=(mcp, art, prompt, quelle, ziel, ausgabe, melden, modell), daemon=True).start()
     return True
 
 

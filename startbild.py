@@ -114,8 +114,9 @@ def pruefen(mcp, cfg: dict, p: dict, melden=print, gaeste: bool = False) -> dict
         raise MaestroFehler(handlung.msg("Bitte zuerst den Medienordner in den Einstellungen eintragen.", "Please set the media folder in the settings first."))
     refs = [{"id": f"bild-{i}", "type": "image", "role": "location" if i == 1 and b["ort"] else "character",
              "asset": planer.hochladen(mcp, Path(pfad), melden)} for i, pfad in enumerate(b["bilder"], 1)]
+    modell = werkstatt.bildmodell(cfg, "image.edit")
     body = {"workflow": "image.edit", "brief": b["prompt"], "references": refs, "resolution": groesse(p),
-            "params": planer.bildvorlagen(b["ort"])}
+            "params": planer.bildvorlagen(b["ort"], modell), **({"model_type": modell} if modell else {})}
     ziel = Path(cfg["medien_ordner"]) / "Startbilder" / f"{planer.sicherer_name(p.get('name') or 'Film')}_Startbild.png"
     erg = werkstatt._vorbereiten(mcp, "Startbild", body, b["prompt"], ziel, [["Vorlagen", ", ".join(Path(x).name for x in b["bilder"])]])
     werkstatt.ZUSTAND["_gruppe"] = "offen"

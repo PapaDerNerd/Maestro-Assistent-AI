@@ -659,7 +659,7 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Download erforderlich": "Download required",
 "Die Empfehlung ändert keine Modelleinstellungen.": "Recommendations do not change model settings.",
 "Weitere Modelle": "More models",
-"Bilder erzeugen": "Generate images",
+"Bilder erzeugen": "Create images",
 "Bilder bearbeiten": "Edit images",
 "Kurzfilme / Musikvideos (H3)": "Short films / music videos (H3)",
 "Stimmen erzeugen (Sprachmodelle)": "Generate voices (speech models)",
@@ -755,5 +755,11 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "singt im Refrain mit": "joins in the chorus",
 "spielt ein Instrument, singt nicht": "plays an instrument, does not sing",
 "singt nicht": "does not sing",
-"Automatisch: Bei Musical und Schlager singt die Gruppe im Refrain mit, sonst nur die Hauptstimme.": "Automatic: in musicals and schlager the group joins in the chorus, otherwise only the lead voice sings."
+"Automatisch: Bei Musical und Schlager singt die Gruppe im Refrain mit, sonst nur die Hauptstimme.": "Automatic: in musicals and schlager the group joins in the chorus, otherwise only the lead voice sings.",
+"🎨 Bildmodelle": "🎨 Image models",
+"Womit Maestro Bilder macht. Gilt für die Werkstatt, das Startbild und die Bilder fester Gegenstände, nicht für das Video. Angezeigt werden nur Modelle, die in Maestro installiert sind.": "What Maestro uses to make images. Applies to the workshop, the start image and images of fixed objects, not to the video. Only models installed in Maestro are listed.",
+"Frage Maestro nach den installierten Bildmodellen …": "Asking Maestro for the installed image models …",
+"Maestro antwortet gerade nicht. Deine Auswahl bleibt gespeichert.": "Maestro is not responding right now. Your selection stays saved.",
+"nicht installiert": "not installed",
+"Gespeichert, gilt ab dem nächsten Bild.": "Saved, applies from the next image on."
 });

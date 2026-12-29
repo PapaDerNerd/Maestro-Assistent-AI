@@ -1076,3 +1076,5 @@ singt nicht	does not sing
 hier wird im Song nicht gesungen	there is no singing in this part of the song
 die Figur singt laut „Wer singt?“ hier nicht	according to “Who sings?” this character does not sing here
 „{}“: {}. Bitte den Satz im Prompt ändern, sonst widersprechen sich die Angaben.	“{}”: {}. Please change the sentence in the prompt, otherwise the instructions contradict each other.
+Maestro konnte das gewählte Bildmodell „{}“ nicht verwenden: {} Wähle in der Werkstatt unter „Bildmodelle“ ein anderes oder „Maestro-Standard“.	Maestro could not use the selected image model “{}”: {} Choose another one or “Maestro default” in the workshop under “Image models”.
+Maestro bereitet das Bildmodell vor: {}	Maestro is preparing the image model: {}

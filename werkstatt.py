@@ -45,6 +45,17 @@ SPERRE = threading.Lock()
 ZUSTAND: dict = {}
 
 
+def bildmodell(cfg: dict, workflow: str) -> str:
+    """Vom Nutzer gewähltes Maestro-Bildmodell, leer = Maestro entscheidet (2.4.1 Test L, Wunsch von Digioso)."""
+    wert = str(cfg.get("maestro_bild_bearbeiten" if workflow == "image.edit" else "maestro_bild_erzeugen") or "").strip()
+    return wert if re.fullmatch(r"[A-Za-z0-9_.\-]{1,200}", wert) else ""
+
+
+def modell_fehler(modell: str, e) -> MaestroFehler:
+    return MaestroFehler(f"Maestro konnte das gewählte Bildmodell „{modell}“ nicht verwenden: {str(e)[:300]} "
+                         "Wähle in der Werkstatt unter „Bildmodelle“ ein anderes oder „Maestro-Standard“.")
+
+
 def faehigkeiten(mcp) -> dict:
     d = mcp.aufruf("get_creation_defaults", timeout=60) or {}
     modelle = d.get("models") or []
@@ -94,7 +105,12 @@ def download_status(mcp) -> dict:
 
 
 def _vorbereiten(mcp, art: str, body: dict, prompt: str, ziel: Path, info: list) -> dict:
-    kontext = mcp.aufruf("get_creation_context", {"body": body}, timeout=120)
+    try:
+        kontext = mcp.aufruf("get_creation_context", {"body": body}, timeout=120)
+    except MaestroFehler as e:
+        if body.get("workflow", "").startswith("image.") and body.get("model_type"):
+            raise modell_fehler(body["model_type"], e) from e
+        raise
     if not isinstance(kontext, dict) or "context_id" not in kontext:
         raise MaestroFehler("Unerwartete Antwort von Maestro: " + str(kontext)[:400])
     vorbereitet = mcp.aufruf("prepare_authored_generation", {
@@ -271,12 +287,13 @@ def bild_pruefen(mcp, ollama, cfg: dict, quelle: str, wunsch: str, name: str, al
     check = {"video_prompt": anweisung}
     _check(ollama, check, "Bild")
     anweisung = check["video_prompt"]
+    modell = modell or bildmodell(cfg, "image.edit")
     ref = planer.hochladen(mcp, pfad, melden)
     name = planer.sicherer_name(name or pfad.stem + "_neu")
     ziel = pfad.parent / f"{name}.png"
     body = {"workflow": "image.edit", "brief": anweisung,
             "references": [{"id": "bild-1", "type": "image", "role": "image to edit", "asset": ref}],
-            "params": planer.bildvorlagen()}
+            "params": planer.bildvorlagen(modell=modell)}
     aufloesung = zielaufloesung(groesse)
     if aufloesung:
         body["resolution"] = aufloesung
@@ -327,7 +344,9 @@ def neues_bild(mcp, ollama, cfg, name, beschreibung):
         check = {"video_prompt": prompt}
         _check(ollama, check, "Bild")
         prompt, de = check["video_prompt"], check["prompt_de"] or de
-    return _vorbereiten(mcp, "Bild erzeugen", {"workflow": "image.generate", "brief": prompt, "references": []},
+    modell = bildmodell(cfg, "image.generate")
+    return _vorbereiten(mcp, "Bild erzeugen", {"workflow": "image.generate", "brief": prompt, "references": [],
+                                               **({"model_type": modell} if modell else {})},
                          prompt, ziel, [["Bildbeschreibung (EN)", prompt], ["Deutsch", de], ["Speichern als", str(ziel)]])
 
 

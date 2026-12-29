@@ -568,11 +568,12 @@ def bild_noetig(kontext):
     return bool(schema.get("image_prompt_required"))
 
 
-def bildvorlagen(hauptmotiv: bool = True) -> dict:
+def bildvorlagen(hauptmotiv: bool = True, modell: str = "") -> dict:
     """Einstellung, mit der Maestro Vorlagenbilder benutzt. Entscheidend ist "I" in video_prompt_type, auch bei Bildern (wgp.py).
     Agent Access setzt nur image_prompt_type. Das bewirkt nichts, und FLUX malte Fremde (Startbild vom 23.12.2026).
     hauptmotiv: Das erste Bild ist der Ort oder das zu bearbeitende Bild, danach folgen Personen und Gegenstände."""
-    return {"video_prompt_type": "KI" if hauptmotiv else "I", "image_prompt_type": ""}
+    nur_liste = modell.lower().startswith(("ideogram46", "ming"))   # Test L: diese Modelle kennen „erstes Bild = Hauptmotiv“ nicht
+    return {"video_prompt_type": "KI" if hauptmotiv and not nur_liste else "I", "image_prompt_type": ""}
 
 
 def bildfelder_anpassen(p, kontext):
