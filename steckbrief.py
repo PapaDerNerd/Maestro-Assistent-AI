@@ -860,6 +860,28 @@ def _start_weg(prompt: str) -> str:
     return prompt[:i] + (prompt[e + 2:] if e >= 0 else "")
 
 
+# 2.4.1 Test G: Musikvideo ohne Ortsbild (Nothing Is Impossible, 29.12.2026). Ohne Ortsliste galt jeder Clip als "gleicher
+# Ort": Der Hügel begann mit dem Endzustand aus der Straße. Dann entscheidet der Kulissensatz am Anfang des Clips.
+_KULISSE_FUELL = set("a an the of in on at with and to from by its their under behind above over beside along through very soft softly "
+                     "warm bright cool pale light sunlight sun morning midday afternoon evening late low is are wide small open quiet far across into for".split())
+
+
+def kulisse_woerter(prompt: str, namen: list[str]) -> set[str]:
+    """Inhaltswörter des ersten Satzes, wenn er nur den Ort beschreibt ('A wide green hilltop under …'), sonst leer."""
+    text = re.sub(r"^\s*\[Shot 1\](?: At 00:00\.000,)?\s*", "", _alten_satz_weg(_start_weg(prompt or "")))
+    satz = re.split(r"(?<=[.!?])\s", text.strip(), maxsplit=1)[0]
+    if not re.match(r"(?:An?|The)\s", satz) or re.search(r"\bshot\b", satz, re.I) or any(n and _kommt_vor(n, satz) for n in namen):
+        return set()
+    worte = {w for w in re.findall(r"[a-z]{3,}", satz.lower()) if w not in _KULISSE_FUELL}
+    return worte if len(worte) >= 4 else set()
+
+
+def anderer_ort(vorher: str, jetzt: str, namen: list[str]) -> bool:
+    """Beide Clips beschreiben am Anfang eine Kulisse, und die hat fast nichts gemeinsam."""
+    a, b = kulisse_woerter(vorher, namen), kulisse_woerter(jetzt, namen)
+    return bool(a and b) and len(a & b) / min(len(a), len(b)) < 0.35
+
+
 def uebergabe_satz(vorher: str, jetzt: str, projekt: dict) -> str:
     """'Opening state (…): <letzter Endzustand des vorigen Clips>. ' – oder '' (anderer Ort, keine Figur, schon da)."""
     ende = letzter_endzustand(vorher)
@@ -868,6 +890,8 @@ def uebergabe_satz(vorher: str, jetzt: str, projekt: dict) -> str:
         return ""
     ol = orte(projekt)
     if ol and orte_im_clip(vorher, ol) != orte_im_clip(jetzt, ol):
+        return ""
+    if not ol and anderer_ort(vorher, jetzt, figuren_namen):
         return ""
     if not any(_kommt_vor(n, ende) for n in figuren_namen if n):   # "both seated …" -> Namen davor (H3 braucht Namen)
         im_clip = [n for n in figuren_namen if n and _kommt_vor(n, _alten_satz_weg(vorher))]

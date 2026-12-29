@@ -228,5 +228,21 @@ class Bericht(unittest.TestCase):
         self.assertNotIn("face each other", prompt)
 
 
+
+class OrtswechselOhneOrtsbild(unittest.TestCase):
+    def clip(self, ort, ende):
+        return {"video_prompt": f"[Shot 1] {ort} Medium shot. Tom sings. Final state: {ende}."}
+
+    def test_uebergabe_nur_am_selben_ort(self):
+        import steckbrief as s
+        projekt = {"bilder": [{"label": "Tom", "rolle": "character", "steckbrief": "brown hair"}]}
+        kueche = "A small lived-in kitchen in cool grey morning light: a wooden table in the center, a tall window on the left."
+        huegel = "A wide open green hilltop under bright warm sunlight, a blue sky and distant mountains."
+        p = [self.clip(kueche, "Tom stands at the table"), self.clip(kueche, "Tom stands in the doorway"),
+             self.clip(huegel, "Tom runs"), {"video_prompt": "[Shot 1] Tom jumps. Final state: Tom stands."}]
+        s.uebergaben_alle(p, projekt)
+        self.assertEqual([s.MARKE_START in x["video_prompt"] for x in p], [False, True, False, True])
+
+
 if __name__ == "__main__":
     unittest.main()

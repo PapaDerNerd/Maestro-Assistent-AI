@@ -38,3 +38,9 @@ Anlass: zweiter Plan von „Zufall_Begegnung“ (Test C, Handlungsliste noch aus
 - `prompt_sprache.projekt_begriffe` zieht Handlungsliste und Gegenstandsnamen beim Planen nach, `KEIN_DING` streicht Funken, Rauch und Licht.
 - `regieliste.wechsel` und `kurzregie.ARTEN`: „in die Hand drücken/legen/stecken“ ist eine Übergabe, „nimmt … von der Theke“ bleibt sichtbar.
 - `kontinuitaet.bericht`: erst nehmen, dann weitergeben ist kein Fehler.
+
+# Test 2.4.1-G
+
+Anlass: Musikvideo „Nothing Is Impossible“ (25 Clips, 10 Orte, keine Ortsbilder). 24 von 24 Clips bekamen den Endzustand des vorigen Clips, auch nach einem Ortswechsel.
+
+- `steckbrief.anderer_ort`: Ohne Ortsliste entscheidet der Kulissensatz am Clipanfang. Haben zwei Clips unter 35 % gemeinsame Inhaltswörter, entfällt die Übergabe. Fehlt der Satz, bleibt es beim alten Verhalten.

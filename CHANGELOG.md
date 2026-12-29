@@ -2,8 +2,9 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test F)
+## 2.4.1 (Test G)
 
+- Musikvideos ohne Ortsbild: Wechselt der Ort, beginnt der neue Clip nicht mehr mit der Haltung aus dem alten Ort.
 - „Drückt ihm die Wunderkerze in die Hand“ ist jetzt eine Übergabe. Bisher hielt laut Prompt weiter der Geber den Gegenstand.
 - Nimmt jemand etwas von der Theke, steht das im Prompt. Bisher tauchte der Gegenstand einfach in der Hand auf.
 - Falsch übersetzte Begriffe wie „wonder candle“ werden auch in schon angelegten Projekten ersetzt. Funken, Rauch und Licht zählen nicht mehr als Gegenstand.
