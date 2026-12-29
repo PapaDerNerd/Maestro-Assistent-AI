@@ -344,5 +344,16 @@ class WerSingt(unittest.TestCase):
         self.assertIn("VOCAL ROLES", __import__("planer").figuren_text(p))
 
 
+class EigenerTisch(unittest.TestCase):
+    def test_kein_zweiter_tisch(self):
+        import steckbrief as s
+        genau = "[Shot 1] A small kitchen: a small rectangular light oak table with exactly one chair behind it. Tom sits. Final state: x."
+        p = [{"video_prompt": genau}]
+        self.assertEqual(s.moebel_alle(p, {"bilder": []}), [])
+        self.assertEqual(p[0]["video_prompt"], genau)
+        p = [{"video_prompt": "[Shot 1] Tom sits on a chair at the table. Final state: x."}]
+        self.assertTrue(s.moebel_alle(p, {"bilder": []}))
+
+
 if __name__ == "__main__":
     unittest.main()

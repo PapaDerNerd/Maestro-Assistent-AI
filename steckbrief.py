@@ -990,6 +990,9 @@ MOEBEL_FEST = [
 ]
 
 
+TISCH_FORM = re.compile(r"\b(?:an?|the|one|single)\s+(?:[\w-]+,?\s+){0,3}(?:small|round|square|rectangular|oval|long|low|kitchen|dining)\s+(?:[\w-]+\s+){0,4}table\b", re.I)
+
+
 def _moebel_weg(prompt: str) -> str:
     return re.sub(re.escape(MARKE_MOEBEL) + r"[^.]*\.\s*", "", prompt or "")
 
@@ -1000,6 +1003,11 @@ def moebel_alle(prompts: list[dict], projekt: dict) -> list[str]:
     texte = [_moebel_weg(p.get("video_prompt", "")) for p in prompts]
     # Stehen Tisch und Stühle schon im Ortsplan, ist alles gesagt. Ein "long dark wooden table" wäre dann ein zweiter Tisch.
     fest = "; ".join([*ortsliste.values(), *(f"{e.get('ding', '')} {e.get('lage', '')}" for e in projekt.get("ortsplan") or [] if isinstance(e, dict))])
+    # Test K: „a small rectangular light oak table“ ist schon beschrieben. Der lange dunkle Tisch wäre ein zweiter (Nothing Is Impossible, Küche).
+    if not fest and any(TISCH_FORM.search(t) for t in texte):
+        for p, t in zip(prompts, texte):
+            p["video_prompt"] = t
+        return []
     eigener = re.search(r"\btables?\b", fest, re.I)
     saetze = [satz.replace("the long dark wooden table", "the table") if eigener else satz for anker, muster, satz in MOEBEL_FEST
               if any(muster.search(t) for t in texte) and not muster.search(fest)]

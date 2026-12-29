@@ -66,3 +66,7 @@ Anlass: Im Testfilm sangen Rick und Lena in Clip 8 und 14 mit, obwohl laut Promp
 # Test 2.4.1-J
 
 - `steckbrief.einfuegen` lässt Lippen- und Bewegungssatz stehen. Testclip (`render.einzelclip`) und Nachdreh setzen die Steckbriefe neu ein und entfernten ihn dabei. Gefunden am 29.12.2026 vor dem ersten Testclip mit Test I.
+
+# Test 2.4.1-K
+
+- `steckbrief.moebel_alle`: Ohne Ortsbild und Ortsplan entfällt der feste Möbelsatz, wenn ein Prompt Form oder Art des Tisches nennt (`TISCH_FORM`). Der Satz stammt aus einem Weihnachtsfilm und passte nicht zur Küche.
