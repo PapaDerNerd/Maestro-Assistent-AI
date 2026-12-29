@@ -189,6 +189,9 @@ def analysieren(d, text, vision, config):
     if d.get("videoart") == "buehne" and not film:
         regel += (" This is a STAGE PERFORMANCE: the character performs the whole song live on stage in front of guests. "
                   "Propose no story, no other location and no hand props except microphone and instrument. ")
+    import stil
+    if vorgabe := stil.regie(d):   # 2.4.1 Test H
+        regel += f" DIRECTION for the chosen music style: {vorgabe}. Spread this over the song sections, one idea per clip. "
     settings = baukasten.daten(d)
     if settings:
         daten["scene_settings"] = settings

@@ -3391,7 +3391,7 @@ class StilTest(Basis):
         html = (BASIS / "static" / "index.html").read_text(encoding="utf-8")
         for liste, quelle in (("STIL_GENRES", stil.GENRES), ("STIL_LOOKS", stil.LOOKS)):
             zeile = re.search(rf"const {liste} = (\[.*?\]);", html, re.S).group(1)
-            self.assertEqual(re.findall(r"\['(\w+)'", zeile), list(quelle), liste)
+            self.assertEqual(re.findall(r"\['(\w+)'", zeile), [k for k in quelle if k not in stil.MUSIK], liste)   # Musikstile: test_test_241
         self.assertIn("teile:['kBaukasten','kTechnik','titelKlapp']", html)
         self.assertLess(html.index('id="kTechnik"'), html.index('id="feldStil"'))
         self.assertLess(html.index('id="feldStil"'), html.index('id="kBriefing"'))

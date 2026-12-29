@@ -45,3 +45,11 @@ Anlass: Musikvideo „Nothing Is Impossible“ (25 Clips, 10 Orte, keine Ortsbil
 
 - `steckbrief.anderer_ort`: Ohne Ortsliste entscheidet der Kulissensatz am Clipanfang. Haben zwei Clips unter 35 % gemeinsame Inhaltswörter, entfällt die Übergabe. Fehlt der Satz, bleibt es beim alten Verhalten.
 - `alles_einfuegen`: Ohne Ortsbild und Ortsplan stehen feste Gegenstände nur in Clips, die sie nennen, auch nach dem Speichern der Tabelle.
+
+# Test 2.4.1-H
+
+Anlass: Für „Nothing Is Impossible“ (Musical) gab es keinen passenden Stil, nur Filmgenres.
+
+- `stil.MUSIK`: zehn Musikstile. Der kurze Baustein kommt in jeden Clip, die Regie-Vorgabe nur an Briefing-Vorschlag, KI-Regie und Prompt-Planer.
+- Keine Lichtquellen, Orte, Mikrofone oder festen Instrumente in den Bausteinen. Die Regel gegen Disco- und Neonlicht gilt weiter.
+- Oberfläche: eigene Reihe „Musikstil“, nur bei Musikvideos. Der Hinweis aus dem Suno-Style wählt nichts von selbst.

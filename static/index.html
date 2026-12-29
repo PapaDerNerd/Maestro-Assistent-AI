@@ -673,6 +673,10 @@ body.lokalEasy .chatHelfer{display:none}
     <div id="feldStil"><!-- v1.33.0: Stil-Auswahl -->
     <label>Stil (optional – ohne Auswahl bleibt der Standard-Look)</label>
     <p class="hinweis" style="margin:2px 0 4px">Genre &amp; Stimmung – bis zu drei antippen:</p>
+    <div id="stilMusikBlock"><p class="hinweis" style="margin:2px 0 4px">Musikstil:</p>
+    <div class="stilknoepfe" id="stilMusik" role="group" aria-label="Musikstil"></div>
+    <p class="hinweis" id="stilVorschlag" hidden></p>
+    <p class="hinweis" style="margin:8px 0 4px">Filmgenre und Stimmung:</p></div>
     <div class="stilknoepfe" id="stilGenres" role="group" aria-label="Genre und Stimmung"></div>
     <p class="hinweis" style="margin:8px 0 4px">Bild-Look – einen wählen:</p>
     <div class="stilknoepfe" id="stilLooks" role="group" aria-label="Bild-Look"></div>
@@ -2925,6 +2929,18 @@ $('regieOk').onclick = () => {
 // --- Stil-Auswahl (v1.33.0): Genre/Stimmung bis zu drei, Bild-Look einer
 const STIL_GENRES = [['romantisch','💛','Romantisch'],['scifi','🚀','Sci-Fi'],['western','🤠','Western'],['action','💥','Action'],
   ['komoedie','😂','Komödie'],['horror','👻','Horror'],['fantasy','🧙','Fantasy'],['krimi','🕵️','Krimi']];
+// 2.4.1 Test H: Stile für Musikvideos; viertes Feld: woran der Suno-Style erkannt wird
+const STIL_MUSIK = [['musical','🎭','Musical',/\bmusicals?\b|\bbroadway\b|\bshow ?tunes?\b|\btheatrical\b/i],
+  ['pop','✨','Pop',/\bpop\b|\bk-?pop\b|\bsynth-?pop\b/i],
+  ['rock','🎸','Rock',/\brock\b|\bpunk\b|\bgrunge\b/i],
+  ['metal','🤘','Metal',/\bmetal(?:core)?\b|\bdjent\b/i],
+  ['hiphop','🎤','Hip-Hop',/\bhip[- ]?hop\b|\brap\b|\btrap\b|\bdrill\b/i],
+  ['dance','💃','Dance & Trance',/\btrance\b|\b(?:euro)?dance\b|\btechno\b|\bhouse\b|\bedm\b|\bhardstyle\b|\belectronic\b/i],
+  ['schlager','🎉','Schlager & Party',/\bschlager\b|\bmallorca\b|\bballermann\b|\bapr[eè]s[- ]?ski\b|\bparty\b/i],
+  ['country','🪕','Country',/\bcountry\b|\bbluegrass\b|\bamericana\b|\bhonky[- ]?tonk\b/i],
+  ['ballade','🎹','Ballade',/\bballad\w*\b|\bballade\b/i],
+  ['nordisch','⚔️','Nordisch & Folk',/\bviking\w*\b|\bnordic\b|\bfolk\b|\bmedieval\b|\bmittelalter\w*\b|\bceltic\b/i]];
+STIL_GENRES.push(...STIL_MUSIK);
 const STIL_LOOKS = [['realistisch','📷','Realistisch'],['anime','🌸','Anime'],['animation3d','🎬','3D-Animation'],['retro','📼','Retro']];
 function stilWert(){
   try { const s = JSON.parse($('stil').value || '{}'); return {genres: (s.genres || []).filter(g => STIL_GENRES.some(x => x[0] === g)).slice(0, 3),
@@ -2940,7 +2956,13 @@ function stilText(s){
 function stilZeigen(){
   const s = stilWert();
   const knopf = (x, an) => `<button type="button" data-stil="${x[0]}" aria-pressed="${an}">${x[1]} ${esc(t(x[2]))}</button>`;
-  $('stilGenres').innerHTML = STIL_GENRES.map(x => knopf(x, s.genres.includes(x[0]))).join('');
+  const musikIds = STIL_MUSIK.map(x => x[0]), film = document.querySelector('input[name="art"]:checked')?.value === 'kurzfilm';   // projektArt() gibt es beim ersten Aufruf noch nicht
+  $('stilMusikBlock').hidden = film && !s.genres.some(g => musikIds.includes(g));
+  $('stilMusik').innerHTML = STIL_MUSIK.map(x => knopf(x, s.genres.includes(x[0]))).join('');
+  const treffer = film || s.genres.some(g => musikIds.includes(g)) ? [] : STIL_MUSIK.filter(x => x[3].test($('style').value)).slice(0, 2);
+  $('stilVorschlag').hidden = !treffer.length;
+  $('stilVorschlag').textContent = treffer.length ? t('Passt laut Suno-Style zu deinem Song:') + ' ' + treffer.map(x => x[1] + ' ' + t(x[2])).join(', ') : '';
+  $('stilGenres').innerHTML = STIL_GENRES.filter(x => !musikIds.includes(x[0])).map(x => knopf(x, s.genres.includes(x[0]))).join('');
   $('stilLooks').innerHTML = STIL_LOOKS.map(x => knopf(x, s.look === x[0])).join('');
   $('stilInfo').textContent = stilText(s) ? t('Gewählt:') + ' ' + stilText(s) + ' – ' + t('fließt in Briefing-Vorschlag, Konzept und jeden Clip-Prompt ein.') : t('Kein Stil gewählt – Standard-Look.');
   document.querySelectorAll('[data-stil]').forEach(b => b.onclick = () => {
@@ -2954,6 +2976,7 @@ function stilZeigen(){
   });
 }
 stilZeigen();
+$('style').addEventListener('input', () => stilZeigen());
 function briefingEinsetzen(r){
   const alt = $('briefing').value.trim();
   if (alt && !confirm('Das bisherige Briefing durch den Vorschlag ersetzen?\n\n(Abbrechen = Vorschlag unten anhängen)'))
@@ -4360,7 +4383,7 @@ document.querySelector('nav button[data-seite="render"]').addEventListener('clic
 const projektArt = () => document.querySelector('input[name="art"]:checked').value;
 function artUmschalten(){
   const film = projektArt() === 'kurzfilm';
-  document.body.classList.toggle('film', film);
+  document.body.classList.toggle('film', film); stilZeigen();
   $('kopfBriefing').textContent = film ? 'Story & Szenen' : 'Song';
   $('briefingVorschlagText').textContent = film ? 'Story-Vorschlag aus deiner Idee:' : 'Vorschlag aus dem Songtext:';
   $('briefingLabel').textContent = film ? 'Story: Worum geht es? Figuren, Ort, Stimmung, Look (gern auf Deutsch)' : 'Briefing: Stimmung, Story, Look, Ort (gern auf Deutsch)';

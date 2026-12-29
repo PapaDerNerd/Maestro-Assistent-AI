@@ -733,5 +733,19 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Der Knopf „Plan erstellen lassen“ bleibt grau, bis alles Nötige da ist. Daneben steht, was noch fehlt, zum Beispiel ein Bild einer Figur. Vorher kam in diesem Fall nur eine englische Fehlermeldung aus Maestro.": "The “Create plan” button stays grey until everything needed is there. Next to it you see what is missing, for example an image of a character. Before, you only got an English error message from Maestro.",
 "Dialoge verteilen sich wieder auf alle Clips einer Szene. Bei kurzen Clips landete vorher der ganze Dialog im letzten. Neu unter „Clip-Länge“: „Möglichst lange Clips“ für ruhigere Bilder.": "Dialogue is spread across all clips of a scene again. With short clips, all of it used to end up in the last one. New under “Clip length”: “Clips as long as possible” for calmer images.",
 "Möglichst lange Clips (ruhigere Bilder, mehr Grafikspeicher)": "Clips as long as possible (calmer images, more graphics memory)",
-"Namen angleichen": "Match names"
+"Namen angleichen": "Match names",
+"Musikstil:": "Music style:",
+"Musikstil": "Music style",
+"Filmgenre und Stimmung:": "Film genre and mood:",
+"Passt laut Suno-Style zu deinem Song:": "Matches your song according to the Suno style:",
+"Musical": "Musical",
+"Pop": "Pop",
+"Rock": "Rock",
+"Metal": "Metal",
+"Hip-Hop": "Hip-hop",
+"Dance & Trance": "Dance & trance",
+"Schlager & Party": "Schlager & party",
+"Country": "Country",
+"Ballade": "Ballad",
+"Nordisch & Folk": "Nordic & folk"
 });

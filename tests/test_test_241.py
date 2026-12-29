@@ -251,5 +251,29 @@ class OrtswechselOhneOrtsbild(unittest.TestCase):
         self.assertEqual([s.MARKE_START in x["video_prompt"] for x in p], [False, True, False, True])
 
 
+class Musikstile(unittest.TestCase):
+    def test_bausteine_neutral_und_regie_nur_im_plan(self):
+        import re
+        import stil
+        self.assertEqual(len(stil.MUSIK), 10)
+        for k, v in stil.MUSIK.items():
+            self.assertEqual(stil.GENRES[k], v[:4])
+            self.assertNotRegex(v[3], r"(?i)\b(neon|lasers?|strobe\w*|spotlights?|stage|microphone|guitar|lights?)\b")
+            self.assertNotIn(". ", v[3])
+        p = {"stil": {"genres": ["musical"], "look": ""}}
+        self.assertNotIn("choreography", stil.satz(p))
+        self.assertIn("synchronized group choreography", stil.anweisung(p))
+        self.assertIn("Choreografie", stil.briefing_text(p))
+        self.assertNotIn("DIRECTION", stil.anweisung({"stil": {"genres": ["krimi"]}}))
+
+    def test_seite_kennt_dieselben_stile(self):
+        import re
+        from pathlib import Path
+        import stil
+        seite = (Path(__file__).resolve().parent.parent / "static" / "index.html").read_text(encoding="utf-8")
+        block = seite.split("const STIL_MUSIK = [", 1)[1].split("];", 1)[0]
+        self.assertEqual(re.findall(r"^\s*\['(\w+)'", block, re.M) or re.findall(r"\['(\w+)','", block), list(stil.MUSIK))
+
+
 if __name__ == "__main__":
     unittest.main()

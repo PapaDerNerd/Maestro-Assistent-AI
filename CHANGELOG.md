@@ -2,8 +2,10 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test G)
+## 2.4.1 (Test H)
 
+- Neue Stile für Musikvideos: Musical, Pop, Rock, Metal, Hip-Hop, Dance & Trance, Schlager & Party, Country, Ballade sowie Nordisch & Folk. Jeder Stil bringt Stimmung und Kamera in die Prompts und sagt der KI-Regie, wie Strophe, Refrain und Finale erzählt werden.
+- Steht der Musikstil im Suno-Style, nennt der Assistent dir den passenden Stil.
 - Musikvideos ohne Ortsbild: Wechselt der Ort, beginnt der neue Clip nicht mehr mit der Haltung aus dem alten Ort.
 - Speicherst du dort einen festen Gegenstand, kommt er nur in die Clips, die ihn nennen. Bisher stand der Wecker aus der Küche dann in jedem Clip.
 - „Drückt ihm die Wunderkerze in die Hand“ ist jetzt eine Übergabe. Bisher hielt laut Prompt weiter der Geber den Gegenstand.

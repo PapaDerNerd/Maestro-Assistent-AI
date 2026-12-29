@@ -24,6 +24,41 @@ GENRES = {
     "fantasy": ("🧙", "Fantasy", "Fantasy", "magical fantasy mood, soft glowing color grade, dreamy warm highlights"),
     "krimi": ("🕵️", "Krimi", "Crime", "crime-thriller mood, moody low-key color grade, hard shadows, tense steady camera"),
 }
+# 2.4.1 Test H: Stile für Musikvideos. Fünfter Eintrag: Regie-Vorgabe für die planende KI (EN), sechster für das deutsche Briefing.
+# In den Clip-Prompt kommt nur der Baustein, sonst hätte jeder Clip Choreografie, Drop und Finale zugleich.
+MUSIK = {
+    "musical": ("🎭", "Musical", "Musical", "movie-musical mood, rich theatrical color grade, big expressive gestures, smooth wide camera moves",
+        "scenes flow from everyday action into song and dance; the singer sings to the other characters, not only to the camera, and they answer with looks and movement; choruses are synchronized group choreography with clear formations; quiet verses stay intimate; the finale ends in a held group pose",
+        "Aus Alltag wird Gesang und Tanz; die singende Figur singt die anderen an, sie antworten mit Blicken und Bewegung; Refrains als gemeinsame Choreografie mit klaren Formationen; Strophen intim; Finale mit gehaltener Schlusspose"),
+    "pop": ("✨", "Pop", "Pop", "modern pop-video mood, clean fresh color grade, polished close-ups, smooth gliding camera",
+        "strong performance close-ups with eye contact, one simple recurring move in the chorus, clear outfits and compositions, quick mood changes between verse and chorus",
+        "Starke Nahaufnahmen mit Blickkontakt, eine einfache wiederkehrende Bewegung im Refrain, klare Bilder, deutlicher Wechsel zwischen Strophe und Refrain"),
+    "rock": ("🎸", "Rock", "Rock", "raw rock-video mood, gritty high-contrast color grade, powerful stances, energetic handheld camera",
+        "raw performance energy with firm stances and head movement, low camera angles, restless verses that break open in the chorus; instruments appear only when the project supplies them or a solo needs one",
+        "Rohe Energie, feste Haltung, tiefe Kamerawinkel, Strophen gespannt, Refrain bricht aus; Instrumente nur wenn vorgegeben oder für ein Solo"),
+    "metal": ("🤘", "Metal", "Metal", "dark heavy-metal mood, cold desaturated color grade, fierce expressions, aggressive close camera",
+        "fierce faces, headbanging and hard impacts, monumental framing, forces of nature such as wind, rain, dust or sparks where the location allows them",
+        "Wilde Gesichter, Headbanging, monumentale Bilder, Naturgewalten wie Wind, Regen, Staub oder Funken, wo der Ort es hergibt"),
+    "hiphop": ("🎤", "Hip-Hop", "Hip-hop", "confident hip-hop video mood, bold saturated color grade, cool relaxed attitude, low wide-angle camera",
+        "performer raps straight into the camera with loose hand gestures, low wide angles, slow walk-and-talk moves, the crew reacts behind; attitude instead of a complicated plot",
+        "Direkt in die Kamera mit lockeren Handgesten, tiefe Weitwinkel, langsames Gehen, Crew reagiert im Hintergrund; Haltung statt komplizierter Handlung"),
+    "dance": ("💃", "Dance & Trance", "Dance & trance", "euphoric dance-video mood, vivid high-energy color grade, free full-body movement, rhythmic flowing camera",
+        "build tension before the drop with stillness and close-ups, release it with wide shots and full-body dancing; breakdowns are calm and dreamlike; the energy comes from movement, not from show lights",
+        "Vor dem Drop Spannung mit Ruhe und Nähe, danach Weite und Tanz; Breakdowns ruhig und traumhaft; Energie durch Bewegung, nicht durch Showlicht"),
+    "schlager": ("🎉", "Schlager & Party", "Schlager & party", "cheerful sing-along party mood, sunny saturated color grade, open friendly faces, lively swaying camera",
+        "warm smiles and eye contact, simple clapping and swaying to join in, a small playful gag per verse, the whole group celebrates together in the chorus",
+        "Lächeln und Blickkontakt, Klatschen und Schunkeln zum Mitmachen, pro Strophe ein kleiner Gag, im Refrain feiert die ganze Gruppe"),
+    "country": ("🪕", "Country", "Country", "heartfelt country-video mood, warm earthy color grade, honest natural acting, calm steady camera",
+        "honest everyday storytelling with friends, family and craft, wide landscapes and close hands, relaxed performance, small gestures instead of big choreography",
+        "Ehrliche Alltagsgeschichte mit Freunden, Familie und Handwerk, weite Landschaft und nahe Hände, kleine Gesten statt großer Choreografie"),
+    "ballade": ("🎹", "Ballade", "Ballad", "intimate ballad mood, soft muted color grade, restrained honest emotion, slow close camera",
+        "few long shots, one emotion per clip told through eyes and hands, much stillness, distance slowly turns into closeness, no dancing and no fast cuts",
+        "Wenige lange Einstellungen, ein Gefühl pro Clip über Augen und Hände, viel Ruhe, aus Distanz wird Nähe, kein Tanz, keine schnellen Schnitte"),
+    "nordisch": ("⚔️", "Nordisch & Folk", "Nordic & folk", "epic nordic folk mood, cool natural earthy color grade, proud determined faces, majestic slow camera",
+        "community, ritual and journey instead of modern party behavior, stamping and drumming rhythm in the movement, wide nature and weathered faces, everything fits the historic era",
+        "Gemeinschaft, Ritual und Reise statt moderner Party, stampfender Rhythmus, weite Natur, wettergegerbte Gesichter, alles passt zur Zeit"),
+}
+GENRES.update({k: v[:4] for k, v in MUSIK.items()})
 LOOKS = {
     "realistisch": ("📷", "Realistisch", "Realistic", "photorealistic live-action film look, natural skin and real materials"),
     "anime": ("🌸", "Anime", "Anime", "2D anime style for every person and object, clean cel shading, bold outlines, vivid flat colors"),
@@ -89,6 +124,11 @@ def namen(projekt: dict, englisch: bool = False) -> str:
     return text
 
 
+def regie(projekt: dict, deutsch: bool = False) -> str:
+    """Wie die gewählten Musikstile erzählt werden, für die planende KI."""
+    return "; ".join(MUSIK[g][5 if deutsch else 4] for g in auswahl(projekt)[0] if g in MUSIK)
+
+
 def anweisung(projekt: dict) -> str:
     """Englische Vorgabe für Konzept und Prompt-Planer (in planer.figuren_text)."""
     s = satz(projekt)
@@ -100,13 +140,15 @@ def anweisung(projekt: dict) -> str:
         teil += ("; " if teil else "") + "visual look " + LOOKS[lk][2]
     return (f"VISUAL STYLE chosen by the user ({teil}) – inserted automatically into every clip as "
             f"\"{s.strip()}\"; let story, acting, mood, color and camera fit it, never write a different visual look, "
-            "and keep the fixed location, time of day and props unchanged")
+            "and keep the fixed location, time of day and props unchanged"
+            + (f". DIRECTION for this music style: {r}. Spread this over the song sections, one idea per clip" if (r := regie(projekt)) else ""))
 
 
 def briefing_text(daten: dict) -> str:
     """Deutsche Zeile für den Briefing-Vorschlag."""
     n = namen(daten)
-    return f"GEWÜNSCHTER STIL (Genre/Stimmung und Bild-Look, bitte im Briefing umsetzen): {n}" if n else ""
+    r = regie(daten, True)
+    return f"GEWÜNSCHTER STIL (Genre/Stimmung und Bild-Look, bitte im Briefing umsetzen): {n}" + (f"\nREGIE FÜR DIESEN MUSIKSTIL: {r}" if r else "") if n else ""
 
 
 def widersprueche(prompt: str, lk: str) -> list[str]:
