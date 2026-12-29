@@ -125,6 +125,9 @@ def figuren_text(projekt: dict, extern=False) -> str:
     import stil
     if stil.aktiv(projekt):   # v1.33.0: gewaehlter Stil als Vorgabe fuer Konzept und Prompts
         teile.append(stil.anweisung(projekt))
+    import singen
+    if vorgabe := singen.anweisung(projekt):   # 2.4.1 Test I: wer singt
+        teile.append(vorgabe)
     import licht
     if vorgabe := licht.regel(projekt):   # Test V: keine Neonröhren und Lichtstrahlen in der Wikingerszene
         teile.append(vorgabe)
@@ -724,6 +727,8 @@ def prompt_schreiben(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
                          + (_k.shot_idee(projekt["konzept"], fenster["index"]) or "-") + "\n")
     if projekt.get("_buehne_regeln"):
         konzept_block += projekt["_buehne_regeln"] + "\n"
+    import singen
+    lippen = singen.clip_text(projekt, fenster)
     nutzer = f"""SONG / BRIEFING:
 {projekt['briefing']}
 MUSIC STYLE: {sz.get('style') or '-'}
@@ -733,7 +738,7 @@ MUSIC STYLE: {sz.get('style') or '-'}
 
 CHARACTERS / REFERENCES: {figuren}
 FORMAT: {projekt.get('format', '16:9')}
-
+{lippen}
 THIS CLIP: {fenster['index']} of {gesamt}, from {fenster.get('start_seconds', 0):.1f}s to {fenster.get('end_seconds', 0):.1f}s
 CLIP DURATION: {_clip_dauer(fenster):.1f} s (all shot start times must be below this)
 REFERENCE INVENTORY FROM MAESTRO (who is who):

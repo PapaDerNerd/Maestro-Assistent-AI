@@ -194,6 +194,7 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
 
 
 def _clips_anzeige(fenster: list, prompts: list) -> list:
+    import singen
     clips = [{
         **clip_details(AKTUELL, p["video_prompt"], prompts[i-1]["video_prompt"] if i else ""),
         "nr": f["index"], "id": f["id"],
@@ -208,7 +209,7 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
         "idee": konzept.shot_idee(AKTUELL.get("konzept") or {}, f["index"]),
         "dialoge": [drehbuch.zeilentext(d) for d in (AKTUELL.get("dialog_plan") or {}).get(str(f["index"]), [])],
         "dauer": float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
-        "warnungen": drehbuch.dialog_check(AKTUELL, f["index"], p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
+        "warnungen": drehbuch.dialog_check(AKTUELL, f["index"], p["video_prompt"]) + singen.hinweise(AKTUELL, f, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
                                       AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)),
     } for i, (f, p) in enumerate(zip(fenster, prompts))]
     aktualisiere_zustaende(AKTUELL, clips)
@@ -635,6 +636,13 @@ def plan_erstellen(eingabe: dict) -> None:
             melden(w["text"])
     projekt["shot_infos"] = konzept.shot_infos(projekt, fenster)
     import buehne
+    import singen
+    rollen = singen.rollen(projekt)
+    if rollen:   # Test I: Lippen zu, wo niemand singt. Dafür zählt die Stimme im Song, nicht nur der Liedtext.
+        import gesang
+        gesang.messen(projekt, melden)
+        namen = {"haupt": "Hauptstimme", "refrain": "singt im Refrain mit", "instrument": "spielt Instrument", "nein": "singt nicht"}
+        melden("Wer singt: " + ", ".join(f"{n} ({namen[r]})" for n, r in rollen.items()))
     if buehne.aktiv(projekt):
         import gesang
         gesang.messen(projekt, melden)

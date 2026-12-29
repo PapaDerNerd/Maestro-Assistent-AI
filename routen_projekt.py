@@ -426,7 +426,7 @@ def post(h, url, body):
             if "stimme" in n and str(n["stimme"] or "") != str(b.get("stimme") or ""):   # für „Stimmen angleichen“ am fertigen Film
                 b["stimme"] = str(n["stimme"] or "")
                 geaendert.append(f"{b.get('label')}: Stimmprobe")
-            for feld in ("steckbrief", "mikro", "pronomen", "ausruestung", "dabei", "stimmtext"):
+            for feld in ("steckbrief", "singt", "mikro", "pronomen", "ausruestung", "dabei", "stimmtext"):
                 if feld not in n:
                     continue
                 wert_neu = planer.eine_zeile(n.get(feld))
@@ -437,6 +437,8 @@ def post(h, url, body):
                     except (ValueError, OllamaFehler):
                         continue   # beim Tippen nicht stören, spätestens der neue Plan übersetzt
                 if feld == "pronomen" and wert_neu not in ("","his","her","their"):
+                    continue
+                if feld == "singt" and wert_neu not in ("", "haupt", "refrain", "instrument", "nein"):
                     continue
                 if feld == "mikro" and wert_neu not in ("", "kein", "hand", "staender"):
                     continue

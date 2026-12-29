@@ -53,3 +53,12 @@ Anlass: Für „Nothing Is Impossible“ (Musical) gab es keinen passenden Stil,
 - `stil.MUSIK`: zehn Musikstile. Der kurze Baustein kommt in jeden Clip, die Regie-Vorgabe nur an Briefing-Vorschlag, KI-Regie und Prompt-Planer.
 - Keine Lichtquellen, Orte, Mikrofone oder festen Instrumente in den Bausteinen. Die Regel gegen Disco- und Neonlicht gilt weiter.
 - Oberfläche: eigene Reihe „Musikstil“, nur bei Musikvideos. Der Hinweis aus dem Suno-Style wählt nichts von selbst.
+
+# Test 2.4.1-I
+
+Anlass: Im Testfilm sangen Rick und Lena in Clip 8 und 14 mit, obwohl laut Prompt nur Tom singt. Vorbild sind die „Music performance roles“ aus Maestro 4.6.1 (`app/services/director/music_performance.py`), die nur gelten, wenn Maestro die Prompts selbst schreibt.
+
+- `singen.py`: Rolle je Figur (`bilder[].singt`), Lage je Clip (Refrain, Gesang, instrumental, unbekannt), Lippen- und Bewegungssatz in Shot 1.
+- Aktiv nur mit gewähltem Musikstil oder gewählter Rolle. Ältere Projekte, Kurzfilme und Bühnenauftritte bleiben unverändert.
+- Die Zeiten kommen aus `gesang.messen`. Fehlt das Werkzeug, zählen Liedtext und Abschnitte. Unklare Stellen gelten nicht als instrumental.
+- Noch offen: Wirkung mit H3 an Testclips prüfen.

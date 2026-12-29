@@ -567,7 +567,7 @@ def einfuegen(prompt: str, briefe: dict[str, str]) -> str:
 
 def _alten_satz_weg(prompt: str) -> str:
     """Entfernt die eingefuegten Saetze 'Fixed look …', 'Scene …' und 'Other people …' (enden jeweils am ersten '. ')."""
-    for marke in (MARKE, MARKE_ORT, stil.MARKE_STIL, MARKE_NEBEN, MARKE_STIMMEN, MARKE_DINGE, MARKE_MOEBEL, MARKE_GESANG, "Opening state (continues from the previous clip):"):
+    for marke in (MARKE, MARKE_ORT, stil.MARKE_STIL, MARKE_NEBEN, MARKE_STIMMEN, MARKE_DINGE, MARKE_MOEBEL, MARKE_GESANG, "Motion: the movement keeps", "Opening state (continues from the previous clip):"):
         i = prompt.find(marke)
         if i < 0:
             continue
@@ -944,7 +944,13 @@ def gesang_alle(prompts: list[dict], fenster: list[dict], projekt: dict) -> list
     """v1.27.3: Clips mit gesungenen Zeilen (Whisper-Zeiten), deren Prompt den Saenger nicht singen laesst, bekommen
     'Lip-sync: Michael sings the words heard in this part …' (sonst kein Lippensync, z. B. Einer geht noch Clip 2).
     Rueckgabe: Clip-Nummern mit eingesetztem Satz."""
-    if projekt.get("art") == "kurzfilm" or projekt.get("ausschnitt"):
+    if projekt.get("art") == "kurzfilm":
+        return []
+    import singen
+    if singen.rollen(projekt):   # 2.4.1 Test I: Rollen je Figur
+        singen.anwenden(prompts, fenster, projekt)
+        return []
+    if projekt.get("ausschnitt"):
         return []
     import buehne
     if buehne.aktiv(projekt) and projekt.get("stimme_zeiten") is not None:   # Bühne: Singen und Spielen stehen schon sekundengenau im Clip

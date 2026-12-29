@@ -747,5 +747,13 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Schlager & Party": "Schlager & party",
 "Country": "Country",
 "Ballade": "Ballad",
-"Nordisch & Folk": "Nordic & folk"
+"Nordisch & Folk": "Nordic & folk",
+"🎶 Wer singt?": "🎶 Who sings?",
+"Wer singt?": "Who sings?",
+"Automatisch nach Musikstil": "Automatic by music style",
+"Hauptstimme": "Lead voice",
+"singt im Refrain mit": "joins in the chorus",
+"spielt ein Instrument, singt nicht": "plays an instrument, does not sing",
+"singt nicht": "does not sing",
+"Automatisch: Bei Musical und Schlager singt die Gruppe im Refrain mit, sonst nur die Hauptstimme.": "Automatic: in musicals and schlager the group joins in the chorus, otherwise only the lead voice sings."
 });

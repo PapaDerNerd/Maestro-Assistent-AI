@@ -2171,6 +2171,9 @@ function besetzungZeigen(){
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
           <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${uiText(({'':'Automatisch',his:'er / sein',her:'sie / ihr',their:'geschlechtsneutral'})[v],v||'Auto')}</option>`).join('')}</select></label>
           <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
+        ${g.rolle === 'character' && projektArt() !== 'kurzfilm' && !buehneAktiv() ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 4px"><span class="hinweis">🎶 Wer singt?</span>
+          <select data-feld="singt" aria-label="Wer singt?" style="width:auto;padding:3px 6px;font-size:12px">${[['','Automatisch nach Musikstil'],['haupt','Hauptstimme'],['refrain','singt im Refrain mit'],['instrument','spielt ein Instrument, singt nicht'],['nein','singt nicht']].map(([w,t]) => `<option value="${w}" ${(g.singt||'')===w?'selected':''}>${t}</option>`).join('')}</select>
+          <span class="hinweis" style="font-size:11px">Automatisch: Bei Musical und Schlager singt die Gruppe im Refrain mit, sonst nur die Hauptstimme.</span></div>` : ''}
         ${g.rolle==='character'&&projektArt()==='kurzfilm'?`<div class="zeile3"><label>${uiText('Ausrüstung (optional)','Equipment (optional)')}<input data-feld="ausruestung" placeholder="${uiText('z. B. roter Umhang, Rucksack','e.g. red cape, backpack')}" value="${esc(g.ausruestung||'')}"></label>
           <label>${uiText('Im Film','In film')}<select data-feld="dabei"><option value="">${uiText('Abgelegt','Set aside')}</option><option value="ja" ${g.dabei==='ja'?'selected':''}>${uiText('Dabei','Included')}</option></select></label>
           <span class="hinweis">${g.ausruestung?uiText('Zuordnung prüfen. Für Gesten und Übergaben Hände frei halten.','Check equipment. Keep hands free for gestures and transfers.'):''}</span></div>`:''}
@@ -2196,7 +2199,7 @@ function besetzungZeigen(){
       const g=GEWAEHLT[el.closest('tr').dataset.p], sel=el.closest('tr').querySelector('[data-feld=dabei]');
       if(el.value.trim()&&!el.defaultValue.trim()&&sel&&!sel.value){sel.value='ja';g.dabei='ja';besetzungSync();projGeaendert();}
     };
-    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','pronomen','ausruestung','dabei','stimmtext'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
+    el.oninput = () => { GEWAEHLT[el.closest('tr').dataset.p][el.dataset.feld] = el.value; if (['steckbrief','mikro','singt','pronomen','ausruestung','dabei','stimmtext'].includes(el.dataset.feld)) besetzungSync(); if (!['beschreibung','steckbrief'].includes(el.dataset.feld)) { bilderMarken(); szenenInfo(); } };
     if (el.dataset.feld === 'mikro') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].mikro = el.value; besetzungSync(); };
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
     if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); besetzungSync(); };
@@ -2275,7 +2278,7 @@ let SYNC_UHR = null;
 function besetzungSync(){   // Steckbrief/Mikro sofort ins geöffnete Projekt (für den Nachdreh)
   clearTimeout(SYNC_UHR);
   SYNC_UHR = setTimeout(() => api('/api/besetzung_aktualisieren', {bilder: Object.entries(GEWAEHLT).map(([pfad, g]) =>
-    ({pfad, stimme:g.rolle==='character'?(g.stimme||''):'', stimmtext:g.stimmtext||'', ausruestung:g.ausruestung||'',dabei:g.dabei||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || ''}))}).catch(() => {}), 800);
+    ({pfad, stimme:g.rolle==='character'?(g.stimme||''):'', stimmtext:g.stimmtext||'', ausruestung:g.ausruestung||'',dabei:g.dabei||'', steckbrief: g.steckbrief || '', pronomen:g.pronomen||'', mikro: g.mikro || '', singt: g.singt || ''}))}).catch(() => {}), 800);
 }
 function bilderMarken(){
   const nr = nummern();
@@ -2607,7 +2610,7 @@ function ausAltemProjekt(p){
   const tk = p.titelkarten || {};
   Object.entries({vorspann:'tk_vorspann', vorspann_unter:'tk_vorspann_unter', abspann:'tk_abspann', abspann_unter:'tk_abspann_unter',
     stil:'tk_stil', hintergrund:'tk_hintergrund', textfarbe:'tk_textfarbe', dauer:'tk_dauer'}).forEach(([k, f]) => { if (tk[k] !== undefined) d[f] = tk[k]; });
-  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', stimmtext:b.stimmtext||'', steckbrief: b.steckbrief || '', ausruestung:b.ausruestung||'',dabei:b.dabei||'',pronomen:b.pronomen||'', mikro: b.mikro || ''});
+  (p.bilder || []).forEach(b => d.besetzung[b.pfad] = {label: b.label, rolle: b.rolle || 'character', beschreibung: b.beschreibung || '', stimme: b.stimme || '', stimmtext:b.stimmtext||'', steckbrief: b.steckbrief || '', ausruestung:b.ausruestung||'',dabei:b.dabei||'',pronomen:b.pronomen||'', mikro: b.mikro || '', singt: b.singt || ''});
   return d;
 }
 async function eingabenListe(auswahl){
@@ -2837,7 +2840,7 @@ function regieDaten(){
     abschnitte:film ? [] : ABSCHNITTE.filter(a => !AUSWAHL.size || AUSWAHL.has(a.nr)),
     bildanalyse:$('regieVision').checked, gesang:!film && !!$('gesang').value,
     bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad,rolle:g.rolle,label:g.label||name(pfad),
-      beschreibung:g.beschreibung||"",pronomen:g.pronomen||"",mikro:g.mikro||"",steckbrief:g.steckbrief||''}))};
+      beschreibung:g.beschreibung||"",pronomen:g.pronomen||"",mikro:g.mikro||"",singt:g.singt||"",steckbrief:g.steckbrief||''}))};
 }
 let kopieStand = '';
 function regieLeeren(){
@@ -3068,7 +3071,7 @@ $('planKnopf').onclick = async () => {
     titelkarten:{vorspann:$('tk_vorspann').value, vorspann_unter:$('tk_vorspann_unter').value, abspann:$('tk_abspann').value,
       abspann_unter:$('tk_abspann_unter').value, stil:$('tk_stil').value, hintergrund:$('tk_hintergrund').value,
       textfarbe:$('tk_textfarbe').value, dauer:+$('tk_dauer').value},
-    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', stimmtext:g.rolle==='character'?(g.stimmtext||'').trim():'', ausruestung:g.ausruestung||'',dabei:projektArt()==='kurzfilm'?(g.dabei||''):'',steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : ''})) };
+    bilder:Object.entries(GEWAEHLT).map(([pfad,g]) => ({pfad, label:(g.label||'').trim()||name(pfad), rolle:g.rolle, beschreibung:(g.beschreibung||'').trim(), stimme:g.rolle === 'character' ? (g.stimme||'') : '', stimmtext:g.rolle==='character'?(g.stimmtext||'').trim():'', ausruestung:g.ausruestung||'',dabei:projektArt()==='kurzfilm'?(g.dabei||''):'',steckbrief:['character','scene'].includes(g.rolle) ? (g.steckbrief||'').trim() : '', pronomen:g.pronomen||'', mikro:g.rolle === 'character' ? (g.mikro||'') : '', singt:g.rolle === 'character' ? (g.singt||'') : ''})) };
   const namen = daten.bilder.map(b => b.label.toLowerCase());
   if (new Set(namen).size !== namen.length) { $('fehler').textContent = 'Zwei Referenzen haben denselben Namen. Bitte jeder Figur einen eigenen Namen geben.'; return; }
   if (film) {
@@ -4937,7 +4940,7 @@ function szenenInfo(){
   $('szenenInfo').textContent = d && $('dauer').checkValidity() ? t : uiText('Bitte 5 bis 300 ganze Sekunden eingeben.','Enter 5 to 300 whole seconds.');
 }
 document.querySelectorAll('input[name="art"]').forEach(r => r.onchange = artUmschalten);
-$('videoart').onchange = $('buehne_instrument').onchange = () => { artUmschalten(); projGeaendert(); };
+$('videoart').onchange = $('buehne_instrument').onchange = () => { artUmschalten(); besetzungZeigen(); projGeaendert(); };
 $('szenen').oninput = szenenInfo; $('dauer').oninput = szenenInfo;
 $('dauerVorlage').onchange = () => { if ($('dauerVorlage').value) { $('dauer').value = $('dauerVorlage').value; $('dauerVorlage').value=''; szenenInfo(); } };
 artUmschalten();

@@ -153,6 +153,9 @@ def _auftrag(projekt, kontext, fenster, gemini):
         else:
             daten.append("Musik: "+", ".join(str(x) for x in (f.get("section_label"),f.get("energy"),info.get("suno_abschnitt")) if x))
             daten.append("Gesungen: "+(" / ".join(info.get("zeilen") or []) or "instrumental / unbekannt"))
+            import singen
+            if lippen := singen.clip_text(projekt, f):   # Test I
+                daten.append(lippen)
     daten.extend(["\n### H3 RULES" if gemini else "\n=== H3 RULES ===",
                   _regeln(projekt,kontext,fenster),
                   "\n### EXAKTES ZIELFORMAT" if gemini else "\n=== ANTWORTFORMAT ===",

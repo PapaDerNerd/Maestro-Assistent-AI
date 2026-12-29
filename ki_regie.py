@@ -140,6 +140,11 @@ def analysieren(d, text, vision, config):
     daten = {k: d.get(k) for k in ("art", "name", "format", "dauer", "song", "liedtext", "style",
                                     "stil", "szenen", "briefing", "abschnitte", "entwurf", "antworten")}
     bilder = [{k: b.get(k, "") for k in ("label", "rolle", "beschreibung", "mikro", "steckbrief")} for b in refs]
+    import singen
+    gesangsrollen = singen.rollen({**d, "bilder": refs})
+    for bild in bilder:
+        if bild["label"] in gesangsrollen:
+            bild["gesang"] = singen.ROLLEN[gesangsrollen[bild["label"]]]
     import requisiten, planer
     mit_mikro = planer.mikro_relevant(d)
     for bild in bilder:

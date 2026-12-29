@@ -637,7 +637,11 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "An diesem Projekt läuft noch eine Aufgabe oder ein Render. Bitte abwarten oder zuerst abbrechen.": "A task or render is still running for this project. Please wait or cancel it first.",
 "Projekt nicht im Papierkorb gefunden.": "Project not found in the trash.",
 "Das Projekt ist gerade in Benutzung, zum Beispiel im Explorer geöffnet. Bitte schließen und noch einmal versuchen.": "The project is in use, for example open in Explorer. Please close it and try again.",
-"Maestro läuft noch nicht. Bitte in Pinokio starten und warten, bis die Oberfläche da ist.": "Maestro is not running yet. Please start it in Pinokio and wait until its page is open."
+"Maestro läuft noch nicht. Bitte in Pinokio starten und warten, bis die Oberfläche da ist.": "Maestro is not running yet. Please start it in Pinokio and wait until its page is open.",
+"singt im Refrain mit": "joins in the chorus",
+"singt nicht": "does not sing",
+"hier wird im Song nicht gesungen": "there is no singing in this part of the song",
+"die Figur singt laut „Wer singt?“ hier nicht": "according to “Who sings?” this character does not sing here"
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -967,6 +971,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Plan one shot per spoken line, preserving action order and final positions\\.\\s*(.*)",
 "Plan one shot per spoken line, preserving action order and final positions. $1"
+],
+[
+"„(.+?)“: (.+?)\\. Bitte den Satz im Prompt ändern, sonst widersprechen sich die Angaben\\.",
+"“$1”: $2. Please change the sentence in the prompt, otherwise the instructions contradict each other."
 ],
 [
 "Hinweis: Maestro teilt den Test in (.+?) Clips – alle bekommen denselben Prompt\\.",

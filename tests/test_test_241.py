@@ -275,5 +275,71 @@ class Musikstile(unittest.TestCase):
         self.assertEqual(re.findall(r"^\s*\['(\w+)'", block, re.M) or re.findall(r"\['(\w+)','", block), list(stil.MUSIK))
 
 
+class WerSingt(unittest.TestCase):
+    """Zeiten aus „Nothing Is Impossible“ (29.12.2026)."""
+    def projekt(self, stil=("musical",), **rollen):
+        z = lambda typ, a, e, sicher=True: {"typ": typ, "start": a, "ende": e, "sicher": sicher}
+        return {"art": "musikvideo", "stil": {"genres": list(stil)},
+                "bilder": [{"label": n, "rolle": "character", "steckbrief": "x", "beschreibung": b, "singt": rollen.get(n, "")}
+                           for n, b in (("Tom", "Sänger"), ("Rick", "Freund"), ("Lena", "Gitarristin"))],
+                "suno": {"abschnitte": [{"typ": "Verse", "zeilen": ["a"]}, {"typ": "Chorus", "zeilen": ["b"]}, {"typ": "Bridge", "zeilen": ["c"]},
+                                        {"typ": "Instrumental", "zeilen": []}, {"typ": "Chorus", "zeilen": ["d"]}]},
+                "ausrichtung": {"zeilen": [z("Verse", 31, 40), z("Chorus", 49, 61), z("Bridge", 152, 169.5), z("Chorus", 182.8, 187)]}}
+
+    def f(self, a, e):
+        return {"index": 1, "start_seconds": a, "end_seconds": e}
+
+    def test_rollen(self):
+        import singen
+        self.assertEqual(singen.rollen(self.projekt()), {"Tom": "haupt", "Rick": "refrain", "Lena": "refrain"})
+        self.assertEqual(singen.rollen(self.projekt(("ballade",))), {"Tom": "haupt", "Rick": "nein", "Lena": "nein"})
+        self.assertEqual(singen.rollen(self.projekt(Lena="instrument"))["Lena"], "instrument")
+        self.assertEqual(singen.rollen(self.projekt(())), {})                       # ohne Stil und Wahl wie bisher
+        self.assertEqual(singen.rollen(self.projekt((), Rick="haupt")), {"Rick": "haupt", "Tom": "nein", "Lena": "nein"})
+        self.assertEqual(singen.rollen({**self.projekt(), "art": "kurzfilm"}), {})
+        self.assertEqual(singen.rollen({**self.projekt(), "videoart": "buehne"}), {})
+
+    def test_lage(self):
+        import singen
+        p = self.projekt()
+        self.assertEqual([singen.lage(p, self.f(*t))[0] for t in ((0, 10), (30, 40), (50, 60), (171.5, 181.7))],
+                         ["unbekannt", "gesang", "refrain", "instrumental"])
+        p["stimme_zeiten"] = [[12, 40], [49, 82]]                                   # gemessen: der Refrain läuft ohne erkannten Text weiter
+        p["shot_infos"] = [{"nr": 1, "suno_abschnitt": "Chorus 1 (instrumental)"}]
+        self.assertEqual(singen.lage(p, self.f(70, 80))[0], "refrain")
+        self.assertEqual(singen.lage(p, self.f(0, 10))[0], "instrumental")
+        p["shot_infos"] = []
+        self.assertEqual(singen.lage(p, self.f(10, 20)), ("gesang", True))         # 2 s Pause am Anfang
+
+    def test_saetze_und_wiederholbar(self):
+        import steckbrief as s
+        p = self.projekt()
+        text = "[Shot 1] Medium shot. Tom, Rick and Lena dance. Final state: Tom, Rick and Lena stand. [Shot 2] At 00:05.000, Tom smiles. Final state: x."
+        clips = [{"video_prompt": text} for _ in range(3)]
+        fenster = [self.f(30, 40), self.f(50, 60), self.f(171.5, 181.7)]
+        s.gesang_alle(clips, fenster, p)
+        a, b, c = (x["video_prompt"] for x in clips)
+        self.assertIn("Lip-sync: Tom sings the words", a)
+        self.assertIn("Rick and Lena keep relaxed closed lips", a)
+        self.assertIn("Lip-sync: Tom, Rick and Lena sing the words", b)
+        self.assertIn("this part is instrumental, Tom, Rick and Lena keep relaxed closed lips", c)
+        self.assertLess(a.index("Lip-sync:"), a.index("Final state:"))
+        self.assertEqual(a.count("Motion:"), 1)
+        s.gesang_alle(clips, fenster, p)
+        self.assertEqual([x["video_prompt"] for x in clips], [a, b, c])
+        self.assertEqual(s._alten_satz_weg(a), text)
+        ruhig = [{"video_prompt": text}]
+        s.gesang_alle(ruhig, fenster[:1], self.projekt(("ballade",)))
+        self.assertNotIn("Motion:", ruhig[0]["video_prompt"])
+
+    def test_hinweis_bei_widerspruch(self):
+        import singen
+        p = self.projekt(("ballade",))
+        self.assertEqual(len(singen.hinweise(p, self.f(50, 60), "[Shot 1] Rick sings loudly. Tom sings.")), 1)
+        self.assertEqual(len(singen.hinweise(p, self.f(171.5, 181.7), "[Shot 1] Tom sings.")), 1)
+        self.assertEqual(singen.hinweise(p, self.f(50, 60), "[Shot 1] Rick smiles and Tom sings."), [])
+        self.assertIn("VOCAL ROLES", __import__("planer").figuren_text(p))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -2,8 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test H)
+## 2.4.1 (Test I)
 
+- „Wer singt?“ für jede Figur im Musikvideo: Hauptstimme, singt im Refrain mit, spielt ein Instrument oder singt nicht. Automatisch singt bei Musical und Schlager die Gruppe im Refrain mit, sonst nur die Hauptstimme.
+- Der Assistent hört heraus, wann im Song wirklich gesungen wird. In Instrumentalteilen bleiben die Lippen geschlossen.
+- Bewegungen laufen bis zum Ende des Clips weiter, statt früh in einer Pose stehen zu bleiben. Bei Balladen gilt das nicht.
+- Neuer gelber Hinweis, wenn ein Prompt jemanden singen lässt, der an dieser Stelle nicht singt.
 - Neue Stile für Musikvideos: Musical, Pop, Rock, Metal, Hip-Hop, Dance & Trance, Schlager & Party, Country, Ballade sowie Nordisch & Folk. Jeder Stil bringt Stimmung und Kamera in die Prompts und sagt der KI-Regie, wie Strophe, Refrain und Finale erzählt werden.
 - Steht der Musikstil im Suno-Style, nennt der Assistent dir den passenden Stil.
 - Musikvideos ohne Ortsbild: Wechselt der Ort, beginnt der neue Clip nicht mehr mit der Haltung aus dem alten Ort.
