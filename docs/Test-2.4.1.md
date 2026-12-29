@@ -62,3 +62,7 @@ Anlass: Im Testfilm sangen Rick und Lena in Clip 8 und 14 mit, obwohl laut Promp
 - Aktiv nur mit gewähltem Musikstil oder gewählter Rolle. Ältere Projekte, Kurzfilme und Bühnenauftritte bleiben unverändert.
 - Die Zeiten kommen aus `gesang.messen`. Fehlt das Werkzeug, zählen Liedtext und Abschnitte. Unklare Stellen gelten nicht als instrumental.
 - Noch offen: Wirkung mit H3 an Testclips prüfen.
+
+# Test 2.4.1-J
+
+- `steckbrief.einfuegen` lässt Lippen- und Bewegungssatz stehen. Testclip (`render.einzelclip`) und Nachdreh setzen die Steckbriefe neu ein und entfernten ihn dabei. Gefunden am 29.12.2026 vor dem ersten Testclip mit Test I.

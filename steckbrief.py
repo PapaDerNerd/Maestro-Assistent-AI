@@ -549,7 +549,7 @@ def einfuegen(prompt: str, briefe: dict[str, str]) -> str:
     """Steckbriefe der Figuren, die im Prompt vorkommen, direkt hinter [Shot 1] einsetzen (idempotent)."""
     if not prompt:
         return prompt
-    ohne = _alten_satz_weg(prompt)
+    ohne = _alten_satz_weg(prompt, lippen=False)   # Test J: Testclip und Nachdreh verloren sonst den Lippen-Satz
     if not briefe:   # v1.30.0: auch ohne Figuren die alten festen Saetze entfernen (sonst doppelt)
         return ohne
     i = prompt.find("Opening state (continues from the previous clip):")   # v1.23.0: Figuren aus der Uebergabe zaehlen mit
@@ -565,11 +565,11 @@ def einfuegen(prompt: str, briefe: dict[str, str]) -> str:
     return satz + ohne
 
 
-def _alten_satz_weg(prompt: str) -> str:
+def _alten_satz_weg(prompt: str, lippen: bool = True) -> str:
     """Entfernt die eingefuegten Saetze 'Fixed look …', 'Scene …' und 'Other people …' (enden jeweils am ersten '. ')."""
     for marke in (MARKE, MARKE_ORT, stil.MARKE_STIL, MARKE_NEBEN, MARKE_STIMMEN, MARKE_DINGE, MARKE_MOEBEL, MARKE_GESANG, "Motion: the movement keeps", "Opening state (continues from the previous clip):"):
         i = prompt.find(marke)
-        if i < 0:
+        if i < 0 or not lippen and marke in (MARKE_GESANG, "Motion: the movement keeps"):
             continue
         rest = prompt[i:]
         m = re.search(r"\.\s", rest)

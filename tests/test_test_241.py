@@ -328,6 +328,9 @@ class WerSingt(unittest.TestCase):
         s.gesang_alle(clips, fenster, p)
         self.assertEqual([x["video_prompt"] for x in clips], [a, b, c])
         self.assertEqual(s._alten_satz_weg(a), text)
+        neu = s.alles_einfuegen(a, p)                                              # Testclip und Nachdreh
+        self.assertEqual((neu.count("Lip-sync: Tom sings"), neu.count("Motion:")), (1, 1))
+        self.assertEqual(s.alles_einfuegen(neu, p), neu)
         ruhig = [{"video_prompt": text}]
         s.gesang_alle(ruhig, fenster[:1], self.projekt(("ballade",)))
         self.assertNotIn("Motion:", ruhig[0]["video_prompt"])

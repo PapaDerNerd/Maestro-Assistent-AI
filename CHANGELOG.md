@@ -2,8 +2,9 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test I)
+## 2.4.1 (Test J)
 
+- Testclip und Nachdreh behalten den Lippen-Satz. Bisher ging er beim Neueinsetzen der Steckbriefe verloren.
 - „Wer singt?“ für jede Figur im Musikvideo: Hauptstimme, singt im Refrain mit, spielt ein Instrument oder singt nicht. Automatisch singt bei Musical und Schlager die Gruppe im Refrain mit, sonst nur die Hauptstimme.
 - Der Assistent hört heraus, wann im Song wirklich gesungen wird. In Instrumentalteilen bleiben die Lippen geschlossen.
 - Bewegungen laufen bis zum Ende des Clips weiter, statt früh in einer Pose stehen zu bleiben. Bei Balladen gilt das nicht.
