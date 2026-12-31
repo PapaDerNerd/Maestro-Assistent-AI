@@ -78,3 +78,16 @@ Anlass: Wunsch von Digioso (29.12.2026).
 - `werkstatt.bildmodell` liest `maestro_bild_erzeugen` und `maestro_bild_bearbeiten`. Genutzt in Werkstatt, Startbild und `bildgen`. Leer bleibt alles wie bisher.
 - Ideogram 4.6 und Ming bekommen Vorlagen als Liste (`I`), alle anderen weiter mit Hauptmotiv (`KI`).
 - Noch nicht mit echten Modellen erzeugt.
+
+# Test 2.4.1-M
+
+Anlass: Der Musical-Stil brachte im ganzen Film mehr Tanz, wirkte aber nicht wie ein Musical. Danach drei Testclips am 31.12.2026 (H3 Fused 4-Step References, 960x544).
+
+- **`bausteine.py`:** `vorschlag` verteilt höchstens einen Baustein je Clip nach `singen.lage` (Refrainbeginn = Ensemble, davor Alltag oder Lichtwechsel, Strophen abwechselnd Ansingen, letzter Clip Schlusspose). Ohne erkannte Refrains zählt die Energie. Eigene Wahl in `projekt["bausteine"]`.
+- **Planer:** `clip_text` geht als Pflicht in den Auftrag je Clip (Ollama und Kopierauftrag), `plan_text` ins Konzept.
+- **Einsetzen:** `vorlage` ersetzt die Handlung, der Ortssatz bleibt. Steckbriefe, Stil und Lippen-Satz setzt die Prüfung ein.
+- **Schluss-Satz:** Mit Tänzern heißt es „the dancers stay in the two rows behind them“, sonst weiter „no other person joins“.
+- **Ortswechsel:** `steckbrief.kulisse_satz` überspringt reine Kamerasätze.
+- **Testclip-Dauer:** bis zum Änderungsdatum der Videodatei.
+
+Gerendert geprüft: Ansingen, Lichtwechsel, Ensemble, Schlusspose. Nicht gerendert: „Alltag wird zu Tanz“ und die Schrittfolge in drei Teilen (im Test waren die Arme schon nach 2 s oben).

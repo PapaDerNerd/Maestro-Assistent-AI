@@ -1078,3 +1078,17 @@ die Figur singt laut „Wer singt?“ hier nicht	according to “Who sings?” t
 „{}“: {}. Bitte den Satz im Prompt ändern, sonst widersprechen sich die Angaben.	“{}”: {}. Please change the sentence in the prompt, otherwise the instructions contradict each other.
 Maestro konnte das gewählte Bildmodell „{}“ nicht verwenden: {} Wähle in der Werkstatt unter „Bildmodelle“ ein anderes oder „Maestro-Standard“.	Maestro could not use the selected image model “{}”: {} Choose another one or “Maestro default” in the workshop under “Image models”.
 Maestro bereitet das Bildmodell vor: {}	Maestro is preparing the image model: {}
+Der Regie-Baustein „{}“ fehlt im Prompt. Unter „Regie-Bausteine“ kannst du ihn einsetzen oder abwählen.	The staging block “{}” is missing in the prompt. Under “Staging blocks” you can insert or deselect it.
+Diesen Baustein gibt es für den gewählten Stil nicht.	This block does not exist for the selected style.
+Für einen Regie-Baustein braucht das Projekt mindestens eine Figur.	A staging block needs at least one character in the project.
+Der Prompt beginnt nicht mit einem Satz zum Ort. Bitte schreib ihn an den Anfang, zum Beispiel „An open old-town square in warm sunlight.“, und versuche es noch einmal.	The prompt does not begin with a sentence about the location. Please add one at the beginning, for example “An open old-town square in warm sunlight.”, and try again.
+Zum Ansingen braucht es mindestens zwei Figuren.	Singing to each other needs at least two characters.
+Alltag wird zu Tanz	Everyday life turns into dance
+Ansingen	Singing to each other
+Lichtwechsel	Change of light
+Ensemble in V-Formation	Ensemble in V formation
+Schlusspose	Final pose
+vor dem ersten Refrain	before the first chorus
+Beginn einer großen Nummer	start of a big number
+letzter Clip	last clip
+Das geht erst, wenn der Render fertig ist.	This is only possible once the render has finished.

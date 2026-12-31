@@ -341,13 +341,13 @@ def start_job(job, p):
             _jobs[str(job)] = (p,time.monotonic(),_generation)
 
 
-def job(job, erfolg=None):
+def job(job, erfolg=None, dauer=None):
     with _lock:
         eintrag = _jobs.get(str(job)) if erfolg is None else _jobs.pop(str(job),None)
     if not eintrag:
         return {}
     p,start,generation = eintrag
-    sek = time.monotonic()-start
+    sek = min(time.monotonic()-start, dauer or float("inf"))
     if erfolg is True:
         merken(p,sek,generation)
     return dict(prognose(p),laufzeit=sek) if erfolg is None else {}

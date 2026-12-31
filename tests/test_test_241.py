@@ -394,5 +394,111 @@ class Bildmodell(unittest.TestCase):
         bildgen.ZUSTAND.update(fehler="", status="")
 
 
+class RegieBausteine(unittest.TestCase):
+    """Test M, nach dem Stiltest vom 31.12.2026."""
+    PLATZ = "An open old-town square with cobblestones and pale facades in warm late afternoon sunlight."
+
+    def projekt(self, stil=("musical",), namen=("Tom", "Rick", "Lena")):
+        zeilen = [dict(typ=t, start=a, ende=e, sicher=True) for t, a, e in
+                  (("Verse", 10, 39), ("Chorus", 40, 59), ("Verse", 60, 79), ("Chorus", 80, 99))]
+        return {"art": "musikvideo", "format": "16:9", "stil": {"genres": list(stil)}, "ausrichtung": {"zeilen": zeilen},
+                "bilder": [dict(label=n, rolle="character", steckbrief="x", beschreibung="Sänger" if n == "Tom" else "", pronomen="her" if n == "Lena" else "his") for n in namen],
+                "fenster": [dict(index=i + 1, id=f"s{i}", start_seconds=i * 10, end_seconds=i * 10 + 10) for i in range(11)]}
+
+    def test_verteilung(self):
+        import bausteine as b
+        p = self.projekt()
+        v = b.verteilung(p)
+        self.assertEqual({n: v.get(n) for n in (1, 4, 5, 8, 9, 11)}, {1: None, 4: "alltag", 5: "ensemble", 8: "licht", 9: "ensemble", 11: "pose"})
+        self.assertIn("ansingen", v.values())
+        p["bausteine"] = {"5": "", "6": "pose"}
+        self.assertNotIn(5, b.verteilung(p))
+        self.assertEqual(b.verteilung(p)[6], "pose")
+        for andere in (self.projekt(("pop",)), {**p, "art": "kurzfilm"}, {**p, "videoart": "buehne"}):
+            self.assertEqual((b.verteilung(andere), b.clip_text(andere, p["fenster"][4]), b.plan_text(andere)), ({}, "", ""))
+        self.assertNotIn("ansingen", b.verteilung(self.projekt(namen=("Tom",))).values())
+        ohne = {**self.projekt(), "ausrichtung": None}
+        for f in ohne["fenster"]:
+            f["energy"] = .9 if f["index"] == 6 else .3
+        self.assertEqual(b.verteilung(ohne)[6], "ensemble")
+
+    def test_vorlagen_sauber(self):
+        import bausteine as b, pruefung as pc, planer, singen, steckbrief as s
+        for namen in (("Tom",), ("Tom", "Lena"), ("Tom", "Rick", "Lena"), ("Tom", "Rick", "Lena", "Mia")):
+            p = self.projekt(namen=namen)
+            for bs in b.MUSICAL:
+                if bs == "ansingen" and len(namen) == 1:
+                    continue
+                with self.subTest(bs=bs, n=len(namen)):
+                    alt = f"[Shot 1] {self.PLATZ} Wide shot. Tom walks. Final state: Tom stands. Tom appears exactly once; no other person joins in the foreground."
+                    self.assertFalse(b.enthalten(bs, alt, p))
+                    neu = b.vorlage(p, bs, alt)
+                    self.assertTrue(b.enthalten(bs, neu, p))
+                    self.assertEqual(s.kulisse_satz(neu), self.PLATZ)
+                    self.assertEqual(neu.count("Final state:"), 1)
+                    self.assertEqual("the dancers stay" in neu, bs == "ensemble")
+                    clip = [{"video_prompt": s.alles_einfuegen(neu, p)}]
+                    singen.anwenden(clip, p["fenster"][4:5], p)
+                    b.anwenden(clip, p["fenster"][4:5], p)
+                    text = clip[0]["video_prompt"]
+                    self.assertEqual("Motion:" in text, bs != "pose")
+                    self.assertEqual(planer.prompt_zeiten_saeubern(text), text)
+                    rot = [w for w in pc.pruefen(text, 10, "16:9", list(namen), s.steckbriefe(p), **s.pruef_extras(p)) if w["stufe"] == "rot"]
+                    self.assertEqual(rot, [])
+                    gelb = b.ohne_fehlalarm(pc.pruefen(text, 10, "16:9", list(namen), s.steckbriefe(p), **s.pruef_extras(p)), text)
+                    self.assertEqual([w["regel"] for w in gelb], [])
+                    self.assertEqual(pc.korrigieren(text, ["person", "nebenfigur", "paar", "saetze"], None, list(namen), nebenfiguren={}, vorher="", dauer=999)["prompt"], text)
+
+    def test_schluss_satz(self):
+        import bausteine as b
+        p = self.projekt()
+        t = "[Shot 1] Tom and Lena dance. Behind them, six dancers clap. Tom and Lena each appear exactly once; no other person joins them in the foreground. X."
+        c = [{"video_prompt": t}]
+        b.anwenden(c, [], p)
+        self.assertIn("exactly once in front; the dancers stay in the two rows behind them. X.", c[0]["video_prompt"])
+        eins = c[0]["video_prompt"]
+        b.anwenden(c, [], p)
+        self.assertEqual(c[0]["video_prompt"], eins)
+        c[0]["video_prompt"] = eins.replace("Behind them, six dancers clap. ", "")
+        b.anwenden(c, [], p)
+        self.assertIn("exactly once; no other person joins them in the foreground. X.", c[0]["video_prompt"])
+
+    def test_hinweis_und_ohne_ort(self):
+        import bausteine as b
+        p = self.projekt()
+        self.assertEqual(len(b.hinweise(p, 5, "[Shot 1] Tom walks.")), 1)
+        self.assertEqual(b.hinweise(p, 1, "[Shot 1] Tom walks."), [])
+        with self.assertRaisesRegex(ValueError, "Ort"):
+            b.vorlage(p, "pose", "[Shot 1] Medium shot. Tom walks.")
+        self.assertIn("mandatory", b.clip_text(p, p["fenster"][4]))
+
+    def test_ortswechsel_hinter_kamerasatz(self):
+        import steckbrief as s
+        hof = "A quiet city courtyard in soft early evening light, a wide stone staircase at the back."
+        a = f"[Shot 1] {hof} Tom stands. Final state: Tom stands on the staircase."
+        for vorne in ("One continuous take without any cut. ", "Wide shot. ", "Medium wide shot. One continuous take without any cut. "):
+            self.assertTrue(s.anderer_ort(a, f"[Shot 1] {vorne}{self.PLATZ} Tom dances. Final state: x.", ["Tom"]), vorne)
+        self.assertFalse(s.anderer_ort(a, f"[Shot 1] One continuous take without any cut. {hof} Tom sits.", ["Tom"]))
+
+    def test_testclip_dauer_bis_videoende(self):
+        import os, tempfile, time
+        from pathlib import Path
+        from unittest.mock import patch
+        import render
+        with tempfile.TemporaryDirectory() as d:
+            start = time.time() - 700
+            v = Path(d) / "a_seed5_x.mp4"
+            v.write_bytes(b"x")
+            os.utime(v, (start + 440, start + 440))
+            gemerkt = Mock()
+            with patch.dict(render.TEST, dict(status="rendert", job_id="J", start=start, frames=243, clip=1, variante={}), clear=True), \
+                    patch.dict(render.AKTUELL, {}, clear=True), patch.object(render, "_pipeline_status", return_value=dict(status="completed")), \
+                    patch.object(render.galerie, "ordner", return_value=Path(d)), patch.object(render.lernzeit, "job", gemerkt), \
+                    patch.object(render.planer, "renderzeit_merken") as merken, patch.object(render.protokoll, "eintragen"):
+                self.assertEqual(render.testlauf_status()["dauer_sek"], 440)
+            self.assertEqual(merken.call_args.args[0], 440)
+            self.assertAlmostEqual(gemerkt.call_args.args[2], 440, delta=1)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -761,5 +761,8 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Frage Maestro nach den installierten Bildmodellen …": "Asking Maestro for the installed image models …",
 "Maestro antwortet gerade nicht. Deine Auswahl bleibt gespeichert.": "Maestro is not responding right now. Your selection stays saved.",
 "nicht installiert": "not installed",
-"Gespeichert, gilt ab dem nächsten Bild.": "Saved, applies from the next image on."
+"Gespeichert, gilt ab dem nächsten Bild.": "Saved, applies from the next image on.",
+"🎭 Regie-Bausteine": "🎭 Staging blocks",
+"Typische Szenen für deinen Musikstil. Der Assistent schlägt vor, welcher Baustein zu welchem Clip passt. Du kannst ihn ändern oder mit „kein Baustein“ abwählen. ★ ist der Vorschlag. „Einsetzen“ ersetzt die Handlung im Prompt durch eine fertige Fassung, der Ort bleibt. Danach „Änderungen prüfen lassen“.": "Typical scenes for your music style. The assistant suggests which block suits which clip. You can change it or choose “no block”. ★ marks the suggestion. “Insert” replaces the action in the prompt with a finished version, the location stays. Then click “Check changes”.",
+"🔇 Der Testclip läuft ohne deinen Song. Bild, Bewegung und Licht lassen sich beurteilen, ob die Lippen zum Song passen erst im fertigen Film.": "🔇 The test clip runs without your song. You can judge image, movement and light. Whether the lips match the song only shows in the finished film."
 });

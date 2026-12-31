@@ -336,9 +336,14 @@ def testlauf_status() -> dict:
         TEST["eta_maestro"] = d.get("rest_gesamt_sek")
         TEST["schritt"] = f"{d.get('schritt') or 0}/{d.get('schritte_gesamt') or '?'}" if d.get("schritte_gesamt") else ""
         if z in FERTIG_WOERTER:
-            lernzeit.job(TEST["job_id"],True)
             neu = galerie.neue_videos(CONFIG, TEST["start"])
-            TEST.update(status="fertig", video=neu[-1] if neu else "", dauer_sek=round(time.time() - TEST["start"]))
+            dauer = time.time() - TEST["start"]
+            try:   # 2.4.1 Test M: Schaut niemand hin, zählt die Zeit bis zum fertigen Video und nicht bis zur nächsten Abfrage
+                dauer = min(dauer, max(1.0, (galerie.ordner(CONFIG) / neu[-1]).stat().st_mtime - TEST["start"])) if neu else dauer
+            except OSError:
+                pass
+            lernzeit.job(TEST["job_id"], True, dauer)
+            TEST.update(status="fertig", video=neu[-1] if neu else "", dauer_sek=round(dauer))
             if TEST.get("frames") and not (TEST.get("variante") or {}).get("self_refiner"):
                 planer.renderzeit_merken(TEST["dauer_sek"], TEST["frames"], (TEST.get("variante") or {}).get("aufloesung") or "", AKTUELL.get("modell") or "")     # Refiner-Laeufe verfaelschen die Grundschaetzung
             m = re.search(r"seed(\d+)", TEST.get("video") or "")

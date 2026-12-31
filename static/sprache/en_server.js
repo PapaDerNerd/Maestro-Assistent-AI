@@ -641,7 +641,20 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "singt im Refrain mit": "joins in the chorus",
 "singt nicht": "does not sing",
 "hier wird im Song nicht gesungen": "there is no singing in this part of the song",
-"die Figur singt laut „Wer singt?“ hier nicht": "according to “Who sings?” this character does not sing here"
+"die Figur singt laut „Wer singt?“ hier nicht": "according to “Who sings?” this character does not sing here",
+"Diesen Baustein gibt es für den gewählten Stil nicht.": "This block does not exist for the selected style.",
+"Für einen Regie-Baustein braucht das Projekt mindestens eine Figur.": "A staging block needs at least one character in the project.",
+"Der Prompt beginnt nicht mit einem Satz zum Ort. Bitte schreib ihn an den Anfang, zum Beispiel „An open old-town square in warm sunlight.“, und versuche es noch einmal.": "The prompt does not begin with a sentence about the location. Please add one at the beginning, for example “An open old-town square in warm sunlight.”, and try again.",
+"Zum Ansingen braucht es mindestens zwei Figuren.": "Singing to each other needs at least two characters.",
+"Alltag wird zu Tanz": "Everyday life turns into dance",
+"Ansingen": "Singing to each other",
+"Lichtwechsel": "Change of light",
+"Ensemble in V-Formation": "Ensemble in V formation",
+"Schlusspose": "Final pose",
+"vor dem ersten Refrain": "before the first chorus",
+"Beginn einer großen Nummer": "start of a big number",
+"letzter Clip": "last clip",
+"Das geht erst, wenn der Render fertig ist.": "This is only possible once the render has finished."
 });
 window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
@@ -819,6 +832,10 @@ window.SPR_MUSTER = (window.SPR_MUSTER || []).concat([
 [
 "Steckbrief ist lang \\((.+?) Zeichen\\) – besser unter (.+?), sonst bleibt im Prompt weniger Platz für die Handlung\\.",
 "Character sheet is long ($1 characters) – better under $2, otherwise less room is left in the prompt for the action."
+],
+[
+"Der Regie\\-Baustein „(.+?)“ fehlt im Prompt\\. Unter „Regie\\-Bausteine“ kannst du ihn einsetzen oder abwählen\\.",
+"The staging block “$1” is missing in the prompt. Under “Staging blocks” you can insert or deselect it."
 ],
 [
 "„the couple“ o\\. Ä\\. statt Namen – H3 erzeugt dafür evtl\\. ein zusätzliches Paar\\. 🔧 setzt „(.+?) and (.+?)“ ein\\.",

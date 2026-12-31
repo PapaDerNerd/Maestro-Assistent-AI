@@ -156,6 +156,9 @@ def _auftrag(projekt, kontext, fenster, gemini):
             import singen
             if lippen := singen.clip_text(projekt, f):   # Test I
                 daten.append(lippen)
+            import bausteine
+            if regie := bausteine.clip_text(projekt, f):   # Test M
+                daten.append(regie)
     daten.extend(["\n### H3 RULES" if gemini else "\n=== H3 RULES ===",
                   _regeln(projekt,kontext,fenster),
                   "\n### EXAKTES ZIELFORMAT" if gemini else "\n=== ANTWORTFORMAT ===",

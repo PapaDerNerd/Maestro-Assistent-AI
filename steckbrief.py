@@ -866,11 +866,24 @@ _KULISSE_FUELL = set("a an the of in on at with and to from by its their under b
                      "warm bright cool pale light sunlight sun morning midday afternoon evening late low is are wide small open quiet far across into for".split())
 
 
-def kulisse_woerter(prompt: str, namen: list[str]) -> set[str]:
-    """Inhaltswörter des ersten Satzes, wenn er nur den Ort beschreibt ('A wide green hilltop under …'), sonst leer."""
+# Reine Kamerasätze vor dem Ort zählen nicht (2.4.1 Test M): "One continuous take without any cut." verdeckte den Ortswechsel.
+_NUR_KAMERA = re.compile(r"(?:One|A|This is one) (?:single )?(?:continuous|unbroken|long) (?:take|shot)\b[^.]*\.|(?:[\w-]+ ){1,3}shot\.", re.I)
+
+
+def kulisse_satz(prompt: str) -> str:
+    """Der erste Satz der Handlung, der nur den Ort beschreibt ('A wide green hilltop under … .'), sonst ''."""
     text = re.sub(r"^\s*\[Shot 1\](?: At 00:00\.000,)?\s*", "", _alten_satz_weg(_start_weg(prompt or "")))
-    satz = re.split(r"(?<=[.!?])\s", text.strip(), maxsplit=1)[0]
-    if not re.match(r"(?:An?|The)\s", satz) or re.search(r"\bshot\b", satz, re.I) or any(n and _kommt_vor(n, satz) for n in namen):
+    for satz in re.split(r"(?<=[.!?])\s+", text.strip())[:4]:
+        if _NUR_KAMERA.fullmatch(satz):
+            continue
+        return satz if re.match(r"(?:An?|The)\s", satz) and not re.search(r"\b(?:shot|camera)\b", satz, re.I) else ""
+    return ""
+
+
+def kulisse_woerter(prompt: str, namen: list[str]) -> set[str]:
+    """Inhaltswörter des Ortssatzes, leer ohne Ortssatz oder wenn eine Figur darin vorkommt."""
+    satz = kulisse_satz(prompt)
+    if not satz or any(n and _kommt_vor(n, satz) for n in namen):
         return set()
     worte = {w for w in re.findall(r"[a-z]{3,}", satz.lower()) if w not in _KULISSE_FUELL}
     return worte if len(worte) >= 4 else set()

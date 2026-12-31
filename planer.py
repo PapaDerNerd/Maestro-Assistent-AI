@@ -729,7 +729,8 @@ def prompt_schreiben(ollama, kontext, projekt, fenster, vorher, gesamt) -> dict:
     if projekt.get("_buehne_regeln"):
         konzept_block += projekt["_buehne_regeln"] + "\n"
     import singen
-    lippen = singen.clip_text(projekt, fenster)
+    import bausteine
+    lippen = "\n".join(filter(None, (singen.clip_text(projekt, fenster), bausteine.clip_text(projekt, fenster))))
     nutzer = f"""SONG / BRIEFING:
 {projekt['briefing']}
 MUSIC STYLE: {sz.get('style') or '-'}

@@ -194,6 +194,7 @@ def clip_details(projekt: dict, text: str, vorher: str) -> dict:
 
 
 def _clips_anzeige(fenster: list, prompts: list) -> list:
+    import bausteine
     import singen
     clips = [{
         **clip_details(AKTUELL, p["video_prompt"], prompts[i-1]["video_prompt"] if i else ""),
@@ -209,8 +210,8 @@ def _clips_anzeige(fenster: list, prompts: list) -> list:
         "idee": konzept.shot_idee(AKTUELL.get("konzept") or {}, f["index"]),
         "dialoge": [drehbuch.zeilentext(d) for d in (AKTUELL.get("dialog_plan") or {}).get(str(f["index"]), [])],
         "dauer": float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
-        "warnungen": drehbuch.dialog_check(AKTUELL, f["index"], p["video_prompt"]) + singen.hinweise(AKTUELL, f, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
-                                      AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)),
+        "warnungen": bausteine.ohne_fehlalarm(drehbuch.dialog_check(AKTUELL, f["index"], p["video_prompt"]) + singen.hinweise(AKTUELL, f, p["video_prompt"]) + bausteine.hinweise(AKTUELL, f["index"], p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], float(f.get("end_seconds", 0)) - float(f.get("start_seconds", 0)),
+                                      AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)), p["video_prompt"]),
     } for i, (f, p) in enumerate(zip(fenster, prompts))]
     aktualisiere_zustaende(AKTUELL, clips)
     return clips
@@ -368,6 +369,8 @@ def vorbereiten(projekt: dict, kontext: dict, fenster: list, prompts: list) -> N
     gesang = steckbrief.gesang_alle(prompts, fenster, projekt)   # v1.27.3: Lippensync, wo gesungen wird
     if gesang:
         melden(f"Lippensync: Clips {', '.join(map(str, gesang))} lassen den Sänger jetzt ausdrücklich singen.")
+    import bausteine
+    bausteine.anwenden(prompts, fenster, projekt)   # 2.4.1 Test M: Schluss-Satz passend zum Ensemble
     if steckbrief.moebel_alle(prompts, projekt):   # v1.26.3: Bank/Stuehle in jedem Clip mit dem Tisch
         melden("Feste Möbel: Sitzbank/Stühle am Tisch stehen jetzt in jedem Clip mit diesem Tisch.")
     if n:

@@ -858,6 +858,12 @@ body.lokalEasy .chatHelfer{display:none}
     <label style="display:flex;gap:6px;align-items:center;margin:8px 0 0"><input type="checkbox" id="frRefiner" style="width:auto"> ✨ Self Refiner für dieses Video (nur H3 Fused, ca. 50 % mehr Renderzeit – nach einem Benchmark gilt dein gemessener Wert) – nach dem Umschalten „Änderungen prüfen lassen“</label>
     <button class="knopf zweit" id="pruefKnopf">Änderungen prüfen lassen</button>
   </div>
+  <div class="karte" id="bausteinKarte" style="display:none">
+    <h2>🎭 Regie-Bausteine</h2>
+    <p class="hinweis">Typische Szenen für deinen Musikstil. Der Assistent schlägt vor, welcher Baustein zu welchem Clip passt. Du kannst ihn ändern oder mit „kein Baustein“ abwählen. ★ ist der Vorschlag. „Einsetzen“ ersetzt die Handlung im Prompt durch eine fertige Fassung, der Ort bleibt. Danach „Änderungen prüfen lassen“.</p>
+    <table id="bausteinTab"></table>
+    <p class="hinweis" id="bausteinInfo" role="status" aria-live="polite"></p>
+  </div>
   <div class="karte" id="nebenKarte" style="display:none">
     <h2>👥 Nebenfiguren – festes Aussehen</h2>
     <p class="hinweis">Personen und Gruppen ohne Referenzbild (Gäste, Tante, Tänzer …). Ihr Aussehen kommt wortgleich in jeden Clip, in dem der Name vorkommt – zusammen mit dem Satz, dass niemand sonst das Outfit der Hauptfigur trägt. Ohne das gibt H3 Gästen gern dasselbe Outfit wie der Hauptfigur. Den Vorschlag macht Ollama aus dem Konzept – oder Claude bzw. Gemini (kostenlos per Kopieren); Text auf Englisch. Nach einer Änderung „Änderungen prüfen lassen“ (gilt auch für jeden Nachdreh).</p>
@@ -916,6 +922,7 @@ body.lokalEasy .chatHelfer{display:none}
     <h2>🧪 Testlauf (Probeclip)</h2>
     <p class="lookHinweis" role="status" hidden></p>
     <p class="hinweis">Teste einen Clip vor dem ganzen Film. Für Vergleiche jeweils nur eine Einstellung ändern. Auch bei gleichen Einstellungen kann das Bild variieren.</p>
+    <p class="hinweis nur-musik">🔇 Der Testclip läuft ohne deinen Song. Bild, Bewegung und Licht lassen sich beurteilen, ob die Lippen zum Song passen erst im fertigen Film.</p>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <label style="margin:0">Clip</label><select id="testClip" style="width:auto;min-width:200px"></select>
       <label style="margin:0;display:flex;gap:6px;align-items:center"><input type="checkbox" id="testKurz" style="width:auto"> auf 5 s kürzen (nur ohne Dialog)</label>
@@ -3169,6 +3176,52 @@ function verfolgStand(a){
 }
 
 // v1.31.0: Klartext-Zusammenfassung oben auf der Freigabe-Seite, Technik aufklappbar darunter
+// 2.4.1 Test M: Regie-Bausteine je Musikstil
+let BAUSTEINE = {liste:[], auswahl:[]};
+const bsName = id => { const b = BAUSTEINE.auswahl.find(x => x.id === id); return b ? b.emoji + ' ' + uiText(b.de, b.en) : ''; };
+const bsTeil = x => ({refrain:uiText('Refrain','Chorus'), gesang:uiText('Gesang','Vocals'), instrumental:uiText('ohne Gesang','No vocals')})[x] || '–';
+function bausteinZeile(p){
+  const auswahl = p.bausteine_auswahl || [], gruppen = auswahl.map(b => [b, (p.bausteine_liste || []).filter(x => x.baustein === b.id)]).filter(g => g[1].length);
+  if (!gruppen.length) return [];
+  const text = gruppen.map(([b, l]) => b.emoji + ' ' + uiText(b.de, b.en) + ' (Clip ' + l.map(x => x.nr + (x.da ? '' : ' ⚠')).join(', ') + ')').join(' · ');
+  return [[uiText('Regie-Bausteine','Staging blocks'), text + (gruppen.some(g => g[1].some(x => !x.da)) ? ' · ' + uiText('⚠ = fehlt noch im Prompt','⚠ = still missing in the prompt') : '')]];
+}
+function bausteineZeigen(p){
+  if (p) BAUSTEINE = {liste:p.bausteine_liste || [], auswahl:p.bausteine_auswahl || []};
+  $('bausteinKarte').style.display = p && BAUSTEINE.liste.length ? 'block' : 'none';
+  if (!p || !BAUSTEINE.liste.length) return;
+  $('bausteinInfo').textContent = '';
+  bausteinTabelle();
+}
+function bausteinTabelle(){
+  $('bausteinTab').innerHTML = `<tr><th>Clip</th><th>${uiText('Songteil','Song part')}</th><th>${uiText('Baustein','Block')}</th><th>${uiText('Im Prompt','In prompt')}</th><th></th></tr>` + BAUSTEINE.liste.map(x =>
+    `<tr data-nr="${Number(x.nr)}"><td>${Number(x.nr)} · ${esc(x.zeit)}${x.label ? '<br><span class="hinweis">' + esc(x.label) + '</span>' : ''}</td><td>${esc(bsTeil(x.teil))}</td>
+     <td><select aria-label="${uiText('Baustein für Clip','Block for clip')} ${Number(x.nr)}"><option value="">${uiText('kein Baustein','no block')}</option>${BAUSTEINE.auswahl.map(b =>
+       `<option value="${esc(b.id)}" title="${esc(t(b.wo))}" ${b.id === x.baustein ? 'selected' : ''}>${esc(bsName(b.id))}${b.id === x.auto ? ' ★' : ''}</option>`).join('')}</select></td>
+     <td>${!x.baustein ? '–' : x.da ? '✅' : '<span class="w-gelb">⚠ ' + uiText('fehlt','missing') + '</span>'}</td>
+     <td>${x.baustein ? `<button type="button" class="knopf zweit klein">${uiText('Einsetzen','Insert')}</button>` : ''}</td></tr>`).join('');
+  document.querySelectorAll('#bausteinTab tr[data-nr]').forEach(tr => {
+    const nr = +tr.dataset.nr;
+    tr.querySelector('select').onchange = async e => {
+      try { BAUSTEINE.liste = (await api('/api/baustein', {nr, id:e.target.value})).liste; bausteinTabelle();
+        $('bausteinInfo').textContent = uiText('Gespeichert. Der Prompt ist noch unverändert.','Saved. The prompt is still unchanged.');
+      } catch(err) { $('bausteinInfo').textContent = err.message; bausteinTabelle(); }
+    };
+    const k = tr.querySelector('button');
+    if (k) k.onclick = async () => {
+      const zeile = document.querySelector(`#clipTab tr[data-nr="${nr}"]`), feld = zeile?.querySelector('[data-feld="video_prompt"]');
+      if (!feld) return;
+      const eintrag = BAUSTEINE.liste.find(x => x.nr === nr);
+      try {
+        feld.value = (await api('/api/baustein', {nr, id:eintrag.baustein, einsetzen:true, prompt:feld.value})).prompt;
+        feld.dispatchEvent(new Event('input', {bubbles:true}));
+        zeile.querySelector('details').open = true; eintrag.da = true; bausteinTabelle();
+        $('bausteinInfo').textContent = uiText(`Clip ${nr}: Fassung eingesetzt. Lies den Prompt oben durch und klicke dann auf „Änderungen prüfen lassen“.`,`Clip ${nr}: text inserted. Read the prompt above, then click “Check changes”.`);
+      } catch(err) { $('bausteinInfo').textContent = err.message; }
+    };
+  });
+}
+
 function freigabeKurzZeigen(p){
   const tab = Object.fromEntries((p.tabelle || []).map(([k, v]) => [k, v]));
   const dauern = (p.clips_anzeige || []).map(c => +c.dauer || 0).filter(x => x > 0);
@@ -3187,6 +3240,7 @@ function freigabeKurzZeigen(p){
     [t('Grafikspeicher'), `<span class="ampel ${esc(p.ampel ? p.ampel[0] : '')}">${esc(p.ampel ? t(({gruen:'grün'})[p.ampel[0]] || p.ampel[0]) : '–')}</span>`],
     [t('Modell'), esc(modell.replace(/_/g, ' ') || '–')],
     [t('Stil'), (p.stil && (p.stil.genres || []).length + (p.stil.look ? 1 : 0)) ? stilText({genres: p.stil.genres || [], look: p.stil.look || ''}) : t('Standard-Look')],
+    ...bausteinZeile(p),
     [t('Besonderheiten'), besonders.length ? besonders.map(esc).join('<br>') : t('keine – Standard-Einstellungen')],
   ];
   $('freigabeKurz').innerHTML = '<table class="kurz">' + zeilen.map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${k === t('Grafikspeicher') || k === t('Modell') || k === t('Besonderheiten') ? v : esc(v)}</td></tr>`).join('') + '</table>';
@@ -3283,7 +3337,7 @@ function planZeigen(p){
   window.PLAN_OK = false;
   renderKnopfPruefen();
   if (!p || !p.clips_anzeige) {
-    window.PLAN_DA = false;
+    window.PLAN_DA = false; bausteineZeigen(null);
     $('clipTab').replaceChildren();
     $('planInfo').style.display = 'none'; $('keinPlan').style.display = '';
     $('dialogSumme').textContent = ''; $('warnSumme').textContent = '';
@@ -3336,7 +3390,7 @@ function planZeigen(p){
         const liste = el.closest('td').querySelector('.warnliste'); liste.innerHTML = warnHtml(w); el._w = w; markieren(el, w);
         warnBinden(el); } catch(e) {}
     }, 700); } });
-  testClipsFuellen(p); nebenLaden(); reiheFuellen(p); window.PLAN_DA = true; window.PLAN_BILDER = p.bilder || []; dingLaden(); planLaden();
+  testClipsFuellen(p); nebenLaden(); reiheFuellen(p); window.PLAN_DA = true; window.PLAN_BILDER = p.bilder || []; dingLaden(); planLaden(); bausteineZeigen(p);
   document.querySelectorAll('#clipTab textarea[data-feld="video_prompt"]').forEach((ta, i) => {
     const w = (p.clips_anzeige[i] || {}).warnungen || [];
     const tokenBox=ta.parentElement.querySelector('[data-token]');
@@ -6336,7 +6390,7 @@ const EASY_SCHRITTE = [
     weiter: async () => { $('konzeptOk').click(); } },
   { titel:()=>uiText('Promptprüfung','Prompts'), frage:'Stimmen die Shots?',
     text:()=>uiText('Prüfe Dialoge, Figuren und Übergänge. Lass Änderungen erneut prüfen.','Review dialogue, characters and continuity. Recheck after edits.'),
-    teile:['kShotliste','nebenKarte','kulKorrektur'],
+    teile:['kShotliste','bausteinKarte','nebenKarte','kulKorrektur'],
     pruefen:pruefHinweis },
   { titel:()=>uiText('Testclip','Test clip'), frage:()=>uiText('Einen Clip testen?','Test a clip?'),
     text:()=>uiText('Optional. Weiter zur Freigabe startet keinen Test.','Optional. Continuing to approval does not start a test.'),

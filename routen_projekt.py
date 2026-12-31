@@ -701,10 +701,27 @@ def post(h, url, body):
             k["licht_weg"] = [x for x in k.get("licht_weg") or [] if x["satz"] != satz]
         planer.projekt_speichern(AKTUELL)
         return h._json({"ok": True})
+    if url.path == "/api/baustein":   # 2.4.1 Test M: Regie-Baustein wählen oder fertige Fassung holen
+        import bausteine
+        nr, b = int(body.get("nr") or 0), str(body.get("id") or "")
+        if body.get("einsetzen"):
+            try:
+                return h._json({"prompt": bausteine.vorlage(AKTUELL, b, str(body.get("prompt") or ""))})
+            except ValueError as e:
+                return h._json({"fehler": str(e)}, 400)
+        if _projekt_rendert():
+            return h._json({"fehler": "Das geht erst, wenn der Render fertig ist."}, 409)
+        if b and b not in bausteine.katalog(AKTUELL) or nr not in [f.get("index") for f in AKTUELL.get("fenster") or []]:
+            return h._json({"fehler": "Diesen Baustein gibt es für den gewählten Stil nicht."}, 400)
+        AKTUELL["bausteine"] = {**(AKTUELL.get("bausteine") or {}), str(nr): b}
+        planer.projekt_speichern(AKTUELL)
+        return h._json({"liste": bausteine.uebersicht(AKTUELL)})
     if url.path == "/api/prompt_check":
-        return h._json(kontinuitaet.bericht(AKTUELL,body.get("nr"),body.get("prompt",""),body.get("vorher"))["hinweise"] +
+        import bausteine
+        return h._json(bausteine.ohne_fehlalarm(kontinuitaet.bericht(AKTUELL,body.get("nr"),body.get("prompt",""),body.get("vorher"))["hinweise"] +
+                       bausteine.hinweise(AKTUELL, int(body.get("nr") or 0), body.get("prompt", "")) +
                        drehbuch.dialog_check(AKTUELL, body.get("nr"), body.get("prompt", "")) + promptcheck.pruefen(body.get("prompt", ""), float(body.get("dauer") or 10),
-                                           AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)))
+                                           AKTUELL.get("format", ""), planer.namen(AKTUELL), steckbrief.steckbriefe(AKTUELL), **steckbrief.pruef_extras(AKTUELL)), body.get("prompt", "")))
     if url.path == "/api/eingaben_speichern":
         daten = body.get("daten") or {}
         return h._json({"ok": True, "name": planer.eingaben_speichern(body.get("name") or daten.get("name", ""), daten)})

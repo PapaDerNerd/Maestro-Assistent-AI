@@ -2,8 +2,13 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test L)
+## 2.4.1 (Test M)
 
+- Neue Regie-Bausteine für den Musical-Stil: Alltag wird zu Tanz, Ansingen, Lichtwechsel, Ensemble in V-Formation und Schlusspose. Der Assistent verteilt sie passend zum Song auf die Clips. Du kannst sie ändern, abwählen oder als fertige Fassung in den Prompt einsetzen.
+- Bei der Freigabe steht, welcher Baustein in welchem Clip steckt. Fehlt einer im Prompt, erscheint ein gelber Hinweis.
+- Wechselt der Ort, übernimmt ein Clip nicht mehr die Schlussszene vom alten Ort, auch wenn der Prompt mit einem Kamerasatz beginnt.
+- Die Renderzeit eines Testclips zählt bis zum fertigen Video. Bisher lief sie weiter, bis jemand nachsah, und die Schätzungen wurden zu hoch.
+- Beim Testclip steht jetzt, dass er ohne deinen Song läuft.
 - Bildmodell wählbar: In der Werkstatt stellst du unter „Bildmodelle“ ein, womit Maestro Bilder erzeugt und womit es sie bearbeitet. Bisher nahm Maestro immer seinen Standard.
 - Beschreibt ein Prompt seinen Tisch schon genau, ergänzt der Assistent keinen „langen dunklen Holztisch mit Stühlen“ mehr.
 - Testclip und Nachdreh behalten den Lippen-Satz. Bisher ging er beim Neueinsetzen der Steckbriefe verloren.

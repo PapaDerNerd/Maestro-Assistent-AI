@@ -73,7 +73,8 @@ def shot_infos(projekt: dict, fenster: list[dict]) -> list[dict]:
 
 
 def _figuren(projekt: dict) -> str:
-    return planer.figuren_text(projekt) or "keine Referenzbilder"
+    import bausteine
+    return "\n".join(filter(None, (planer.figuren_text(projekt) or "keine Referenzbilder", bausteine.plan_text(projekt))))
 
 
 def schwaechen(k: dict, projekt: dict) -> list[str]:
