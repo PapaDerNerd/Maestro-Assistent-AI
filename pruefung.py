@@ -767,6 +767,9 @@ def _norm(satz: str) -> str:
 def doppelte_weg(prompt: str, vorher: str = "") -> tuple[str, list[dict]]:
     """Saetze streichen, die im selben Clip doppelt stehen oder (ab 8 Woertern) wortgleich aus dem vorigen Clip kommen.
     Shot-Marken, feste Saetze, Endzustaende, Geraeuschkulisse und Dialoge bleiben."""
+    import bausteine
+    if bausteine.TAKE in (prompt or ""):
+        vorher = ""   # Test P: Jeder Clip stellt die Band neu auf. Ohne Platz und Instrument malt H3 Figuren doppelt.
     text, stuecke = _schuetzen(prompt)
     alt = {_norm(s) for s in re.split(r"(?<=[.!?])\s+", _schuetzen(vorher or "")[0]) if len(s.split()) >= 8}
     gesehen: set[str] = set()

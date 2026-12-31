@@ -475,6 +475,14 @@ class PopRock(unittest.TestCase):
         s.uebergaben_alle(c, p)
         self.assertEqual([s.MARKE_START in x["video_prompt"] for x in c], [False, False, False, False, True])
 
+    def test_aufstellung_bleibt_in_folgenden_clips(self):
+        import bausteine as b, pruefung as pc
+        t = b.vorlage(self.projekt(), "explosion", f"[Shot 1] {self.ORT} Tom walks.")
+        r = pc.korrigieren(t, ["person", "nebenfigur", "paar", "saetze"], None, ["Tom", "Rick", "Lena"], nebenfiguren={}, vorher=t, dauer=999)
+        self.assertEqual(r["prompt"], t)
+        frei = t.replace(b.TAKE + " ", "")
+        self.assertNotIn("Exactly three people", pc.doppelte_weg(frei, frei)[0])
+
     def test_gitarre_nicht_fest(self):
         import steckbrief as s
         c = [{"video_prompt": "[Shot 1] A roof. Tom plays a single light natural-wood acoustic guitar on a brown leather strap. A single stone statue stands on the left side of the roof."}] * 2

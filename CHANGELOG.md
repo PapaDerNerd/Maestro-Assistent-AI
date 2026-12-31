@@ -4,6 +4,7 @@ Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Progr
 
 ## 2.4.1 (Test P)
 
+- Stehen zwei Clips mit derselben Band hintereinander, streicht die Prüfung im zweiten nicht mehr die Plätze und Instrumente als „doppelte Sätze“.
 - Das Schlagzeug aus „Refrain-Explosion“ wird nicht mehr mit einer falschen, viel zu langen Beschreibung als fester Gegenstand eingetragen, wenn es in mehreren Clips vorkommt.
 - Neuer Musikstil Pop-Rock mit eigenen Regie-Bausteinen: Lässige Strophe, Nah am Instrument und Refrain-Explosion. Wer welches Instrument spielt, liest der Assistent aus der Beschreibung der Figur, zum Beispiel „spielt E-Bass“.
 - Wählst du Pop und Rock zusammen, wird daraus Pop-Rock. Bisher standen zwei Stilsätze im Prompt, die sich widersprachen.

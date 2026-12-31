@@ -115,3 +115,4 @@ Gerendert geprüft: alle drei Bausteine mit Tom (Akustikgitarre), Rick (Bass) un
 # Test 2.4.1-P
 
 - **`gegenstaende_vorschlagen`:** ein Schlagzeug wird nicht mehr vorgeschlagen. Gefunden beim Planen des ganzen Films „Keep On Walking“ (31.12.2026): Mit zwei Explosion-Clips landete der Halbsatz mit Lenas Haltung im Aussehen des Gegenstands.
+- **`doppelte_weg`:** Prompts mit „One continuous take without any cut.“ werden nicht mehr mit dem vorigen Clip verglichen. In Clip 17 fielen vier Sätze weg, darunter Toms Platz und die Anzahl der Personen.
