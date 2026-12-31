@@ -917,11 +917,14 @@ def uebergabe_satz(vorher: str, jetzt: str, projekt: dict) -> str:
     return f"{MARKE_START} {ende}. "
 
 
-def uebergabe_einfuegen(jetzt: str, vorher: str, projekt: dict) -> str:
+def uebergabe_einfuegen(jetzt: str, vorher: str, projekt: dict, nr: int = 0) -> str:
     """Endzustand des vorigen Clips hinter 'Inside the …' (sonst hinter die festen Saetze) in Shot 1 setzen (idempotent)."""
     if projekt.get("beats"):
         return jetzt
     ohne = _start_weg(jetzt or "")
+    import bausteine
+    if bausteine.eigene_aufstellung(projekt, nr, ohne):   # Test O: der Baustein stellt alle neu auf
+        return ohne
     satz = uebergabe_satz(vorher, ohne, projekt)
     if not satz:
         return ohne
@@ -1050,7 +1053,7 @@ def uebergaben_alle(prompts: list[dict], projekt: dict) -> int:
     """Fuer alle Clips ab 2 die Haltungs-Uebergabe setzen. Rueckgabe: Anzahl Clips mit Uebergabe."""
     n = 0
     for i in range(1, len(prompts)):
-        neu = uebergabe_einfuegen(prompts[i].get("video_prompt", ""), prompts[i - 1].get("video_prompt", ""), projekt)
+        neu = uebergabe_einfuegen(prompts[i].get("video_prompt", ""), prompts[i - 1].get("video_prompt", ""), projekt, i + 1)
         prompts[i]["video_prompt"] = neu
         n += MARKE_START in neu
     if prompts:
@@ -1105,7 +1108,8 @@ def gegenstaende(projekt: dict) -> list[dict]:
                         aus.append({"name": name, "aussehen": aussehen, "lage": "", "haltung": "", "bild": str(g.get("bild") or ""), "beweglich": True})
                     continue
             aus.append({"name": name, "aussehen": aussehen, "lage": planer.eine_zeile(g.get("lage")).strip().rstrip("."),
-                        "haltung": planer.eine_zeile(g.get("haltung")).strip().rstrip("."), "bild": str(g.get("bild") or "")})
+                        "haltung": planer.eine_zeile(g.get("haltung")).strip().rstrip("."), "bild": str(g.get("bild") or ""),
+                        **({"beweglich": True} if not g.get("lage") and name.lower().split()[-1] in INSTRUMENTE_TRAGBAR else {})})
     return aus
 
 
@@ -1174,6 +1178,9 @@ VORSCHLAG = re.compile(r"\b(?:a|the) single ((?:(?!\bsingle\b)[^.;]){3,420}?)(?=
 LAGE_SATZ = re.compile(r"\s+((?:stands? |hangs? |sits? |lies |leans? )?(?:on the [\w ]{3,30}? )?(?:at|in front of|beside|next to|on|"
                        r"against|to the (?:left|right) of) (?:the|its) [\w' -]{3,60})", re.I)
 FIGURWORTE = {"statue", "figure", "sculpture", "snowman", "mannequin", "scarecrow"}
+# 2.4.1 Test O: umgehängte Instrumente bewegen sich mit („it never moves“ stand im Pop-Rock-Test bei beiden Gitarren)
+INSTRUMENTE_TRAGBAR = {"guitar", "bass", "violin", "fiddle", "ukulele", "banjo", "mandolin", "saxophone", "trumpet", "trombone", "flute",
+                       "accordion", "tambourine", "harmonica", "drumstick", "drumsticks"}
 # wandern mit der Person mit (Hand, Kleidung) oder sind Personen/Teile -> kein fester Gegenstand
 NICHT_FEST = {"mug", "cup", "glass", "bottle", "phone", "smartphone", "microphone", "mic", "drink", "beer", "pint", "can",
               "cigarette", "ring", "necklace", "earring", "cap", "scarf", "jacket", "coat", "hoodie", "bag", "letter",
@@ -1209,7 +1216,7 @@ def gegenstaende_vorschlagen(prompts: list[dict]) -> list[dict]:
         for m in VORSCHLAG.finditer(text):
             besch = m.group(1).strip(" ,")
             kopf, kurz = _kopf(besch)
-            if not kopf or kopf in NICHT_FEST or kopf.rstrip("s") in NICHT_FEST or len(kopf) < 3:
+            if not kopf or kopf in INSTRUMENTE_TRAGBAR or kopf in NICHT_FEST or kopf.rstrip("s") in NICHT_FEST or len(kopf) < 3:
                 continue
             if re.search(rf"\b(?:holds?|holding|raises?|lifts?|carries|carrying|grabs?|in (?:his|her|their) (?:right |left )?hands?)\b"
                          rf"[^.;]{{0,60}}\b{re.escape(kopf)}\b", text, re.I):

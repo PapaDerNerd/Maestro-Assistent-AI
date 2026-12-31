@@ -36,6 +36,10 @@ MUSIK = {
     "rock": ("🎸", "Rock", "Rock", "raw rock-video mood, gritty high-contrast color grade, powerful stances, energetic handheld camera",
         "raw performance energy with firm stances and head movement, low camera angles, restless verses that break open in the chorus; instruments appear only when the project supplies them or a solo needs one",
         "Rohe Energie, feste Haltung, tiefe Kamerawinkel, Strophen gespannt, Refrain bricht aus; Instrumente nur wenn vorgegeben oder für ein Solo"),
+    # 2.4.1 Test O: Pop und Rock zusammen gaben widersprüchliche Sätze („clean fresh“ und „gritty“, „smooth“ und „handheld“)
+    "poprock": ("🎶", "Pop-Rock", "Pop rock", "sunny polished pop-rock video mood, clean fresh color grade, relaxed joyful band energy, smooth gliding camera",
+        "the characters are the band: relaxed verses with one musician walking and playing, close looks at the player in instrumental parts, choruses that start held back and then burst open with the whole band; every instrument exists exactly once and always belongs to the same musician",
+        "Die Figuren sind die Band: lässige Strophen mit einem gehenden, spielenden Musiker, in Instrumentalteilen nah am Spieler, Refrains erst zurückgehalten, dann bricht die ganze Band los; jedes Instrument gibt es genau einmal, es gehört immer derselben Figur"),
     "metal": ("🤘", "Metal", "Metal", "dark heavy-metal mood, cold desaturated color grade, fierce expressions, aggressive close camera",
         "fierce faces, headbanging and hard impacts, monumental framing, forces of nature such as wind, rain, dust or sparks where the location allows them",
         "Wilde Gesichter, Headbanging, monumentale Bilder, Naturgewalten wie Wind, Regen, Staub oder Funken, wo der Ort es hergibt"),
@@ -94,6 +98,9 @@ def auswahl(projekt: dict) -> tuple[list[str], str]:
     for g in roh.get("genres") or []:
         if g in GENRES and g not in genres:
             genres.append(g)
+    if "poprock" in genres or {"pop", "rock"} <= set(genres):   # Test O
+        stelle = min(genres.index(g) for g in ("poprock", "pop", "rock") if g in genres)
+        genres = [g for g in genres[:stelle]] + ["poprock"] + [g for g in genres[stelle:] if g not in ("poprock", "pop", "rock")]
     look = roh.get("look") if roh.get("look") in LOOKS else ""
     return genres[:MAX_GENRES], look
 

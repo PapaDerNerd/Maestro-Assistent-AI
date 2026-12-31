@@ -240,7 +240,7 @@ def einzelclip(haupt: dict, idx: int, dauer: float, aufl: str, refiner: bool, oh
     vorher = p.get("video_prompt", "")
     p["video_prompt"] = steckbrief.alles_einfuegen(vorher, haupt)
     if idx > 0:   # v1.23.0: Haltungs-Uebergabe vom vorigen Clip
-        p["video_prompt"] = steckbrief.uebergabe_einfuegen(p["video_prompt"], haupt["prompts"][idx - 1].get("video_prompt", ""), haupt)
+        p["video_prompt"] = steckbrief.uebergabe_einfuegen(p["video_prompt"], haupt["prompts"][idx - 1].get("video_prompt", ""), haupt, idx + 1)
     eingefuegt = p["video_prompt"] != vorher
     voll = float(haupt["fenster"][idx].get("end_seconds") or 0) - float(haupt["fenster"][idx].get("start_seconds") or 0)
     weg = []

@@ -99,3 +99,15 @@ Zwei Testclips mit Test M (31.12.2026): Das Ensemble mit „In the first part �
 - **`bausteine.vorlage("alltag")`:** drei Teile mit gestaffeltem Einsatz, Totale mit Füßen. Noch nicht gerendert.
 - **`bausteine._allein`:** kein Ansingen, wenn im fertigen Prompt nur eine Figur steht. Eine eigene Wahl bleibt.
 - **Testlauf:** `ohne_fehlalarm` auch in `render.testlauf_vorbereiten`.
+
+# Test 2.4.1-O
+
+Anlass: Stiltest Pop-Rock mit „Keep On Walking“ (31.12.2026), drei Ausschnitte als kurzer Film mit Song.
+
+- **`stil.py`:** neuer Musikstil `poprock`. `auswahl` macht aus Pop + Rock Pop-Rock, die Seite ebenso (`genresMitPoprock`).
+- **`bausteine.POPROCK`:** `strophe`, `groove`, `explosion`. `band` verteilt die Instrumente nach der Beschreibung der Figur, sonst Akustikgitarre, Bass, Schlagzeug, E-Gitarre. `_band_vorschlag` verteilt die Bausteine.
+- **Doppelte Figur:** Im ersten Render saß Lena halb verdeckt am Schlagzeug und stand noch einmal daneben. Mit Anzahl („Exactly three people: …“) und freiem Platz rechts war sie nur einmal da.
+- **`steckbrief`:** tragbare Instrumente sind kein Vorschlag für feste Gegenstände. Schon eingetragene ohne Lage verlieren „it never moves“.
+- **`uebergabe_einfuegen(…, nr)`:** kein „Opening state“, wenn der Clip eine eingesetzte Baustein-Fassung hat.
+
+Gerendert geprüft: alle drei Bausteine mit Tom (Akustikgitarre), Rick (Bass) und Lena (Schlagzeug). Nicht gerendert: E-Gitarre, andere Besetzungen und ein ganzer Film vom Planer.

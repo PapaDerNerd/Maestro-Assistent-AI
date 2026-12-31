@@ -2,8 +2,12 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test N)
+## 2.4.1 (Test O)
 
+- Neuer Musikstil Pop-Rock mit eigenen Regie-Bausteinen: Lässige Strophe, Nah am Instrument und Refrain-Explosion. Wer welches Instrument spielt, liest der Assistent aus der Beschreibung der Figur, zum Beispiel „spielt E-Bass“.
+- Wählst du Pop und Rock zusammen, wird daraus Pop-Rock. Bisher standen zwei Stilsätze im Prompt, die sich widersprachen.
+- Umgehängte Gitarren gelten nicht mehr als fester Gegenstand, der sich nie bewegt.
+- Setzt du einen Regie-Baustein ein, beginnt der Clip nicht mehr mit der Haltung aus dem vorigen Clip.
 - „Alltag wird zu Tanz“ beschreibt den Tanz jetzt in drei Teilen: Eine Figur schnipst beim Gehen, fängt an zu tanzen, und erst am Schluss steigen die anderen ein. Im Testclip war es vorher nur beschwingtes Gehen.
 - „Ansingen“ wird nicht mehr für Clips vorgeschlagen, in denen nur eine Figur zu sehen ist.
 - Beim Testclip mit dem Ensemble erscheinen keine unzutreffenden Hinweise zu den Tänzern mehr.

@@ -135,6 +135,9 @@ def figuren_text(projekt: dict, extern=False) -> str:
     if plan:   # v1.30.0: fester Ortsplan
         teile.append("FIXED LAYOUT of the location (never write another side): " + "; ".join(f"{e['ding']} {e['lage']}" for e in plan))
     for g in sb.gegenstaende(projekt):   # v1.29.0: feste Gegenstaende – im Text nur der kurze Name
+        if g.get("beweglich"):   # 2.4.1 Test O: umgehängte Gitarre
+            teile.append(f"{g['name']} (always the same one: {g['aussehen']}; exists exactly once, moves with the person who plays it)")
+            continue
         teile.append(f"{g['name']} (FIXED OBJECT, described automatically – in the action write only \"{g['name']}\"; "
                      f"it stays {g['lage'] or 'at the same place'} in every clip and never moves)")
     return ("\n" if extern else ", ").join(teile)

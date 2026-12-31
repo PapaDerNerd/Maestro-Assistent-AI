@@ -255,7 +255,7 @@ class Musikstile(unittest.TestCase):
     def test_bausteine_neutral_und_regie_nur_im_plan(self):
         import re
         import stil
-        self.assertEqual(len(stil.MUSIK), 10)
+        self.assertEqual(len(stil.MUSIK), 11)
         for k, v in stil.MUSIK.items():
             self.assertEqual(stil.GENRES[k], v[:4])
             self.assertNotRegex(v[3], r"(?i)\b(neon|lasers?|strobe\w*|spotlights?|stage|microphone|guitar|lights?)\b")
@@ -392,6 +392,97 @@ class Bildmodell(unittest.TestCase):
         self.assertEqual(self.koerper(m)["model_type"], "z_image")
         self.assertIn("z_image", bildgen.ZUSTAND["fehler"])
         bildgen.ZUSTAND.update(fehler="", status="")
+
+
+class PopRock(unittest.TestCase):
+    """Test O, nach dem Stiltest „Keep On Walking“ vom 31.12.2026."""
+    ORT = "A wide flat rooftop high above an old town in warm daylight: a light grey concrete floor, a low white parapet wall."
+
+    def projekt(self, genres=("poprock",), namen=("Tom", "Rick", "Lena"), rollen=None):
+        rollen = rollen or {}
+        zeilen = [dict(typ=t, start=a, ende=e, sicher=True) for t, a, e in
+                  (("Verse", 0, 19), ("Verse", 20, 29), ("Chorus", 30, 49), ("Verse", 60, 79), ("Chorus", 80, 99), ("Outro", 100, 109))]
+        return {"art": "musikvideo", "format": "16:9", "stil": {"genres": list(genres)}, "ausrichtung": {"zeilen": zeilen}, "stimme_zeiten": [[0, 50], [60, 110]],
+                "bilder": [dict(label=n, rolle="character", steckbrief="x", beschreibung=rollen.get(n, "Sänger" if n == "Tom" else ""), pronomen="her" if n == "Lena" else "his") for n in namen],
+                "fenster": [dict(index=i + 1, id=f"s{i}", start_seconds=i * 10, end_seconds=i * 10 + 10) for i in range(11)]}
+
+    def test_pop_und_rock_ergeben_poprock(self):
+        import stil
+        for g in (["pop", "rock"], ["rock", "pop"], ["poprock", "pop"]):
+            self.assertEqual(stil.auswahl({"stil": {"genres": g}})[0], ["poprock"])
+        self.assertEqual(stil.auswahl({"stil": {"genres": ["musical", "rock", "pop"]}})[0], ["musical", "poprock"])
+        self.assertNotIn("gritty", stil.satz({"stil": {"genres": ["pop", "rock"]}}))
+        self.assertIn("gritty", stil.satz({"stil": {"genres": ["rock"]}}))
+
+    def test_band(self):
+        import bausteine as b
+        self.assertEqual(b.band(self.projekt()), {"Tom": "akustik", "Rick": "bass", "Lena": "drums"})
+        p = self.projekt(rollen={"Tom": "Sänger, spielt Akustikgitarre", "Rick": "Schlagzeuger", "Lena": "Gitarristin"})
+        self.assertEqual(b.band(p), {"Tom": "akustik", "Rick": "drums", "Lena": "egitarre"})
+        self.assertIn("Rick sits at a single dark red drum kit", b.clip_text(p, p["fenster"][3]))
+        self.assertNotIn("{band}", b.plan_text(p))
+
+    def test_verteilung(self):
+        import bausteine as b
+        v = b.verteilung(self.projekt())
+        self.assertEqual({n: v.get(n) for n in (1, 2, 4, 5, 6, 9, 11)},
+                         {1: "strophe", 2: None, 4: "explosion", 5: None, 6: "groove", 9: "explosion", 11: "strophe"})
+        self.assertNotIn("groove", b.verteilung(self.projekt(namen=("Tom",))).values())
+        self.assertEqual(b.verteilung(self.projekt(("pop",))), {})
+
+    def test_vorlagen_sauber(self):
+        import bausteine as b, pruefung as pc, planer, singen, steckbrief as s
+        for namen in (("Tom",), ("Tom", "Lena"), ("Tom", "Rick", "Lena"), ("Tom", "Rick", "Lena", "Mia")):
+            for rollen in ({}, {"Tom": "Schlagzeug"}):
+                p = self.projekt(namen=namen, rollen=rollen)
+                p["bilder"][0]["singt"] = "haupt"
+                for bs in b.POPROCK:
+                    with self.subTest(bs=bs, n=len(namen), r=rollen):
+                        alt = f"[Shot 1] {self.ORT} Wide shot. Tom walks. Final state: Tom stands. Tom appears exactly once; no other person joins in the foreground."
+                        if bs == "groove" and rollen and len(namen) == 1:
+                            with self.assertRaises(ValueError):
+                                b.vorlage(p, bs, alt)
+                            continue
+                        self.assertFalse(b.enthalten(bs, alt, p))
+                        neu = b.vorlage(p, bs, alt)
+                        self.assertTrue(b.enthalten(bs, neu, p) or bs == "explosion" and rollen and len(namen) == 1)
+                        self.assertEqual(s.kulisse_satz(neu), self.ORT)
+                        self.assertEqual(neu.count("Final state:"), 1)
+                        self.assertNotRegex(neu, r", [HM]is |\. (?:his|her) ")
+                        if bs == "groove" and not rollen and len(namen) > 2:
+                            self.assertIn("Rick appears exactly once", neu)
+                        clip = [{"video_prompt": s.alles_einfuegen(neu, p)}]
+                        singen.anwenden(clip, p["fenster"][3:4], p)
+                        text = clip[0]["video_prompt"]
+                        self.assertNotIn("never moves", text)
+                        self.assertEqual(planer.prompt_zeiten_saeubern(text), text)
+                        hin = pc.pruefen(text, 10, "16:9", list(namen), s.steckbriefe(p), **s.pruef_extras(p))
+                        self.assertEqual([(w["regel"], w["fund"]) for w in b.ohne_fehlalarm(hin, text)], [])
+
+    def test_explosion_wie_im_test(self):
+        import bausteine as b
+        t = b.vorlage(self.projekt(), "explosion", f"[Shot 1] {self.ORT} Tom walks.")
+        for satz in ("Exactly three people: two standing with guitars and one sitting at the drums.", "On the right side of the frame Lena sits at a single dark red drum kit, fully visible, next to Tom",
+                     "Lena stays seated and raises both drumsticks high and Tom and Rick bend their knees", "with the feet of Tom and Rick in view"):
+            self.assertIn(satz, t)
+
+    def test_neue_aufstellung_ohne_alten_anfang(self):
+        import bausteine as b, steckbrief as s
+        p = self.projekt()
+        p["bausteine"] = {"3": "groove", "4": "explosion"}
+        c = [{"video_prompt": f"[Shot 1] {self.ORT} Tom walks."}] * 2
+        c = [dict(x) for x in c] + [{"video_prompt": b.vorlage(p, x, f"[Shot 1] {self.ORT} Tom walks.")} for x in ("groove", "explosion")] + [{"video_prompt": f"[Shot 1] {self.ORT} Tom, Rick and Lena wave."}]
+        s.uebergaben_alle(c, p)
+        self.assertEqual([s.MARKE_START in x["video_prompt"] for x in c], [False, False, False, False, True])
+
+    def test_gitarre_nicht_fest(self):
+        import steckbrief as s
+        c = [{"video_prompt": "[Shot 1] A roof. Tom plays a single light natural-wood acoustic guitar on a brown leather strap. A single stone statue stands on the left side of the roof."}] * 2
+        self.assertEqual([g["name"] for g in s.gegenstaende_vorschlagen(c)], ["the stone statue"])
+        g = s.gegenstaende({"gegenstaende": [dict(name="the bass guitar", aussehen="a single sunburst bass guitar")]})
+        self.assertNotIn("never moves", s.dinge_satz("Rick plays the bass guitar.", g))
+        fest = s.gegenstaende({"gegenstaende": [dict(name="the old guitar", aussehen="a single old guitar", lage="hangs on the left wall")]})
+        self.assertIn("never moves", s.dinge_satz("Tom sees the old guitar.", fest))
 
 
 class RegieBausteine(unittest.TestCase):

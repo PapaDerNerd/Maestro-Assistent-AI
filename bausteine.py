@@ -1,4 +1,4 @@
-"""Regie-Bausteine je Musikstil (2.4.1 Test M). Bisher gibt es sie für Musical.
+"""Regie-Bausteine je Musikstil (2.4.1 Test M und O). Bisher gibt es sie für Musical und Pop-Rock.
 
 Anlass: „Nothing Is Impossible Musical“ (30.12.2026). Der Stil-Satz brachte mehr Tanz, aber kein Musical-Gefühl, denn die
 Regie-Vorgabe war nur ein Hinweis an die planende KI. Jetzt bekommt jeder passende Clip einen festen Baustein. Der Planer
@@ -16,6 +16,7 @@ import steckbrief
 TAKE = "One continuous take without any cut."
 # Kleidung klar anders als bei den Hauptfiguren und leicht unscharf: so gab es im Test keine Doppelgänger
 TAENZER = "a group of six dancers in plain pastel shirts, pastel trousers and white shoes"
+ZAEHLT = re.compile(r"\bExactly (?:two|three|four) people: (?:one|two|three|four)\b")
 SCHLUSS_ALLEIN = re.compile(r"(\beach )?\b(appears?) exactly once(?: in front)?; (?:no other person joins (?:them )?in the foreground|the dancers stay in the two rows behind (?:them|\w+))")
 
 # id: (Emoji, Deutsch, Englisch, wo im Song, Regel für die planende KI, Suchmuster im Prompt)
@@ -36,7 +37,64 @@ MUSICAL = {
              "all characters end side by side in a proud final pose with raised arms, facing the camera, and hold the pose until the last frame; nobody walks away",
              r"\bholds? (?:the|a|an|their|this)\b[^.]{0,30}\bpose\b|\bfinal pose\b"),
 }
-STILE = {"musical": MUSICAL}
+# Test O: im Stiltest „Keep On Walking“ (31.12.2026) mit Song gerendert. {band} = wer welches Instrument spielt.
+POPROCK = {
+    "strophe": ("🎸", "Lässige Strophe", "Easygoing verse", "Strophe",
+                "the lead singer is alone in the picture and strolls towards the camera, playing the own instrument; three phases: first looks down the street or into the distance and sings, then sways the shoulders with the rhythm, only in the last part looks straight into the lens. {band}",
+                r"\bstrums?\b|\bstrumming\b|\bstrolls?\b"),
+    "groove": ("🎵", "Nah am Instrument", "Close on the player", "ohne Gesang",
+               "one musician of the band alone in the picture, not the singer; the camera moves slowly from the hands on the instrument up to the face; first hands and hips, then head and shoulders nod to the groove, only in the last part this musician looks into the lens and grins. {band}",
+               r"\bgroove\b|\bplucks?\b"),
+    "explosion": ("💥", "Refrain-Explosion", "Chorus explosion", "Refrain",
+                  "the whole band in one wide low-angle shot, everyone at a fixed place and fully visible, the drummer seated on the right next to the others and never hidden behind them; three phases: first all play almost motionless, then the drummer raises both sticks and the others bend their knees, only in the last part the others jump up together and all play with full energy. {band}",
+                  r"\bjumps?\b[^.]{0,40}\b(?:up|together|high)\b"),
+}
+STILE = {"musical": MUSICAL, "poprock": POPROCK}
+
+# Kennung: (Suchmuster in der Beschreibung der Figur, Aussehen, Gurt)
+INSTRUMENTE = {
+    "bass": (r"bass", "a single sunburst electric bass guitar", "a black strap"),
+    "drums": (r"schlagzeug|drum", "a single dark red drum kit", ""),
+    "akustik": (r"akustik|acoustic|western-?gitarre", "a single light natural-wood acoustic guitar with a fully rounded body", "a brown leather strap"),
+    "egitarre": (r"gitar|guitar", "a single cherry red electric guitar", "a black strap"),
+}
+VERTEILT = ("akustik", "bass", "drums", "egitarre")   # ohne Angabe: Hauptstimme, dann die übrigen Figuren der Reihe nach
+
+
+def band(projekt: dict) -> dict[str, str]:
+    """{Figur: Instrument}. Zuerst zählt die Beschreibung („spielt E-Bass“), jedes Instrument gibt es einmal, höchstens vier Musiker."""
+    haupt, rest = besetzung(projekt)
+    text = {b.get("label"): f"{b.get('beschreibung') or ''} {b.get('ausruestung') or ''}" for b in steckbrief.figuren(projekt)}
+    alle, aus = [n for n in [haupt, *rest] if n], {}
+    for n in alle:
+        for k, (muster, _, _) in INSTRUMENTE.items():
+            if k not in aus.values() and re.search(muster, text.get(n, ""), re.I):
+                aus[n] = k
+                break
+    for n in alle:
+        frei = [k for k in VERTEILT if k not in aus.values()]
+        if n not in aus and frei:
+            aus[n] = frei[0]
+    return {n: aus[n] for n in alle if n in aus}
+
+
+def _instrument(k: str) -> str:
+    _, was, gurt = INSTRUMENTE[k]
+    return was + (f" on {gurt}" if gurt else "")
+
+
+def _regel(projekt: dict, b: str) -> str:
+    text = katalog(projekt)[b][4]
+    if "{band}" not in text:
+        return text
+    return text.replace("{band}", "The band, always with the same words: " + ", ".join(
+        f"{n} {'sits at' if k == 'drums' else 'plays'} {_instrument(k)}" for n, k in band(projekt).items()))
+
+
+def eigene_aufstellung(projekt: dict, nr: int, prompt: str) -> bool:
+    """Test O: Eine eingesetzte Fassung nennt Platz und Haltung selbst. „Opening state“ mit dem Endbild des vorigen Clips widerspricht ihr."""
+    b = verteilung(projekt).get(nr) if nr and TAKE in (prompt or "") else ""
+    return bool(b) and enthalten(b, prompt, projekt)
 
 
 def katalog(projekt: dict) -> dict:
@@ -66,14 +124,8 @@ def _allein(projekt: dict, i: int) -> bool:
     return sum(steckbrief._kommt_vor(b["label"], text) for b in steckbrief.figuren(projekt) if b.get("label")) < 2
 
 
-def vorschlag(projekt: dict, fenster: list[dict]) -> dict[int, str]:
-    """{Clip-Nr.: Baustein}: höchstens einer je Clip, nicht jeder Clip bekommt einen."""
-    if not katalog(projekt) or len(fenster) < 3 or not besetzung(projekt)[0]:
-        return {}
-    import singen
-    nrn = [f["index"] for f in fenster]
-    lage = {f["index"]: singen.lage(projekt, f)[0] for f in fenster}
-    aus = {nrn[-1]: "pose"}
+def _refrains(fenster: list[dict], nrn: list[int], lage: dict) -> list[int]:
+    """Erster Clip jedes Refrains."""
     bloecke = [n for i, n in enumerate(nrn[:-1]) if lage[n] == "refrain" and (not i or lage[nrn[i - 1]] != "refrain")]
     if not bloecke:   # ohne erkannte Refrains: die lautesten Stellen, nicht direkt nebeneinander
         def kraft(f):
@@ -85,6 +137,37 @@ def vorschlag(projekt: dict, fenster: list[dict]) -> dict[int, str]:
             if kraft(f) > 0 and len(bloecke) < max(1, len(nrn) // 8) and all(abs(f["index"] - b) > 2 for b in bloecke):
                 bloecke.append(f["index"])
         bloecke.sort()
+    return bloecke
+
+
+def _band_vorschlag(projekt: dict, fenster: list[dict], nrn: list[int], lage: dict) -> dict[int, str]:
+    """Pop-Rock: Refrainbeginn = Explosion, ohne Gesang = nah am Instrument, Strophen und Ausklang lässig."""
+    aus = {n: "explosion" for n in _refrains(fenster, nrn, lage)}
+    leise = lambda n, b, weit: n not in aus and all(aus.get(n - i) != b and aus.get(n + i) != b for i in range(1, weit + 1))
+    spieler = any(k != "drums" for n, k in band(projekt).items() if n != besetzung(projekt)[0])
+    if lage[nrn[-1]] in ("gesang", "unbekannt") and nrn[-1] not in aus:
+        aus[nrn[-1]] = "strophe"
+    if spieler:
+        for n in nrn:
+            if lage[n] == "instrumental" and leise(n, "groove", 1):
+                aus[n] = "groove"
+    for n in nrn:
+        if lage[n] == "gesang" and leise(n, "strophe", 2):
+            aus[n] = "strophe"
+    return aus
+
+
+def vorschlag(projekt: dict, fenster: list[dict]) -> dict[int, str]:
+    """{Clip-Nr.: Baustein}: höchstens einer je Clip, nicht jeder Clip bekommt einen."""
+    if not katalog(projekt) or len(fenster) < 3 or not besetzung(projekt)[0]:
+        return {}
+    import singen
+    nrn = [f["index"] for f in fenster]
+    lage = {f["index"]: singen.lage(projekt, f)[0] for f in fenster}
+    if "explosion" in katalog(projekt):
+        return _band_vorschlag(projekt, fenster, nrn, lage)
+    aus = {nrn[-1]: "pose"}
+    bloecke = _refrains(fenster, nrn, lage)
     for n in bloecke:
         aus.setdefault(n, "ensemble")
     if bloecke and bloecke[0] - 1 in nrn:
@@ -120,7 +203,7 @@ def clip_text(projekt: dict, fenster: dict) -> str:
     if not b:
         return ""
     e = katalog(projekt)[b]
-    return (f"STAGING OF THIS CLIP (mandatory, {e[2]}): {e[4]}. Begin Shot 1 with one sentence that only describes the location. "
+    return (f"STAGING OF THIS CLIP (mandatory, {e[2]}): {_regel(projekt, b)}. Begin Shot 1 with one sentence that only describes the location. "
             "Prefer one continuous take.")
 
 
@@ -130,7 +213,7 @@ def plan_text(projekt: dict) -> str:
     if not v:
         return ""
     kat = katalog(projekt)
-    return "STAGING PLAN (fixed, the idea of these clips must fit it): " + "; ".join(f"clip {n} = {kat[b][2]}: {kat[b][4]}" for n, b in sorted(v.items()))
+    return "STAGING PLAN (fixed, the idea of these clips must fit it): " + "; ".join(f"clip {n} = {kat[b][2]}: {_regel(projekt, b)}" for n, b in sorted(v.items()))
 
 
 def enthalten(baustein: str, prompt: str, projekt: dict) -> bool:
@@ -152,8 +235,14 @@ def hinweise(projekt: dict, nr: int, prompt: str) -> list[dict]:
 
 
 def ohne_fehlalarm(warnungen: list[dict], prompt: str) -> list[dict]:
-    """Die feste Tänzergruppe hat Kleidung und Unschärfe schon im Text."""
-    if TAENZER not in (prompt or ""):
+    """Die feste Tänzergruppe hat Kleidung und Unschärfe schon im Text. „Exactly three people“ zählt die Band, das sind keine Nebenfiguren."""
+    prompt = prompt or ""
+    if ZAEHLT.search(prompt):
+        warnungen = [w for w in warnungen if not (w.get("regel") == "nebenfigur" and w.get("fund") == "people" or w.get("regel") == "gruppe_scharf"
+                                                  or w.get("regel") == "person" and str(w.get("fund")).endswith(" people"))]
+    if "sits at a single dark red drum kit" in prompt:   # der Platz am Schlagzeug ist eindeutig
+        warnungen = [w for w in warnungen if w.get("regel") != "sitzen"]
+    if TAENZER not in prompt:
         return warnungen
     return [w for w in warnungen if not (w.get("regel") == "nebenfigur" and "dancers" in str(w.get("fund"))
                                          or w.get("regel") == "gruppe_scharf" and "soft in focus" in prompt)]
@@ -223,6 +312,63 @@ def _v_form(haupt: str, rest: list[str]) -> str:
     return f"{haupt} at the front point in the middle, {_und(rest)} behind on both sides"
 
 
+ZAHL = ("no", "one", "two", "three", "four")
+
+
+def _band_fassung(projekt: dict, baustein: str, haupt: str) -> tuple[str, str, list[str]]:
+    """(Handlung, Endzustand, Figuren im Bild) der Pop-Rock-Bausteine."""
+    import requisiten
+    leute = band(projekt)
+    if baustein == "explosion":
+        stehend, sitzt = [n for n, k in leute.items() if k != "drums"], next((n for n, k in leute.items() if k == "drums"), "")
+        plaetze = ["in front in the center", "on the left", "on the far left" if sitzt else "on the right", "on the far left"]
+        wo = dict(zip(stehend, plaetze))
+        zahl = len(leute)
+        teile = [f"Wide low-angle shot{f' with the feet of {_und(stehend)} in view' if stehend else ''}."]
+        if zahl > 1:
+            # 31.12.2026: Lena saß halb verdeckt hinter Tom und stand noch einmal rechts daneben. Anzahl und freier Platz halfen.
+            teile.append(f"Exactly {ZAHL[zahl]} people: " + (f"{ZAHL[len(stehend)]} standing with {'guitars' if len(stehend) > 1 else 'a guitar'}" if stehend else "")
+                         + (" and one sitting at the drums" if sitzt else "") + ".")
+        teile += [f"{n} stands {wo[n]} with {_instrument(leute[n])}." for n in stehend]
+        platz = "On the right side of the frame" if stehend else "In the center of the frame"
+        if sitzt:
+            teile.append(f"{platz} {sitzt} sits at {_instrument('drums')}, fully visible, {f'next to {stehend[0]}, ' if stehend else ''}facing the camera, "
+                         "with one drumstick in each hand, and the front of the bass drum points towards the camera.")
+        teile.append(f"In the first part {f'all {ZAHL[zahl]} play' if zahl > 2 else 'both play' if zahl == 2 else f'{haupt} plays'} almost motionless, with small nods"
+                     + (" and expectant glances at each other." if zahl > 1 else "."))
+        beugen = f"{_und(stehend)} {'bend their knees' if len(stehend) > 1 else 'bends the knees'}"
+        teile.append("In the middle part " + " and ".join(x for x in (f"{sitzt} stays seated and raises both drumsticks high" if sitzt else "", beugen if stehend else "") if x) + ".")
+        sprung = (f"{_und(stehend)} {'jump up together, land with their feet wide apart and keep' if len(stehend) > 1 else 'jumps up high, lands with the feet wide apart and keeps'} "
+                  "playing with big energetic movements and a beaming face")
+        teile.append("Only in the last part " + " while ".join(x for x in (f"{sitzt} strikes the drums with full force" if sitzt else "", sprung if stehend else "") if x) + ".")
+        teile.append("The camera pushes forward at the moment of the jump." if stehend else "The camera pushes forward.")
+        ende = ", ".join([f"{n} stands {wo[n]} with the {'bass' if leute[n] == 'bass' else 'guitar'}" for n in stehend]
+                         + ([f"{sitzt} sits at the drum kit" + (" on the right" if stehend else "")] if sitzt else []))
+        return " ".join(teile), ende, list(leute)
+    if baustein == "strophe":
+        wer = haupt
+    else:
+        wer = next((n for k in ("bass", "egitarre", "akustik") for n, x in leute.items() if x == k and n != haupt), "" if leute.get(haupt) == "drums" else haupt)
+        if not wer:
+            raise ValueError("Für „Nah am Instrument“ braucht es eine Figur mit Gitarre oder Bass.")
+    k, sein = leute[wer], requisiten.pronomen(projekt, wer)
+    ding = "bass" if k == "bass" else "guitar"
+    spielt = "" if k == "drums" else (INSTRUMENTE[k][1][0].upper() + INSTRUMENTE[k][1][1:] + f" hangs from {INSTRUMENTE[k][2]} in front of {sein} body, ")
+    if baustein == "strophe":
+        if spielt:
+            spielt += f"{sein} left hand holds the neck and {sein} right hand {'plucks' if k == 'bass' else 'strums'} it in a relaxed rhythm. "
+        return (f"Wide shot at eye level with {wer} visible from head to feet, the camera glides backwards in front of {wer} at walking pace. "
+                f"{wer} strolls towards the camera with loose, easy steps. {spielt}"
+                f"In the first part {wer} looks into the distance and sings with an easy smile. In the middle part {wer} sways the shoulders with the rhythm. "
+                f"Only in the last part {wer} looks straight into the lens and sings to the viewer with a wide smile.",
+                f"{wer} walks towards the camera" + (f", the {ding} in front of {sein} body, both hands on it" if spielt else ""), [wer])
+    return (f"Medium shot from a slightly low angle, the camera moves slowly from the hands of {wer} up to {sein} face. {wer} stands with the feet apart. {spielt}"
+            f"{sein} left hand moves along the neck and the fingers of {sein} right hand {'pluck' if k == 'bass' else 'strum'} the strings. "
+            f"In the first part the frame shows the hands on the {ding} and the slow sway of the hips. In the middle part {sein} shoulders and {sein} head nod to the groove. "
+            f"Only in the last part {wer} looks into the lens and grins.",
+            f"{wer} stands with the {ding} in front of {sein} body, both hands on it", [wer])
+
+
 def vorlage(projekt: dict, baustein: str, prompt: str) -> str:
     """Handlung des Clips durch die Fassung des Bausteins ersetzen. Der Ort bleibt. Steckbriefe und Lippen-Satz setzt die Prüfung ein."""
     import planer
@@ -239,7 +385,10 @@ def vorlage(projekt: dict, baustein: str, prompt: str) -> str:
         raise ValueError("Der Prompt beginnt nicht mit einem Satz zum Ort. Bitte schreib ihn an den Anfang, zum Beispiel „An open old-town square in warm sunlight.“, und versuche es noch einmal.")
     alle, viele = [haupt, *rest], bool(rest)
     ihn = {"his": "him", "her": "her"}.get(requisiten.pronomen(projekt, haupt), haupt)
-    if baustein == "ansingen":
+    if baustein in POPROCK:
+        tat, ende, alle = _band_fassung(projekt, baustein, haupt)
+        viele = len(alle) > 1
+    elif baustein == "ansingen":
         if not rest:
             raise ValueError("Zum Ansingen braucht es mindestens zwei Figuren.")
         partner, zuschauer = rest[-1], rest[:-1]
@@ -280,7 +429,7 @@ def vorlage(projekt: dict, baustein: str, prompt: str) -> str:
                + "The camera pulls back slowly.")
         ende = f"{_reihe(haupt, rest)}, with raised right arm{'s' if viele else ''}, facing the camera"
     schluss = (f"{_und(alle)} each appear exactly once; no other person joins them in the foreground." if viele else
-               f"{haupt} appears exactly once; no other person joins in the foreground.")
+               f"{alle[0]} appears exactly once; no other person joins in the foreground.")
     teile = ["[Shot 1]", ort, TAKE, tat, f"Final state: {ende}.", schluss, planer.FORMAT_SATZ.get(projekt.get("format", "16:9"), "")]
     neu = [{"video_prompt": " ".join(t for t in teile if t)}]
     anwenden(neu, [], projekt)

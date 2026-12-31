@@ -740,6 +740,7 @@ window.SPR_EN = Object.assign(window.SPR_EN || {}, {
 "Passt laut Suno-Style zu deinem Song:": "Matches your song according to the Suno style:",
 "Musical": "Musical",
 "Pop": "Pop",
+"Pop-Rock": "Pop rock",
 "Rock": "Rock",
 "Metal": "Metal",
 "Hip-Hop": "Hip-hop",

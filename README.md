@@ -38,7 +38,7 @@ Der Assistent steuert [Maestro](https://github.com/Blizaine/Maestro) über Local
 - **🎲 Zufalls-Drehbuch** für einen schnellen Test von 10 Sekunden.
 - **KI-Regie:** analysiert Projekt, Figuren und Bilder, stellt Rückfragen und schlägt einen bearbeitbaren Regieplan vor –
   lokal mit Ollama oder per Kopier-Brücke mit Claude, Gemini oder ChatGPT im Browser.
-- **🎨 Stil-Auswahl:** Genre und Stimmung (z. B. Komödie, Sci-Fi, Horror), zehn Musikstile für Musikvideos (z. B. Musical, Rock, Schlager) plus Bild-Look (Realistisch, Anime, 3D-Animation, Retro).
+- **🎨 Stil-Auswahl:** Genre und Stimmung (z. B. Komödie, Sci-Fi, Horror), elf Musikstile für Musikvideos (z. B. Musical, Rock, Schlager) plus Bild-Look (Realistisch, Anime, 3D-Animation, Retro).
 - **Szenenbaukasten:** Tageszeit, Licht, Wetter, Kamera, Bildausschnitt, Übergang, Geräusche – für das ganze Video oder einzelne Szenen.
 
 **Gleichbleibende Figuren, Orte und Requisiten**
