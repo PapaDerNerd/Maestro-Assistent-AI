@@ -111,3 +111,7 @@ Anlass: Stiltest Pop-Rock mit „Keep On Walking“ (31.12.2026), drei Ausschnit
 - **`uebergabe_einfuegen(…, nr)`:** kein „Opening state“, wenn der Clip eine eingesetzte Baustein-Fassung hat.
 
 Gerendert geprüft: alle drei Bausteine mit Tom (Akustikgitarre), Rick (Bass) und Lena (Schlagzeug). Nicht gerendert: E-Gitarre, andere Besetzungen und ein ganzer Film vom Planer.
+
+# Test 2.4.1-P
+
+- **`gegenstaende_vorschlagen`:** ein Schlagzeug wird nicht mehr vorgeschlagen. Gefunden beim Planen des ganzen Films „Keep On Walking“ (31.12.2026): Mit zwei Explosion-Clips landete der Halbsatz mit Lenas Haltung im Aussehen des Gegenstands.

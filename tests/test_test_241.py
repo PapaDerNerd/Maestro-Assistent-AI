@@ -479,6 +479,9 @@ class PopRock(unittest.TestCase):
         import steckbrief as s
         c = [{"video_prompt": "[Shot 1] A roof. Tom plays a single light natural-wood acoustic guitar on a brown leather strap. A single stone statue stands on the left side of the roof."}] * 2
         self.assertEqual([g["name"] for g in s.gegenstaende_vorschlagen(c)], ["the stone statue"])
+        import bausteine as b
+        band = [{"video_prompt": b.vorlage(self.projekt(), "explosion", f"[Shot 1] {self.ORT} Tom walks.")}] * 3
+        self.assertEqual(s.gegenstaende_vorschlagen(band), [])   # Test P
         g = s.gegenstaende({"gegenstaende": [dict(name="the bass guitar", aussehen="a single sunburst bass guitar")]})
         self.assertNotIn("never moves", s.dinge_satz("Rick plays the bass guitar.", g))
         fest = s.gegenstaende({"gegenstaende": [dict(name="the old guitar", aussehen="a single old guitar", lage="hangs on the left wall")]})

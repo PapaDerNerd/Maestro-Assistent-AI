@@ -1216,6 +1216,8 @@ def gegenstaende_vorschlagen(prompts: list[dict]) -> list[dict]:
         for m in VORSCHLAG.finditer(text):
             besch = m.group(1).strip(" ,")
             kopf, kurz = _kopf(besch)
+            if kopf == "kit" and re.search(r"\bdrum kit\b", besch, re.I):
+                continue   # Test P: Der Baustein beschreibt es mit der Spielerin zusammen, der ganze Halbsatz wurde sonst zum Aussehen
             if not kopf or kopf in INSTRUMENTE_TRAGBAR or kopf in NICHT_FEST or kopf.rstrip("s") in NICHT_FEST or len(kopf) < 3:
                 continue
             if re.search(rf"\b(?:holds?|holding|raises?|lifts?|carries|carrying|grabs?|in (?:his|her|their) (?:right |left )?hands?)\b"
