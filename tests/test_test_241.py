@@ -422,6 +422,24 @@ class RegieBausteine(unittest.TestCase):
             f["energy"] = .9 if f["index"] == 6 else .3
         self.assertEqual(b.verteilung(ohne)[6], "ensemble")
 
+    def test_kein_ansingen_allein(self):
+        import bausteine as b
+        p = self.projekt()
+        self.assertEqual(b.verteilung(p)[2], "ansingen")
+        text = "[Shot 1] A small kitchen. {} dances. {} appears exactly once; no other person joins in the foreground."
+        p["prompts"] = [{"video_prompt": text.format("Tom", "Tom")}] * 2 + [{"video_prompt": text.format("Tom and Lena", "Tom")}] * 9
+        v = b.verteilung(p)
+        self.assertEqual((v.get(2), v[3]), (None, "ansingen"))
+        p["bausteine"] = {"2": "ansingen"}                     # eigene Wahl bleibt
+        self.assertEqual(b.verteilung(p)[2], "ansingen")
+
+    def test_alltag_in_drei_teilen(self):
+        import bausteine as b
+        t = b.vorlage(self.projekt(), "alltag", f"[Shot 1] {self.PLATZ} Tom walks.")
+        self.assertIn("In the first part only Tom snaps the fingers of one hand while walking, Rick and Lena walk normally beside him.", t)
+        self.assertIn("Rick and Lena watch him and smile. Only in the last part Rick and Lena join in", t)
+        self.assertIn("Lena watches him and smiles. Only in the last part Lena joins in", b.vorlage(self.projekt(namen=("Tom", "Lena")), "alltag", f"[Shot 1] {self.PLATZ}"))
+
     def test_vorlagen_sauber(self):
         import bausteine as b, pruefung as pc, planer, singen, steckbrief as s
         for namen in (("Tom",), ("Tom", "Lena"), ("Tom", "Rick", "Lena"), ("Tom", "Rick", "Lena", "Mia")):

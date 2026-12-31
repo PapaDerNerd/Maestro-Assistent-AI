@@ -283,7 +283,7 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     e = einzelclip(haupt, idx, dauer, aufl, refiner)
     test, kontext, tf, p, plan, vorbereitet, weg, eingefuegt = (e[k] for k in (
         "projekt", "kontext", "fenster", "prompt", "plan", "vorbereitet", "weg", "eingefuegt"))
-    import drehbuch, prompt_sprache
+    import bausteine, drehbuch, prompt_sprache
     tabelle = [["Testlauf", f"Clip {idx + 1} von {len(fenster)}"], ["Länge", f"{dauer:.1f} s (Original {voll:.1f} s)"],
                ["Auflösung", f"{aufl} (Original {haupt.get('aufloesung') or 'Standard'})"],
                ["Self Refiner", "an" if refiner else "aus"],
@@ -302,8 +302,8 @@ def testlauf_vorbereiten(clip_nr: int, kurz: bool, aufl_wahl: str = "", self_ref
     TEST.update(_zeit_ok=zeit_ok,status="wartet_auf_ok", prepared_id=vorbereitet.get("prepared_id"), tabelle=tabelle, clip=idx + 1,
                 stimmstatus=drehbuch.stimmstatus(test),
                 variante={"aufloesung": aufl, "self_refiner": refiner, "seed": seed, "dauer": dauer},
-                prompt=p["video_prompt"], prompt_de=p["prompt_de"], warnungen=drehbuch.sprachwarnungen(haupt, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], dauer, test["format"], planer.namen(haupt),
-                                                       steckbrief.steckbriefe(haupt), **steckbrief.pruef_extras(haupt)),
+                prompt=p["video_prompt"], prompt_de=p["prompt_de"], warnungen=bausteine.ohne_fehlalarm(drehbuch.sprachwarnungen(haupt, p["video_prompt"]) + promptcheck.pruefen(p["video_prompt"], dauer, test["format"], planer.namen(haupt),
+                                                       steckbrief.steckbriefe(haupt), **steckbrief.pruef_extras(haupt)), p["video_prompt"]),
                 frames=sum(int(x.get("native_duration_frames") or x.get("duration_frames") or 0) for x in tf))
     TEST["_zeitprofil"] = lernzeit.video(dict(test,fenster=tf,frames=TEST["frames"],
                                          einstellungen=dict(planer.einstellungen_tabelle(vorbereitet)),

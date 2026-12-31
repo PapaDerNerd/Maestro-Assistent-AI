@@ -91,3 +91,11 @@ Anlass: Der Musical-Stil brachte im ganzen Film mehr Tanz, wirkte aber nicht wie
 - **Testclip-Dauer:** bis zum Änderungsdatum der Videodatei.
 
 Gerendert geprüft: Ansingen, Lichtwechsel, Ensemble, Schlusspose. Nicht gerendert: „Alltag wird zu Tanz“ und die Schrittfolge in drei Teilen (im Test waren die Arme schon nach 2 s oben).
+
+# Test 2.4.1-N
+
+Zwei Testclips mit Test M (31.12.2026): Das Ensemble mit „In the first part … In the middle part … Only in the last part …“ läuft in der richtigen Reihenfolge. „The walk turns into a dance step“ ergab nur Gehen im Gleichschritt.
+
+- **`bausteine.vorlage("alltag")`:** drei Teile mit gestaffeltem Einsatz, Totale mit Füßen. Noch nicht gerendert.
+- **`bausteine._allein`:** kein Ansingen, wenn im fertigen Prompt nur eine Figur steht. Eine eigene Wahl bleibt.
+- **Testlauf:** `ohne_fehlalarm` auch in `render.testlauf_vorbereiten`.

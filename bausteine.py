@@ -21,8 +21,8 @@ SCHLUSS_ALLEIN = re.compile(r"(\beach )?\b(appears?) exactly once(?: in front)?;
 # id: (Emoji, Deutsch, Englisch, wo im Song, Regel für die planende KI, Suchmuster im Prompt)
 MUSICAL = {
     "alltag": ("🚶", "Alltag wird zu Tanz", "Everyday life turns into dance", "vor dem ersten Refrain",
-               "an everyday movement (walking, snapping fingers, putting something down) turns into a dance step, one character after another picks it up, and at the end everybody moves in the same rhythm",
-               r"\b(?:turns?|flows?|grows?|becomes?|melts?)\b[^.]{0,60}\b(?:danc\w+|choreograph\w+|song)\b"),
+               "wide framing with the feet in view, three phases: in the first part one character only snaps their fingers while walking and the others behave normally; in the middle part this character starts to dance with wide side steps and swinging arms and the others watch; only in the last part the others join in and all dance the same steps",
+               r"\b(?:turns?|flows?|grows?|becomes?|melts?)\b[^.]{0,60}\b(?:danc\w+|choreograph\w+|song)\b|\b(?:starts?|begins?) (?:to dance|dancing)\b"),
     "ansingen": ("🎶", "Ansingen", "Singing to each other", "Strophe",
                  "the singer sings directly to another character, not to the camera, with an open hand or a step towards them, and that character answers with a look and a movement",
                  r"\bsing(?:s|ing)?\b[^.]{0,50}\b(?:to|at) (?:each other|her|him|them|{namen})(?!\w)"),
@@ -57,6 +57,15 @@ def besetzung(projekt: dict) -> tuple[str, list[str]]:
     return haupt, [n for n in namen if n != haupt]
 
 
+def _allein(projekt: dict, i: int) -> bool:
+    """Steht im fertigen Prompt nur eine Figur? Dann gibt es niemanden zum Ansingen (Test N)."""
+    prompts = projekt.get("prompts") or []
+    if i >= len(prompts) or not (prompts[i] or {}).get("video_prompt"):
+        return False
+    text = steckbrief._alten_satz_weg(prompts[i]["video_prompt"])
+    return sum(steckbrief._kommt_vor(b["label"], text) for b in steckbrief.figuren(projekt) if b.get("label")) < 2
+
+
 def vorschlag(projekt: dict, fenster: list[dict]) -> dict[int, str]:
     """{Clip-Nr.: Baustein}: höchstens einer je Clip, nicht jeder Clip bekommt einen."""
     if not katalog(projekt) or len(fenster) < 3 or not besetzung(projekt)[0]:
@@ -84,7 +93,7 @@ def vorschlag(projekt: dict, fenster: list[dict]) -> dict[int, str]:
         aus.setdefault(bloecke[-1] - 1, "licht")
     if besetzung(projekt)[1]:
         for n in nrn[1:]:
-            if n not in aus and lage[n] == "gesang" and aus.get(n - 1) != "ansingen":
+            if n not in aus and lage[n] == "gesang" and aus.get(n - 1) != "ansingen" and not _allein(projekt, nrn.index(n)):
                 aus[n] = "ansingen"
     return aus
 
@@ -246,10 +255,16 @@ def vorlage(projekt: dict, baustein: str, prompt: str) -> str:
                f"In the second half the surrounding light dims softly and a warm pool of light stays on {_und(alle)}, like on a theatre stage. The camera moves in slowly.")
         ende = f"{_reihe(haupt, rest)}, in the warm pool of light"
     elif baustein == "alltag":
-        tat = (f"{_reihe(haupt, rest)}. Medium wide shot. At first {haupt} walks forward casually and snaps the fingers of one hand. "
-               "The walk turns into a light dance step"
-               + (f", {_und(rest)} {'pick' if len(rest) > 1 else 'picks'} up the same step one after another, and at the end all dance side by side in the same rhythm" if rest else " with wide swinging arms")
-               + ". The camera glides backwards in front of " + ("them." if viele else f"{ihn}."))
+        # 31.12.2026: „The walk turns into a dance step“ ergab nur beschwingtes Gehen. Drei Teile wie beim Ensemble wirken.
+        gehen, schauen, steigen = ("walk", "watch", "join") if len(rest) > 1 else ("walks", "watches", "joins")
+        tat = (f"{_reihe(haupt, rest)}. Wide shot, everyone visible from head to feet. In the first part "
+               + (f"only {haupt} snaps the fingers of one hand while walking, {_und(rest)} {gehen} normally beside {ihn}. " if rest else
+                  f"{haupt} walks casually and snaps the fingers of one hand. ")
+               + f"In the middle part {haupt} starts to dance with wide side steps and swinging arms"
+               + (f", {_und(rest)} {schauen} {ihn} and smile{'' if len(rest) > 1 else 's'}. " if rest else ". ")
+               + (f"Only in the last part {_und(rest)} {steigen} in, and all dance the same wide steps to the left and to the right. " if rest else
+                  f"Only in the last part {haupt} dances with big steps to the left and to the right and wide open arms. ")
+               + "The camera glides backwards in front of " + ("them." if viele else f"{ihn}."))
         ende = f"{_reihe(haupt, rest)}, dancing towards the camera"
     elif baustein == "ensemble":
         tat = (f"Wide shot. {_und(alle)} {'dance' if viele else 'dances'}{' in a V formation' if viele else ''}, {_v_form(haupt, rest)}. "

@@ -2,8 +2,11 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
-## 2.4.1 (Test M)
+## 2.4.1 (Test N)
 
+- „Alltag wird zu Tanz“ beschreibt den Tanz jetzt in drei Teilen: Eine Figur schnipst beim Gehen, fängt an zu tanzen, und erst am Schluss steigen die anderen ein. Im Testclip war es vorher nur beschwingtes Gehen.
+- „Ansingen“ wird nicht mehr für Clips vorgeschlagen, in denen nur eine Figur zu sehen ist.
+- Beim Testclip mit dem Ensemble erscheinen keine unzutreffenden Hinweise zu den Tänzern mehr.
 - Neue Regie-Bausteine für den Musical-Stil: Alltag wird zu Tanz, Ansingen, Lichtwechsel, Ensemble in V-Formation und Schlusspose. Der Assistent verteilt sie passend zum Song auf die Clips. Du kannst sie ändern, abwählen oder als fertige Fassung in den Prompt einsetzen.
 - Bei der Freigabe steht, welcher Baustein in welchem Clip steckt. Fehlt einer im Prompt, erscheint ein gelber Hinweis.
 - Wechselt der Ort, übernimmt ein Clip nicht mehr die Schlussszene vom alten Ort, auch wenn der Prompt mit einem Kamerasatz beginnt.
