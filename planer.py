@@ -125,6 +125,8 @@ def figuren_text(projekt: dict, extern=False) -> str:
     import stil
     if stil.aktiv(projekt):   # v1.33.0: gewaehlter Stil als Vorgabe fuer Konzept und Prompts
         teile.append(stil.anweisung(projekt))
+    if stil.solo(projekt):   # 2.5.0
+        teile.append(stil.SOLO_REGEL.strip())
     import singen
     if vorgabe := singen.anweisung(projekt):   # 2.4.1 Test I: wer singt
         teile.append(vorgabe)

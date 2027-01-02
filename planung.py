@@ -942,7 +942,7 @@ def erneut_pruefen(geaendert: list, umbenennung=None) -> None:
 
 
 # Felder, die es in Plänen vor 2.4.0 noch nicht gab, mit dem damaligen Verhalten (wie NEUE_FELDER in index.html)
-NEUE_FELDER = dict(licht="an", cliplaenge="maestro", videoart="geschichte", buehne_instrument="", buehne_gaeste="unscharf", buehne_details="")
+NEUE_FELDER = dict(licht="an", cliplaenge="maestro", videoart="geschichte", besetzungsart="", buehne_instrument="", buehne_gaeste="unscharf", buehne_details="")
 
 
 def variante(body, kopie):

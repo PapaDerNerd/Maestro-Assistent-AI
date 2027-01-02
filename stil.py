@@ -114,10 +114,27 @@ def look(projekt: dict) -> str:
     return auswahl(projekt)[1]
 
 
+def solo(projekt: dict) -> bool:
+    """2.5.0: „Musikvideo Solo“ gewählt. Bei „Keep On Walking“ machte der Pop-Rock-Stil aus einem Sänger eine Dreierband."""
+    return projekt.get("besetzungsart") == "solo" and projekt.get("art") != "kurzfilm" and projekt.get("videoart") != "buehne"
+
+
+SOLO_STIL = {"relaxed joyful band energy": "relaxed joyful energy"}
+SOLO_REGIE = {"poprock": ("one singer carries the whole song: relaxed verses while walking or playing, close looks at the hands and the instrument in instrumental parts, choruses that start held back and then burst open through place, movement and camera, never through extra musicians",
+                          "eine Person trägt den ganzen Song: lässige Strophen beim Gehen oder Spielen, in Instrumentalteilen nah an Händen und Instrument, Refrains beginnen verhalten und öffnen sich dann über Ort, Bewegung und Kamera, nicht über weitere Musiker")}
+SOLO_REGEL = (" SOLO MUSIC VIDEO: exactly one performer sings and plays. Never invent a band, backing singers or other musicians. "
+              "Any other character is part of the story, holds no instrument and never sings. ")
+SOLO_REGEL_DE = ("SOLO-MUSIKVIDEO: Genau eine Person singt und spielt. Keine Band, keine Chorsänger und keine weiteren Musiker erfinden. "
+                 "Andere Figuren gehören zur Geschichte, haben kein Instrument und singen nicht.")
+
+
 def satz(projekt: dict) -> str:
     """'Style (identical in every clip): …. ' oder ''. Kein '. ' im Inneren (Satzende = Markenende)."""
     genres, lk = auswahl(projekt)
     teile = [GENRES[g][3] for g in genres] + ([LOOKS[lk][3]] if lk else [])
+    if solo(projekt):
+        for a, b in SOLO_STIL.items():
+            teile = [t.replace(a, b) for t in teile]
     return f"{MARKE_STIL} {'; '.join(teile)}. " if teile else ""
 
 
@@ -133,7 +150,7 @@ def namen(projekt: dict, englisch: bool = False) -> str:
 
 def regie(projekt: dict, deutsch: bool = False) -> str:
     """Wie die gewählten Musikstile erzählt werden, für die planende KI."""
-    return "; ".join(MUSIK[g][5 if deutsch else 4] for g in auswahl(projekt)[0] if g in MUSIK)
+    return "; ".join(SOLO_REGIE[g][deutsch] if g in SOLO_REGIE and solo(projekt) else MUSIK[g][5 if deutsch else 4] for g in auswahl(projekt)[0] if g in MUSIK)
 
 
 def anweisung(projekt: dict) -> str:

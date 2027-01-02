@@ -111,11 +111,24 @@ pre.roh{background:var(--tief);border:1px solid var(--rand);border-radius:6px;pa
 .legende{font-size:12px;color:var(--leise);margin-bottom:10px}
 .legende .z{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin:0 4px 0 12px}
 details{margin-top:12px}
-.arten{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.art{display:flex;flex-direction:column;gap:4px;background:var(--feld);border:1px solid var(--rand);border-radius:8px;padding:12px 14px;cursor:pointer;color:var(--text);font-size:15px;margin:0}
-.art input{width:auto;margin:0}
-.artkopf{display:flex;align-items:center;gap:8px}
-.art:has(input:checked){border-color:var(--akzent);box-shadow:0 0 0 1px var(--akzent)}
+#artKarten{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#artKarten button{display:flex;flex-direction:column;gap:3px;min-height:78px;padding:11px 14px;text-align:left;font:inherit;cursor:pointer;color:var(--text);background:var(--feld);border:2px solid var(--rand);border-radius:10px}
+#artKarten button:hover:not(:disabled){border-color:var(--rand2)}
+#artKarten button[aria-pressed="true"]{border-color:var(--akzent);background:var(--jetzt-bg)}#artKarten button[aria-pressed="true"] b{color:var(--akzent)}
+#artKarten small{color:var(--leise);font-size:13px;line-height:1.35}
+#artKarten button:disabled{opacity:.6}
+/* 2.5.0: Mehr Einstellungen */
+#mehrEinst>summary{flex-wrap:wrap}
+#mehrKurz{color:var(--leise);font-size:13px}
+#mehrKurz b{display:inline-block;margin:2px 6px 2px 0;padding:2px 10px;border-radius:12px;background:var(--warn-bg);color:var(--warn);font-weight:600}
+.mehrteil,#projekt #titelKlapp{margin:0;padding:0;border:0;border-top:1px solid var(--rand);border-radius:0;background:none}
+.mehrteil>summary,#projekt #titelKlapp>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;min-height:46px;list-style:none;cursor:pointer;margin:0}
+.mehrteil>summary::-webkit-details-marker{display:none}
+.mehrteil>summary::before,#projekt #titelKlapp>summary::before{content:"▸";color:var(--akzent)}.mehrteil[open]>summary::before,#projekt #titelKlapp[open]>summary::before{content:"▾"}
+#projekt #titelKlapp>summary::after{content:none}#projekt #titelKlapp>summary h2{font-size:15px;color:var(--text);text-transform:none;letter-spacing:0;font-weight:700}
+#projekt #titelKlapp>summary .hinweis,.mehrwert{margin-left:auto;color:var(--leise);font-size:13px;text-align:right;overflow-wrap:anywhere}
+.mehrteil>.karte{border:0;background:none;padding:0 0 14px;margin:0}.mehrteil>#musikExtras{padding-bottom:14px}
+#bildAuswahl>summary,#regieKlapp>summary{cursor:pointer;min-height:36px}
 .nur-film{display:none}
 body.film .nur-film{display:block}body.film td.nur-film,body.film th.nur-film{display:table-cell}body.film .nur-musik{display:none}
 
@@ -515,14 +528,14 @@ body.lokalEasy .chatHelfer{display:none}
   <div class="layout2">
   <div class="hauptspalte">
   <div class="karte" id="kArt">
-    <h2>Projektart</h2>
-    <div class="arten">
-      <label class="art"><span class="artkopf"><input type="radio" name="art" value="musikvideo" checked> 🎵 <b>Musikvideo</b></span><span class="hinweis">Bilder passend zu deinem Song, Schnitt im Takt</span></label>
-      <label class="art"><span class="artkopf"><input type="radio" name="art" value="kurzfilm"> 🎬 <b>Kurzfilm</b></span><span class="hinweis">Eigene Story in Szenen, mit Ton und Geräuschen</span></label>
+    <h2>Was möchtest du machen?</h2>
+    <div id="artKarten" role="group" aria-label="Projektart"></div>
+    <div hidden><!-- 2.5.0: Die Karten oben stellen diese Felder ein, gespeichert wird wie bisher -->
+      <input type="radio" name="art" value="musikvideo" checked aria-label="Musikvideo"><input type="radio" name="art" value="kurzfilm" aria-label="Kurzfilm">
+      <select id="videoart" aria-label="Was soll im Video passieren?"><option value="geschichte">Geschichte aus dem Songtext</option><option value="buehne">Bühnenauftritt vor Gästen</option></select>
+      <input type="hidden" id="besetzungsart" value="solo">
     </div>
     <div id="feldVideoart" class="nur-musik">
-      <label>Was soll im Video passieren?</label>
-      <select id="videoart"><option value="geschichte">Geschichte aus dem Songtext</option><option value="buehne">Bühnenauftritt vor Gästen</option></select>
       <div id="buehneFelder" hidden>
         <p class="hinweis">Die Figur performt den ganzen Song auf der Bühne. Der Songtext bestimmt nur Lippenbewegung und Stimmung. Den Ablauf plant der Assistent selbst nach Songabschnitten. Am besten passt ein Ortsbild, das die Bühne von vorn zeigt.</p>
         <div class="zeile">
@@ -546,11 +559,12 @@ body.lokalEasy .chatHelfer{display:none}
     <h2 id="kopfBriefing">Song &amp; Briefing</h2>
     <div class="zeile">
       <div class="nur-musik" id="feldSong"><label>Song (aus deinem Medienordner)</label><div style="display:flex;gap:8px;align-items:center"><select id="song" style="flex:1"></select><button class="knopf zweit" style="margin:0;white-space:nowrap" id="songImport" title="Song in den Medienordner (Unterordner „Import“) kopieren">📥 Song importieren</button></div></div>
-      <div class="nur-film" id="feldDauer"><label>Länge des Films (Sekunden, 5 bis 300)</label>
+      <div class="nur-musik" id="feldStilKurz"><label for="stilKurz">Musikstil</label><select id="stilKurz"></select></div>
+      <div class="nur-film" id="feldDauer" style="grid-column:1/-1"><div class="zeile"><div><label>Länge des Films (Sekunden, 5 bis 300)</label>
         <div style="display:flex;gap:6px"><input id="dauer" type="number" min="5" max="300" step="1" value="30">
-        <select id="dauerVorlage" style="width:auto"><option value="">Vorlage</option><option>15</option><option>30</option><option>60</option><option>90</option><option>120</option><option>180</option></select></div>
-        <label for="cliplaenge">🎬 Clip-Länge</label>
-        <select id="cliplaenge"><option value="auto">Passend zum Dialog (Filmlänge wird angeglichen)</option><option value="lang">Möglichst lange Clips (ruhigere Bilder, mehr Grafikspeicher)</option><option value="maestro">Maestro entscheidet, Filmlänge bleibt fest</option></select></div>
+        <select id="dauerVorlage" style="width:auto"><option value="">Vorlage</option><option>15</option><option>30</option><option>60</option><option>90</option><option>120</option><option>180</option></select></div></div>
+        <div><label for="cliplaenge">🎬 Clip-Länge</label>
+        <select id="cliplaenge"><option value="auto">Passend zum Dialog (Filmlänge wird angeglichen)</option><option value="lang">Möglichst lange Clips (ruhigere Bilder, mehr Grafikspeicher)</option><option value="maestro">Maestro entscheidet, Filmlänge bleibt fest</option></select></div></div></div>
 
     </div>
     <div class="nur-musik">
@@ -560,28 +574,7 @@ body.lokalEasy .chatHelfer{display:none}
       <p class="hinweis" id="sunoInfo" role="status" aria-live="polite"></p>
       </div>
     </div><!-- v1.26.2: Briefing unter dem Liedtext -->
-    <div class="nur-musik" id="musikExtras">
-      <div class="zeile">
-        <div><label>Suno-Style / Genre (optional; wird auch aus „Style: …“ im Text erkannt)</label><input id="style" placeholder="z. B. german schlager, 80s synth pop, male vocals, melancholic"></div>
-        <div><label>Gesangsspur aus Suno-Stems (optional, verbessert das Timing)</label><select id="gesang"></select></div>
-      </div>
-      <details id="helfer_song" class="chatHelfer"></details>
-      <details class="karte" style="margin-top:12px" id="abschnittKlapp">
-        <summary><h2>🎵 Song-Abschnitte (optional)</h2><span class="hinweis" id="abschnittKurz"></span></summary>
-        <p class="hinweis">Nur bestimmte Teile des Songs verfilmen, z. B. nur den Refrain. Maestro erkennt die Abschnitte; der Assistent schneidet die gewählten aus dem Song (mit kurzer Blende an den Nahtstellen) und Maestro rendert nur diese – Bild und Ton passen zusammen. Nichts gewählt = ganzer Song.</p>
-        <button class="knopf zweit" id="abschnittKnopf">Abschnitte erkennen</button>
-        <span class="hinweis">(nutzt den Suno-Text oben + Whisper; ≈ = Zeit geschätzt)</span>
-        <span class="hinweis" id="abschnittInfo" role="status" aria-live="polite"></span>
-        <div id="abschnittListe"></div>
-      </details>
-    </div>
     <div class="nur-film" id="feldSzenen">
-      <label for="dialogsprache">Dialogsprache</label>
-      <select id="dialogsprache">
-        <option value="auto">Automatisch je Dialogzeile</option>
-        <option value="de">Deutsch</option><option value="en">Englisch</option>
-      </select>
-      <p class="hinweis">Gilt für die Sprachmarken im Prompt. Der gesprochene Text bleibt unverändert.</p>
       <label>Drehbuch: Szenen nummeriert, Dialoge als „Name: Text“ darunter</label>
       <textarea id="szenen" style="min-height:150px" placeholder="1. Abends in einer Hafenkneipe, Anna sitzt allein an der Bar&#10;2. Tom kommt herein und setzt sich neben sie&#10;Tom: Ist hier noch frei?&#10;Anna: Für dich vielleicht.&#10;3. Beide lachen, die Kamera fährt langsam zurück"></textarea>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0">
@@ -590,10 +583,17 @@ body.lokalEasy .chatHelfer{display:none}
           <option value="werbung">Werbespot mit Slogan</option></select>
         <button type="button" class="knopf zweit" style="margin:0" id="zufallKnopf"></button>
         <button class="knopf zweit" style="margin:0" id="umschreibKnopf">✨ Text ins Drehbuch-Format umschreiben</button>
-        <label style="display:inline;margin:0"><input type="checkbox" id="erfinden"> KI darf Dialoge vorschlagen</label>
+        <label style="display:inline;margin:0"><input type="checkbox" id="erfinden" style="width:auto"> KI darf Dialoge vorschlagen</label>
         <button class="knopf zweit" style="margin:0;display:none" id="rueckKnopf">↶ Rückgängig</button>
       </div>
       <p class="hinweis" id="umschreibInfo" role="status" aria-live="polite"></p>
+      <details id="regieKlapp"><summary><b>Dialogsprache und Handlung im Einzelnen</b> <span class="hinweis">optional</span></summary>
+      <label for="dialogsprache">Dialogsprache</label>
+      <select id="dialogsprache">
+        <option value="auto">Automatisch je Dialogzeile</option>
+        <option value="de">Deutsch</option><option value="en">Englisch</option>
+      </select>
+      <p class="hinweis">Gilt für die Sprachmarken im Prompt. Der gesprochene Text bleibt unverändert.</p>
       <details id="helfer_drehbuch" class="chatHelfer"></details>
       <section id="beatPanel">
         <div id="beatEinfach" hidden>
@@ -621,6 +621,7 @@ body.lokalEasy .chatHelfer{display:none}
         <button id="beatDauer" class="knopf zweit" hidden></button>
         <p id="beatStatus" role="status" class="hinweis"></p>
       </section>
+      </details>
       <div id="emotionListe"></div>
       <p class="w-rot" role="alert" id="emotionFehler"></p>
       <div id="sprecherText" role="status"></div>
@@ -628,8 +629,11 @@ body.lokalEasy .chatHelfer{display:none}
     </div>
   </div>
   <div class="karte" id="kBesetzung">
-    <h2>Charaktere &amp; Referenzbilder</h2>
+    <h2 id="kBesetzungTitel">Charaktere &amp; Referenzbilder</h2>
     <div id="sprecherBilder" role="status"></div>
+    <div id="namenDoppelt" class="w-gelb" hidden><p id="namenDoppeltText" style="margin:0 0 8px"></p><button type="button" class="knopf zweit" id="namenAngleichen">Namen angleichen</button></div>
+    <div id="besetzung"></div>
+    <details id="bildAuswahl" open><summary><b>Bilder auswählen</b> <span class="hinweis">Figuren, Orte und Gegenstände hinzufügen</span></summary>
     <p class="hinweis">Bild anklicken = zur Besetzung hinzufügen (nochmal klicken = entfernen). Jede Person bekommt ein eigenes Bild und einen eindeutigen Namen. Den Namen benutzt die KI in allen Shots.</p>
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0 10px">
       <b>👥 Darsteller-Bibliothek:</b>
@@ -639,8 +643,6 @@ body.lokalEasy .chatHelfer{display:none}
       <button class="knopf zweit" style="margin:0" id="darstellerWeg" title="Aus der Bibliothek entfernen (Bild und Stimme bleiben erhalten)">🗑</button>
       <span class="hinweis" id="darstellerInfo" role="status" aria-live="polite">Mit ★ in der Besetzung eine Figur samt Bild, Name, Beschreibung und Stimme für alle Projekte merken.</span>
     </div>
-    <div id="namenDoppelt" class="w-gelb" hidden><p id="namenDoppeltText" style="margin:0 0 8px"></p><button type="button" class="knopf zweit" id="namenAngleichen">Namen angleichen</button></div>
-    <div id="besetzung"></div>
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <input id="bildfilter" placeholder="Filter, z. B. Charaktere" style="flex:1;min-width:200px">
       <label style="margin:0;display:flex;align-items:center;gap:6px;white-space:nowrap">🔎 Bildgröße
@@ -656,19 +658,32 @@ body.lokalEasy .chatHelfer{display:none}
     <div class="gruppenreiter" id="bildTabs"></div>
     <div class="gruppenleiste" id="bildLeiste" hidden></div>
     <div class="bilder" id="bilder"></div>
+    </details>
   </div>
-  <div class="karte" id="kKulisse">
-    <h2 id="kulTitel"></h2><p class="hinweis" id="kulText"></p>
-    <div class="kulBar"><select id="kulBildwahl"></select><button class="knopf zweit klein" id="kulBildBtn"></button><button class="knopf zweit klein" id="kulTextBtn"></button></div>
-    <details id="helfer_ort" class="chatHelfer"></details>
-    <div class="kulBar"><select id="kulProjekt"></select><button class="knopf zweit klein" id="kulKopie"></button></div>
-    <div id="kulWarn" style="color:var(--warn)"></div>
-    <div id="kulortsplan"></div><button id="neuortsplan" class="knopf zweit klein"></button>
-    <div id="kulgegenstaende"></div><button id="neugegenstaende" class="knopf zweit klein"></button>
-    <div class="kulBar"><button id="kulEng" class="knopf klein"></button></div>
-    <div role="status" id="kulInfo"></div>
+  <div class="karte" id="kBriefing">
+    <div id="feldBriefing">
+    <label id="briefingLabel">Briefing: Stimmung, Story, Look, Ort (gern auf Deutsch)</label>
+    <textarea id="briefing" placeholder="Wovon handelt der Song? Welche Stimmung, welche Orte, welcher Look? Was sollen die Figuren tun?"></textarea>
+    <div class="kiknoepfe">
+      <span class="hinweis" id="briefingVorschlagText">Vorschlag aus dem Songtext:</span>
+      <button class="knopf zweit" data-briefing="ollama" title="Lokal mit Ollama (dauert je nach Grafikspeicher 20 s bis wenige Minuten)">🤖 Ollama</button>
+      <button class="knopf zweit" data-briefing="claude" title="Auftrag wird kopiert und claude.ai geöffnet">✨ Claude</button>
+      <button class="knopf zweit" data-briefing="gemini" title="Auftrag wird kopiert und Gemini geöffnet">✨ Gemini</button>
+        <button class="knopf zweit" data-briefing="chatgpt">ChatGPT</button>
+      <span class="hinweis" id="briefingStatus"></span>
+    </div>
+    <div id="briefingBruecke" style="display:none;margin-bottom:10px;padding:10px;border:1px solid var(--rand2);border-radius:10px">
+      <p class="hinweis" id="briefingBrueckeInfo"></p>
+      <label>Antwort hier einfügen</label>
+      <textarea id="briefingAntwort" style="min-height:80px" placeholder='{"briefing": "…"}'></textarea>
+      <button class="knopf" id="briefingAntwortNehmen">Antwort übernehmen</button>
+      <button class="knopf zweit" id="briefingBrueckeZu">Schließen</button>
+    </div>
+    </div><!-- /feldBriefing -->
   </div>
-  <div class="karte" id="kBaukasten"></div>
+  <details class="karte" id="mehrEinst"><!-- 2.5.0: selten Gebrauchtes. Was vom Standard abweicht, steht schon in der Kopfzeile -->
+    <summary><h2>Mehr Einstellungen</h2><span id="mehrKurz"></span></summary>
+    <details class="mehrteil" data-mehr="technik"><summary><b>Stil, Modell und Auflösung</b><span class="mehrwert" id="mw_technik"></span></summary>
   <div class="karte" id="kTechnik">
     <div id="feldStil"><!-- v1.33.0: Stil-Auswahl -->
     <label>Stil (optional – ohne Auswahl bleibt der Standard-Look)</label>
@@ -699,6 +714,40 @@ body.lokalEasy .chatHelfer{display:none}
       <div class="leiter-achse"><span>← kleiner: schneller, sicherer</span><span>größer: schärfer, braucht mehr Speicher →</span></div>
     </div>
   </div>
+    </details>
+    <details class="mehrteil nur-musik" data-mehr="song"><summary><b>Song-Feinheiten</b><span class="mehrwert" id="mw_song"></span></summary>
+    <div class="nur-musik" id="musikExtras">
+      <div class="zeile">
+        <div><label>Suno-Style / Genre (optional; wird auch aus „Style: …“ im Text erkannt)</label><input id="style" placeholder="z. B. german schlager, 80s synth pop, male vocals, melancholic"></div>
+        <div><label>Gesangsspur aus Suno-Stems (optional, verbessert das Timing)</label><select id="gesang"></select></div>
+      </div>
+      <details id="helfer_song" class="chatHelfer"></details>
+      <details class="karte" style="margin-top:12px" id="abschnittKlapp">
+        <summary><h2>🎵 Song-Abschnitte (optional)</h2><span class="hinweis" id="abschnittKurz"></span></summary>
+        <p class="hinweis">Nur bestimmte Teile des Songs verfilmen, z. B. nur den Refrain. Maestro erkennt die Abschnitte; der Assistent schneidet die gewählten aus dem Song (mit kurzer Blende an den Nahtstellen) und Maestro rendert nur diese – Bild und Ton passen zusammen. Nichts gewählt = ganzer Song.</p>
+        <button class="knopf zweit" id="abschnittKnopf">Abschnitte erkennen</button>
+        <span class="hinweis">(nutzt den Suno-Text oben + Whisper; ≈ = Zeit geschätzt)</span>
+        <span class="hinweis" id="abschnittInfo" role="status" aria-live="polite"></span>
+        <div id="abschnittListe"></div>
+      </details>
+    </div>
+    </details>
+    <details class="mehrteil" data-mehr="kulisse"><summary><b>Ortsplan und feste Gegenstände</b><span class="mehrwert" id="mw_kulisse"></span></summary>
+  <div class="karte" id="kKulisse">
+    <h2 id="kulTitel"></h2><p class="hinweis" id="kulText"></p>
+    <div class="kulBar"><select id="kulBildwahl"></select><button class="knopf zweit klein" id="kulBildBtn"></button><button class="knopf zweit klein" id="kulTextBtn"></button></div>
+    <details id="helfer_ort" class="chatHelfer"></details>
+    <div class="kulBar"><select id="kulProjekt"></select><button class="knopf zweit klein" id="kulKopie"></button></div>
+    <div id="kulWarn" style="color:var(--warn)"></div>
+    <div id="kulortsplan"></div><button id="neuortsplan" class="knopf zweit klein"></button>
+    <div id="kulgegenstaende"></div><button id="neugegenstaende" class="knopf zweit klein"></button>
+    <div class="kulBar"><button id="kulEng" class="knopf klein"></button></div>
+    <div role="status" id="kulInfo"></div>
+  </div>
+    </details>
+    <details class="mehrteil" data-mehr="baukasten"><summary><b>Szenenbaukasten</b><span class="mehrwert" id="mw_baukasten"></span></summary>
+  <div class="karte" id="kBaukasten"></div>
+    </details>
   <details class="karte" id="titelKlapp">
     <summary><h2>Titelkarten (optional)</h2><span class="hinweis" id="titelKurz"></span></summary>
     <p class="hinweis">Vor- und Abspann mit exaktem Text – Maestro rendert sie sauber (ohne KI) und hängt sie an den Film. Leer lassen = keine Karte. Beim Musikvideo verlängern sie das Video (ohne Musik).</p>
@@ -713,27 +762,7 @@ body.lokalEasy .chatHelfer{display:none}
       <div><label>Dauer je Karte (s)</label><input id="tk_dauer" type="number" min="0.5" max="15" step="0.5" value="3"></div>
     </div>
   </details>
-  <div class="karte" id="kBriefing">
-    <div id="feldBriefing">
-    <label id="briefingLabel">Briefing: Stimmung, Story, Look, Ort (gern auf Deutsch)</label>
-    <textarea id="briefing" placeholder="Wovon handelt der Song? Welche Stimmung, welche Orte, welcher Look? Was sollen die Figuren tun?"></textarea>
-    <div class="kiknoepfe">
-      <span class="hinweis" id="briefingVorschlagText">Vorschlag aus dem Songtext:</span>
-      <button class="knopf zweit" data-briefing="ollama" title="Lokal mit Ollama (dauert je nach Grafikspeicher 20 s bis wenige Minuten)">🤖 Ollama</button>
-      <button class="knopf zweit" data-briefing="claude" title="Auftrag wird kopiert und claude.ai geöffnet">✨ Claude</button>
-      <button class="knopf zweit" data-briefing="gemini" title="Auftrag wird kopiert und Gemini geöffnet">✨ Gemini</button>
-        <button class="knopf zweit" data-briefing="chatgpt">ChatGPT</button>
-      <span class="hinweis" id="briefingStatus"></span>
-    </div>
-    <div id="briefingBruecke" style="display:none;margin-bottom:10px;padding:10px;border:1px solid var(--rand2);border-radius:10px">
-      <p class="hinweis" id="briefingBrueckeInfo"></p>
-      <label>Antwort hier einfügen</label>
-      <textarea id="briefingAntwort" style="min-height:80px" placeholder='{"briefing": "…"}'></textarea>
-      <button class="knopf" id="briefingAntwortNehmen">Antwort übernehmen</button>
-      <button class="knopf zweit" id="briefingBrueckeZu">Schließen</button>
-    </div>
-    </div><!-- /feldBriefing -->
-  </div>
+    <details class="mehrteil" data-mehr="regie"><summary><b>Projekt von der KI-Regie prüfen lassen</b><span class="mehrwert" id="mw_regie"></span></summary>
   <div class="karte" id="kRegie">
     <h2>KI-Regie</h2>
     <p class="hinweis">Claude, Gemini und ChatGPT per Kopieren nutzen. Du entscheidest, welche Texte und Bilder du im Chat einfügst.</p>
@@ -765,6 +794,8 @@ body.lokalEasy .chatHelfer{display:none}
     <button class="knopf zweit" id="regieStart">Projekt analysieren</button>
     <span class="hinweis" id="regieInfo" role="status"></span>
   </div>
+    </details>
+  </details>
   <div class="karte" id="claudeKarte" style="display:none">
     <div id="konzeptZiele" class="stilknoepfe" role="group"></div>
     <h2 id="kiTitel">✨ Prompts mit Claude schreiben</h2>
@@ -1609,6 +1640,7 @@ body.lokalEasy .chatHelfer{display:none}
 <script src="/static/helfer.js"></script>
 <script src="/static/stimmen.js"></script>
 <script src="/static/datenordner.js"></script>
+<script src="/static/projektart.js"></script>
 <script src="/static/arbeit.js"></script>
 <script src="/static/bildgruppen.js"></script>
 <script>
@@ -2183,11 +2215,11 @@ function besetzungZeigen(){
           <button class="knopf zweit" style="margin:0;padding:4px 8px" data-merken="1" title="In der Darsteller-Bibliothek speichern">★</button>
           <button class="knopf zweit" style="margin:0;padding:4px 8px" data-weg="1">✕</button></td></tr>` +
       (['character','scene'].includes(g.rolle) ? `<tr data-p="${esc(p)}" class="sb-zeile"><td></td><td colspan="6" style="padding-top:0">
-        ${g.rolle === 'character' ? `<div style="display:flex;gap:8px;align-items:center;margin:2px 0 4px"><span class="hinweis">🎤 Mikrofon:</span>
+        ${seite1.instrumentZeile(g)}${g.rolle === 'character' ? `<details class="figurMehr" style="margin:2px 0 4px"><summary class="hinweis">${seite1.mikroText(g)}</summary><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="hinweis">🎤 Mikrofon:</span>
           <select data-feld="mikro" style="width:auto;padding:3px 6px;font-size:12px">${[['','KI entscheidet'],['kein','kein Mikro'],['hand','eigenes Handmikro (behält es immer)'],['staender','Mikroständer (fest)']].map(([w,t]) => `<option value="${w}" ${(g.mikro||'')===w?'selected':''}>${t}</option>`).join('')}</select>
           <label>${uiText('Pronomen','Pronouns')} <select data-feld="pronomen" style="width:auto">${['','his','her','their'].map(v=>`<option value="${v}" ${v===g.pronomen?'selected':''}>${uiText(({'':'Automatisch',his:'er / sein',her:'sie / ihr',their:'geschlechtsneutral'})[v],v||'Auto')}</option>`).join('')}</select></label>
-          <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div>` : ''}
-        ${g.rolle === 'character' && projektArt() !== 'kurzfilm' && !buehneAktiv() ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 4px"><span class="hinweis">🎶 Wer singt?</span>
+          <span class="hinweis" style="font-size:11px">gilt in jedem Clip, auch beim Nachdreh</span></div></details>` : ''}
+        ${g.rolle === 'character' && projektArt() !== 'kurzfilm' && !buehneAktiv() && seite1.zeigtRollen(g) ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 4px"><span class="hinweis">🎶 Wer singt?</span>
           <select data-feld="singt" aria-label="Wer singt?" style="width:auto;padding:3px 6px;font-size:12px">${[['','Automatisch nach Musikstil'],['haupt','Hauptstimme'],['refrain','singt im Refrain mit'],['instrument','spielt ein Instrument, singt nicht'],['nein','singt nicht']].map(([w,t]) => `<option value="${w}" ${(g.singt||'')===w?'selected':''}>${t}</option>`).join('')}</select>
           <span class="hinweis" style="font-size:11px">Automatisch: Bei Musical und Schlager singt die Gruppe im Refrain mit, sonst nur die Hauptstimme.</span></div>` : ''}
         ${g.rolle==='character'&&projektArt()==='kurzfilm'?`<div class="zeile3"><label>${uiText('Ausrüstung (optional)','Equipment (optional)')}<input data-feld="ausruestung" placeholder="${uiText('z. B. roter Umhang, Rucksack','e.g. red cape, backpack')}" value="${esc(g.ausruestung||'')}"></label>
@@ -2220,6 +2252,7 @@ function besetzungZeigen(){
     if (el.tagName === 'SELECT' && el.dataset.feld === 'rolle') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].rolle = el.value; bilderZeigen(); };
     if (el.dataset.feld === 'stimme') el.onchange = () => { GEWAEHLT[el.closest('tr').dataset.p].stimme = el.value; stimmepruefen(el.closest('tr')); besetzungSync(); };
   });
+  seite1.instrumentKnoepfe();
   $('besetzung').querySelectorAll('[data-schiebe]').forEach(b => b.onclick = () => {
     const liste = Object.entries(GEWAEHLT), i = liste.findIndex(([p]) => p === b.closest('tr').dataset.p), j = i + (+b.dataset.schiebe);
     [liste[i], liste[j]] = [liste[j], liste[i]]; GEWAEHLT = Object.fromEntries(liste); bilderZeigen();
@@ -2449,7 +2482,7 @@ $('abschnittKnopf').onclick = async () => {
 $('song').addEventListener('change', () => { ABSCHNITTE = []; AUSWAHL.clear(); abschnitteZeigen(); $('abschnittInfo').textContent = ''; });
 
 // --- Projekt speichern / öffnen
-const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner','licht','cliplaenge','videoart','buehne_instrument','buehne_gaeste','buehne_details',
+const FELDER = ['dialogsprache','planerWahl','song','dauer','name','briefing','stil','liedtext','style','gesang','szenen','format','modell','erfinden','selfRefiner','licht','cliplaenge','videoart','besetzungsart','buehne_instrument','buehne_gaeste','buehne_details',
   'tk_vorspann','tk_vorspann_unter','tk_abspann','tk_abspann_unter','tk_stil','tk_hintergrund','tk_textfarbe','tk_dauer'];
 // Der Entwurf gehört zum Formular, auch wenn noch kein Maestro-Projekt existiert.
 const kulFelder = {ortsplan:['ding','lage'], gegenstaende:['name','aussehen','lage','haltung']};
@@ -2597,6 +2630,7 @@ async function formularSetzen(d){
   if (d.modell !== undefined) wertBehalten('modell', d.modell);   // Modelle stehen erst nach dem Verbinden in der Liste
   if (!d.licht) $('licht').value = 'auto';
   if (!d.cliplaenge) $('cliplaenge').value = 'auto';
+  $('besetzungsart').value = d.besetzungsart || '';   // vor 2.5.0 unbekannt, dann zeigt Seite 1 die passende Karte
   if (!d.videoart) $('videoart').value = 'geschichte';   // ältere Projekte
   if (!d.buehne_gaeste) $('buehne_gaeste').value = 'unscharf';
   if (d.buehne_instrument === undefined) $('buehne_instrument').value = '';
@@ -2613,12 +2647,13 @@ async function formularSetzen(d){
   if (d.stil === undefined) $('stil').value = ''; stilZeigen(); lookInfo();
   bau.laden(d.baukasten);
   planSperre();   // Test Z8: sonst steht dort noch „mindestens ein Bild“
+  seite1.geladen();
   return fehlen;
 }
 function ausAltemProjekt(p){
   // ältere Projekte ohne gespeicherte Eingaben: aus dem Plan übernehmen
   const d = {art: p.art, aufloesung: p.aufloesung, besetzung: {}};
-  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','licht','cliplaenge','videoart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
+  ['beat_namen','beat_required','idee_original','beats','beat_script','beat_next','song','dauer','name','briefing','liedtext','style','gesang','szenen','format','modell','licht','cliplaenge','videoart','besetzungsart','buehne_instrument','buehne_gaeste','buehne_details'].forEach(f => { if (p[f] !== undefined) d[f] = p[f]; });
   if (d.dauer) d.dauer = Math.min(300, Math.max(5, Math.round(p.dauer_wunsch || d.dauer)));   // berechnete Länge wie 94,79 s sperrt sonst den Plan-Knopf
   if (p.baukasten) d.baukasten=p.baukasten;
   if (p.stil) d.stil = typeof p.stil === 'string' ? p.stil : JSON.stringify(p.stil);
@@ -2681,7 +2716,7 @@ $('neuKnopf').onclick = async () => {
   await formularLeeren();
 };
 async function formularLeeren(){
-  await formularSetzen({art: projektArt(), song:'', dauer:30, name:'', briefing:'', stil:'', liedtext:'', style:'', gesang:'', szenen:'', erfinden:false,
+  await formularSetzen({art: projektArt(), videoart: $('videoart').value, besetzungsart: projektArt() === 'kurzfilm' ? '' : $('besetzungsart').value || (buehneAktiv() ? '' : 'solo'), song:'', dauer:30, name:'', briefing:'', stil:'', liedtext:'', style:'', gesang:'', szenen:'', erfinden:false,
     tk_vorspann:'', tk_vorspann_unter:'', tk_abspann:'', tk_abspann_unter:'', tk_stil:'classic', tk_hintergrund:'#000000', tk_textfarbe:'#ffffff', tk_dauer:3, besetzung:{}, selfRefiner: !!window.SR_STANDARD});
   $('eingabenListe').value = ''; $('speicherInfo').textContent = 'Neues Projekt.';
 }
@@ -2992,6 +3027,7 @@ function stilZeigen(){
   $('stilGenres').innerHTML = STIL_GENRES.filter(x => !musikIds.includes(x[0])).map(x => knopf(x, s.genres.includes(x[0]))).join('');
   $('stilLooks').innerHTML = STIL_LOOKS.map(x => knopf(x, s.look === x[0])).join('');
   $('stilInfo').textContent = stilText(s) ? t('Gewählt:') + ' ' + stilText(s) + ' – ' + t('fließt in Briefing-Vorschlag, Konzept und jeden Clip-Prompt ein.') : t('Kein Stil gewählt – Standard-Look.');
+  seite1.stilKurz();
   document.querySelectorAll('[data-stil]').forEach(b => b.onclick = () => {
     const w = stilWert(), id = b.dataset.stil;
     if (STIL_LOOKS.some(x => x[0] === id)) w.look = w.look === id ? '' : id;
@@ -3060,7 +3096,7 @@ $('planKnopf').onclick = async () => {
   const fehltNoch = planFehlt();
   if (fehltNoch.length) {
     $('fehler').textContent = uiText('Noch nötig: ','Still needed: ') + fehltNoch.map(x => x[0]).join(' · ');
-    if (!EASY.aktiv) { const ziel = $(fehltNoch[0][1]); const kl = ziel.closest('details'); if (kl) kl.open = true; ziel.scrollIntoView({behavior:'smooth',block:'center'}); planSperre(); }
+    if (!EASY.aktiv) { const ziel = $(fehltNoch[0][1]); seite1.aufklappen(ziel); ziel.scrollIntoView({behavior:'smooth',block:'center'}); planSperre(); }
     return;
   }
   if(EASY.aktiv && projektArt()==='kurzfilm' && !nurLook()){
@@ -3073,14 +3109,14 @@ $('planKnopf').onclick = async () => {
     }
     if(!bereit){
       const grund=beatRows.some(a=>!a.en)?uiText('Eine Stelle im Ablauf braucht dich kurz.','One action needs your input.'):$('beatStatus').textContent;
-      easyZeigen(2);$('fehler').textContent=grund;$('beatPanel').scrollIntoView();return;
+      easyZeigen(2);$('fehler').textContent=grund;seite1.aufklappen($('beatPanel'));$('beatPanel').scrollIntoView();return;
     }
   }
   if(projektArt()==='kurzfilm' && (beatRequired || beatRows.length) && (!beatRows.length || !beatScript||beatScript!==$('szenen').value)){
     $('fehler').textContent=uiText('Bitte Handlungsliste im Drehbuch bestätigen.','Confirm the action list in the script.');
     if(EASY.aktiv)easyZeigen(2);
     $('beatStatus').textContent=$('fehler').textContent;
-    $('beatPanel').scrollIntoView();return;
+    seite1.aufklappen($('beatPanel'));$('beatPanel').scrollIntoView();return;
   }
   if(projektArt()==='kurzfilm' && $('emotionFehler').textContent){
     $('fehler').textContent=$('emotionFehler').textContent;return;
@@ -3738,7 +3774,7 @@ const offeneTabellen = new Set();
 let planBasis = null, korrekturOffen = false, testBasis = null;
 const entwurf = () => JSON.stringify(formularDaten());
 // 2.4.0: Pläne aus 2.3.1 kennen diese Felder noch nicht. Mit dem damaligen Verhalten gelten sie als unverändert (wie planung.NEUE_FELDER).
-const NEUE_FELDER = {licht:'an', cliplaenge:'maestro', videoart:'geschichte', buehne_instrument:'', buehne_gaeste:'unscharf', buehne_details:''};
+const NEUE_FELDER = {licht:'an', cliplaenge:'maestro', videoart:'geschichte', besetzungsart:'', buehne_instrument:'', buehne_gaeste:'unscharf', buehne_details:''};
 const basisAnders = () => {
   if (planBasis === null || planBasis === entwurf()) return false;
   let alt; try { alt = JSON.parse(planBasis); } catch(e) { return true; }
@@ -4488,11 +4524,12 @@ function artUmschalten(){
   $('name').placeholder = film ? 'z. B. An der Bar' : 'z. B. Heut ist mir alles egal';
   buehneZeigen();
   szenenInfo();
+  seite1.zeigen();
 }
 const BUEHNE_BRIEFING = 'Bühnenauftritt: Die Figur performt den ganzen Song live auf der Bühne. Keine Geschichte aus dem Songtext.';
 const buehneAktiv = () => projektArt() !== 'kurzfilm' && $('videoart').value === 'buehne';
 function buehneDaten(){
-  return buehneAktiv() ? {videoart:'buehne', buehne_instrument:$('buehne_instrument').value, buehne_gaeste:$('buehne_gaeste').value, buehne_details:$('buehne_details').value.trim()} : {};
+  return buehneAktiv() ? {videoart:'buehne', buehne_instrument:$('buehne_instrument').value, buehne_gaeste:$('buehne_gaeste').value, buehne_details:$('buehne_details').value.trim()} : $('besetzungsart').value && projektArt() !== 'kurzfilm' ? {besetzungsart:$('besetzungsart').value} : {};
 }
 function buehneZeigen(){
   const an = buehneAktiv();
@@ -6172,7 +6209,7 @@ function zusammenfassung(){
   if (!$('briefing').value.trim() && !buehneAktiv()) fehlt.push('Briefing');
   if (!fig) fehlt.push('mindestens eine Figur (Bild anklicken)');
   const F = '<span class="fehlt">fehlt</span>';
-  const z = [['Art', film ? '🎬 Kurzfilm' : '🎵 Musikvideo'],
+  const z = [['Art', esc(seite1.artName())],
     film ? ['Länge', esc(($('dauer').value || '–') + ' s')] : ['Song', $('song').value ? esc(name($('song').value)) : F],
     ['Format', esc(optText('format'))], ['Modell', esc(optText('modell') || 'Maestro-Standard')], ['Auflösung', esc(optText('aufloesung'))],
     ['Grafikspeicher', `<span class="${esc($('aufAmpel').className)}" title="${esc($('aufText').textContent)}">${esc(({gruen:'grün'})[$('aufAmpel').textContent] || $('aufAmpel').textContent || '–')}</span>`],
@@ -6193,6 +6230,7 @@ function zusammenfassung(){
   if (tk.length && !TK_GEFUELLT) $('titelKlapp').open = true; TK_GEFUELLT = !!tk.length;
   const abDa = !!$('abschnittListe').children.length;
   if (abDa && !AB_GEFUELLT) $('abschnittKlapp').open = true; AB_GEFUELLT = abDa;
+  seite1.mehrZeigen();
 }
 
 // Ungespeichert-Markierung und Strg+S
@@ -6675,6 +6713,7 @@ configLaden().then(aufloesungenLaden).then(dateienLaden).then(projekteLaden).the
   .then(standHolen).then(() => { let m = 'easy'; try { m = localStorage.getItem('uiModus') || 'easy'; } catch(e) {}
     if (m === 'easy' && document.querySelector('nav button.aktiv')?.dataset.seite === 'projekt') easyBetreten(); })
   .catch(e => $('fehler').textContent = e.message);
+seite1.starten();
 </script>
 </body>
 </html>

@@ -2,6 +2,16 @@
 
 Vollständige Versionsliste des Maestro Assistenten (auch in der Hilfe des Programms).
 
+## 2.5.0 (Test A)
+
+- Seite 1 passt sich der Projektart an. Du wählst zuerst Musikvideo Solo, Musikvideo Band, Bühnenauftritt oder Kurzfilm, danach erscheinen nur die Felder, die dazu gehören. „Serie“ ist schon zu sehen, kommt aber erst später.
+- Selten gebrauchte Felder liegen unter „Mehr Einstellungen“. Hast du dort etwas geändert, steht es schon in der Kopfzeile, zum Beispiel „Self Refiner an“.
+- „Musikvideo Solo“ gilt auch für die KI: Sie erfindet keine Band und keine weiteren Sänger mehr. Die Pop-Rock-Bausteine, die eine Band brauchen, werden dann nicht vorgeschlagen.
+- Den Musikstil wählst du direkt neben dem Song.
+- Das Instrument wählst du bei der Figur aus einer Liste. Bisher musste „spielt E-Bass“ von Hand in die Beschreibung.
+- Die gewählten Figuren stehen jetzt über der Bildauswahl. Ist schon jemand gewählt, bleibt die Bildauswahl beim Öffnen des Projekts zugeklappt.
+- Deine bisherigen Projekte öffnen sich mit allen Angaben. Ihre fertigen Pläne bleiben gültig.
+
 ## 2.4.1 (Test P)
 
 - Stehen zwei Clips mit derselben Band hintereinander, streicht die Prüfung im zweiten nicht mehr die Plätze und Instrumente als „doppelte Sätze“.

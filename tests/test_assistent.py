@@ -3394,7 +3394,7 @@ class StilTest(Basis):
             self.assertEqual(re.findall(r"\['(\w+)'", zeile), [k for k in quelle if k not in stil.MUSIK], liste)   # Musikstile: test_test_241
         self.assertIn("teile:['kBaukasten','kTechnik','titelKlapp']", html)
         self.assertLess(html.index('id="kTechnik"'), html.index('id="feldStil"'))
-        self.assertLess(html.index('id="feldStil"'), html.index('id="kBriefing"'))
+        self.assertLess(html.index('id="mehrEinst"'), html.index('id="feldStil"'))   # 2.5.0: unter „Mehr Einstellungen“
         self.assertIn("'stil'", html.split("const FELDER")[1].split("];")[0])   # wird mit dem Projekt gespeichert
 
 

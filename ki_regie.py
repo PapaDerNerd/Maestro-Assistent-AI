@@ -195,6 +195,8 @@ def analysieren(d, text, vision, config):
         regel += (" This is a STAGE PERFORMANCE: the character performs the whole song live on stage in front of guests. "
                   "Propose no story, no other location and no hand props except microphone and instrument. ")
     import stil
+    if stil.solo(d):   # 2.5.0
+        regel += stil.SOLO_REGEL
     if vorgabe := stil.regie(d):   # 2.4.1 Test H
         regel += f" DIRECTION for the chosen music style: {vorgabe}. Spread this over the song sections, one idea per clip. "
     settings = baukasten.daten(d)

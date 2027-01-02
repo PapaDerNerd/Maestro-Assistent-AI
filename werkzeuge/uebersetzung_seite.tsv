@@ -776,3 +776,12 @@ Gespeichert, gilt ab dem nächsten Bild.	Saved, applies from the next image on.
 🎭 Regie-Bausteine	🎭 Staging blocks
 Typische Szenen für deinen Musikstil. Der Assistent schlägt vor, welcher Baustein zu welchem Clip passt. Du kannst ihn ändern oder mit „kein Baustein“ abwählen. ★ ist der Vorschlag. „Einsetzen“ ersetzt die Handlung im Prompt durch eine fertige Fassung, der Ort bleibt. Danach „Änderungen prüfen lassen“.	Typical scenes for your music style. The assistant suggests which block suits which clip. You can change it or choose “no block”. ★ marks the suggestion. “Insert” replaces the action in the prompt with a finished version, the location stays. Then click “Check changes”.
 🔇 Der Testclip läuft ohne deinen Song. Bild, Bewegung und Licht lassen sich beurteilen, ob die Lippen zum Song passen erst im fertigen Film.	🔇 The test clip runs without your song. You can judge image, movement and light. Whether the lips match the song only shows in the finished film.
+<b>Bilder auswählen</b> <span>Figuren, Orte und Gegenstände hinzufügen</span>	<b>Choose images</b> <span>add characters, locations and objects</span>
+<b>Dialogsprache und Handlung im Einzelnen</b> <span>optional</span>	<b>Dialogue language and detailed action</b> <span>optional</span>
+Ortsplan und feste Gegenstände	Layout and fixed objects
+Projekt von der KI-Regie prüfen lassen	Have the AI director check the project
+Song-Feinheiten	Song details
+Stil, Modell und Auflösung	Style, model and resolution
+Szenenbaukasten	Scene builder
+Mehr Einstellungen	More settings
+Was möchtest du machen?	What would you like to make?

@@ -103,7 +103,8 @@ def katalog(projekt: dict) -> dict:
     import stil
     if projekt.get("art") == "kurzfilm" or buehne.aktiv(projekt):
         return {}
-    return next((STILE[g] for g in stil.auswahl(projekt)[0] if g in STILE), {})
+    solo = stil.solo(projekt)   # 2.5.0: Die Pop-Rock-Bausteine brauchen eine Band
+    return next((STILE[g] for g in stil.auswahl(projekt)[0] if g in STILE and not (solo and g == "poprock")), {})
 
 
 def besetzung(projekt: dict) -> tuple[str, list[str]]:

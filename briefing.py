@@ -55,6 +55,8 @@ def _daten_text(d: dict) -> str:
     import stil
     if stil.briefing_text(d):   # v1.33.0
         teile.append(stil.briefing_text(d))
+    if stil.solo(d):   # 2.5.0
+        teile.append(stil.SOLO_REGEL_DE)
     if d.get("videoart") == "buehne" and not film:
         teile.append("VIDEOART: BÜHNENAUFTRITT. Die Figur performt den ganzen Song live auf der Bühne vor Gästen. Keine Geschichte aus dem Songtext, "
                      "kein anderer Ort, keine Getränke in der Hand. Der Text gibt nur die Stimmung vor. Beschreibe Bühne, Licht, Ausstrahlung und Publikum.")
